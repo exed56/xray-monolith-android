@@ -11,6 +11,11 @@
 
 #include <cs/config.h>
 
+// XR_MONOLITH_PORT: директива MSVC для COFF. На ELF она попадает в .drectve,
+// и ld.lld начинает искать «*.lib» как файл. Библиотека на Android
+// статическая (CS_STATIC_LIBRARIES), так что импортировать нечего.
+#if defined(_MSC_VER)
 #pragma comment(lib, CS_LIBRARY_NAME( lua_studio_backend, lib ) )
+#endif
 
 #endif // #ifndef CS_LUA_STUDIO_BACKEND_LIBRARY_LINKAGE_H_INCLUDED

@@ -10,6 +10,15 @@
 #	define	_strlen strlen
 #endif
 
+
+// ---------------------------------------------------------------------------
+// XR_MONOLITH_PORT: Mailslots — это IPC средства Windows (CreateMailslot,
+// CreateFile по имени сокета и т.п.). На Android их нет, а удалённый отладчик
+// Lua через mailslot на телефоне смысла не имеет. Поэтому на не-Windows
+// оставляем тот же API, но все вызовы возвращают «неудачу»: вызывающий код
+// (script_debugger.cpp) корректно откатывается в обычный локальный режим.
+// ---------------------------------------------------------------------------
+
 class CMailSlotMsg
 {
 	char m_buff [2048];
@@ -103,108 +112,37 @@ public:
 	};
 };
 
+// XR_MONOLITH_PORT: Mailslots — это IPC средства Windows (CreateMailslot).
+// На Android их нет, а удалённый отладчик Lua через mailslot на телефоне
+// не имеет смысла. Функции оставлены, но всегда возвращают «неудачу» —
+// вызывающий код (script_debugger.cpp) корректно откатится в обычный режим.
+#if defined(XR_PLATFORM_WINDOWS)
+
+#else // !XR_PLATFORM_WINDOWS
+
+// Заглушки: тот же интерфейс, но всегда «ничего не работает».
 inline HANDLE CreateMailSlotByName(LPSTR slotName)
 {
-	HANDLE hSlot = CreateMailslot(slotName,
-	                              0, // no maximum message size 
-	                              MAILSLOT_WAIT_FOREVER, // no time-out for operations 
-	                              (LPSECURITY_ATTRIBUTES)NULL); // no security attributes 
-
-	return hSlot;
+	(void)slotName;
+	return (HANDLE)0;
 }
 
 inline BOOL CheckExisting(LPSTR slotName)
 {
-	HANDLE hFile;
-	BOOL res;
-	hFile = CreateFile(slotName,
-	                   GENERIC_WRITE,
-	                   FILE_SHARE_READ, // required to write to a mailslot 
-	                   (LPSECURITY_ATTRIBUTES)NULL,
-	                   OPEN_EXISTING,
-	                   FILE_ATTRIBUTE_NORMAL,
-	                   (HANDLE)NULL);
-
-	res = (hFile != INVALID_HANDLE_VALUE);
-
-	if (res)
-		CloseHandle(hFile);
-
-	return res;
+	(void)slotName;
+	return FALSE;
 }
 
 inline BOOL SendMailslotMessage(LPSTR slotName, CMailSlotMsg& msg)
 {
-	BOOL fResult;
-	HANDLE hFile;
-	DWORD cbWritten;
-
-	hFile = CreateFile(slotName,
-	                   GENERIC_WRITE,
-	                   FILE_SHARE_READ, // required to write to a mailslot 
-	                   (LPSECURITY_ATTRIBUTES)NULL,
-	                   OPEN_EXISTING,
-	                   FILE_ATTRIBUTE_NORMAL,
-	                   (HANDLE)NULL);
-
-	R_ASSERT(hFile != INVALID_HANDLE_VALUE);
-
-	if (hFile == INVALID_HANDLE_VALUE)
-		return false;
-
-
-	fResult = WriteFile(hFile,
-	                    msg.GetBuffer(),
-	                    msg.GetLen(),
-	                    &cbWritten,
-	                    (LPOVERLAPPED)NULL);
-
-	R_ASSERT(fResult);
-	fResult = CloseHandle(hFile);
-	R_ASSERT(fResult);
-	return fResult;
+	(void)slotName; (void)msg;
+	return FALSE;
 }
 
 inline BOOL CheckMailslotMessage(HANDLE hSlot, CMailSlotMsg& msg)
 {
-	DWORD cbMessage, cMessage, cbRead;
-	BOOL fResult;
-	HANDLE hEvent;
-	OVERLAPPED ov;
-
-	cbMessage = cMessage = cbRead = 0;
-
-	hEvent = CreateEvent(NULL, FALSE, FALSE, "__Slot");
-	if (NULL == hEvent)
-		return FALSE;
-	ov.Offset = 0;
-	ov.OffsetHigh = 0;
-	ov.hEvent = hEvent;
-
-
-	fResult = GetMailslotInfo(hSlot, // mailslot handle 
-	                          (LPDWORD)NULL, // no maximum message size 
-	                          &cbMessage, // size of next message 
-	                          &cMessage, // number of messages 
-	                          (LPDWORD)NULL); // no read time-out 
-
-	R_ASSERT(fResult);
-
-	if (!fResult || cbMessage == MAILSLOT_NO_MESSAGE)
-	{
-		CloseHandle(hEvent);
-		return false;
-	}
-
-	msg.Reset();
-	fResult = ReadFile(hSlot,
-	                   msg.GetBuffer(),
-	                   cbMessage,
-	                   &cbRead,
-	                   &ov);
-	msg.SetLen(cbRead);
-	R_ASSERT(fResult);
-
-	CloseHandle(hEvent);
-	return fResult;
+	(void)hSlot; (void)msg;
+	return FALSE;
 }
+
+#endif // XR_PLATFORM_WINDOWS

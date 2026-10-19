@@ -26,6 +26,11 @@
 
 #include <typeinfo>
 
+// XR_MONOLITH_PORT: policy.hpp использует error_callback_fun и
+// get_error_callback_not_crash, объявленные в error.hpp. На MSVC error.hpp
+// попадал раньше по порядку включения, на других платформах — нет.
+#include <luabind/error.hpp>
+
 #include <luabind/detail/class_rep.hpp>
 #include <luabind/object.hpp>
 #include <luabind/weak_ref.hpp>

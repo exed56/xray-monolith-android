@@ -111,4 +111,14 @@ namespace luabind { namespace detail
 		int m_ref;
 	};
 
+	// XR_MONOLITH_PORT: перегрузка для lua_reference. Форк вызывает
+	// detail::getref(L, m_key), где m_key — это lua_reference, а объявленная
+	// getref(lua_State*, int) принимает индекс. На MSVC это где-то
+	// разворачивалось неявным преобразованием, clang — нет.
+	// lua_reference::get() делает ровно то же, что и getref от int-индекса.
+	inline void getref(lua_State* L, lua_reference const& r)
+	{
+		r.get(L);
+	}
+
 }}

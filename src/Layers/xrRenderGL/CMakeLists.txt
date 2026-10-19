@@ -1,28 +1,26 @@
 # src/Layers/xrRenderGL/CMakeLists.txt
-# OpenGL ES рендер для Android (перенесен из openxray-android)
+# OpenGL ES бэкенд рендера для Android
+#
+# XR_MONOLITH_PORT: OBJECT-библиотека — объекты сшиваются в общую
+# shared-библиотеку xrEngine (см. src/CMakeLists.txt). Отдельная .so на
+# Android не нужна: GL-бэкенд обращается к внутренностям xrRender, а тот
+# живёт в том же бинарнике.
 
-# Получаем список всех .cpp файлов в директории
 file(GLOB XRRENDERGL_SOURCES CONFIGURE_DEPENDS "*.cpp")
 file(GLOB XRRENDERGL_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
-add_library(xrRender_GL SHARED ${XRRENDERGL_SOURCES} ${XRRENDERGL_HEADERS})
+add_library(xrRender_GL_obj OBJECT ${XRRENDERGL_SOURCES} ${XRRENDERGL_HEADERS})
 
-target_include_directories(xrRender_GL PUBLIC
+target_include_directories(xrRender_GL_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Common
     ${CMAKE_CURRENT_SOURCE_DIR}/../xrRender
 )
 
-target_link_libraries(xrRender_GL PUBLIC
+target_link_libraries(xrRender_GL_obj PUBLIC
     xrCore
-    xrAPI
-    xrRender
+    xrRender_obj
     GLESv3
     EGL
-)
-
-set_target_properties(xrRender_GL PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrRender_GL"
 )

@@ -35,7 +35,9 @@ struct CLoader
 		template <bool pointer>
 		IC static void load_data(T& data, M& stream, const P& p)
 		{
-			CHelper1<T>::load_data <
+// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper1<T>::template load_data <
 				object_type_traits::is_base_and_derived_or_same_from_template<
 					IPureLoadableObject,
 					T
@@ -46,7 +48,7 @@ struct CLoader
 		template <>
 		IC static void load_data<true>(T& data, M& stream, const P& p)
 		{
-			CLoader<M, P>::load_data(*(data = xr_new<object_type_traits::remove_pointer<T>::type>()), stream, p);
+			CLoader<M, P>::template load_data(*(data = xr_new<object_type_traits::remove_pointer<T>::type>()), stream, p);
 		}
 	};
 
@@ -93,7 +95,9 @@ struct CLoader
 		template <typename T1, typename T2>
 		IC static void add(T1& data, T2& value)
 		{
-			add_helper<T1, T2>::add < is_tree_structure<T1>::value > (data, value);
+			// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		add_helper<T1, T2>::template add < is_tree_structure<T1>::value > (data, value);
 		}
 
 		template <typename T>
@@ -104,8 +108,8 @@ struct CLoader
 			u32 count = stream.r_u32();
 			for (u32 i = 0; i < count; ++i)
 			{
-				T::value_type temp;
-				CLoader<M, P>::load_data(temp, stream, p);
+				typename T::value_type temp;
+				CLoader<M, P>::template load_data(temp, stream, p);
 				if (p(data, temp))
 					add(data, temp);
 			}
@@ -118,7 +122,9 @@ struct CLoader
 		template <bool a>
 		IC static void load_data(T& data, M& stream, const P& p)
 		{
-			CHelper<T>::load_data < object_type_traits::is_pointer<T>::value > (data, stream, p);
+// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper<T>::template load_data < object_type_traits::is_pointer<T>::value > (data, stream, p);
 		}
 
 		template <>
@@ -194,8 +200,8 @@ struct CLoader
 		u32 count = stream.r_u32();
 		for (u32 i = 0; i < count; ++i)
 		{
-			svector<T, size>::value_type temp;
-			CLoader<M, P>::load_data(temp, stream, p);
+			typename svector<T, size>::value_type temp;
+			CLoader<M, P>::template load_data(temp, stream, p);
 			if (p(data, temp))
 				data.push_back(temp);
 		}
@@ -213,8 +219,8 @@ struct CLoader
 		u32 count = stream.r_u32();
 		for (u32 i = 0; i < count; ++i)
 		{
-			std::queue<T1, T2>::value_type t;
-			CLoader<M, P>::load_data(t, stream, p);
+			typename std::queue<T1, T2>::value_type t;
+			CLoader<M, P>::template load_data(t, stream, p);
 			if (p(temp, t))
 				temp.push(t);
 		}
@@ -234,8 +240,8 @@ struct CLoader
 		u32 count = stream.r_u32();
 		for (u32 i = 0; i < count; ++i)
 		{
-			T1<T2, T3>::value_type t;
-			CLoader<M, P>::load_data(t, stream, p);
+			typename T1<T2, T3>::value_type t;
+			CLoader<M, P>::template load_data(t, stream, p);
 			if (p(temp, t))
 				temp.push(t);
 		}
@@ -255,8 +261,8 @@ struct CLoader
 		u32 count = stream.r_u32();
 		for (u32 i = 0; i < count; ++i)
 		{
-			T1<T2, T3, T4>::value_type t;
-			CLoader<M, P>::load_data(t, stream, p);
+			typename T1<T2, T3, T4>::value_type t;
+			CLoader<M, P>::template load_data(t, stream, p);
 			if (p(temp, t))
 				temp.push(t);
 		}
@@ -279,7 +285,9 @@ struct CLoader
 	template <typename T>
 	IC static void load_data(T& data, M& stream, const P& p)
 	{
-		CHelper4<T>::load_data < object_type_traits::is_stl_container<T>::value > (data, stream, p);
+		// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper4<T>::template load_data < object_type_traits::is_stl_container<T>::value > (data, stream, p);
 	}
 };
 
@@ -310,7 +318,7 @@ template <typename T, typename M, typename P>
 IC void load_data(const T& data, M& stream, const P& p)
 {
 	T* temp = const_cast<T*>(&data);
-	CLoader<M, P>::load_data(*temp, stream, p);
+	CLoader<M, P>::template load_data(*temp, stream, p);
 }
 
 template <typename T, typename M>

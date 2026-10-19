@@ -35,7 +35,9 @@ struct CSaver
 		template <bool pointer>
 		IC static void save_data(const T& data, M& stream, const P& p)
 		{
-			CHelper1<T>::save_data <
+// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper1<T>::template save_data <
 				object_type_traits::is_base_and_derived_or_same_from_template<
 					IPureSavableObject,
 					T
@@ -46,7 +48,7 @@ struct CSaver
 		template <>
 		IC static void save_data<true>(const T& data, M& stream, const P& p)
 		{
-			CSaver<M, P>::save_data(*data, stream, p);
+			CSaver<M, P>::template save_data(*data, stream, p);
 		}
 	};
 
@@ -56,11 +58,11 @@ struct CSaver
 		IC static void save_data(const T& data, M& stream, const P& p)
 		{
 			stream.w_u32((u32)data.size());
-			T::const_iterator I = data.begin();
-			T::const_iterator E = data.end();
+			typename T::const_iterator I = data.begin();
+			typename T::const_iterator E = data.end();
 			for (; I != E; ++I)
 				if (p(data, *I))
-					CSaver<M, P>::save_data(*I, stream, p);
+					CSaver<M, P>::template save_data(*I, stream, p);
 		}
 	};
 
@@ -70,7 +72,9 @@ struct CSaver
 		template <bool a>
 		IC static void save_data(const T& data, M& stream, const P& p)
 		{
-			CHelper<T>::save_data < object_type_traits::is_pointer<T>::value > (data, stream, p);
+// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper<T>::template save_data < object_type_traits::is_pointer<T>::value > (data, stream, p);
 		}
 
 		template <>
@@ -104,9 +108,9 @@ struct CSaver
 	IC static void save_data(const std::pair<T1, T2>& data, M& stream, const P& p)
 	{
 		if (p(data, data.first, true))
-			CSaver<M, P>::save_data(data.first, stream, p);
+			CSaver<M, P>::template save_data(data.first, stream, p);
 		if (p(data, data.second, false))
-			CSaver<M, P>::save_data(data.second, stream, p);
+			CSaver<M, P>::template save_data(data.second, stream, p);
 	}
 
 	IC static void save_data(const xr_vector<bool>& data, M& stream, const P& p)
@@ -136,11 +140,11 @@ struct CSaver
 	IC static void save_data(const svector<T, size>& data, M& stream, const P& p)
 	{
 		stream.w_u32((u32)data.size());
-		svector<T, size>::const_iterator I = data.begin();
-		svector<T, size>::const_iterator E = data.end();
+		typename svector<T, size>::const_iterator I = data.begin();
+		typename svector<T, size>::const_iterator E = data.end();
 		for (; I != E; ++I)
 			if (p(data, *I))
-				CSaver<M, P>::save_data(*I, stream, p);
+				CSaver<M, P>::template save_data(*I, stream, p);
 	}
 
 	template <typename T1, typename T2>
@@ -150,7 +154,7 @@ struct CSaver
 		stream.w_u32((u32)data.size());
 		for (; !temp.empty(); temp.pop())
 			if (p(temp, temp.front()))
-				CSaver<M, P>::save_data(temp.front(), stream, p);
+				CSaver<M, P>::template save_data(temp.front(), stream, p);
 	}
 
 	template <template <typename _1, typename _2> class T1, typename T2, typename T3>
@@ -160,7 +164,7 @@ struct CSaver
 		stream.w_u32((u32)data.size());
 		for (; !temp.empty(); temp.pop())
 			if (p(temp, temp.top()))
-				CSaver<M, P>::save_data(temp.top(), stream, p);
+				CSaver<M, P>::template save_data(temp.top(), stream, p);
 	}
 
 	template <template <typename _1, typename _2, typename _3> class T1, typename T2, typename T3, typename T4>
@@ -170,7 +174,7 @@ struct CSaver
 		stream.w_u32((u32)data.size());
 		for (; !temp.empty(); temp.pop())
 			if (p(temp, temp.top()))
-				CSaver<M, P>::save_data(temp.top(), stream, p);
+				CSaver<M, P>::template save_data(temp.top(), stream, p);
 	}
 
 	template <typename T1, typename T2>
@@ -188,7 +192,9 @@ struct CSaver
 	template <typename T>
 	IC static void save_data(const T& data, M& stream, const P& p)
 	{
-		CHelper4<T>::save_data < object_type_traits::is_stl_container<T>::value > (data, stream, p);
+		// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper4<T>::template save_data < object_type_traits::is_stl_container<T>::value > (data, stream, p);
 	}
 };
 
@@ -210,7 +216,7 @@ namespace object_saver
 template <typename T, typename M, typename P>
 IC void save_data(const T& data, M& stream, const P& p)
 {
-	CSaver<M, P>::save_data(data, stream, p);
+	CSaver<M, P>::template save_data(data, stream, p);
 }
 
 template <typename T, typename M>

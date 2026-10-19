@@ -29,8 +29,8 @@ struct CDestroyer
 	template <typename T, int size>
 	IC static void delete_data(svector<T, size>& data)
 	{
-		svector<T, size>::iterator I = data.begin();
-		svector<T, size>::iterator E = data.end();
+		typename svector<T, size>::iterator I = data.begin();
+		typename svector<T, size>::iterator E = data.end();
 		for (; I != E; ++I)
 			delete_data(*I);
 		data.clear();
@@ -120,8 +120,8 @@ struct CDestroyer
 		template <typename T>
 		IC static void delete_data(T& data)
 		{
-			T::iterator I = data.begin();
-			T::iterator E = data.end();
+			typename T::iterator I = data.begin();
+			typename T::iterator E = data.end();
 			for (; I != E; ++I)
 				CDestroyer::delete_data(*I);
 			data.clear();
@@ -147,7 +147,9 @@ struct CDestroyer
 	template <typename T>
 	IC static void delete_data(T& data)
 	{
-		CHelper4<T>::delete_data < object_type_traits::is_stl_container<T>::value > (data);
+		// XR_MONOLITH_PORT: имя — член зависимого (шаблонного) типа, поэтому
+		// перед вызовом шаблона нужен ключевой спецификатор template.
+		CHelper4<T>::template delete_data < object_type_traits::is_stl_container<T>::value > (data);
 	}
 };
 

@@ -69,7 +69,13 @@
 // for all classes that you have type-info for.
 
 #ifndef LUABIND_TYPE_INFO
-#	define LUABIND_TYPE_INFO const type_info*
+// XR_MONOLITH_PORT: MSVC держит std::type_info в глобальном пространстве,
+// libc++ — нет. Поэтому явно указываем std:: и не полагаемся на
+// using-декларацию из платформенного слоя.
+#	define LUABIND_TYPE_INFO const std::type_info*
+// XR_MONOLITH_PORT: typeid — ключевое слово, «std::typeid» невалидно
+// (qualified-id должен именовать класс, а не оператор). Оставляем
+// unqualified typeid, результат которого — const std::type_info*.
 #	define LUABIND_TYPEID(t) &typeid(t)
 #	define LUABIND_TYPE_INFO_EQUAL(i1, i2) *i1 == *i2
 #	define LUABIND_INVALID_TYPE_INFO &typeid(std::in_place_t)

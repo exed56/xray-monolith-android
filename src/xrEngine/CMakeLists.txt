@@ -15,9 +15,9 @@ if (ANDROID)
     list(FILTER XRENGINE_SOURCES EXCLUDE REGEX "xrTheora_Surface_mmx\\.cpp$") # x86 MMX
 endif()
 
-add_library(xrEngine SHARED ${XRENGINE_SOURCES} ${XRENGINE_HEADERS})
+add_library(xrEngine_obj OBJECT ${XRENGINE_SOURCES} ${XRENGINE_HEADERS})
 
-target_include_directories(xrEngine PUBLIC
+target_include_directories(xrEngine_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
@@ -26,12 +26,12 @@ target_include_directories(xrEngine PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../Layers/xrAPI
 )
 
-target_link_libraries(xrEngine PUBLIC
+target_link_libraries(xrEngine_obj PUBLIC
     xrCore
     xrAPI
-    xrCDB
-    xrSound
-    xrNetServer
+    xrCDB_obj
+    xrSound_obj
+    xrNetServer_obj
     xrImGui
     OpenAL::OpenAL
     Ogg::Ogg
@@ -39,11 +39,10 @@ target_link_libraries(xrEngine PUBLIC
     SDL2::SDL2
 )
 
-target_compile_definitions(xrEngine PRIVATE
+target_compile_definitions(xrEngine_obj PRIVATE
     ENGINE_BUILD
 )
 
-set_target_properties(xrEngine PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrEngine"
-)
+# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,
+# промежуточные .o собирает общая библиотека xrEngine.
+

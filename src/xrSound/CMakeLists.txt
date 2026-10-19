@@ -13,18 +13,18 @@ if (ANDROID)
     list(FILTER XRSOUND_SOURCES EXCLUDE REGEX ".*NotificationClient\\.cpp$")
 endif()
 
-add_library(xrSound SHARED ${XRSOUND_SOURCES} ${XRSOUND_HEADERS})
+add_library(xrSound_obj OBJECT ${XRSOUND_SOURCES} ${XRSOUND_HEADERS})
 
-target_include_directories(xrSound PUBLIC
+target_include_directories(xrSound_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../Common
 )
 
-target_link_libraries(xrSound PUBLIC
+target_link_libraries(xrSound_obj PUBLIC
     xrCore
-    xrCDB
+    xrCDB_obj
     OpenAL::OpenAL
     # XR_MONOLITH_PORT: звуковой слой напрямую включает <vorbis/codec.h> и
     # <ogg/...>, поэтому ogg/vorbis нужны и по заголовкам, и по символам.
@@ -34,7 +34,6 @@ target_link_libraries(xrSound PUBLIC
     Vorbis::VorbisFile
 )
 
-set_target_properties(xrSound PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrSound"
-)
+# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,
+# промежуточные .o собирает общая библиотека xrEngine.
+

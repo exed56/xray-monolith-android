@@ -8,23 +8,28 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: параметры шаблона переименованы в _TKey/_TData/_TCompare.
+// Члены класса хотели экспортировать наружу под именами _key_type/_data_type/
+// _compare_predicate_type, но одноимённые с параметрами шаблона typedef'ы
+// MSVC пропускал, а clang трактует как затенение параметра. Имена параметров
+// шаблона — внутренняя деталь, публичный API (члены _key_type и т.д.) сохранён.
 template <
-	typename _key_type,
-	typename _data_type,
-	typename _compare_predicate_type
+	typename _TKey,
+	typename _TData,
+	typename _TCompare
 >
-class associative_vector_compare_predicate : public _compare_predicate_type
+class associative_vector_compare_predicate : public _TCompare
 {
 private:
-	typedef _compare_predicate_type inherited;
+	typedef _TCompare inherited;
 
 public:
-	typedef _key_type _key_type;
-	typedef _data_type _data_type;
-	typedef _compare_predicate_type _compare_predicate_type;
+	typedef _TKey _key_type;
+	typedef _TData _data_type;
+	typedef _TCompare _compare_predicate_type;
 
 public:
-	typedef std::pair<_key_type, _data_type> value_type;
+	typedef std::pair<_TKey, _TData> value_type;
 
 public:
 	IC associative_vector_compare_predicate();

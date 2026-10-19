@@ -9,20 +9,19 @@ if (ANDROID)
     list(FILTER XRPARTICLES_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
 endif()
 
-add_library(xrParticles SHARED ${XRPARTICLES_SOURCES} ${XRPARTICLES_HEADERS})
+add_library(xrParticles_obj OBJECT ${XRPARTICLES_SOURCES} ${XRPARTICLES_HEADERS})
 
-target_include_directories(xrParticles PUBLIC
+target_include_directories(xrParticles_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../Common
 )
 
-target_link_libraries(xrParticles PUBLIC
+target_link_libraries(xrParticles_obj PUBLIC
     xrCore
 )
 
-set_target_properties(xrParticles PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrParticles"
-)
+# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,
+# промежуточные .o собирает общая библиотека xrEngine.
+

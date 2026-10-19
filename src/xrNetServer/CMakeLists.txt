@@ -9,20 +9,19 @@ if (ANDROID)
     list(FILTER XRNETSERVER_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
 endif()
 
-add_library(xrNetServer SHARED ${XRNETSERVER_SOURCES} ${XRNETSERVER_HEADERS})
+add_library(xrNetServer_obj OBJECT ${XRNETSERVER_SOURCES} ${XRNETSERVER_HEADERS})
 
-target_include_directories(xrNetServer PUBLIC
+target_include_directories(xrNetServer_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../Common
 )
 
-target_link_libraries(xrNetServer PUBLIC
+target_link_libraries(xrNetServer_obj PUBLIC
     xrCore
 )
 
-set_target_properties(xrNetServer PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrNetServer"
-)
+# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,
+# промежуточные .o собирает общая библиотека xrEngine.
+

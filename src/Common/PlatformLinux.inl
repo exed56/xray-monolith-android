@@ -615,6 +615,12 @@ using std::type_info;
 #ifndef ECORE_API
 #define ECORE_API
 #endif
+// XR_MONOLITH_PORT: то же для XRPHYSICS_API — он определён в
+// xrPhysics/xrPhysics.h, а файлы из xrPhysics/tri-colliderknoopc этот
+// заголовок не включают.
+#ifndef XRPHYSICS_API
+#define XRPHYSICS_API
+#endif
 
 typedef int64_t __int64;
 typedef uint64_t __uint64;

@@ -233,7 +233,9 @@ IC typename _associative_vector::insert_result _associative_vector::insert(const
 	actualize();
 	bool found = true;
 	iterator I = lower_bound(value.first);
-	if (I == end() || operator()(value.first, (*I).first))
+	// XR_MONOLITH_PORT: operator() приходит из зависимого базового класса —
+	// clang требует явной квалификации this->.
+	if (I == end() || this->operator()(value.first, (*I).first))
 	{
 		I = inherited::insert(I, value);
 		found = false;
@@ -255,7 +257,10 @@ IC typename _associative_vector::iterator _associative_vector::insert(iterator w
 	)
 		return (inherited::insert(where, value));
 
-	return (insert(val).first);
+	// XR_MONOLITH_PORT: было insert(val) — переменной val в этом
+	// методе нет (параметр называется value). MSVC не диагностирует
+	// неинстанцированные тела шаблонов, clang — да.
+	return (insert(value).first);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -282,7 +287,8 @@ IC typename _associative_vector::iterator _associative_vector::find(const key_ty
 	if (I == end())
 		return (end());
 
-	if (operator()(key, (*I).first))
+	// XR_MONOLITH_PORT: this-> — см. выше.
+	if (this->operator()(key, (*I).first))
 		return (end());
 
 	return (I);
@@ -296,7 +302,8 @@ IC typename _associative_vector::const_iterator _associative_vector::find(const 
 	if (I == end())
 		return (end());
 
-	if (operator()(key, (*I).first))
+	// XR_MONOLITH_PORT: this-> — operator() из зависимого базового класса.
+	if (this->operator()(key, (*I).first))
 		return (end());
 
 	return (I);
@@ -355,19 +362,22 @@ IC bool _associative_vector::operator<(const self_type& right) const
 TEMPLATE_SPECIALIZATION
 IC bool _associative_vector::operator<=(const self_type& right) const
 {
-	return !(right < left);
+	// XR_MONOLITH_PORT: left не существует, сравниваем с *this.
+	return !((*this) < right);
 }
 
 TEMPLATE_SPECIALIZATION
 IC bool _associative_vector::operator>(const self_type& right) const
 {
-	return (right < left);
+	// XR_MONOLITH_PORT: left не существует, сравниваем с *this.
+	return (right < (*this));
 }
 
 TEMPLATE_SPECIALIZATION
 IC bool _associative_vector::operator>=(const self_type& right) const
 {
-	return !(left < right);
+	// XR_MONOLITH_PORT: left не существует, сравниваем с *this.
+	return !((*this) < right);
 }
 
 TEMPLATE_SPECIALIZATION
@@ -379,7 +389,8 @@ IC bool _associative_vector::operator==(const self_type& right) const
 TEMPLATE_SPECIALIZATION
 IC bool _associative_vector::operator!=(const self_type& right) const
 {
-	return !(left == right);
+	// XR_MONOLITH_PORT: left не существует, сравниваем с *this.
+	return !((*this) == right);
 }
 
 #undef TEMPLATE_SPECIALIZATION

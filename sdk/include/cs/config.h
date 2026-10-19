@@ -18,6 +18,13 @@
 #	define CS_PLATFORM_XBOX_360
 #	define CS_STATIC_LIBRARIES
 #	define CS_PLATFORM_ID				[xbox_360]
+// XR_MONOLITH_PORT: Android/Linux. Раньше ветка отсутствовала и срабатывал
+// STATIC_CHECK(false, Unknown_Platform) — то есть этот SDK нельзя было
+// собрать ни на одной не-Windows платформе.
+#elif defined(__ANDROID__) || defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
+#	define CS_PLATFORM_POSIX
+#	define CS_STATIC_LIBRARIES
+#	define CS_PLATFORM_ID
 #else // #elif defined(_XBOX)
 	STATIC_CHECK(false, Unknown_Platform);
 #endif // #elif defined(_XBOX)
@@ -37,7 +44,12 @@
 #	ifdef CS_STATIC_LIBRARIES
 #		define CS_API
 #	else // #ifdef CS_STATIC_LIBRARIES
-#		define CS_API					__declspec(dllimport)
+// XR_MONOLITH_PORT: __declspec(dllimport) — расширение MSVC, на ELF его нет
+#		if defined(_MSC_VER)
+#			define CS_API				__declspec(dllimport)
+#		else
+#			define CS_API
+#		endif
 #	endif // #ifdef CS_STATIC_LIBRARIES
 #endif // #ifndef CS_API
 

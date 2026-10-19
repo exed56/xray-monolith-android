@@ -43,80 +43,34 @@ if (ANDROID)
     # ссылок. Всё, что выше по графу, сливается в xrEngine.
     add_subdirectory(xrCore)
 
-    set(XRAY_MODULES
-        xrCDB
-        xrParticles
-        xrSound
-        xrPhysics
-        xrServerEntities
-        xrNetServer
-        xrXMLParser
-        xrEngine
-        xrGame
-    )
+    # Модули движка — OBJECT-библиотеки (см. tools/make_object_libs.py).
+    # У каждой свои include-пути, первым идёт её собственный каталог: тогда
+    # #include "stdafx.h" разрешается в precompiled header именно этого
+    # модуля, а не в тот, что стоит раньше в общем списке.
+    add_subdirectory(xrCDB)
+    add_subdirectory(xrParticles)
+    add_subdirectory(xrSound)
+    add_subdirectory(xrPhysics)
+    add_subdirectory(xrServerEntities)
+    add_subdirectory(xrNetServer)
+    add_subdirectory(xrXMLParser)
+    add_subdirectory(xrEngine)
+    add_subdirectory(xrGame)
+    add_subdirectory(Layers)
 
-    set(XRAY_SOURCES "")
-    foreach(_m IN LISTS XRAY_MODULES)
-        file(GLOB _srcs CONFIGURE_DEPENDS
-            "${CMAKE_CURRENT_SOURCE_DIR}/${_m}/*.cpp"
-            "${CMAKE_CURRENT_SOURCE_DIR}/${_m}/*/*.cpp"
-            "${CMAKE_CURRENT_SOURCE_DIR}/${_m}/*/*/*.cpp"
-        )
-        # Windows-only файлы
-        list(FILTER _srcs EXCLUDE REGEX ".*_win32\\.cpp$")
-        list(FILTER _srcs EXCLUDE REGEX ".*_windows\\.cpp$")
-        list(FILTER _srcs EXCLUDE REGEX ".*borland.*")
-        list(APPEND XRAY_SOURCES ${_srcs})
-    endforeach()
-
-    # Модульные исключения (см. соответствующие CMakeLists.txt на Windows)
-    # cl_raypick.cpp включает "cl_RAPID.h", которого нет в дереве вообще.
-    list(FILTER XRAY_SOURCES EXCLUDE REGEX ".*xrCDB/cl_raypick\\.cpp$")
-    # NotificationClient — перечисление устройств вывода через WASAPI.
-    list(FILTER XRAY_SOURCES EXCLUDE REGEX ".*xrSound/NotificationClient\\.cpp$")
-    # dcTriListCollider.cpp уже #include-ится из dTriList.cpp (ради инлайна).
-    list(FILTER XRAY_SOURCES EXCLUDE REGEX ".*xrPhysics/tri-colliderknoopc/dcTriListCollider\\.cpp$")
-    # D3D-специфика слоя рендера не нужна под GLES
-    list(FILTER XRAY_SOURCES EXCLUDE REGEX ".*Layers/xrRender/.*D3D.*\\.cpp$")
-    list(FILTER XRAY_SOURCES EXCLUDE REGEX ".*Layers/xrRender/.*DX10.*\\.cpp$")
-    list(FILTER XRAY_SOURCES EXCLUDE REGEX ".*Layers/xrRender/.*dx11.*\\.cpp$")
-
-    # Слои рендера
-    file(GLOB XRAY_LAYER_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/Layers/xrAPI/*.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/Layers/xrRender/*.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/Layers/xrRenderGL/*.cpp"
-    )
-    list(APPEND XRAY_SOURCES ${XRAY_LAYER_SOURCES})
-
-    add_library(xrEngine SHARED ${XRAY_SOURCES})
-
-    target_include_directories(xrEngine PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_SOURCE_DIR}/Common
-        ${CMAKE_CURRENT_SOURCE_DIR}/3rd party
-        ${CMAKE_CURRENT_SOURCE_DIR}/Include
-        ${CMAKE_CURRENT_SOURCE_DIR}/Include/xrAPI
-        ${CMAKE_CURRENT_SOURCE_DIR}/Include/xrRender
-        ${CMAKE_CURRENT_SOURCE_DIR}/Layers
-        ${CMAKE_CURRENT_SOURCE_DIR}/Layers/xrAPI
-        ${CMAKE_CURRENT_SOURCE_DIR}/Layers/xrRender
-        ${CMAKE_CURRENT_SOURCE_DIR}/Layers/xrRenderGL
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrCore
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrCDB
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrEngine
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrGame
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrNetServer
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrParticles
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrPhysics
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrServerEntities
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrSound
-        ${CMAKE_CURRENT_SOURCE_DIR}/xrXMLParser
-        ${CMAKE_SOURCE_DIR}/Externals
-        ${CMAKE_SOURCE_DIR}/Externals/tracy/public
-    )
-
-    target_link_libraries(xrEngine PUBLIC
+    add_library(xrEngine SHARED)
+    target_link_libraries(xrEngine PRIVATE
+        xrCDB_obj
+        xrParticles_obj
+        xrSound_obj
+        xrPhysics_obj
+        xrServerEntities_obj
+        xrNetServer_obj
+        xrXMLParser_obj
+        xrEngine_obj
+        xrGame_obj
+        xrRender_obj
+        xrRender_GL_obj
         xrCore
         xrODE
         xrImGui
@@ -129,13 +83,11 @@ if (ANDROID)
         Theora::Theora
         SDL2::SDL2
     )
-
     target_compile_definitions(xrEngine PRIVATE
         ENGINE_BUILD
         XRGAME_EXPORTS
         XRRENDER_EXPORTS
     )
-
     set_target_properties(xrEngine PROPERTIES
         PREFIX "lib"
         OUTPUT_NAME "xrEngine"

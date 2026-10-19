@@ -1240,8 +1240,8 @@ CSE_ALifeMonsterAbstract::CSE_ALifeMonsterAbstract(LPCSTR caSection) : CSE_ALife
 	{
 		string64 S;
 		m_fpImmunityFactors.resize(ALife::eHitTypeMax);
-		svector<float, ALife::eHitTypeMax>::iterator B = m_fpImmunityFactors.begin(), I = B;
-		svector<float, ALife::eHitTypeMax>::iterator E = m_fpImmunityFactors.end();
+		typename svector<float, ALife::eHitTypeMax>::iterator B = m_fpImmunityFactors.begin(), I = B;
+		typename svector<float, ALife::eHitTypeMax>::iterator E = m_fpImmunityFactors.end();
 
 		LPCSTR imm_section = caSection;
 		if (pSettings->line_exist(caSection, "immunities_sect"))

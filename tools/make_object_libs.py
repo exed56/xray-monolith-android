@@ -1,81 +1,95 @@
 #!/usr/bin/env python3
-"""XR_MONOLITH_PORT: перевод модулей движка в OBJECT-библиотеки на Android.
+"""XR_MONOLITH_PORT: модульные CMakeLists -> OBJECT-библиотеки.
 
-На Windows модули X-Ray образуют циклические зависимости (xrEngine <-> xrGame,
-xrPhysics <-> xrServerEntities, xrSound -> xrEngine -> ...). Там это работает
-за счёт механизма импортов между DLL: одна DLL может импортировать символ из
-другой, которая её ещё не видела.
+Зачем. Модули движка X-Ray циклически зависят друг от друга
+(xrEngine <-> xrGame, xrPhysics <-> xrServerEntities), поэтому на Windows это
+решено импортами между DLL, а в ELF с -Wl,--no-undefined — невозможно:
+всё сливается в одну shared-библиотеку.
 
-В ELF с -Wl,--no-undefined такой трюк невозможен: линкер требует, чтобы
-каждый символ был определён, а цикл зависимостей CMake попросту
-отказывается строить.
+Проблема сливания: у каждого модуля свой "stdafx.h" (precompiled header с
+разным набором включений), а include-пути у общей библиотеки общие. Модуль
+xrPhysics, например, получает "stdafx.h" от того каталога, который стоит
+раньше в списке include-путей, — и получает не тот.
 
-Решение на Android: все модули собираются как OBJECT-библиотеки, а затем
-сшиваются в одну shared-библиотеку xrEngine. Внутренние ссылки при этом
-не ограничены ничем, а наружу торчат только публичные API.
+Решение: каждый модуль собирается как OBJECT-библиотека со своими
+include-путями (свой каталог — первым) и своими define'ами, а потом все
+объекты сшиваются в одну shared-библиотеку. Циклы между OBJECT-библиотеками
+CMake допускает (как и между STATIC), в отличие от SHARED.
 
-Скрипт идемпотентен: запускать можно многократно.
+Скрипт идемпотентен.
 """
 import os
 import re
+import sys
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
 
-# Модули, участвующие в циклах зависимостей.
-OBJECT_MODULES = [
-    "xrCDB", "xrParticles", "xrSound", "xrPhysics", "xrServerEntities",
-    "xrNetServer", "xrXMLParser", "xrEngine", "xrGame",
+# Модули, которые становятся OBJECT-библиотеками.
+# (каталог, имя цели, имя OBJECT-цели)
+MODULES = [
+    ("xrCDB", "xrCDB", "xrCDB_obj"),
+    ("xrParticles", "xrParticles", "xrParticles_obj"),
+    ("xrSound", "xrSound", "xrSound_obj"),
+    ("xrPhysics", "xrPhysics", "xrPhysics_obj"),
+    ("xrServerEntities", "xrServerEntities", "xrServerEntities_obj"),
+    ("xrNetServer", "xrNetServer", "xrNetServer_obj"),
+    ("xrXMLParser", "xrXMLParser", "xrXMLParser_obj"),
+    ("xrEngine", "xrEngine", "xrEngine_obj"),
+    ("xrGame", "xrGame", "xrGame_obj"),
 ]
 
-# Имена, под которыми эти модули известны в target_link_libraries.
-ALIASES = {m: m + "_obj" for m in OBJECT_MODULES}
-ALIASES["xrEngine"] = "xrEngineObj"  # имя merged-библиотеки занято
+# Внешние (не наши) таргеты — их имена не меняем.
+EXTERNAL = {
+    "xrCore", "xrODE", "xrOPCODE", "xrImGui", "xrLuaJIT", "xrLuabind",
+    "xrMaterialSystem", "xrGameSpy", "xrUICore", "xrAICore", "xrScriptEngine",
+    "xrMiscMath", "SDL2", "OpenAL::OpenAL", "Ogg::Ogg", "Vorbis::Vorbis",
+    "Vorbis::VorbisFile", "Theora::Theora", "imgui-proj", "luabind",
+    "LUABIND_API", "tracy", "GLESv3", "EGL",
+}
+
+ALIAS = {name: obj for _, name, obj in MODULES}
 
 
-def patch(path, module):
+def patch(path, target, obj):
     s = open(path, encoding="utf-8").read()
     orig = s
 
     # 1) SHARED -> OBJECT
-    s = s.replace("add_library(%s SHARED " % module,
-                  "add_library(%s_obj OBJECT " % module)
+    s = s.replace("add_library(%s SHARED " % target,
+                  "add_library(%s OBJECT " % obj)
 
-    # 2) PREFIX/OUTPUT_NAME у OBJECT неприменимы
+    # 2) ссылки на target внутри его же CMakeLists
+    s = re.sub(r"(target_link_libraries\(\s*)%s(\s)" % re.escape(target),
+               r"\1%s\2" % obj, s)
+    s = re.sub(r"(target_compile_definitions\(\s*)%s(\s)" % re.escape(target),
+               r"\1%s\2" % obj, s)
+    s = re.sub(r"(target_include_directories\(\s*)%s(\s)" % re.escape(target),
+               r"\1%s\2" % obj, s)
+    s = re.sub(r"(set_target_properties\(\s*)%s(\s)" % re.escape(target),
+               r"\1%s\2" % obj, s)
+
+    # 3) ссылки на другие наши модули -> их OBJECT-варианты
+    def fix_links(m):
+        body = m.group(2)
+        for name, alias in ALIAS.items():
+            if name == target:
+                continue
+            body = re.sub(r"(?<![:\w])%s(?![\w])" % re.escape(name), alias, body)
+        return m.group(1) + body + m.group(3)
+
+    s = re.sub(r"(target_link_libraries\(\s*\w+_obj\s+(?:PUBLIC|PRIVATE|INTERFACE)\s*)(.*?)(\))",
+               fix_links, s, flags=re.S)
+
+    # 4) PREFIX/OUTPUT_NAME у OBJECT неприменимы
     s = re.sub(
-        r"set_target_properties\(%s PROPERTIES\s*\n\s*PREFIX \"[^\"]*\"\s*\n\s*OUTPUT_NAME \"[^\"]*\"\s*\n\)" % module,
+        r"set_target_properties\(%s PROPERTIES\s*\n\s*PREFIX \"[^\"]*\"\s*\n\s*OUTPUT_NAME \"[^\"]*\"\s*\n\)" % obj,
         "# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,\n"
         "# промежуточные .o собирает общая библиотека xrEngine.\n",
         s)
 
-    # 3) install() для OBJECT не поддерживается в этом виде
-    s = re.sub(r"if \(BUILD_SHARED_LIBS\)\s*\n\s*install\(TARGETS %s[^\)]*\)\s*\n\s*endif\(\)\s*\n" % module,
+    # 5) install() для OBJECT в этом виде не поддерживается
+    s = re.sub(r"if \(BUILD_SHARED_LIBS\)\s*\n\s*install\(TARGETS %s[^\)]*\)\s*\n\s*endif\(\)\s*\n" % obj,
                "", s)
-
-    # 4) ссылки на другие модули перенаправляем на их OBJECT-варианты
-    def fix_links(m):
-        body = m.group(2)
-        for mod, alias in ALIASES.items():
-            if mod == module:
-                continue
-            body = re.sub(r"(?<![\w_])%s(?![\w_])" % mod, alias, body)
-        # xrEngine_obj → xrEngineObj
-        body = body.replace("xrEngine_obj", "xrEngineObj")
-        return m.group(1) + body + m.group(3)
-
-    s = re.sub(r"(target_link_libraries\(\s*%s\s+(?:PUBLIC|PRIVATE|INTERFACE)\s*)(.*?)(\))"
-               % re.escape(module), fix_links, s, flags=re.S)
-
-    # 5) имя самой библиотеки в её же CMakeLists
-    s = s.replace("add_library(%s_obj OBJECT " % module,
-                  "add_library(%s OBJECT " % ALIASES[module])
-    s = re.sub(r"(target_link_libraries\(\s*)%s(\s+(?:PUBLIC|PRIVATE|INTERFACE))" % re.escape(module),
-               r"\1%s\2" % ALIASES[module], s)
-    s = re.sub(r"(target_compile_definitions\(\s*)%s(\s+(?:PUBLIC|PRIVATE|INTERFACE))" % re.escape(module),
-               r"\1%s\2" % ALIASES[module], s)
-    s = re.sub(r"(target_include_directories\(\s*)%s(\s+(?:PUBLIC|PRIVATE|INTERFACE))" % re.escape(module),
-               r"\1%s\2" % ALIASES[module], s)
-    s = re.sub(r"(set_target_properties\(\s*)%s(\s+PROPERTIES)" % re.escape(module),
-               r"\1%s\2" % ALIASES[module], s)
 
     if s != orig:
         open(path, "w", encoding="utf-8").write(s)
@@ -84,13 +98,13 @@ def patch(path, module):
 
 
 def main():
-    for mod in OBJECT_MODULES:
-        p = os.path.join(SRC, mod, "CMakeLists.txt")
+    for sub, target, obj in MODULES:
+        p = os.path.join(SRC, sub, "CMakeLists.txt")
         if not os.path.isfile(p):
             print("нет", p)
             continue
-        if patch(p, mod):
-            print("обновлён", mod)
+        if patch(p, target, obj):
+            print("обновлён", sub)
 
 
 if __name__ == "__main__":

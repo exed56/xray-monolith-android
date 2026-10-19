@@ -22,9 +22,9 @@ if (ANDROID)
     list(FILTER XRGAME_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
 endif()
 
-add_library(xrGame SHARED ${XRGAME_SOURCES} ${XRGAME_HEADERS})
+add_library(xrGame_obj OBJECT ${XRGAME_SOURCES} ${XRGAME_HEADERS})
 
-target_include_directories(xrGame PUBLIC
+target_include_directories(xrGame_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
@@ -40,17 +40,17 @@ target_include_directories(xrGame PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../3rd party/fast_dynamic_cast"
 )
 
-target_link_libraries(xrGame PUBLIC
+target_link_libraries(xrGame_obj PUBLIC
     xrCore
-    xrEngine
+    xrEngine_obj
     xrAPI
-    xrCDB
-    xrPhysics
-    xrParticles
-    xrSound
-    xrNetServer
-    xrServerEntities
-    xrXMLParser
+    xrCDB_obj
+    xrPhysics_obj
+    xrParticles_obj
+    xrSound_obj
+    xrNetServer_obj
+    xrServerEntities_obj
+    xrXMLParser_obj
     xrImGui
     xrOPCODE
     xrODE
@@ -58,11 +58,10 @@ target_link_libraries(xrGame PUBLIC
     xrLuabind
 )
 
-target_compile_definitions(xrGame PUBLIC
+target_compile_definitions(xrGame_obj PUBLIC
     XRGAME_EXPORTS
 )
 
-set_target_properties(xrGame PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrGame"
-)
+# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,
+# промежуточные .o собирает общая библиотека xrEngine.
+

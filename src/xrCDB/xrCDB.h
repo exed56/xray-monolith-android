@@ -1,6 +1,12 @@
 #ifndef XRCDB_H
 #define XRCDB_H
 
+// XR_MONOLITH_PORT: xrCDB.h использует u32/Fvector/xrCriticalSection/IC, но
+// сам их не подключал — на Windows типы приезжали через precompiled header
+// (xrEngine/stdafx.h -> xrCore.h -> xrXRC.h). На других платформах такой
+// цепочки нет, поэтому подключаем ядро напрямую.
+#include "../xrCore/xrCore.h"
+
 //#pragma once
 // The following ifdef block is the standard way of creating macros which make exporting
 // from a DLL simpler. All files within this DLL are compiled with the XRCDB_EXPORTS

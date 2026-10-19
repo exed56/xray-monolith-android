@@ -34,7 +34,113 @@ namespace luabind
 {
 	namespace detail
 	{
-		// if the proxy_functor_caller returns non-void
+		// XR_MONOLITH_PORT: forward-объявления нужны, чтобы class functor ниже
+		// мог ссылаться на них до их определения. Раньше порядок был обратный
+		// (detail первым, functor вторым), и MSVC это прощал, потому что
+		// откладывал инстанцирование шаблонов до конца TU. clang инстанцирует
+		// proxy_functor_void_caller сразу — и functor<void> в этот момент ещё
+		// не был определён: «implicit instantiation of undefined template».
+		template<typename Ret, typename... Ts> class proxy_functor_caller;
+		template<typename... Ts> class proxy_functor_void_caller;
+	}
+
+	template<typename Ret>
+	class functor
+	{
+	public:
+
+		functor(lua_State* L, const char* name)
+			: L_(L)
+		{
+			lua_pushstring(L, name);
+			lua_gettable(L, LUA_GLOBALSINDEX);
+			ref_.set(L_);
+		}
+
+		functor()
+			: L_(nullptr)
+		{
+		}
+
+		functor(const functor<Ret>& obj)
+			: L_(obj.L_)
+			, ref_(obj.ref_)
+		{
+		}
+
+		// this is a safe substitute for an implicit converter to bool
+		typedef void (functor::*member_ptr)() const;
+		operator member_ptr() const
+		{
+			if (is_valid()) return &functor::dummy;
+			return nullptr;
+		}
+
+		const functor<Ret>& operator=(const functor<Ret>& rhs)
+		{
+			L_ = rhs.L_;
+			ref_ = rhs.ref_;
+			return *this;
+		}
+
+		bool operator==(const functor<Ret>& rhs) const
+		{
+			if (!ref_.is_valid() || !rhs.ref_.is_valid()) return false;
+			pushvalue();
+			rhs.pushvalue();
+			const bool result = lua_equal(L_, -1, -2) != 0;
+			lua_pop(L_, 2);
+			return result;
+		}
+
+		bool operator!=(const functor<Ret>& rhs) const
+		{
+			if (!ref_.is_valid() || !rhs.ref_.is_valid()) return true;
+			pushvalue();
+			rhs.pushvalue();
+			const bool result = lua_equal(L_, -1, -2) == 0;
+			lua_pop(L_, 2);
+			return result;
+		}
+
+		bool is_valid() const { return ref_.is_valid(); }
+	
+		lua_State* lua_state() const { return L_; }
+		void pushvalue() const { ref_.get(L_); }
+
+		void reset()
+		{
+			L_ = nullptr;
+			ref_.reset();
+		}
+
+        template<typename... Args>
+        decltype(auto) operator()(const Args&... args) const
+        {
+            using proxy_type = std::conditional_t<
+                std::is_void_v<Ret>,
+                luabind::detail::proxy_functor_void_caller<const Args*...>,
+                luabind::detail::proxy_functor_caller<Ret, const Args*...>
+            >;
+
+            return proxy_type(const_cast<luabind::functor<Ret>*>(this), std::make_tuple(&args...));
+        }
+
+		functor(lua_State* L, detail::lua_reference const& ref)
+			: L_(L)
+			, ref_(ref)
+		{
+		}
+
+	private:
+
+		void dummy() const {}
+
+		lua_State* L_;
+		detail::lua_reference ref_;
+	};
+	namespace detail
+	{
 			template<typename Ret, typename... Ts>
 			class proxy_functor_caller
 			{
@@ -225,8 +331,6 @@ namespace luabind
 				tuple_t m_args;
 				mutable bool m_called;
 			};
-
-		// if the proxy_member_caller returns void
 			template<typename... Ts>
 			class proxy_functor_void_caller
 			{
@@ -350,100 +454,4 @@ namespace luabind
 			};
 
 	} // detail
-
-	template<typename Ret>
-	class functor
-	{
-	public:
-
-		functor(lua_State* L, const char* name)
-			: L_(L)
-		{
-			lua_pushstring(L, name);
-			lua_gettable(L, LUA_GLOBALSINDEX);
-			ref_.set(L_);
-		}
-
-		functor()
-			: L_(nullptr)
-		{
-		}
-
-		functor(const functor<Ret>& obj)
-			: L_(obj.L_)
-			, ref_(obj.ref_)
-		{
-		}
-
-		// this is a safe substitute for an implicit converter to bool
-		typedef void (functor::*member_ptr)() const;
-		operator member_ptr() const
-		{
-			if (is_valid()) return &functor::dummy;
-			return nullptr;
-		}
-
-		const functor<Ret>& operator=(const functor<Ret>& rhs)
-		{
-			L_ = rhs.L_;
-			ref_ = rhs.ref_;
-			return *this;
-		}
-
-		bool operator==(const functor<Ret>& rhs) const
-		{
-			if (!ref_.is_valid() || !rhs.ref_.is_valid()) return false;
-			pushvalue();
-			rhs.pushvalue();
-			const bool result = lua_equal(L_, -1, -2) != 0;
-			lua_pop(L_, 2);
-			return result;
-		}
-
-		bool operator!=(const functor<Ret>& rhs) const
-		{
-			if (!ref_.is_valid() || !rhs.ref_.is_valid()) return true;
-			pushvalue();
-			rhs.pushvalue();
-			const bool result = lua_equal(L_, -1, -2) == 0;
-			lua_pop(L_, 2);
-			return result;
-		}
-
-		bool is_valid() const { return ref_.is_valid(); }
-	
-		lua_State* lua_state() const { return L_; }
-		void pushvalue() const { ref_.get(L_); }
-
-		void reset()
-		{
-			L_ = nullptr;
-			ref_.reset();
-		}
-
-        template<typename... Args>
-        decltype(auto) operator()(const Args&... args) const
-        {
-            using proxy_type = std::conditional_t<
-                std::is_void_v<Ret>,
-                luabind::detail::proxy_functor_void_caller<const Args*...>,
-                luabind::detail::proxy_functor_caller<Ret, const Args*...>
-            >;
-
-            return proxy_type(const_cast<luabind::functor<Ret>*>(this), std::make_tuple(&args...));
-        }
-
-		functor(lua_State* L, detail::lua_reference const& ref)
-			: L_(L)
-			, ref_(ref)
-		{
-		}
-
-	private:
-
-		void dummy() const {}
-
-		lua_State* L_;
-		detail::lua_reference ref_;
-	};
 }

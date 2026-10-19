@@ -19,22 +19,21 @@ if (ANDROID)
     list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX ".*dcTriListCollider\\.cpp$")
 endif()
 
-add_library(xrPhysics SHARED ${XRPHYSICS_SOURCES} ${XRPHYSICS_HEADERS})
+add_library(xrPhysics_obj OBJECT ${XRPHYSICS_SOURCES} ${XRPHYSICS_HEADERS})
 
-target_include_directories(xrPhysics PUBLIC
+target_include_directories(xrPhysics_obj PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../Common
 )
 
-target_link_libraries(xrPhysics PUBLIC
+target_link_libraries(xrPhysics_obj PUBLIC
     xrCore
     xrODE
-    xrCDB
+    xrCDB_obj
 )
 
-set_target_properties(xrPhysics PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrPhysics"
-)
+# XR_MONOLITH_PORT: OBJECT-библиотека — PREFIX/OUTPUT_NAME неприменимы,
+# промежуточные .o собирает общая библиотека xrEngine.
+
