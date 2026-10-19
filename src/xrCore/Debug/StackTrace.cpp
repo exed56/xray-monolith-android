@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../stdafx.h"
 
 #include "StackTrace.h"
 
-#include "Threading/ScopeLock.hpp"
+#include "../Threading/ScopeLock.hpp"
 
 #ifdef XR_PLATFORM_WINDOWS
 #   include <DbgHelp.h>

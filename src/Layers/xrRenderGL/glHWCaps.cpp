@@ -1,7 +1,7 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
-#include "Layers/xrRender/HWCaps.h"
+#include "../xrRender/HWCaps.h"
 #include "glHW.h"
 
 namespace xray::render::RENDER_NAMESPACE

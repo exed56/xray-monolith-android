@@ -1,15 +1,15 @@
-#include "stdafx.h"
-#include "uistatic.h"
+#include "../../xrCore/stdafx.h"
+#include "UIStatic.h"
 #include "UIXmlInit.h"
 #include "UITextureMaster.h"
 #include "../../xrEngine/LightAnimLibrary.h"
-#include "uilines.h"
+#include "UILines.h"
 #include "../ui_base.h"
 
-#include "../Include/xrRender/UIRender.h"
+#include "../../Include/xrRender/UIRender.h"
 
 #include "UIBtnHint.h"
-#include "UICursor.h"
+#include "../UICursor.h"
 
 bool is_in2(const Frect& b1, const Frect& b2);
 

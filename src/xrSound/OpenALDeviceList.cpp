@@ -25,10 +25,14 @@
 
 #include "OpenALDeviceList.h"
 
+// XR_MONOLITH_PORT: objbase.h нужен только для COM (CoInitializeEx). На
+// Android COM нет, а OpenAL инициализируется без него.
+#if defined(XR_PLATFORM_WINDOWS)
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <objbase.h>
 #pragma warning(pop)
+#endif
 
 #ifdef _EDITOR
 	log_fn_ptr_type* pLog = NULL;

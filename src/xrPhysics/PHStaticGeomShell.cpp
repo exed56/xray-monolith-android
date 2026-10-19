@@ -1,17 +1,17 @@
 #include "stdafx.h"
 #include "PHStaticGeomShell.h"
 #include "SpaceUtils.h"
-//#include "GameObject.h"
+//#include "../xrGame/GameObject.h"
 #include "IPhysicsShellHolder.h"
-#include "phcharacter.h"
+#include "PHCharacter.h"
 #include "iclimableobject.h"
 
 #include "../Include/xrRender/Kinematics.h"
 #include "PHCollideValidator.h"
-#include "../xrengine/xr_object.h"
-#include "../xrengine/bone.h"
+#include "../xrEngine/xr_object.h"
+#include "../xrEngine/bone.h"
 
-//#include "game_object_space.h"
+//#include "../xrGame/game_object_space.h"
 
 void CPHStaticGeomShell::get_spatial_params()
 {

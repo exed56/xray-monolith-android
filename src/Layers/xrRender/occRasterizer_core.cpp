@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "occRasterizer.h"
 
 static occTri* currentTri = 0;

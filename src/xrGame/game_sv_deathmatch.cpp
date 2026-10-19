@@ -1,24 +1,24 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "game_sv_deathmatch.h"
 #include "xrserver_objects_alife_monsters.h"
-#include "level.h"
-#include "xrserver.h"
+#include "Level.h"
+#include "xrServer.h"
 #include "Inventory.h"
 #include "CustomZone.h"
-#include "../xrEngine/igame_persistent.h"
+#include "../xrEngine/IGame_Persistent.h"
 #include "Actor.h"
 #include "game_cl_base.h"
 #include "xr_level_controller.h"
-#include "hudItem.h"
-#include "weapon.h"
+#include "HudItem.h"
+#include "Weapon.h"
 #include "eatable_item_object.h"
 #include "Missile.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "clsid_game.h"
 
 //#define DELAYED_ROUND_TIME	7000
-#include "ui\UIBuyWndShared.h"
-#include "../xrEngine/xr_ioconsole.h"
+#include "ui/UIBuyWndShared.h"
+#include "../xrEngine/XR_IOConsole.h"
 
 #define UNBUYABLESLOT		20
 
@@ -1052,8 +1052,8 @@ void game_sv_Deathmatch::OnPlayerBuyFinished(ClientID id_who, NET_Packet& P)
 			CheckItem(ps, pItem, &ItemsDesired, &ItemsToDelete, ExactMatch);
 		};
 		
-		xr_vector<u16>::iterator	IDI = ItemsToDelete.begin();
-		xr_vector<u16>::iterator	EDI = ItemsToDelete.end();
+		auto IDI = ItemsToDelete.begin();
+		auto EDI = ItemsToDelete.end();
 		for ( ; IDI != EDI; ++IDI) 
 		{
 			NET_Packet			P;
@@ -1751,8 +1751,8 @@ void game_sv_Deathmatch::OnDetach(u16 eid_who, u16 eid_what)
 	if (e_entity->m_tClassID == CLSID_OBJECT_PLAYERS_BAG && actor)
 	{
 		//move all items from player to rukzak
-		xr_vector<u16>::const_iterator it = e_parent->children.begin();
-		xr_vector<u16>::const_iterator it_e = e_parent->children.end();
+		auto it = e_parent->children.begin();
+		auto it_e = e_parent->children.end();
 		xr_vector<CSE_Abstract*> to_transfer;
 		xr_vector<CSE_Abstract*> to_destroy;
 		xr_vector<CSE_Abstract*> to_reject;
@@ -1781,8 +1781,8 @@ void game_sv_Deathmatch::OnDetach(u16 eid_who, u16 eid_what)
 			}
 		}
 
-		xr_vector<CSE_Abstract*>::const_iterator tr_it = to_transfer.begin();
-		xr_vector<CSE_Abstract*>::const_iterator tr_it_e = to_transfer.end();
+		auto tr_it = to_transfer.begin();
+		auto tr_it_e = to_transfer.end();
 
 		NET_Packet EventPack;
 		NET_Packet PacketReject;
@@ -2207,8 +2207,8 @@ void game_sv_Deathmatch::OnRender				()
 			bool			failed = !m_graph_engine->search(*m_level_graph,m_level_graph->vertex(u32(-1),v0),m_level_graph->vertex(u32(-1),v1),&xPath,GraphEngineSpace::CBaseParameters());
 			if (failed) continue;
 
-			xr_vector<u32>::const_iterator I = xPath.begin();
-			xr_vector<u32>::const_iterator E = xPath.end();
+			auto I = xPath.begin();
+			auto E = xPath.end();
 			for ( ; I != E; ++I) {
 				Level().debug_renderer().draw_aabb(
 					Fvector().set(

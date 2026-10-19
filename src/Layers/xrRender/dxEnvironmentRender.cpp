@@ -1,10 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxEnvironmentRender.h"
 
 #include "dxRenderDeviceRender.h"
 
-#include "../../xrEngine/environment.h"
-#include "../../Layers/xrRender/ResourceManager.h"
+#include "../../xrEngine/Environment.h"
+#include "ResourceManager.h"
 
 #include "../../xrEngine/xr_efflensflare.h"
 

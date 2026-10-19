@@ -6,7 +6,7 @@
 //	Description : ALife Simulator update manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "alife_update_manager.h"
 #include "alife_simulator_header.h"
 #include "alife_time_manager.h"
@@ -15,12 +15,12 @@
 #include "alife_spawn_registry.h"
 #include "alife_object_registry.h"
 #include "ef_storage.h"
-#include "xrserver.h"
-#include "level.h"
+#include "xrServer.h"
+#include "Level.h"
 #include "graph_engine.h"
 #include "../xrEngine/x_ray.h"
 #include "restriction_space.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 #include "mt_config.h"
 
 using namespace ALife;
@@ -242,7 +242,7 @@ bool CALifeUpdateManager::change_level(NET_Packet& net_packet)
 	return (true);
 }
 
-#include "../xrEngine/igame_persistent.h"
+#include "../xrEngine/IGame_Persistent.h"
 
 void CALifeUpdateManager::new_game(LPCSTR save_name)
 {
@@ -551,7 +551,7 @@ void CALifeUpdateManager::remove_restriction(ALife::_OBJECT_ID id, ALife::_OBJEC
 	{
 	case RestrictionSpace::eRestrictorTypeOut:
 		{
-			xr_vector<ALife::_OBJECT_ID>::iterator I = std::find(creature->m_dynamic_out_restrictions.begin(),
+			auto I = std::find(creature->m_dynamic_out_restrictions.begin(),
 			                                                     creature->m_dynamic_out_restrictions.end(),
 			                                                     restriction_id);
 			if (I == creature->m_dynamic_out_restrictions.end())
@@ -568,7 +568,7 @@ void CALifeUpdateManager::remove_restriction(ALife::_OBJECT_ID id, ALife::_OBJEC
 		}
 	case RestrictionSpace::eRestrictorTypeIn:
 		{
-			xr_vector<ALife::_OBJECT_ID>::iterator I = std::find(creature->m_dynamic_in_restrictions.begin(),
+			auto I = std::find(creature->m_dynamic_in_restrictions.begin(),
 			                                                     creature->m_dynamic_in_restrictions.end(),
 			                                                     restriction_id);
 			if (I == creature->m_dynamic_in_restrictions.end())

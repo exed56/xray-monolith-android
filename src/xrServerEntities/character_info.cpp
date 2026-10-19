@@ -3,7 +3,7 @@
 // 
 //////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "character_info.h"
 
 #ifdef XRGAME_EXPORTS

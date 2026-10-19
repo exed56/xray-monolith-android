@@ -1,12 +1,12 @@
 ﻿#include "pch_script.h"
-#include "pda.h"
-#include "../xrphysics/PhysicsShell.h"
+#include "PDA.h"
+#include "../xrPhysics/PhysicsShell.h"
 #include "Entity.h"
-#include "actor.h"
+#include "Actor.h"
 
-#include "xrserver.h"
+#include "xrServer.h"
 #include "xrServer_Objects_ALife_Items.h"
-#include "level.h"
+#include "Level.h"
 
 #include "specific_character.h"
 #include "alife_registry_wrappers.h"
@@ -938,7 +938,7 @@ void CPda::OnHiddenItem()
 void CPda::UpdateActiveContacts()
 {
 	m_active_contacts.clear_not_free();
-	xr_vector<CObject*>::iterator it = feel_touch.begin();
+	auto it = feel_touch.begin();
 	for (; it != feel_touch.end(); ++it)
 	{
 		CEntityAlive* pEA = smart_cast<CEntityAlive*>(*it);
@@ -1051,8 +1051,8 @@ CInventoryOwner* CPda::GetOriginalOwner()
 void CPda::ActivePDAContacts(xr_vector<CPda*>& res)
 {
 	res.clear_not_free();
-	xr_vector<CObject*>::iterator it = m_active_contacts.begin();
-	xr_vector<CObject*>::iterator it_e = m_active_contacts.end();
+	auto it = m_active_contacts.begin();
+	auto it_e = m_active_contacts.end();
 
 	for (; it != it_e; ++it)
 	{

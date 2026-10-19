@@ -2,13 +2,13 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "FHierrarhyVisual.h"
 #include "../../xrEngine/Fmesh.h"
 #ifndef _EDITOR
-#include "../../xrEngine/render.h"
+#include "../../xrEngine/Render.h"
 #else
 #include "../../Include/xrAPI/xrAPI.h"
 #endif

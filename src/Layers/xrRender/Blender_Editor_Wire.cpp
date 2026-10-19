@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "Blender_Editor_Wire.h"

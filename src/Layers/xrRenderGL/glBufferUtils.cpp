@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "Layers/xrRender/BufferUtils.h"
 
 #include <FlexibleVertexFormat.h>

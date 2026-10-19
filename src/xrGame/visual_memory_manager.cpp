@@ -14,14 +14,14 @@
 #include "ai_object_location.h"
 #include "level_graph.h"
 #include "stalker_movement_manager_smart_cover.h"
-#include "../xrEngine/gamemtllib.h"
+#include "../xrEngine/GameMtlLib.h"
 #include "agent_manager.h"
 #include "agent_member_manager.h"
 #include "ai_space.h"
-#include "profiler.h"
-#include "actor.h"
-#include "../xrEngine/camerabase.h"
-#include "gamepersistent.h"
+#include "../xrCore/profiler.h"
+#include "Actor.h"
+#include "../xrEngine/CameraBase.h"
+#include "GamePersistent.h"
 #include "actor_memory.h"
 #include "client_spawn_manager.h"
 #include "client_spawn_manager.h"
@@ -36,7 +36,7 @@ float g_ai_vision_speed_boost = 1.0f;
 #endif // MASTER_GOLD
 
 //Alundaio
-#include "../../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "script_game_object.h"
  //Alundaio
 //-Alundaio
@@ -381,7 +381,7 @@ float CVisualMemoryManager::get_visible_value(const CGameObject* game_object, fl
 CNotYetVisibleObject* CVisualMemoryManager::not_yet_visible_object(const CGameObject* game_object)
 {
 	START_PROFILE("Memory Manager/visuals/not_yet_visible_object")
-		xr_vector<CNotYetVisibleObject>::iterator I = std::find_if(
+		auto I = std::find_if(
 			m_not_yet_visible_objects.begin(),
 			m_not_yet_visible_objects.end(),
 			CNotYetVisibleObjectPredicate(game_object)
@@ -528,7 +528,7 @@ void CVisualMemoryManager::add_visible_object(const CObject* object, float time_
 
 		if (m_max_object_count <= m_objects->size())
 		{
-			xr_vector<CVisibleObject>::iterator I = std::min_element(m_objects->begin(), m_objects->end(),
+			auto I = std::min_element(m_objects->begin(), m_objects->end(),
 			                                                         SLevelTimePredicate<CGameObject>());
 			VERIFY(m_objects->end() != I);
 			*I = visible_object;
@@ -558,13 +558,13 @@ void CVisualMemoryManager::add_visible_object(const CVisibleObject visible_objec
 	}
 
 	VERIFY(m_objects);
-	xr_vector<CVisibleObject>::iterator J = std::find(m_objects->begin(), m_objects->end(),
+	auto J = std::find(m_objects->begin(), m_objects->end(),
 	                                                  object_id(visible_object.m_object));
 	if (m_objects->end() != J)
 		*J = visible_object;
 	else if (m_max_object_count <= m_objects->size())
 	{
-		xr_vector<CVisibleObject>::iterator I = std::min_element(m_objects->begin(), m_objects->end(),
+		auto I = std::min_element(m_objects->begin(), m_objects->end(),
 		                                                         SLevelTimePredicate<CGameObject>());
 		VERIFY(m_objects->end() != I);
 		*I = visible_object;
@@ -577,14 +577,14 @@ void CVisualMemoryManager::add_visible_object(const CVisibleObject visible_objec
 void CVisualMemoryManager::check_visibles	() const
 {
 	squad_mask_type						mask = this->mask();
-	xr_vector<CVisibleObject>::iterator	I = m_objects->begin();
-	xr_vector<CVisibleObject>::iterator	E = m_objects->end();
+	auto I = m_objects->begin();
+	auto E = m_objects->end();
 	for ( ; I != E; ++I) {
 		if (!(*I).visible(mask))
 			continue;
 		
-		xr_vector<Feel::Vision::feel_visible_Item>::iterator	i = m_object->feel_visible.begin();
-		xr_vector<Feel::Vision::feel_visible_Item>::iterator	e = m_object->feel_visible.end();
+		auto i = m_object->feel_visible.begin();
+		auto e = m_object->feel_visible.end();
 		for (; i!=e; ++i)
 			if (i->O->ID() == (*I).m_object->ID()) {
 				VERIFY						(i->fuzzy > 0.f);
@@ -714,8 +714,8 @@ void CVisualMemoryManager::update(float time_delta)
 
 		START_PROFILE("Memory Manager/visuals/update/make_invisible")
 			{
-				xr_vector<CVisibleObject>::iterator I = m_objects->begin();
-				xr_vector<CVisibleObject>::iterator E = m_objects->end();
+				auto I = m_objects->begin();
+				auto E = m_objects->end();
 				for (; I != E; ++I)
 					if ((*I).m_level_time + current_state().m_still_visible_time < Device.dwTimeGlobal)
 						(*I).visible(mask, false);
@@ -724,8 +724,8 @@ void CVisualMemoryManager::update(float time_delta)
 
 		START_PROFILE("Memory Manager/visuals/update/add_visibles")
 			{
-				xr_vector<CObject*>::const_iterator I = m_visible_objects.begin();
-				xr_vector<CObject*>::const_iterator E = m_visible_objects.end();
+				auto I = m_visible_objects.begin();
+				auto E = m_visible_objects.end();
 				for (; I != E; ++I)
 					add_visible_object(*I, time_delta);
 			}
@@ -733,8 +733,8 @@ void CVisualMemoryManager::update(float time_delta)
 
 		START_PROFILE("Memory Manager/visuals/update/make_not_yet_visible")
 			{
-				xr_vector<CNotYetVisibleObject>::iterator I = m_not_yet_visible_objects.begin();
-				xr_vector<CNotYetVisibleObject>::iterator E = m_not_yet_visible_objects.end();
+				auto I = m_not_yet_visible_objects.begin();
+				auto E = m_not_yet_visible_objects.end();
 				for (; I != E; ++I)
 					if ((*I).m_update_time < Device.dwTimeGlobal)
 						(*I).m_value = 0.f;
@@ -778,7 +778,7 @@ void CVisualMemoryManager::update(float time_delta)
 
 		if (m_object && g_actor && m_object->is_relation_enemy(Actor()))
 		{
-			xr_vector<CNotYetVisibleObject>::iterator I = std::find_if(
+			auto I = std::find_if(
 				m_not_yet_visible_objects.begin(),
 				m_not_yet_visible_objects.end(),
 				CNotYetVisibleObjectPredicate(Actor())

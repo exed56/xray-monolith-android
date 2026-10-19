@@ -6,8 +6,8 @@
 
 #include "entity_alive.h"
 #include "ui/UIInventoryUtilities.h"
-#include "UI/UIXmlInit.h"
-#include "UI/UItextureMaster.h"
+#include "ui/UIXmlInit.h"
+#include "ui/UITextureMaster.h"
 
 #include "InfoPortion.h"
 #include "PhraseDialog.h"
@@ -21,7 +21,7 @@
 #include "character_rank.h"
 #include "character_reputation.h"
 
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 
 #include "sound_collection_storage.h"
 #include "relation_registry.h"

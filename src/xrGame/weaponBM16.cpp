@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "weaponBM16.h"
-#include "entity.h"
+#include "Entity.h"
 #include "Actor.h"
 
 CWeaponBM16::~CWeaponBM16()

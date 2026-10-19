@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "EffectorBobbing.h"
 
 
-#include "actor.h"
+#include "Actor.h"
 #include "actor_defs.h"
 
 

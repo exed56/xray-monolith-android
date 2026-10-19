@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxFontRender.h"
 
 #include "../../xrEngine/GameFont.h"

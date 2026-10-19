@@ -3,12 +3,12 @@
 #include "UIWindow.h"
 #include "UIStatic.h"
 #include "UIXmlInit.h"
-#include "object_broker.h"
+#include "../../Common/object_broker.h"
 #include "../../xrEngine/xr_input.h"
 #include "../xr_level_controller.h"
 #include "../../xrServerEntities/script_engine.h"
 #include "../ai_space.h"
-#include "../../xrEngine/xr_ioconsole.h"
+#include "../../xrEngine/XR_IOConsole.h"
 #include "../UIGameCustom.h"
 #include "UIActorMenu.h"
 #include "UIPdaWnd.h"
@@ -26,7 +26,7 @@ void CallFunction(shared_str const& func)
 
 void CallFunctions(xr_vector<shared_str>& v)
 {
-	xr_vector<shared_str>::const_iterator it = v.begin();
+	auto it = v.begin();
 	for (; it != v.end(); ++it)
 		CallFunction(*it);
 }
@@ -62,7 +62,7 @@ void CUISequenceItem::Load(CUIXml* xml, int idx)
 
 bool CUISequenceItem::AllowKey(int dik)
 {
-	xr_vector<int>::iterator it = std::find(m_disabled_actions.begin(), m_disabled_actions.end(),
+	auto it = std::find(m_disabled_actions.begin(), m_disabled_actions.end(),
 	                                        get_binded_action(dik));
 	if (it == m_disabled_actions.end())
 		return true;

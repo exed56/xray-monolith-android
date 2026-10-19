@@ -15,8 +15,8 @@
 #include "../../../sound_player.h"
 #include "ai_rat_impl.h"
 #include "../../../ai_space.h"
-#include "ai/monsters/ai_monster_squad_manager.h"
-#include "ai/monsters/ai_monster_squad.h"
+#include "../ai_monster_squad_manager.h"
+#include "../ai_monster_squad.h"
 
 bool CAI_Rat::switch_to_attack_melee()
 {

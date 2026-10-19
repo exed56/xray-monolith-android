@@ -1,27 +1,27 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "game_sv_capture_the_artefact.h"
 #include "xrserver_objects_alife_monsters.h"
-#include "level.h"
-#include "xrserver.h"
+#include "Level.h"
+#include "xrServer.h"
 #include "Inventory.h"
 #include "CustomZone.h"
-#include "../xrEngine/igame_persistent.h"
+#include "../xrEngine/IGame_Persistent.h"
 #include "../xrEngine/CameraManager.h"
 #include "Actor.h"
 #include "Artefact.h"
 #include "game_cl_base.h"
 #include "xr_level_controller.h"
-#include "hudItem.h"
-#include "weapon.h"
+#include "HudItem.h"
+#include "Weapon.h"
 #include "eatable_item_object.h"
 #include "Missile.h"
 #include "game_cl_base_weapon_usage_statistic.h"
-#include "LevelGameDef.h"
+#include "../Common/LevelGameDef.h"
 #include "clsid_game.h"
-#include "ui\UIBuyWndShared.h"
+#include "ui/UIBuyWndShared.h"
 #include "UIGameCTA.h"
 #include "string_table.h"
-#include "../xrEngine/xr_ioconsole.h"
+#include "../xrEngine/XR_IOConsole.h"
 
 //-------------------------------------------------------------
 u32 g_sv_cta_dwInvincibleTime = 5; //5 seconds
@@ -1989,7 +1989,7 @@ void game_sv_CaptureTheArtefact::OnDetachItem(CSE_ActorMP* actor, CSE_Abstract* 
 	if (item->m_tClassID == CLSID_OBJECT_PLAYERS_BAG)
 	{
 		//move all items from player to rukzak
-		xr_vector<u16>::const_iterator it_e = actor->children.end();
+		auto it_e = actor->children.end();
 
 		xr_vector<CSE_Abstract*> to_transfer;
 		xr_vector<CSE_Abstract*> to_destroy;
@@ -1997,7 +1997,7 @@ void game_sv_CaptureTheArtefact::OnDetachItem(CSE_ActorMP* actor, CSE_Abstract* 
 		// may be there is a sense to move next invokation into the ProcessDeath method...
 		FillDeathActorRejectItems(actor, to_reject);
 
-		for (xr_vector<u16>::const_iterator it = actor->children.begin();
+		for (auto it = actor->children.begin();
 		     it != it_e; ++it)
 		{
 			u16 ItemID = *it;
@@ -2022,14 +2022,14 @@ void game_sv_CaptureTheArtefact::OnDetachItem(CSE_ActorMP* actor, CSE_Abstract* 
 			}
 		}
 
-		xr_vector<CSE_Abstract*>::const_iterator tr_it_e = to_transfer.end();
+		auto tr_it_e = to_transfer.end();
 
 		NET_Packet EventPack;
 		NET_Packet PacketReject;
 		NET_Packet PacketTake;
 		EventPack.w_begin(M_EVENT_PACK);
 
-		for (xr_vector<CSE_Abstract*>::const_iterator tr_it = to_transfer.begin();
+		for (auto tr_it = to_transfer.begin();
 		     tr_it != tr_it_e; ++tr_it)
 		{
 			m_server->Perform_transfer(PacketReject, PacketTake, *tr_it, actor, item);

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "dTriCollideK.h"
 #include "dxTriList.h"

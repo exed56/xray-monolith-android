@@ -25,9 +25,7 @@ public:
 	{
 	}
 
-	virtual void* get_data() = 0
-	{
-	}
+	virtual void* get_data() = 0;
 
 	virtual void initialize() { time_state_started = Device.dwTimeGlobal; }
 

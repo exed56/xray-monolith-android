@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "HOM.h"
 #include "occRasterizer.h"
 #include "../../xrEngine/GameFont.h"

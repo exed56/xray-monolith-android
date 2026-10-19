@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../stdafx.h"
 #include "xr_sha.h"
 
 #ifdef USE_OPENSSL

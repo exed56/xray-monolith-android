@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "_noncopyable.h"
+#include "../xrCore/_noncopyable.h"
 #include "smart_cover_detail.h"
 #include "graph_abstract.h"
 #include "debug_make_final.hpp"

@@ -6,19 +6,19 @@
 //	Description : Level change object
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "level_changer.h"
-#include "hit.h"
-#include "actor.h"
+#include "Hit.h"
+#include "Actor.h"
 #include "xrserver_objects_alife.h"
-#include "level.h"
+#include "Level.h"
 #include "ai_object_location.h"
 #include "ai_space.h"
 #include "level_graph.h"
 #include "game_level_cross_table.h"
 
 #include "UIGameSP.h"
-#include "../xrengine/xr_collide_form.h"
+#include "../xrEngine/xr_collide_form.h"
 
 xr_vector<CLevelChanger*> g_lchangers;
 
@@ -39,7 +39,7 @@ float CLevelChanger::Radius() const
 void CLevelChanger::net_Destroy()
 {
 	inherited::net_Destroy();
-	xr_vector<CLevelChanger*>::iterator it = std::find(g_lchangers.begin(), g_lchangers.end(), this);
+	auto it = std::find(g_lchangers.begin(), g_lchangers.end(), this);
 	if (it != g_lchangers.end())
 		g_lchangers.erase(it);
 }
@@ -183,8 +183,8 @@ bool CLevelChanger::feel_touch_contact(CObject* object)
 void CLevelChanger::update_actor_invitation()
 {
 	if (m_bSilentMode) return;
-	xr_vector<CObject*>::iterator it = feel_touch.begin();
-	xr_vector<CObject*>::iterator it_e = feel_touch.end();
+	auto it = feel_touch.begin();
+	auto it_e = feel_touch.end();
 
 	for (; it != it_e; ++it)
 	{

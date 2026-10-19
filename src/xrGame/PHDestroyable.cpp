@@ -1,13 +1,13 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "alife_space.h"
-#include "hit.h"
-#include "phdestroyable.h"
-#include "physicsshellholder.h"
+#include "Hit.h"
+#include "PHDestroyable.h"
+#include "PhysicsShellHolder.h"
 #include "xrMessages.h"
 #include "object_factory.h"
 #include "xrServer_Objects_ALife.h"
 #include "Level.h"
-#include "../xrphysics/PhysicsShell.h"
+#include "../xrPhysics/PhysicsShell.h"
 #include "Actor.h"
 #include "CharacterPhysicsSupport.h"
 #include "ai_object_location.h"
@@ -15,9 +15,9 @@
 #include "game_graph.h"
 //#include "PHCollideValidator.h"
 //#include "PHShell.h"
-#include "../xrphysics/MathUtils.h"
+#include "../xrPhysics/MathUtils.h"
 #ifdef DEBUG
-#include "../xrphysics/IPHWorld.h"
+#include "../xrPhysics/IPHWorld.h"
 #endif
 
 #include "../Include/xrRender/Kinematics.h"
@@ -147,7 +147,7 @@ void CPHDestroyable::Destroy(u16 source_id/*=u16(-1)*/, LPCSTR section/*="ph_ske
 	{
 		m_flags.set(fl_released,FALSE);
 	}
-	xr_vector<shared_str>::iterator i = m_destroyed_obj_visual_names.begin(), e = m_destroyed_obj_visual_names.end();
+	auto i = m_destroyed_obj_visual_names.begin(), e = m_destroyed_obj_visual_names.end();
 
 	if (IsGameTypeSingle())
 	{
@@ -351,7 +351,7 @@ void CPHDestroyable::NotificateDestroy(CPHDestroyableNotificate* dn)
 	m_notificate_objects.push_back(dn);
 	if (!m_depended_objects)
 	{
-		xr_vector<CPHDestroyableNotificate*>::iterator i = m_notificate_objects.begin(), e = m_notificate_objects.end();
+		auto i = m_notificate_objects.begin(), e = m_notificate_objects.end();
 		for (; i < e; i++)NotificatePart(*i);
 		PhysicallyRemoveSelf();
 		m_notificate_objects.clear();

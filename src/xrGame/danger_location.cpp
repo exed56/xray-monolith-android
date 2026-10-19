@@ -6,7 +6,7 @@
 //	Description : Danger location
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "danger_location.h"
 
 bool CDangerLocation::useful() const

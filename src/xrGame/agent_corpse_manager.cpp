@@ -6,7 +6,7 @@
 //	Description : Agent corpse manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "agent_corpse_manager.h"
 #include "member_order.h"
 #include "ai/stalker/ai_stalker.h"
@@ -42,8 +42,8 @@ bool CAgentCorpseManager::process_corpse(CMemberOrder& member)
 {
 	float min_dist_sqr = flt_max;
 	CMemberCorpse* best_corpse = 0;
-	xr_vector<CMemberCorpse>::iterator I = m_corpses.begin();
-	xr_vector<CMemberCorpse>::iterator E = m_corpses.end();
+	auto I = m_corpses.begin();
+	auto E = m_corpses.end();
 	for (; I != E; ++I)
 	{
 		if (!member.object().memory().visual().visible_now((*I).corpse()))

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "dx103DFluidVolume.h"
 
 #include "dx103DFluidManager.h"

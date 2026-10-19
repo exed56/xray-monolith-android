@@ -6,7 +6,7 @@
 //	Description : Server objects items for ALife simulator
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "xrMessages.h"
 #include "xrServer_Objects_ALife_Items.h"
 #include "clsid_game.h"
@@ -21,7 +21,7 @@
 #	endif
 #endif
 #ifdef PHPH_DEBUG
-#include "PHDebug.h"
+#include "../xrGame/PHDebug.h"
 #endif
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeInventoryItem

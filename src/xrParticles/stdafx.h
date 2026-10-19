@@ -14,9 +14,11 @@
 #include "psystem.h"
 
 #ifdef __BORLANDC__
-#pragma comment( lib, "x:\\xrCoreB.lib"	)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-#pragma comment( lib, "xrCore.lib"	)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 
 #endif //stdafxH

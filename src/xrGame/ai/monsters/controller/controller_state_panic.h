@@ -22,4 +22,4 @@ public:
 	virtual void reselect_state();
 };
 
-#include "controller_state_panic_inline.h"
+#include "../../../controller_state_panic_inline.h"

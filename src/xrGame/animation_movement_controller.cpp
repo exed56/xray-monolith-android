@@ -1,11 +1,11 @@
-#include "StdAfx.h"
+#include "../xrCore/stdafx.h"
 #include "animation_movement_controller.h"
 
 #include "../Include/xrRender/Kinematics.h"
 #include "game_object_space.h"
-#include "../xrphysics/matrix_utils.h"
+#include "../xrPhysics/matrix_utils.h"
 #ifdef	 DEBUG
-#include "phdebug.h"
+#include "PHDebug.h"
 #endif
 
 void DBG_DrawBones(const Fmatrix& xform, IKinematics* K);

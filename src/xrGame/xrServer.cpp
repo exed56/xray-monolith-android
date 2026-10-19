@@ -6,14 +6,14 @@
 #include "xrServer.h"
 #include "xrMessages.h"
 #include "xrServer_Objects_ALife_All.h"
-#include "level.h"
+#include "Level.h"
 #include "game_cl_base.h"
 #include "game_sv_mp.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "ai_space.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "string_table.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 #include "../xrEngine/XR_IOConsole.h"
 #include "ui/UIInventoryUtilities.h"
@@ -1013,8 +1013,8 @@ void xrServer::verify_entity				(const CSE_Abstract *entity) const
 		VERIFY3							(std::find((*J).second->children.begin(),(*J).second->children.end(),entity->ID) != (*J).second->children.end(),"SERVER : Parent/Children relationship mismatch - Object has parent, but corresponding parent doesn't have children",(*J).second->name_replace());
 	}
 
-	xr_vector<u16>::const_iterator		I = entity->children.begin();
-	xr_vector<u16>::const_iterator		E = entity->children.end();
+	auto I = entity->children.begin();
+	auto E = entity->children.end();
 	for ( ; I != E; ++I) {
 		VERIFY3							(*I != 0xffff,"SERVER : Invalid entity children id - 0xffff",entity->name_replace());
 		xrS_entities::const_iterator	J = entities.find(*I);

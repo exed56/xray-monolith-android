@@ -2297,8 +2297,8 @@ __acc_gnuc_extension__ typedef unsigned long long acc_ullong_t;
 #  define acc_int64l_t          __int64
 #  define acc_uint64l_t         unsigned __int64
 #  if (ACC_CC_BORLANDC)
-#    define ACC_INT64_C(c)      ((c) + 0i64)
-#    define ACC_UINT64_C(c)     ((c) + 0ui64)
+#    define ACC_INT64_C(c)      ((c) + 0LL)
+#    define ACC_UINT64_C(c)     ((c) + 0ULL)
 #  else
 #    define ACC_INT64_C(c)      c##i64
 #    define ACC_UINT64_C(c)     c##ui64
@@ -2697,8 +2697,8 @@ __acc_gnuc_extension__ typedef unsigned long long acc_ullong_t;
 #  define acc_int64l_t          __int64
 #  define acc_uint64l_t         unsigned __int64
 #  if (ACC_CC_BORLANDC)
-#    define ACC_INT64_C(c)      ((c) + 0i64)
-#    define ACC_UINT64_C(c)     ((c) + 0ui64)
+#    define ACC_INT64_C(c)      ((c) + 0LL)
+#    define ACC_UINT64_C(c)     ((c) + 0ULL)
 #  else
 #    define ACC_INT64_C(c)      c##i64
 #    define ACC_UINT64_C(c)     c##ui64
@@ -5141,9 +5141,11 @@ ACCLIB_PUBLIC(long, acc_safe_hwrite) (int fd, const acc_hvoid_p buf, long size)
 #    if (ACC_CC_DMC)
 #      pragma DMC includelib "winmm.lib"
 #    elif (ACC_CC_INTELC || ACC_CC_MSC || ACC_CC_PELLESC)
-#      pragma comment(lib, "winmm.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #    elif (ACC_CC_MWERKS && (__MWERKS__ >= 0x3000))
-#      pragma comment(lib, "winmm.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #    elif (ACC_CC_SYMANTECC)
 #      pragma SC includelib "winmm.lib"
 #    elif (ACC_CC_WATCOMC && (__WATCOMC__ >= 1050))

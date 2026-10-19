@@ -1,16 +1,16 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
 #include "IKLimbsController.h"
 
-#include "IK/IKLimb.h"
-#include "physicsshellholder.h"
+#include "ik/IKLimb.h"
+#include "PhysicsShellHolder.h"
 
 #include "ik_anim_state.h"
-#include "../xrphysics/mathutils.h"
+#include "../xrPhysics/MathUtils.h"
 #include "../Include/xrRender/RenderVisual.h"
 #include "../Include/xrRender/Kinematics.h"
 //#include "ode_include.h"
-#include "characterphysicssupport.h"
+#include "CharacterPhysicsSupport.h"
 #include "../xrEngine/motion.h"
 #ifdef DEBUG
 #	include "PHDebug.h"
@@ -330,7 +330,7 @@ void CIKLimbsController::Destroy(CGameObject* O)
 #endif
 
 	O->remove_visual_callback(IKVisualCallback);
-	xr_vector<CIKLimb>::iterator i = _bone_chains.begin(), e = _bone_chains.end();
+	auto i = _bone_chains.begin(), e = _bone_chains.end();
 	for (; e != i; ++i)
 		i->Destroy();
 	_bone_chains.clear();
@@ -382,7 +382,7 @@ void CIKLimbsController::Update()
 	update_blend(m_legs_blend);
 
 	_pose_extrapolation.update(m_object->XFORM());
-	xr_vector<CIKLimb>::iterator i = _bone_chains.begin(), e = _bone_chains.end();
+	auto i = _bone_chains.begin(), e = _bone_chains.end();
 	for (; e != i; ++i)
 		LimbUpdate(*i);
 

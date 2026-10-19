@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "account_manager.h"
 
 using namespace luabind;

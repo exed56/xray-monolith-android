@@ -21,7 +21,8 @@ extern bool shared_str_initialized;
 # include "d3d9.h"
 # include "d3dx9.h"
 # include "D3DX_Wrapper.h"
-# pragma comment(lib,"EToolsB.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 # define DEBUG_INVOKE DebugBreak()
 static BOOL bException = TRUE;
 # define USE_BUG_TRAP
@@ -39,7 +40,8 @@ static BOOL bException = FALSE;
 
 #ifndef _M_AMD64
 # ifndef __BORLANDC__
-# pragma comment(lib,"dxerr.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 # endif
 #endif
 
@@ -48,9 +50,11 @@ static BOOL bException = FALSE;
 #ifdef USE_BUG_TRAP
 # include <BugTrap/source/BugTrap.h> // for BugTrap functionality
 #ifndef __BORLANDC__
-# pragma comment(lib,"BugTrap.lib") // Link to ANSI DLL
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-# pragma comment(lib,"BugTrapB.lib") // Link to ANSI DLL
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 #endif // USE_BUG_TRAP
 
@@ -794,7 +798,8 @@ void format_message(LPSTR buffer, const u32& buffer_size)
 
 #ifndef _EDITOR
 #include <errorrep.h>
-#pragma comment( lib, "faultrep.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif //-!_EDITOR
 
 #ifdef NO_BUG_TRAP

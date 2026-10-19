@@ -14,11 +14,11 @@
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"
 
-#include "ai_space.h"
-#include "alife_simulator.h"
-#include "inventory_upgrade_manager.h"
-#include "inventory_upgrade.h"
-#include "inventory_upgrade_property.h"
+#include "../ai_space.h"
+#include "../alife_simulator.h"
+#include "../inventory_upgrade_manager.h"
+#include "../inventory_upgrade.h"
+#include "../inventory_upgrade_property.h"
 
 
 UIProperty::UIProperty()

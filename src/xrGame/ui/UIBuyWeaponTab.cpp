@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "UIBuyWeaponTab.h"
 #include "UITabButton.h"
 

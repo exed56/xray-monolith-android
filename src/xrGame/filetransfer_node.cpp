@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "filetransfer_node.h"
 #include "Level.h"
 #include "xrServer.h"

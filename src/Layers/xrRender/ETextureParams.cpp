@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "ETextureParams.h"
@@ -265,8 +265,8 @@ BOOL STextureParams::similar(STextureParams& tp1, xr_vector<AnsiString>& sel_par
 {
 	BOOL res 				= TRUE;
     
-    xr_vector<AnsiString>::iterator it = sel_params.begin();
-    xr_vector<AnsiString>::iterator it_e = sel_params.end();
+    auto it = sel_params.begin();
+    auto it_e = sel_params.end();
 
     for(;it!=it_e;++it)
     {

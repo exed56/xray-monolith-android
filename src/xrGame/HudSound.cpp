@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
 #include "HudSound.h"
 
@@ -76,7 +76,7 @@ void HUD_SOUND_ITEM::LoadSound(LPCSTR section,
 
 void HUD_SOUND_ITEM::DestroySound(HUD_SOUND_ITEM& hud_snd)
 {
-	xr_vector<SSnd>::iterator it = hud_snd.sounds.begin();
+	auto it = hud_snd.sounds.begin();
 	for (; it != hud_snd.sounds.end(); ++it)
 		(*it).snd.destroy();
 	hud_snd.sounds.clear();
@@ -149,7 +149,7 @@ void HUD_SOUND_ITEM::PlaySound(HUD_SOUND_ITEM& hud_snd,
 
 void HUD_SOUND_ITEM::StopSound(HUD_SOUND_ITEM& hud_snd)
 {
-	xr_vector<SSnd>::iterator it = hud_snd.sounds.begin();
+	auto it = hud_snd.sounds.begin();
 	for (; it != hud_snd.sounds.end(); ++it)
 		(*it).snd.stop();
 	hud_snd.m_activeSnd = NULL;
@@ -158,8 +158,8 @@ void HUD_SOUND_ITEM::StopSound(HUD_SOUND_ITEM& hud_snd)
 //----------------------------------------------------------
 HUD_SOUND_COLLECTION::~HUD_SOUND_COLLECTION()
 {
-	xr_vector<HUD_SOUND_ITEM>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_ITEM>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -172,7 +172,7 @@ HUD_SOUND_COLLECTION::~HUD_SOUND_COLLECTION()
 
 HUD_SOUND_ITEM* HUD_SOUND_COLLECTION::FindSoundItem(LPCSTR alias, bool b_assert)
 {
-	xr_vector<HUD_SOUND_ITEM>::iterator it = std::find(m_sound_items.begin(), m_sound_items.end(), alias);
+	auto it = std::find(m_sound_items.begin(), m_sound_items.end(), alias);
 
 	if (it != m_sound_items.end())
 		return &*it;
@@ -193,8 +193,8 @@ void HUD_SOUND_COLLECTION::PlaySound(LPCSTR alias,
 									 float frequency,
 									 float delay_mult)
 {
-	xr_vector<HUD_SOUND_ITEM>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_ITEM>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 	for (; it != it_e; ++it)
 	{
 		if (it->m_b_exclusive)
@@ -221,8 +221,8 @@ void HUD_SOUND_COLLECTION::SetPosition(LPCSTR alias, const Fvector& pos)
 
 void HUD_SOUND_COLLECTION::StopAllSounds()
 {
-	xr_vector<HUD_SOUND_ITEM>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_ITEM>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -250,8 +250,8 @@ sndShot is played, it will play all the sound items with the same alias.
 //----------------------------------------------------------
 HUD_SOUND_COLLECTION_LAYERED::~HUD_SOUND_COLLECTION_LAYERED()
 {
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -263,8 +263,8 @@ HUD_SOUND_COLLECTION_LAYERED::~HUD_SOUND_COLLECTION_LAYERED()
 
 void HUD_SOUND_COLLECTION_LAYERED::StopAllSounds()
 {
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -274,8 +274,8 @@ void HUD_SOUND_COLLECTION_LAYERED::StopAllSounds()
 
 void HUD_SOUND_COLLECTION_LAYERED::StopSound(LPCSTR alias)
 {
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -286,8 +286,8 @@ void HUD_SOUND_COLLECTION_LAYERED::StopSound(LPCSTR alias)
 
 void HUD_SOUND_COLLECTION_LAYERED::SetPosition(LPCSTR alias, const Fvector& pos)
 {
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -390,8 +390,8 @@ void HUD_SOUND_COLLECTION_LAYERED::PlaySound(LPCSTR alias, const Fvector& positi
 		}
 	}
 
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -403,8 +403,8 @@ void HUD_SOUND_COLLECTION_LAYERED::PlaySound(LPCSTR alias, const Fvector& positi
 
 HUD_SOUND_ITEM* HUD_SOUND_COLLECTION_LAYERED::FindSoundItem(LPCSTR alias, bool b_assert)
 {
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it = m_sound_items.begin();
-	xr_vector<HUD_SOUND_COLLECTION>::iterator it_e = m_sound_items.end();
+	auto it = m_sound_items.begin();
+	auto it_e = m_sound_items.end();
 
 	for (; it != it_e; ++it)
 	{

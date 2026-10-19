@@ -6,10 +6,10 @@
 //	Description : Detail path manager criteria path builder
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "detail_path_manager.h"
 #include "ai_space.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 #include "level_graph.h"
 
 #ifdef DEBUG
@@ -752,7 +752,8 @@ void CDetailPathManager::build_path_via_key_points(
 {
 	STrajectoryPoint s, d, p;
 	s = start;
-	xr_vector<STravelPoint>::const_iterator I = m_key_points.begin(), B = I;
+	auto I = m_key_points.begin();
+		auto B = I;
 	xr_vector<STravelPoint>::const_iterator E = m_key_points.end();
 	for (B != E ? ++I : I; I != E; ++I)
 	{

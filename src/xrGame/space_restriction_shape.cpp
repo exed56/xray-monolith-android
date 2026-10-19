@@ -6,7 +6,7 @@
 //	Description : Space restriction shape
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "space_restriction_shape.h"
 #include "ai_space.h"
 #include "level_graph.h"
@@ -110,8 +110,8 @@ void CSpaceRestrictionShape::build_border()
 	m_border.clear();
 	CCF_Shape* shape = smart_cast<CCF_Shape*>(m_restrictor->collidable.model);
 	VERIFY(shape);
-	xr_vector<CCF_Shape::shape_def>::const_iterator I = shape->Shapes().begin();
-	xr_vector<CCF_Shape::shape_def>::const_iterator E = shape->Shapes().end();
+	auto I = shape->Shapes().begin();
+	auto E = shape->Shapes().end();
 	for (; I != E; ++I)
 		fill_shape(*I);
 
@@ -190,12 +190,12 @@ void CSpaceRestrictionShape::test_correctness	()
 //		tgt_e = m_test_storage.end();
 //	}
 //	
-//	xr_vector<u32>::iterator I = src_b;
-//	xr_vector<u32>::iterator E = src_e;
+//	auto I = src_b;
+//	auto E = src_e;
 
 //	for (; I != E; ++I) {
-//		xr_vector<u32>::iterator II = tgt_b;
-//		xr_vector<u32>::iterator EE = tgt_e;
+//		auto II = tgt_b;
+//		auto EE = tgt_e;
 
 //		bool b_found = false;				
 //		for (; II != EE; ++II) {

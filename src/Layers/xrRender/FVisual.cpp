@@ -2,15 +2,15 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #pragma warning(disable:4995)
 #include <d3dx9.h>
 #pragma warning(default:4995)
 
-#include "../../xrEngine/fmesh.h"
-#include "fvisual.h"
+#include "../../xrEngine/Fmesh.h"
+#include "FVisual.h"
 
 #include "../xrRenderDX10/dx10BufferUtils.h"
 

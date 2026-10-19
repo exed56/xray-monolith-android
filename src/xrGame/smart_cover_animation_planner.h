@@ -8,7 +8,7 @@
 #ifndef SMART_COVER_ANIMATION_PLANNER_H_INCLUDED
 #define SMART_COVER_ANIMATION_PLANNER_H_INCLUDED
 
-#include "_noncopyable.h"
+#include "../xrCore/_noncopyable.h"
 #include "smart_cover_detail.h"
 #include "action_planner_script.h"
 #include "stalker_decision_space.h"

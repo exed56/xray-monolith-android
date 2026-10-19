@@ -15,7 +15,7 @@
 //-AVO
 #include "script_engine.h"
 #include "script_thread.h"
-#include "ai_space.h"
+#include "../xrGame/ai_space.h"
 
 #define LUABIND_HAS_BUGS_WITH_LUA_THREADS
 

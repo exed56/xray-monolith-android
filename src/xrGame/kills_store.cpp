@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "kills_store.h"
 #include "../xrServerEntities/object_broker.h"
 

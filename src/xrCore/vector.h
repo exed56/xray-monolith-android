@@ -15,6 +15,15 @@
 #undef FLT_MIN
 #endif
 
+// XR_MONOLITH_PORT: _types.h определяет FLT_MAX как flt_max (движковый
+// type_max(float)), а этот заголовок его сносит. На Windows следом всегда
+// подключался math.h/другой источник FLT_MAX, на Linux — нет, и код вида
+// FLT_MAX в физике переставал компилироваться. Возвращаем макрос.
+#include "xrCore/_types.h"
+#ifndef FLT_MAX
+#define FLT_MAX flt_max
+#endif
+
 // Select platform
 #ifdef _MSC_VER
 #define M_VISUAL

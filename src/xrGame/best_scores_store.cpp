@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "best_scores_store.h"
 
 namespace gamespy_profile

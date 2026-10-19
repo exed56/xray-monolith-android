@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xrCore/xrCore.h"
-#include "xrCommon/xr_string.h"
-#include "xrEngine/Engine.h" // ENGINE_API
+#include "../xrCore/xrCore.h"
+#include "../xrCommon/xr_string.h"
+#include "Engine.h" // ENGINE_API
 
 #include <functional>
 #include <map>

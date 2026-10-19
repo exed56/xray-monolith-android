@@ -1,22 +1,22 @@
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "psy_dog.h"
 #include "../../../level_graph.h"
 #include "../../../ai_space.h"
 #include "../../../alife_simulator.h"
 #include "../../../../xrServerEntities/xrServer_Object_Base.h"
-#include "../../../xrserver.h"
+#include "../../../xrServer.h"
 #include "../../../ai_object_location.h"
-#include "../../../level.h"
+#include "../../../Level.h"
 #include "../control_movement_base.h"
 #include "../monster_velocity_space.h"
 #include "../../../restricted_object.h"
-#include "../../../actor.h"
+#include "../../../Actor.h"
 #include "../ai_monster_effector.h"
 #include "../../../ActorEffector.h"
 #include "psy_dog_aura.h"
 #include "psy_dog_state_manager.h"
 #include "../../../alife_object_registry.h"
-#include "../../../../xrServerEntities/xrserver_objects_alife_monsters.h"
+#include "../../../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 
 CPsyDog::CPsyDog()
 {
@@ -77,7 +77,7 @@ void CPsyDog::register_phantom(CPsyDogPhantom* phantom)
 
 void CPsyDog::unregister_phantom(CPsyDogPhantom* phantom)
 {
-	xr_vector<CPsyDogPhantom*>::iterator it = std::find(m_storage.begin(), m_storage.end(), phantom);
+	auto it = std::find(m_storage.begin(), m_storage.end(), phantom);
 
 	for (int i = 0; i < m_max_phantoms_count; ++i)
 	{
@@ -127,7 +127,7 @@ bool CPsyDog::spawn_phantom()
 //////////////////////////////////////////////////////////////////////////
 void CPsyDog::delete_all_phantoms()
 {
-	for (xr_vector<CPsyDogPhantom*>::iterator it = m_storage.begin(); it != m_storage.end(); it++)
+	for (auto it = m_storage.begin(); it != m_storage.end(); it++)
 		(*it)->destroy_from_parent();
 
 	m_storage.clear();

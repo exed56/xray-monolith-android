@@ -2,8 +2,8 @@
 
 #include "Render.h"
 
-#include "xrCore/FS_impl.h"
-#include "xrCore/Threading/TaskManager.hpp"
+#include "../xrCore/FS_impl.h"
+#include "../xrCore/Threading/TaskManager.hpp"
 
 #include "XR_IOConsole.h"
 #include "xr_input.h"

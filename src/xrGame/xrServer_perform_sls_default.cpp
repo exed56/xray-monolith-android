@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "xrserver.h"
+#include "../xrCore/stdafx.h"
+#include "xrServer.h"
 #include "xrmessages.h"
 
 #if 1//def DEBUG

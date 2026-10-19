@@ -13,14 +13,14 @@
 #include "visual_memory_manager.h"
 #include "enemy_manager.h"
 #include "memory_space_impl.h"
-#include "custommonster.h"
+#include "CustomMonster.h"
 #include "ai_object_location.h"
 #include "level_graph.h"
 #include "sound_user_data_visitor.h"
 #include "agent_manager.h"
 #include "agent_member_manager.h"
 #include "ai/stalker/ai_stalker.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 #include "client_spawn_manager.h"
 #include "memory_manager.h"
 #include "../xrEngine/IGame_Persistent.h"
@@ -104,8 +104,8 @@ IC void CSoundMemoryManager::update_sound_threshold()
 IC u32 CSoundMemoryManager::priority(const MemorySpace::CSoundObject& sound) const
 {
 	u32 priority = u32(-1);
-	xr_map<ESoundTypes, u32>::const_iterator I = m_priorities.begin();
-	xr_map<ESoundTypes, u32>::const_iterator E = m_priorities.end();
+	auto I = m_priorities.begin();
+	auto E = m_priorities.end();
 	for (; I != E; ++I)
 		if (((*I).second < priority) && ((*I).first & sound.m_sound_type) == (*I).first)
 			priority = (*I).second;
@@ -114,7 +114,7 @@ IC u32 CSoundMemoryManager::priority(const MemorySpace::CSoundObject& sound) con
 
 void CSoundMemoryManager::enable(const CObject* object, bool enable)
 {
-	xr_vector<CSoundObject>::iterator J = std::find(m_sounds->begin(), m_sounds->end(), object_id(object));
+	auto J = std::find(m_sounds->begin(), m_sounds->end(), object_id(object));
 	if (J == m_sounds->end())
 		return;
 	(*J).m_enabled = enable;
@@ -223,7 +223,7 @@ void CSoundMemoryManager::add(const CSoundObject& sound_object, bool check_for_e
 	VERIFY(m_max_sound_count);
 	if (m_max_sound_count <= m_sounds->size())
 	{
-		xr_vector<CSoundObject>::iterator I = std::min_element(m_sounds->begin(), m_sounds->end(),
+		auto I = std::min_element(m_sounds->begin(), m_sounds->end(),
 		                                                       SLevelTimePredicate<CGameObject>());
 		VERIFY(m_sounds->end() != I);
 		*I = sound_object;
@@ -281,7 +281,7 @@ void CSoundMemoryManager::add(const CObject* object, int sound_type, const Fvect
 
 	const CGameObject* self = m_object;
 
-	xr_vector<CSoundObject>::iterator J = std::find(m_sounds->begin(), m_sounds->end(), object_id(object));
+	auto J = std::find(m_sounds->begin(), m_sounds->end(), object_id(object));
 	if (m_sounds->end() == J)
 	{
 		CSoundObject sound_object;
@@ -338,8 +338,8 @@ void CSoundMemoryManager::update()
 #ifdef USE_SELECTED_SOUND
 	xr_delete					(m_selected_sound);
 	u32							priority = u32(-1);
-	xr_vector<CSoundObject>::const_iterator	I = m_sounds->begin();
-	xr_vector<CSoundObject>::const_iterator	E = m_sounds->end();
+	auto I = m_sounds->begin();
+	auto E = m_sounds->end();
 	for ( ; I != E; ++I) {
 		u32						cur_priority = this->priority(*I);
 		if (cur_priority < priority) {

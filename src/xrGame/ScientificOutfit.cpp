@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include "stdafx.h"
-#include "scientificoutfit.h"
+#include "../xrCore/stdafx.h"
+#include "ScientificOutfit.h"
 
 CScientificOutfit::CScientificOutfit()
 {

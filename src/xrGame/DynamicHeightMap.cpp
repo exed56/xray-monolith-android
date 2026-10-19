@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "DynamicHeightMap.h"
 #include "../xrEngine/cl_intersect.h"
 

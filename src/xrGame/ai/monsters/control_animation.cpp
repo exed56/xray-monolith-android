@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "control_animation.h"
-#include "BaseMonster/base_monster.h"
+#include "basemonster/base_monster.h"
 #include "control_manager.h"
-#include "profiler.h"
+#include "../../../xrCore/profiler.h"
 
 //#ifdef _DEBUG
 //#include "control_animation_base.h"

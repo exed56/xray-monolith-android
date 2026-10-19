@@ -1,7 +1,7 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
-#include "detailmanager.h"
+#include "DetailManager.h"
 
 const u32 vs_size = 3000;
 
@@ -35,8 +35,8 @@ void CDetailManager::soft_Render()
 		u32 iCount_Object = Object.number_indices;
 
 		xr_vector<SlotItemVec*>& _vis = m_visibles[0][O];
-		xr_vector<SlotItemVec*>::iterator _vI = _vis.begin();
-		xr_vector<SlotItemVec*>::iterator _vE = _vis.end();
+		auto _vI = _vis.begin();
+		auto _vE = _vis.end();
 		for (; _vI != _vE; _vI++)
 		{
 			SlotItemVec* items = *_vI;

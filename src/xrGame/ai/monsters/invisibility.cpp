@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "invisibility.h"
 
 void CInvisibility::reinit()

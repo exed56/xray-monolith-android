@@ -1,10 +1,10 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "game_cl_mp.h"
 #include "xr_level_controller.h"
 #include "xrMessages.h"
 #include "Actor.h"
 #include "ExplosiveItem.h"
-#include "level.h"
+#include "Level.h"
 #include <dinput.h>
 #include "CustomZone.h"
 #include "game_base_kill_type.h"
@@ -27,7 +27,7 @@
 
 #include "string_table.h"
 #include "clsid_game.h"
-#include "mainmenu.h"
+#include "MainMenu.h"
 #include "WeaponKnife.h"
 #include "RegistryFuncs.h"
 #include "screenshot_server.h"
@@ -55,7 +55,8 @@
 
 BOOL g_draw_downloads = FALSE;
 
-#pragma comment(lib, "crypto.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
 game_cl_mp::game_cl_mp()
 {

@@ -1,7 +1,7 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
-#include "detailmanager.h"
+#include "DetailManager.h"
 
 #ifdef _EDITOR
 #	include "igame_persistent.h"
@@ -265,8 +265,8 @@ void CDetailManager::hw_Render_dump(ref_constant x_array, u32 var_id, u32 lod_id
 
 			u32 dwBatch = 0;
 
-			xr_vector<SlotItemVec*>::iterator _vI = vis.begin();
-			xr_vector<SlotItemVec*>::iterator _vE = vis.end();
+			auto _vI = vis.begin();
+			auto _vE = vis.end();
 			for (; _vI != _vE; _vI++)
 			{
 				SlotItemVec* items = *_vI;

@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include <dinput.h>
-#include "../xrEngine/xr_ioconsole.h"
+#include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_input.h"
 #include "../xrEngine/xr_ioc_cmd.h"
 #include "xr_level_controller.h"
@@ -749,7 +749,7 @@ void ConsoleBindCmds::bind(int dik, LPCSTR N)
 
 void ConsoleBindCmds::unbind(int dik)
 {
-	xr_map<int, _conCmd>::iterator it = m_bindConsoleCmds.find(dik);
+	auto it = m_bindConsoleCmds.find(dik);
 	if (it == m_bindConsoleCmds.end())
 		return;
 
@@ -763,7 +763,7 @@ void ConsoleBindCmds::clear()
 
 bool ConsoleBindCmds::execute(int dik)
 {
-	xr_map<int, _conCmd>::iterator it = m_bindConsoleCmds.find(dik);
+	auto it = m_bindConsoleCmds.find(dik);
 	if (it == m_bindConsoleCmds.end())
 		return false;
 
@@ -773,7 +773,7 @@ bool ConsoleBindCmds::execute(int dik)
 
 void ConsoleBindCmds::save(IWriter* F)
 {
-	xr_map<int, _conCmd>::iterator it = m_bindConsoleCmds.begin();
+	auto it = m_bindConsoleCmds.begin();
 
 	for (; it != m_bindConsoleCmds.end(); ++it)
 	{

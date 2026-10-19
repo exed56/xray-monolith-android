@@ -1,6 +1,10 @@
 #pragma once
-#include "phsimplecharacter.h"
+#include "PHSimpleCharacter.h"
 #include "PHActorCharacterInline.h"
+// XR_MONOLITH_PORT: dxGeomUserData и retrieveGeomUserData живут здесь, но
+// раньше попадали в этот заголовок транзитивно через MSVC-precompiled header.
+// Без явного include clang их не видит.
+#include "ExtendedGeom.h"
 
 class CPhysicShellHolder;
 

@@ -5,7 +5,7 @@
 //	Description : UI actor state window class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIActorStateInfo.h"
 #include "UIProgressBar.h"
 #include "UIProgressShape.h"
@@ -13,7 +13,7 @@
 #include "UIFrameWindow.h"
 #include "UIStatic.h"
 #include "UIXmlInit.h"
-#include "object_broker.h"
+#include "../../Common/object_broker.h"
 
 #include "UIHelper.h"
 #include "ui_arrow.h"

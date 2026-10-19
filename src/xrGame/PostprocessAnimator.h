@@ -5,13 +5,13 @@
 #ifndef _PP_EDITOR_
 #include "../xrEngine/envelope.h"
 #include "../xrEngine/EffectorPP.h"
-#include "../xrEngine/cameramanager.h"
+#include "../xrEngine/CameraManager.h"
 
 class CEffectorController;
 #else
-    #include "envelope.h"
-    #include "EffectorPP.h"
-    #include "CameraManager.h"
+    #include "../xrEngine/envelope.h"
+    #include "../xrEngine/EffectorPP.h"
+    #include "../xrEngine/CameraManager.h"
 #endif /*_PP_EDITOR_*/
 
 #define POSTPROCESS_PARAMS_COUNT    11

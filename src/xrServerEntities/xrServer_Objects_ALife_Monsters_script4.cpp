@@ -11,7 +11,7 @@
 #include "xrServer_script_macroses.h"
 #include "alife_human_brain.h"
 #ifdef XRGAME_EXPORTS
-#include "relation_registry.h"
+#include "../xrGame/relation_registry.h"
 #endif // #ifdef XRGAME_EXPORTS
 
 using namespace luabind;

@@ -7,16 +7,17 @@
 //__declspec(dllimport)
 
 #ifndef _EDITOR
-		#pragma comment(lib,	"xrNetServer"	)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 #endif
 
 #include "../xrCore/net_utils.h"
 #include <dplay/dplay8.h>
-#include "net_messages.h"
+#include "NET_Messages.h"
 
 
-#include "net_compressor.h"
+#include "NET_Compressor.h"
 
 XRNETSERVER_API extern ClientID BroadcastCID;
 

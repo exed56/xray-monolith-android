@@ -6,10 +6,10 @@
 //	Description : Script ini file class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "script_ini_file.h"
 #include "script_engine.h"
-#include "ai_space.h"
+#include "../xrGame/ai_space.h"
 #include "object_factory.h"
 
 CScriptIniFile::CScriptIniFile(IReader* F, LPCSTR path) :

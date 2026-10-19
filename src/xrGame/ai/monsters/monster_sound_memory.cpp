@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "monster_sound_memory.h"
-#include "BaseMonster/base_monster.h"
+#include "basemonster/base_monster.h"
 
 #define CHECK_SOUND_TYPE(a,b,c) { if ((a & b) == b) return c; }
 
@@ -110,7 +110,7 @@ SoundElem& CMonsterSoundMemory::GetSound()
 {
 	VERIFY(!Sounds.empty());
 
-	xr_vector<SoundElem>::iterator it = std::max_element(Sounds.begin(), Sounds.end());
+	auto it = std::max_element(Sounds.begin(), Sounds.end());
 	return (*it);
 }
 
@@ -156,7 +156,7 @@ void CMonsterSoundMemory::UpdateHearing()
 	);
 
 	// пересчитать value
-	for (xr_vector<SoundElem>::iterator I = Sounds.begin(); I != Sounds.end(); ++I) I->CalcValue(
+	for (auto I = Sounds.begin(); I != Sounds.end(); ++I) I->CalcValue(
 		Device.dwTimeGlobal, monster->Position());
 
 	// update help sound

@@ -1,5 +1,5 @@
 #pragma once
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "../xrEngine/LightAnimLibrary.h"
 
 class CLAItem;

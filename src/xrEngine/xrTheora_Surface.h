@@ -4,7 +4,8 @@
 
 #ifdef SDL_OUTPUT
 #include <SDL.h>
-#pragma comment (lib,"SDL.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 
 // refs

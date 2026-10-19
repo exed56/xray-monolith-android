@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "Level.h"
 #include "xrServer.h"
 #include "xrServerMapSync.h"

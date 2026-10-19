@@ -6,13 +6,13 @@
 //	Description : Agent explosive manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "agent_explosive_manager.h"
 #include "agent_manager.h"
 #include "agent_location_manager.h"
 #include "agent_member_manager.h"
-#include "missile.h"
-#include "explosive.h"
+#include "Missile.h"
+#include "Explosive.h"
 #include "member_order.h"
 #include "ai/stalker/ai_stalker.h"
 #include "memory_manager.h"
@@ -44,7 +44,7 @@ void CAgentExplosiveManager::remove_links(CObject* object)
 void CAgentExplosiveManager::register_explosive(const CExplosive* explosive, const CGameObject* game_object)
 {
 	{
-		xr_vector<CDangerExplosive>::iterator I = std::find(m_explosives.begin(), m_explosives.end(), explosive);
+		auto I = std::find(m_explosives.begin(), m_explosives.end(), explosive);
 		if (I != m_explosives.end())
 			return;
 	}
@@ -70,8 +70,8 @@ bool CAgentExplosiveManager::process_explosive(CMemberOrder& member)
 {
 	float min_dist_sqr = flt_max;
 	CDangerExplosive* best_grenade = 0;
-	xr_vector<CDangerExplosive>::iterator I = m_explosives.begin();
-	xr_vector<CDangerExplosive>::iterator E = m_explosives.end();
+	auto I = m_explosives.begin();
+	auto E = m_explosives.end();
 	for (; I != E; ++I)
 	{
 		if (!member.object().memory().visual().visible_now((*I).m_game_object))

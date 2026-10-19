@@ -1,11 +1,13 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 //AVO: lua re-org
 #ifdef USE_LUAJIT_ONE //defined in project props
-#pragma comment(lib, "LuaJIT-1.1.8.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-#pragma comment(lib, "lua51.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 //#include "lua/library_linkage.h"
 //-AVO
@@ -13,8 +15,8 @@
 #include	"../../xrEngine/Render.h"
 #include	"ResourceManager.h"
 #include	"tss.h"
-#include	"blenders\blender.h"
-#include	"blenders\blender_recorder.h"
+#include	"blenders/Blender.h"
+#include	"blenders/Blender_Recorder.h"
 #include	"../../xrEngine/ai_script_space.h"
 #include	"../../xrEngine/ai_script_lua_extension.h"
 #include	"luabind/return_reference_to_policy.hpp"

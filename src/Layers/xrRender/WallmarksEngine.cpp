@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "WallmarksEngine.h"
 
 #include "../../xrEngine/xr_object.h"
@@ -459,7 +459,7 @@ void CWallmarksEngine::Render()
 		BeginStream(hGeom, w_offset, w_verts, w_start);
 
 		// dynamic wallmarks
-		for (xr_vector<intrusive_ptr<CSkeletonWallmark>>::iterator w_it = slot->skeleton_items.begin(); w_it != slot
+		for (auto w_it = slot->skeleton_items.begin(); w_it != slot
 		                                                                                                        ->
 		                                                                                                        skeleton_items
 		                                                                                                        .end();

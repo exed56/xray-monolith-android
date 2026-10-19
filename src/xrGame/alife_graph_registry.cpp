@@ -6,7 +6,7 @@
 //	Description : ALife graph registry
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "alife_graph_registry.h"
 #include "../xrEngine/x_ray.h"
 
@@ -79,8 +79,8 @@ void CALifeGraphRegistry::setup_current_level()
 		}
 
 	{
-		xr_vector<CSE_ALifeDynamicObject*>::const_iterator I = m_temp.begin();
-		xr_vector<CSE_ALifeDynamicObject*>::const_iterator E = m_temp.end();
+		auto I = m_temp.begin();
+		auto E = m_temp.end();
 		for (; I != E; ++I)
 			level().add(*I);
 

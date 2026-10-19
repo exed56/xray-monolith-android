@@ -1,9 +1,11 @@
+#include "stdafx.h"
+#include "../xrCDB/xrCDB.h"
 #ifndef D_TRI_COLLIDER_MATH_H
 #define D_TRI_COLLIDER_MATH_H
 #include "__aabb_tri.h"
 //#include "../ode_include.h"
 #include "../../3rd party/ode/include/ode/common.h"
-#include "../mathutilsode.h"
+#include "../MathUtilsOde.h"
 #include "dcTriangle.h"
 
 inline bool TriContainPoint(const dReal* v0, const dReal* v1, const dReal* v2,

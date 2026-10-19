@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 void CRenderTarget::phase_disco_polo()
 {

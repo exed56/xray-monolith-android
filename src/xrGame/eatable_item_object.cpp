@@ -6,7 +6,7 @@
 //	Description : Eatable item object implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "eatable_item_object.h"
 
 CEatableItemObject::CEatableItemObject()

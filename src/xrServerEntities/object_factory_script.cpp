@@ -11,7 +11,7 @@
 #ifndef DEDICATED_SERVER_ONLY
 
 #include "object_factory.h"
-#include "ai_space.h"
+#include "../xrGame/ai_space.h"
 #include "script_engine.h"
 #include "object_item_script.h"
 

@@ -8,11 +8,15 @@ public:
 	virtual void RemoveConnection(IPhysicsShellHolder* O) = 0;
 	virtual void Release() =0;
 protected:
-	virtual ~IPHCapture() =0
-	{
-	}
+	virtual ~IPHCapture() =0;
+
 };
 
+
+// XR_MONOLITH_PORT: чисто виртуальный деструктор обязан иметь
+// определение — компилятор строит vtable и ссылается на него.
+// MSVC на Windows это почему-то прощал, clang требует.
+inline IPHCapture::~IPHCapture() {}
 class CPHCharacter;
 struct NearestToPointCallback;
 XRPHYSICS_API IPHCapture* phcapture_create(CPHCharacter* ch, IPhysicsShellHolder* object,

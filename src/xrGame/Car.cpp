@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "car.h"
+#include "../xrCore/stdafx.h"
+#include "Car.h"
 //#if 0
 
 #include "ParticlesObject.h"
@@ -10,28 +10,28 @@
 #	include "PHDebug.h"
 #endif // DEBUG
 
-//#include "hit.h"
+//#include "Hit.h"
 #include "PHDestroyable.h"
 
 #include "cameralook.h"
-#include "camerafirsteye.h"
+#include "CameraFirstEye.h"
 #include "Actor.h"
 #include "ActorEffector.h"
 #include "math.h"
 #include "script_entity_action.h"
-#include "inventory.h"
+#include "Inventory.h"
 #include "xrserver_objects_alife_items.h"
 #include "../Include/xrRender/Kinematics.h"
-#include "level.h"
+#include "Level.h"
 #include "ui/UIMainIngameWnd.h"
 //#include "UIGameCustom.h"
 #include "CarWeapon.h"
 #include "game_object_space.h"
-#include "../xrEngine/gamemtllib.h"
+#include "../xrEngine/GameMtlLib.h"
 //#include "PHActivationShape.h"
 #include "CharacterPhysicsSupport.h"
 #include "car_memory.h"
-#include "../xrphysics/IPHWorld.h"
+#include "../xrPhysics/IPHWorld.h"
 BONE_P_MAP CCar::bone_map = BONE_P_MAP();
 
 //extern CPHWorld*	ph_world;
@@ -442,7 +442,7 @@ void CCar::RestoreNetState(CSE_PHSkeleton* po)
 
 	{
 		xr_map<u16, SDoor>::iterator i, e;
-		xr_vector<CSE_ALifeCar::SDoorState>::iterator ii = co->door_states.begin();
+		auto ii = co->door_states.begin();
 		i = m_doors.begin();
 		e = m_doors.end();
 		for (; i != e; ++i, ++ii)
@@ -452,7 +452,7 @@ void CCar::RestoreNetState(CSE_PHSkeleton* po)
 	}
 	{
 		xr_map<u16, SWheel>::iterator i, e;
-		xr_vector<CSE_ALifeCar::SWheelState>::iterator ii = co->wheel_states.begin();
+		auto ii = co->wheel_states.begin();
 		i = m_wheels_map.begin();
 		e = m_wheels_map.end();
 		for (; i != e; ++i, ++ii)
@@ -1152,13 +1152,13 @@ void CCar::Init()
 			const CInifile::Item& item = *I;
 			u16 index = pKinematics->LL_BoneID(*item.first);
 			R_ASSERT3(index != BI_NONE, "Wrong bone name", *item.first);
-			xr_map<u16, SWheel>::iterator i = m_wheels_map.find(index);
+			auto i = m_wheels_map.find(index);
 
 			if (i != m_wheels_map.end())
 				i->second.CDamagableHealthItem::Init(float(atof(*item.second)), 2);
 			else
 			{
-				xr_map<u16, SDoor>::iterator i = m_doors.find(index);
+				auto i = m_doors.find(index);
 				R_ASSERT3(i!=m_doors.end(), "only wheel and doors bones allowed for damage defs", *item.first);
 				i->second.CDamagableHealthItem::Init(float(atof(*item.second)), 1);
 			}
@@ -2256,7 +2256,7 @@ float CCar::GetWheelFriction()
 
 void CCar::SetWheelFriction(float mu_factor)
 {
-	xr_map<u16, SWheel>::iterator i = m_wheels_map.begin(), e = m_wheels_map.end();
+	auto i = m_wheels_map.begin(), e = m_wheels_map.end();
 	for (; i != e; ++i)
 		i->second.collision_params.mu_factor = mu_factor;
 }

@@ -6,13 +6,13 @@
 //	Description : AI Behaviour for monster "Rat"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "ai_rat.h"
 #include "../../ai_monsters_misc.h"
-#include "../../../../xrphysics/PhysicsShell.h"
+#include "../../../../xrPhysics/PhysicsShell.h"
 #include "../../../game_graph.h"
 #include "../../../game_level_cross_table.h"
-#include "../../../../xrServerEntities/xrserver_objects_alife_monsters.h"
+#include "../../../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 
 #include "ai_rat_space.h"
 #include "../../../../Include/xrRender/KinematicsAnimated.h"
@@ -27,7 +27,7 @@
 
 #include "../../../rat_state_manager.h"
 #include "../../../rat_states.h"
-#include "object_broker.h"
+#include "../../../../Common/object_broker.h"
 #include "../ai_monster_squad_manager.h"
 #include "../ai_monster_squad.h"
 #include "../../../patrol_path_storage.h"

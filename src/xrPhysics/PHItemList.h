@@ -99,7 +99,8 @@ class CPHItemStack :
 public:
 	void push_back(T* item)
 	{
-		item->stack_pos = size;
+		// XR_MONOLITH_PORT: size() — член зависимого базового класса, нужен this->.
+		item->stack_pos = this->size();
 		CPHItemList<T>::push_back(item);
 	}
 };

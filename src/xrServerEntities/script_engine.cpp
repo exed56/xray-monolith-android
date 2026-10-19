@@ -8,7 +8,7 @@
 
 #include "pch_script.h"
 #include "script_engine.h"
-#include "ai_space.h"
+#include "../xrGame/ai_space.h"
 #include "object_factory.h"
 #include "script_process.h"
 #include "../build_config_defines.h"

@@ -3,9 +3,9 @@
 // реестр новостей: новости симуляции + сюжетные
 ///////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "game_news.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 #include "ai_space.h"
 #include "alife_simulator.h"

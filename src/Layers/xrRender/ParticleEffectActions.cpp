@@ -1,12 +1,12 @@
 //---------------------------------------------------------------------------
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #define AnsiString std::string
 
 #include "ParticleEffectActions.h"
 //#include "../xrServerEntities/PropertiesListHelper.h"
-#include "../xrParticles/particle_actions_collection.h"
+#include "../../xrParticles/particle_actions_collection.h"
 
 using namespace PAPI;
 #define PARTICLE_ACTION_VERSION		0x0001

@@ -1,12 +1,12 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "MainMenu.h"
-#include "UI/UIDialogWnd.h"
+#include "ui/UIDialogWnd.h"
 #include "ui/UIMessageBoxEx.h"
-#include "../xrEngine/xr_IOConsole.h"
+#include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/IGame_Level.h"
 #include "../xrEngine/CameraManager.h"
 #include "../xrEngine/xr_input.h"
-#include "xr_Level_controller.h"
+#include "xr_level_controller.h"
 #include "ui\UITextureMaster.h"
 #include "ui\UIXmlInit.h"
 #include <dinput.h>
@@ -22,9 +22,10 @@
 #include "ui/UICDkey.h"
 
 #include <shellapi.h>
-#pragma comment(lib, "shell32.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 #include "account_manager.h"
 #include "login_manager.h"
@@ -471,7 +472,7 @@ void CMainMenu::OnRenderPPUI_PP()
 
 	UI().pp_start();
 
-	xr_vector<CUIWindow*>::iterator it = m_pp_draw_wnds.begin();
+	auto it = m_pp_draw_wnds.begin();
 	for (; it != m_pp_draw_wnds.end(); ++it)
 	{
 		(*it)->Draw();

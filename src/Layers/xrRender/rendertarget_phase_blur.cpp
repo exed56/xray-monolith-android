@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 
 IC bool SortLights(light* i, light* j)

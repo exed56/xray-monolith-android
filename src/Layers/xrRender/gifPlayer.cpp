@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "gifPlayer.h"
 #include "../../xrEngine/GIFResource.h"

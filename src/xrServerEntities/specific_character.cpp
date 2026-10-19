@@ -1,12 +1,12 @@
-﻿#include "stdafx.h"
+﻿#include "../xrCore/stdafx.h"
 #include "specific_character.h"
 
 #ifdef  XRGAME_EXPORTS
-#include "PhraseDialog.h"
-#include "string_table.h"
+#include "../xrGame/PhraseDialog.h"
+#include "../xrGame/string_table.h"
 
-#include "ai_space.h"
-#include "Script_Game_Object.h"
+#include "../xrGame/ai_space.h"
+#include "../xrGame/script_game_object.h"
 
 SSpecificCharacterData::SSpecificCharacterData()
 {

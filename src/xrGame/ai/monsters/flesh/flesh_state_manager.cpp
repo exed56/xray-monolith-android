@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "flesh.h"
 #include "flesh_state_manager.h"
 

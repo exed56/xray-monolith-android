@@ -3,12 +3,12 @@
 // структура, хранящая и загружающая статьи в энциклопедию
 ///////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "encyclopedia_article.h"
 #include "ui/xrUIXmlParser.h"
 #include "ui/UIXmlInit.h"
 #include "ui/UIInventoryUtilities.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 #include "../Include/xrRender/UIShader.h"
 
 using namespace InventoryUtilities;

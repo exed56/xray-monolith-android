@@ -1,7 +1,7 @@
 //----------------------------------------------------
 // file: PSLibrary.cpp
 //----------------------------------------------------
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "PSLibrary.h"

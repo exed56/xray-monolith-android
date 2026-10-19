@@ -16,10 +16,10 @@ class NET_Packet;
 #endif
 
 #ifdef XRGAME_EXPORTS
-#include "PhraseDialogDefs.h"
-#include "character_community.h"
-#include "character_rank.h"
-#include "character_reputation.h"
+#include "../xrGame/PhraseDialogDefs.h"
+#include "../xrGame/character_community.h"
+#include "../xrGame/character_rank.h"
+#include "../xrGame/character_reputation.h"
 class CSE_ALifeTraderAbstract;
 #endif
 

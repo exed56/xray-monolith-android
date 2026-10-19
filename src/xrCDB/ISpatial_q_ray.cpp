@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ISpatial.h"
 #pragma warning(push)
 #pragma warning(disable:4995)
@@ -7,7 +7,14 @@
 
 // can you say "barebone"?
 #ifndef _MM_ALIGN16
-#	define _MM_ALIGN16		__declspec(align(16))
+// XR_MONOLITH_PORT: макрос выравнивания из xmmintrin.h есть только на x86.
+// __declspec(align) — расширение MSVC; clang/gcc понимают __attribute__((aligned))
+// и в позиции типа, и в позиции переменной (alignas() нельзя применить к массиву).
+#if defined(_MSC_VER)
+#	define _MM_ALIGN16	__declspec(align(16))
+#else
+#	define _MM_ALIGN16	__attribute__((aligned(16)))
+#endif
 #endif // _MM_ALIGN16
 
 struct _MM_ALIGN16 vec_t : public Fvector3
@@ -288,8 +295,8 @@ public:
 		}
 
 		// test items
-		xr_vector<ISpatial*>::iterator _it = N->items.begin();
-		xr_vector<ISpatial*>::iterator _end = N->items.end();
+		auto _it = N->items.begin();
+		auto _end = N->items.end();
 		for (; _it != _end; _it++)
 		{
 			ISpatial* S = *_it;

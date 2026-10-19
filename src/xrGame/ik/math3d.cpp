@@ -29,7 +29,7 @@
   MODIFICATIONS.
 
  */
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "math3d.h"
 
 #ifndef JACK

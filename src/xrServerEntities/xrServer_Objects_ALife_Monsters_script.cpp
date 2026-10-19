@@ -10,7 +10,7 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "xrServer_script_macroses.h"
 #include "specific_character.h"
-#include "InventoryOwner.h"
+#include "../xrGame/InventoryOwner.h"
 
 using namespace luabind;
 

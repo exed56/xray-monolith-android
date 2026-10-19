@@ -1,10 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "../xrRender/DetailManager.h"
 
-#include "../../xrEngine/igame_persistent.h"
-#include "../../xrEngine/environment.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
 
-#include "../xrRenderDX10/dx10BufferUtils.h"
+#include "dx10BufferUtils.h"
 
 // Vars to store wind prev frame data ( Motion vectors )
 static u32 prev_frame = -1;
@@ -273,8 +273,8 @@ void CDetailManager::hw_Render_dump(const Fvector4& consts, const Fvector4& wave
 
 				u32 dwBatch = 0;
 
-				xr_vector<SlotItemVec*>::iterator _vI = vis.begin();
-				xr_vector<SlotItemVec*>::iterator _vE = vis.end();
+				auto _vI = vis.begin();
+				auto _vE = vis.end();
 				for (; _vI != _vE; _vI++)
 				{
 					SlotItemVec* items = *_vI;

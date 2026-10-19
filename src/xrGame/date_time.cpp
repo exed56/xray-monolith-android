@@ -6,7 +6,7 @@
 //	Description : Date and time routines
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
 #if 0
 #define CHECK_YEAR(year)	\

@@ -8,9 +8,9 @@
 
 #include "pch_script.h"
 #include "script_engine.h"
-#include "ai_space.h"
+#include "../xrGame/ai_space.h"
 #include "script_debugger.h"
-#include "new_sds.h"
+#include "../xrGame/new_sds.h"
 
 using namespace luabind;
 

@@ -1,4 +1,4 @@
-#include	"stdafx.h"
+#include	"../xrCore/stdafx.h"
 
 #include	"death_anims.h"
 
@@ -171,7 +171,8 @@ MotionID death_anims::motion(CEntityAlive& ea, const SHit& H, float& angle) cons
 	}
 
 	MotionID m;
-	xr_vector<type_motion*>::const_iterator i = anims.begin(), e = anims.end();
+	auto i = anims.begin();
+		auto e = anims.end();
 	for (; e != i; ++i)
 		if ((*i)->predicate(ea, H, m, angle) && m.valid())
 			return m;

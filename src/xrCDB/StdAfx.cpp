@@ -1,20 +1,15 @@
 // stdafx.cpp : source file that includes just the standard includes
-//	xrCDB.pch will be the pre-compiled header
-//	stdafx.obj will contain the pre-compiled type information
+//	xrCDB.pch will contain the pre-compiled header
+//
+// XR_MONOLITH_PORT: оригинал перечислял тут библиотеки через
+//   #pragma comment(lib, "xrCore.lib") и т.д.
+// Это директива MSVC для COFF-формата: clang на ELF-целях переносит её в
+// секцию .drectve, и ld.lld потом пытается найти «xrCore.lib» как реальный
+// файл. На Android библиотеки и так задаются в CMake (target_link_libraries),
+// поэтому директивы просто не нужны.
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #pragma hdrstop
-
-#ifdef __BORLANDC__
-	#pragma comment(lib,"xrCoreB.lib")
-#else
-#pragma comment(lib,"xrCore.lib")
-
-#pragma comment(lib,"xrApi.lib")
-
-#endif
-
-#pragma comment(lib,"winmm.lib")
 
 // TODO: reference any additional headers you need in STDAFX.H
 // and not in this file

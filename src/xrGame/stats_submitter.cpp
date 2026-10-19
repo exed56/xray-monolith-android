@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "stats_submitter.h"
 #include "login_manager.h"
 #include "MainMenu.h"

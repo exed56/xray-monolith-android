@@ -1,11 +1,11 @@
-#include "stdafx.h"
-#include "phcollisiondamagereceiver.h"
-#include "../xrphysics/IPhysicsShellHolder.h"
-#include "../xrcore/xr_ini.h"
+#include "../xrCore/stdafx.h"
+#include "PHCollisionDamageReceiver.h"
+#include "../xrPhysics/IPhysicsShellHolder.h"
+#include "../xrCore/xr_ini.h"
 #include "../Include/xrRender/Kinematics.h"
-#include "../xrphysics/geometry.h"
-#include "../xrphysics/PhysicsShell.h"
-//#include "../xrEngine/gamemtllib.h"
+#include "../xrPhysics/Geometry.h"
+#include "../xrPhysics/PhysicsShell.h"
+//#include "../xrEngine/GameMtlLib.h"
 //#include "Physics.h"
 #include "xrMessages.h"
 #include "CharacterPhysicsSupport.h"
@@ -69,7 +69,7 @@ void CPHCollisionDamageReceiver::CollisionHit(u16 source_id, u16 bone_id, float 
 void CPHCollisionDamageReceiver::Clear()
 {
 	//IPhysicsShellHolder *sh	=PPhysicsShellHolder	();
-	//xr_map<u16,float>::iterator i=m_controled_bones.begin(),e=m_controled_bones.end();
+	//auto i =m_controled_bones.begin(),e=m_controled_bones.end();
 	//for(;e!=i;++i)
 	//{
 	//	CODEGeom* og= sh->PPhysicsShell()->get_GeomByID(i->first);

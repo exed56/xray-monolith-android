@@ -3,30 +3,30 @@
 //	Last updated: 13/08/2015
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "Weapon.h"
 #include "ParticlesObject.h"
 #include "entity_alive.h"
 #include "inventory_item_impl.h"
-#include "inventory.h"
+#include "Inventory.h"
 #include "xrserver_objects_alife_items.h"
-#include "actor.h"
+#include "Actor.h"
 #include "../xrEngine/CameraBase.h"
-#include "actoreffector.h"
-#include "level.h"
+#include "ActorEffector.h"
+#include "Level.h"
 #include "xr_level_controller.h"
 #include "game_cl_base.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "ai_object_location.h"
-#include "../xrphysics/mathutils.h"
-#include "object_broker.h"
+#include "../xrPhysics/MathUtils.h"
+#include "../Common/object_broker.h"
 #include "player_hud.h"
-#include "gamepersistent.h"
-#include "effectorFall.h"
+#include "GamePersistent.h"
+#include "EffectorFall.h"
 #include "debug_renderer.h"
 #include "static_cast_checked.hpp"
 #include "clsid_game.h"
-#include "weaponBinocularsVision.h"
+#include "WeaponBinocularsVision.h"
 #include "ui/UIWindow.h"
 #include "ui/UIXmlInit.h"
 #include "Torch.h"
@@ -2376,7 +2376,7 @@ CInventoryItem* CWeapon::can_kill(CInventory* inventory) const
 		if (!inventory_item)
 			continue;
 
-		xr_vector<shared_str>::const_iterator i = std::find(m_ammoTypes.begin(), m_ammoTypes.end(),
+		auto i = std::find(m_ammoTypes.begin(), m_ammoTypes.end(),
 		                                                    inventory_item->object().cNameSect());
 		if (i != m_ammoTypes.end())
 			return (inventory_item);
@@ -2390,15 +2390,15 @@ const CInventoryItem* CWeapon::can_kill(const xr_vector<const CGameObject*>& ite
 	if (const_cast<CWeapon*>(this)->unlimited_ammo() || m_ammoTypes.empty())
 		return (this);
 
-	xr_vector<const CGameObject*>::const_iterator I = items.begin();
-	xr_vector<const CGameObject*>::const_iterator E = items.end();
+	auto I = items.begin();
+	auto E = items.end();
 	for (; I != E; ++I)
 	{
 		const CInventoryItem* inventory_item = smart_cast<const CInventoryItem*>(*I);
 		if (!inventory_item)
 			continue;
 
-		xr_vector<shared_str>::const_iterator i = std::find(m_ammoTypes.begin(), m_ammoTypes.end(),
+		auto i = std::find(m_ammoTypes.begin(), m_ammoTypes.end(),
 		                                                    inventory_item->object().cNameSect());
 		if (i != m_ammoTypes.end())
 			return (inventory_item);

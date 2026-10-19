@@ -6,9 +6,9 @@
 //	Description : Level graph
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "level_graph.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 
 LPCSTR LEVEL_GRAPH_NAME = "level.ai";
 

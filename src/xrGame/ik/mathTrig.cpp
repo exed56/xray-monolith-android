@@ -29,7 +29,7 @@
   MODIFICATIONS.
 
  */
-#include "StdAfx.h"
+#include "../StdAfx.h"
 
 #include "mathTrig.h"
 

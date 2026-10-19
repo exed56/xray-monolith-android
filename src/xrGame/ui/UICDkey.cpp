@@ -1,15 +1,15 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UICDkey.h"
 #include "UILines.h"
 #include "../../xrEngine/line_edit_control.h"
 #include "../MainMenu.h"
 
-#include "../../xrEngine/xr_IOConsole.h"
+#include "../../xrEngine/XR_IOConsole.h"
 #include "../RegistryFuncs.h"
-#include "player_name_modifyer.h"
+#include "../player_name_modifyer.h"
 
 #include <dinput.h>
-#include "../xrCore/os_clipboard.h"
+#include "../../xrCore/os_clipboard.h"
 
 string64 gsCDKey;
 LPCSTR AddHyphens(LPCSTR c);

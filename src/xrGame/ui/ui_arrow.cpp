@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "ui_arrow.h"
 #include "UIXmlInit.h"

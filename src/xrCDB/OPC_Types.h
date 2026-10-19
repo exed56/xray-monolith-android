@@ -43,8 +43,11 @@ typedef signed short sword; //!<	sizeof(sword)	must be 2
 typedef unsigned short uword; //!<	sizeof(uword)	must be 2
 typedef signed int sdword; //!<	sizeof(sdword)	must be 4
 typedef unsigned int udword; //!<	sizeof(udword)	must be 4
-typedef signed __int64 sqword; //!<	sizeof(sqword)	must be 8
-typedef unsigned __int64 uqword; //!<	sizeof(uqword)	must be 8
+// XR_MONOLITH_PORT: __int64 на Windows это long long, а наш шим на aarch64-LP64
+// определяет __int64 как int64_t (== long). Это РАЗНЫЕ типы, и смешивание с
+// s64/u64 из xrCore/_types.h даёт typedef redefinition.
+typedef int64_t sqword;  //!<	sizeof(sqword)	must be 8
+typedef uint64_t uqword; //!<	sizeof(uqword)	must be 8
 typedef float float32; //!<	sizeof(float32)	must be 4
 typedef double float64; //!<	sizeof(float64)	must be 4
 

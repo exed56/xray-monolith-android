@@ -13,7 +13,7 @@
 
 // server entities includes
 #include "xrServer_Objects_ALife_All.h"
-#include "xrServer_Objects_ALife_Smartcovers.h"
+#include "xrServer_Objects_Alife_Smartcovers.h"
 #include "clsid_game.h"
 
 // client entities includes
@@ -180,11 +180,11 @@
 #	include "actor_mp_client.h"
 #	include "smart_cover_object.h"
 
-#include "..\xrGame\HolderEntityObject.h"
+#include "../xrGame/HolderEntityObject.h"
 
-#include "Flashlight.h"
-#include "Dosimeter.h"
-#include "CustomDevice.h"
+#include "../xrGame/Flashlight.h"
+#include "../xrGame/Dosimeter.h"
+#include "../xrGame/CustomDevice.h"
 #endif // NO_XR_GAME
 
 #ifndef NO_XR_GAME

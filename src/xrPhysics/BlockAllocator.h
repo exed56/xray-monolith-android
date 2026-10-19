@@ -49,7 +49,12 @@ public:
 
 	IC void clear()
 	{
-		xr_vector<T*>::iterator i = blocks.begin(), e = blocks.end();
+		// XR_MONOLITH_PORT: xr_vector<T*> не экспортирует typedef iterator
+		// наружу (наследует std::vector<T> с аллокатором xalloc), поэтому
+		// MSVC-привычное xr_vector<T*>::iterator здесь не работает. auto
+		// даёт ровно тот же итератор, а this-> обязателен для зависимого
+		// базового класса.
+		auto i = this->blocks.begin(), e = this->blocks.end();
 		for (; i != e; ++i) xr_free(*i);
 		blocks.clear();
 		init();
@@ -75,8 +80,10 @@ public:
 	IC void for_each(const _Predicate& pred)
 	{
 		if (! current_block) return;
-		xr_vector<T*>::iterator i = blocks.begin();
-		xr_vector<T*>::iterator e = blocks.begin() + block_count;
+		// XR_MONOLITH_PORT: xr_vector<T*> не экспортирует iterator наружу
+		// (наследует std::vector<T> с xalloc), поэтому используем auto.
+		auto i = this->blocks.begin();
+		auto e = this->blocks.begin() + block_count;
 		u32 j;
 		for (; i != e; ++i)
 		{

@@ -1,17 +1,17 @@
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include <dinput.h>
 #include "UISkinSelector.h"
 #include "UIXmlInit.h"
 #include "UIAnimatedStatic.h"
 #include "UI3tButton.h"
 #include "UIStatix.h"
-#include "uicursor.h"
+#include "../UICursor.h"
 #include "../UIGameCustom.h"
 #include "../game_cl_deathmatch.h"
 #include "../xr_level_controller.h"
-#include "../level.h"
+#include "../Level.h"
 
-#include "object_broker.h"
+#include "../../Common/object_broker.h"
 
 CUISkinSelectorWnd::CUISkinSelectorWnd(const char* strSectionName, s16 team)
 {
@@ -106,7 +106,7 @@ void CUISkinSelectorWnd::UpdateSkins()
 		else
 			m_pImage[i]->TextItemControl()->SetText("");
 
-		xr_vector<int>::iterator it = std::find(m_skinsEnabled.begin(), m_skinsEnabled.end(), i + m_firstSkin);
+		auto it = std::find(m_skinsEnabled.begin(), m_skinsEnabled.end(), i + m_firstSkin);
 		m_pImage[i]->Enable(it != m_skinsEnabled.end());
 	}
 
@@ -265,7 +265,7 @@ bool CUISkinSelectorWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 		//		Msg("Selected %d", NewIndex);
 		//		for (u32 i=0; i<m_skinsEnabled.size(); i++)
 		//			Msg("Enabled - %d", m_skinsEnabled[i]);
-		xr_vector<int>::iterator It = std::find(m_skinsEnabled.begin(), m_skinsEnabled.end(), NewIndex);
+		auto It = std::find(m_skinsEnabled.begin(), m_skinsEnabled.end(), NewIndex);
 		if (It != m_skinsEnabled.end())
 		{
 			m_iActiveIndex = NewIndex;

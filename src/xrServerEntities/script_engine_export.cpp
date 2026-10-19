@@ -6,22 +6,22 @@
 //	Description : XRay Script Engine export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "pch_script.h"
 
 #include "script_engine_export.h"
 
-#include "PHSimpleCalls.h"
-#include "eatable_item.h"
-#include "RadioactiveZone.h"
-#include "ZoneCampfire.h"
-#include "alife_online_offline_group_brain.h"
-#include "ui/UIListBox.h"
-#include "ai/crow/ai_crow.h"
-#include "map_manager.h"
-#include "ui/UIActorMenu.h"
-#include "ui/UIMainIngameWnd.h"
-#include "ui/UIPdaWnd.h"
+#include "../xrGame/PHSimpleCalls.h"
+#include "../xrGame/eatable_item.h"
+#include "../xrGame/RadioactiveZone.h"
+#include "../xrGame/ZoneCampfire.h"
+#include "../xrGame/alife_online_offline_group_brain.h"
+#include "../xrGame/ui/UIListBox.h"
+#include "../xrGame/ai/crow/ai_crow.h"
+#include "../xrGame/map_manager.h"
+#include "../xrGame/ui/UIActorMenu.h"
+#include "../xrGame/ui/UIMainIngameWnd.h"
+#include "../xrGame/ui/UIPdaWnd.h"
 
 void export_classes	(lua_State *L)
 {

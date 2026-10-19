@@ -1,9 +1,9 @@
 #include "stdafx.h"
 
 #include "phvalide.h"
-#include "mathutils.h"
-#include "iphysicsshellholder.h"
-//#include "objectdump.h"
+#include "MathUtils.h"
+#include "IPhysicsShellHolder.h"
+//#include "../xrEngine/ObjectDump.h"
 
 
 extern Fbox phBoundaries;

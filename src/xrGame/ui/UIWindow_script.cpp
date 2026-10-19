@@ -1,6 +1,6 @@
 #include "pch_script.h"
 #include "UIWindow.h"
-#include "UIDialogHolder.h"
+#include "../UIDialogHolder.h"
 #include "UITextureMaster.h"
 #include "../GamePersistent.h"
 #include "../ScriptXMLInit.h"

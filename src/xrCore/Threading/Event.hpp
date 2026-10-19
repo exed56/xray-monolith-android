@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xrCore/xr_types.h"
+#include "../xr_types.h"
 
 #if defined(XR_PLATFORM_POSIX)
 #   include <pthread.h>

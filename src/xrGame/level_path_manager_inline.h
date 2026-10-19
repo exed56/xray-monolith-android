@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _VertexEvaluator,\

@@ -1,21 +1,21 @@
-#include "stdafx.h"
-#include "../xrEngine/xr_ioconsole.h"
-#include "customzone.h"
-#include "hit.h"
+#include "../xrCore/stdafx.h"
+#include "../xrEngine/XR_IOConsole.h"
+#include "CustomZone.h"
+#include "Hit.h"
 #include "PHDestroyable.h"
-#include "actor.h"
+#include "Actor.h"
 #include "ParticlesObject.h"
 #include "xrserver_objects_alife_monsters.h"
 #include "../xrEngine/LightAnimLibrary.h"
-#include "level.h"
+#include "Level.h"
 #include "game_cl_base.h"
-#include "../xrEngine/igame_persistent.h"
-#include "../xrengine/xr_collide_form.h"
-#include "artefact.h"
+#include "../xrEngine/IGame_Persistent.h"
+#include "../xrEngine/xr_collide_form.h"
+#include "Artefact.h"
 #include "ai_object_location.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "zone_effector.h"
-#include "breakableobject.h"
+#include "BreakableObject.h"
 #include "GamePersistent.h"
 #include "../../script_game_object.h"
 
@@ -915,7 +915,7 @@ void CCustomZone::PlayHitParticles(CGameObject* pObject)
 	}
 }
 
-#include "bolt.h"
+#include "Bolt.h"
 
 void CCustomZone::PlayEntranceParticles(CGameObject* pObject)
 {
@@ -985,8 +985,8 @@ void CCustomZone::PlayBoltEntranceParticles()
 
 	CParticlesObject* pParticles = NULL;
 
-	xr_vector<CCF_Shape::shape_def>::iterator it = Shapes.begin();
-	xr_vector<CCF_Shape::shape_def>::iterator it_e = Shapes.end();
+	auto it = Shapes.begin();
+	auto it_e = Shapes.end();
 
 	for (; it != it_e; ++it)
 	{
@@ -1625,8 +1625,8 @@ void CCustomZone::CalcDistanceTo(const Fvector& P, float& dist, float& radius)
 
 	Fvector sP;
 
-	xr_vector<CCF_Shape::shape_def>::iterator it = Shapes.begin();
-	xr_vector<CCF_Shape::shape_def>::iterator it_e = Shapes.end();
+	auto it = Shapes.begin();
+	auto it_e = Shapes.end();
 	for (; it != it_e; ++it)
 	{
 		CCF_Shape::shape_def& s = *it;

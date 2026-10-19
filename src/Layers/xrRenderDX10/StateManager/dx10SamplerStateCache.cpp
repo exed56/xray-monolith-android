@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "dx10SamplerStateCache.h"
 
 #include "../dx10StateUtils.h"

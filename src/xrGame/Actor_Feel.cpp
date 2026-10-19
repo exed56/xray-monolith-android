@@ -1,13 +1,13 @@
-#include "stdafx.h"
-#include "actor.h"
-#include "weapon.h"
-#include "mercuryball.h"
-#include "inventory.h"
+#include "../xrCore/stdafx.h"
+#include "Actor.h"
+#include "Weapon.h"
+#include "MercuryBall.h"
+#include "Inventory.h"
 #include "character_info.h"
 #include "xr_level_controller.h"
 #include "UsableScriptObject.h"
-#include "customzone.h"
-#include "../xrEngine/gamemtllib.h"
+#include "CustomZone.h"
+#include "../xrEngine/GameMtlLib.h"
 #include "ui/UIMainIngameWnd.h"
 #include "UIGameCustom.h"
 #include "Grenade.h"
@@ -16,7 +16,7 @@
 #include "game_cl_base.h"
 #include "Level.h"
 #include "clsid_game.h"
-#include "hudmanager.h"
+#include "HUDManager.h"
 #include "ui\UIPdaWnd.h"
 
 #define PICKUP_INFO_COLOR 0xFFDDDDDD
@@ -159,7 +159,7 @@ void CActor::DrawPickupItems()
 	CFrustum frustum;
 	frustum.CreateFromMatrix(Device.mFullTransform, FRUSTUM_P_LRTB | FRUSTUM_P_FAR);
 
-	for (xr_vector<CObject*>::iterator it = feel_touch.begin(); it != feel_touch.end(); it++)
+	for (auto it = feel_touch.begin(); it != feel_touch.end(); it++)
 	{
 		if (CanPickItem(frustum, Device.vCameraPosition, *it))
 			PickupInfoDraw(*it);
@@ -370,8 +370,8 @@ void CActor::Feel_Grenade_Update( float rad )
 	q_nearest.clear_not_free();
 	g_pGameLevel->ObjectSpace.GetNearest( q_nearest, pos_actor, rad, NULL );
 
-	xr_vector<CObject*>::iterator	it_b = q_nearest.begin();
-	xr_vector<CObject*>::iterator	it_e = q_nearest.end();
+	auto it_b = q_nearest.begin();
+	auto it_e = q_nearest.end();
 
 	// select only grenade
 	for ( ; it_b != it_e; ++it_b )

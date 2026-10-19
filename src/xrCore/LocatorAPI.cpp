@@ -15,10 +15,10 @@
 #endif
 
 #include "fs_internal.h"
-#include "Common/FSMacros.hpp"
+#include "../Common/FSMacros.hpp"
 #include "stream_reader.h"
 #include "file_stream_reader.h"
-#include "xrCore/Threading/Lock.hpp"
+#include "Threading/Lock.hpp"
 #include "Crypto/trivial_encryptor.h"
 
 constexpr size_t VFS_STANDARD_FILE = std::numeric_limits<size_t>::max();
@@ -1274,7 +1274,7 @@ void CLocatorAPI::file_list_close(xr_vector<pstr>*& lst)
 {
     if (lst)
     {
-        for (xr_vector<char*>::iterator I = lst->begin(); I != lst->end(); ++I)
+        for (auto I = lst->begin(); I != lst->end(); ++I)
             xr_free(*I);
         xr_delete(lst);
     }

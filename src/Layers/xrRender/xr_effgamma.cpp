@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "xr_effgamma.h"
 
 #if defined(USE_DX10) || defined(USE_DX11)

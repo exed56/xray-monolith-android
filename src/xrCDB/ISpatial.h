@@ -134,7 +134,14 @@ public:
 class ISpatial_NODE
 {
 public:
+	// XR_MONOLITH_PORT: на x64 __w64 unsigned — 32-битный тип, приведение
+	// указателя к нему срезает половину адреса. На 64-битной платформе ptrt
+	// обязан быть полноразмерным.
+#if defined(__LP64__) || defined(_WIN64) || defined(__x86_64__) || defined(__aarch64__)
+	typedef uintptr_t ptrt;
+#else
 	typedef __w64 unsigned ptrt;
+#endif
 public:
 	ISpatial_NODE* parent; // parent node for "empty-members" optimization
 	ISpatial_NODE* children [8]; // children nodes

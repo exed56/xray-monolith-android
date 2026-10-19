@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "Message_Filter.h"
 #include "NET_Queue.h"
 

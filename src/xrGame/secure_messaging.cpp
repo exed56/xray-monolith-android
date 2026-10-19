@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "secure_messaging.h"
 
 namespace secure_messaging

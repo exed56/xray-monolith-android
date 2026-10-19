@@ -6,14 +6,14 @@
 //	Description : ALife Simulator switch manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "alife_switch_manager.h"
 #include "xrServer_Objects_ALife.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
 #include "alife_schedule_registry.h"
 #include "game_level_cross_table.h"
-#include "xrserver.h"
+#include "xrServer.h"
 #include "ai_space.h"
 #include "level_graph.h"
 

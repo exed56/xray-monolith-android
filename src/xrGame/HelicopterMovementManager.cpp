@@ -1,6 +1,6 @@
 #include "pch_script.h"
-#include "Helicopter.h"
-#include "level.h"
+#include "helicopter.h"
+#include "Level.h"
 #include "patrol_path.h"
 #include "patrol_path_storage.h"
 #include "script_game_object.h"
@@ -498,8 +498,8 @@ void CHelicopter::OnRender()
 		dir_h	+= td;
 	}
 
-	xr_vector<Fvector>::iterator it = round_points.begin();
-	xr_vector<Fvector>::iterator it_e = round_points.end();
+	auto it = round_points.begin();
+	auto it_e = round_points.end();
 	for(;it!=it_e;++it){
 		Level().debug_renderer().draw_aabb  ((*it),0.1f,0.1f,0.1f,D3DCOLOR_XRGB(0,255,0));
 	}

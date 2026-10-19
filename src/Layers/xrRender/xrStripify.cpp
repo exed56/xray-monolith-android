@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "xrstripify.h"
+#include "../../xrCore/stdafx.h"
+#include "xrStripify.h"
 
 #include "NvTriStrip.h"
 #include "VertexCache.h"

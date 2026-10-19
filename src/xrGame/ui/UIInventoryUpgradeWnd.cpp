@@ -7,22 +7,22 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "pch_script.h"
-#include "object_broker.h"
+#include "../../Common/object_broker.h"
 #include "UIInventoryUpgradeWnd.h"
 
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"
 #include "../string_table.h"
 
-#include "../actor.h"
+#include "../Actor.h"
 #include "../../xrServerEntities/script_process.h"
-#include "../inventory.h"
+#include "../Inventory.h"
 
-#include "ai_space.h"
-#include "alife_simulator.h"
-#include "inventory_upgrade_manager.h"
-#include "inventory_upgrade.h"
-#include "inventory_upgrade_property.h"
+#include "../ai_space.h"
+#include "../alife_simulator.h"
+#include "../inventory_upgrade_manager.h"
+#include "../inventory_upgrade.h"
+#include "../inventory_upgrade_property.h"
 
 #include "UIInventoryUtilities.h"
 #include "UIActorMenu.h"
@@ -35,8 +35,8 @@
 #include "../WeaponRPG7.h"
 #include "../CustomOutfit.h"
 #include "../ActorHelmet.h"
-#include "script_game_object.h" //Alundaio
-#include "ActorBackpack.h"
+#include "../script_game_object.h" //Alundaio
+#include "../ActorBackpack.h"
 
  //Alundaio
 // -----
@@ -220,7 +220,7 @@ void CUIInventoryUpgradeWnd::SetCurScheme(const shared_str& id)
 	VERIFY2(0, make_string( "Scheme <%s> does not loaded !", id.c_str() ));
 }
 
-#include "UIGameCustom.h"
+#include "../UIGameCustom.h"
 
 bool CUIInventoryUpgradeWnd::install_item(CInventoryItem& inv_item, bool can_upgrade)
 {

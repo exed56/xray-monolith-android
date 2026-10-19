@@ -8,10 +8,15 @@
 // and not in this file
 
 #ifdef __BORLANDC__
-#	pragma comment(lib,	"xrCoreB.lib"		)
-#	pragma comment(lib,	"EToolsB.lib"		)
-#	pragma comment(lib,	"OpenAL32B.lib"		)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-#	pragma comment(lib,	"xrCore.lib"		)
-#	pragma comment(lib,	"xrCDB.lib"			)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif

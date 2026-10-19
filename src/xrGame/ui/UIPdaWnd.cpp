@@ -1,20 +1,20 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIPdaWnd.h"
-#include "../Pda.h"
+#include "../PDA.h"
 
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"
 #include "UIInventoryUtilities.h"
 
-#include "../level.h"
-#include "UIGameCustom.h"
+#include "../Level.h"
+#include "../UIGameCustom.h"
 
 #include "UIStatic.h"
 #include "UIFrameWindow.h"
 #include "UITabControl.h"
 #include "UIMapWnd.h"
 #include "UIFrameLineWnd.h"
-#include "object_broker.h"
+#include "../../Common/object_broker.h"
 #include "UIMessagesWindow.h"
 #include "UIMainIngameWnd.h"
 #include "UITabButton.h"
@@ -29,11 +29,11 @@
 
 #include "UIScriptWnd.h"
 
-#include "Actor.h"
-#include "Inventory.h"
-#include "../xrEngine/XR_IOConsole.h"
-#include "ui\UIProgressBar.h"
-#include "player_hud.h"
+#include "../Actor.h"
+#include "../Inventory.h"
+#include "../../xrEngine/XR_IOConsole.h"
+#include "UIProgressBar.h"
+#include "../player_hud.h"
 
 u32 g_pda_info_state = 0;
 
@@ -384,7 +384,7 @@ void CUIPdaWnd::SetActiveCaption()
 	//m_battery_bar->Show(false);
 }
 
-#include "UICursor.h"
+#include "../UICursor.h"
 
 void CUIPdaWnd::ResetCursor()
 {

@@ -37,12 +37,16 @@ protected:
 #ifdef _EDITOR
 	 virtual ~iphysics_scripted_class		(){}
 #else
-	virtual ~iphysics_scripted_class() =0
-	{
-	}
+	virtual ~iphysics_scripted_class() =0;
+
 #endif
 };
 
+
+// XR_MONOLITH_PORT: чисто виртуальный деструктор обязан иметь
+// определение — компилятор строит vtable и ссылается на него.
+// MSVC на Windows это почему-то прощал, clang требует.
+inline iphysics_scripted_class::~iphysics_scripted_class() {}
 template <class T>
 class cphysics_game_scripted :
 	public iphysics_game_scripted,

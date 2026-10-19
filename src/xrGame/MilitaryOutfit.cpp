@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "MilitaryOutfit.h"
 
 CMilitaryOutfit::CMilitaryOutfit()

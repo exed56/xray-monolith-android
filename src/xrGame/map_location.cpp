@@ -1,9 +1,9 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "map_location.h"
 #include "map_spot.h"
 #include "map_manager.h"
 
-#include "level.h"
+#include "Level.h"
 #include "../xrEngine/xr_object.h"
 #include "ai_space.h"
 #include "game_graph.h"
@@ -13,19 +13,19 @@
 #include "ui/UIMap.h"
 #include "alife_simulator.h"
 #include "graph_engine.h"
-#include "actor.h"
+#include "Actor.h"
 #include "ai_object_location.h"
 #include "alife_object_registry.h"
 #include "relation_registry.h"
 #include "InventoryOwner.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 #include "string_table.h"
 #include "level_changer.h"
 #include "actor_memory.h"
 #include "visual_memory_manager.h"
 #include "location_manager.h"
-#include "gametask.h"
-#include "gametaskmanager.h"
+#include "GameTask.h"
+#include "GametaskManager.h"
 #include "ActorHelmet.h"
 #include "Inventory.h"
 #include "HUDManager.h"
@@ -848,8 +848,8 @@ bool CRelationMapLocation::Update()
 
 		if (Level().MapManager().GetMapLocationsForObject(m_objectID, find_locations_res))
 		{
-			xr_vector<CMapLocation*>::iterator it = find_locations_res.begin();
-			xr_vector<CMapLocation*>::iterator it_e = find_locations_res.end();
+			auto it = find_locations_res.begin();
+			auto it_e = find_locations_res.end();
 			for (; it != it_e; ++it)
 			{
 				CMapLocation* ml = (*it);

@@ -2,7 +2,7 @@
 //							 приближения
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "EffectorZoomInertion.h"
 
 

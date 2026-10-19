@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 #include "TextureDescrManager.h"
 #include "ETextureParams.h"
-#include "profiler.h"
+#include "../../xrCore/profiler.h"
 #include "../../xrCore/xr_ini.h"
 
 // eye-params

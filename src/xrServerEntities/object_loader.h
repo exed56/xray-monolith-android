@@ -172,8 +172,8 @@ struct CLoader
 			data.clear();
 		u32 prev_count = data.size();
 		data.resize(prev_count + stream.r_u32());
-		xr_vector<bool>::iterator I = data.begin() + prev_count;
-		xr_vector<bool>::iterator E = data.end();
+		auto I = data.begin() + prev_count;
+		auto E = data.end();
 		u32 mask = 0;
 		for (int j = 32; I != E; ++I, ++j)
 		{

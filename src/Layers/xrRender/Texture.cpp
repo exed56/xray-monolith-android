@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #pragma warning(disable:4995)
@@ -13,7 +13,7 @@
 #include "dxRenderDeviceRender.h"
 #endif
 
-// #include "std_classes.h"
+// #include "../../xrEngine/std_classes.h"
 // #include "xr_avi.h"
 
 void fix_texture_name(LPSTR fn)

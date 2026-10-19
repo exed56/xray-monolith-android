@@ -6,7 +6,7 @@
 //	Description : make_final class for debug purposes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "debug_make_final.hpp"
 
 struct A : private xray::noncopyable

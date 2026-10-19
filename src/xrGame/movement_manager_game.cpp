@@ -6,19 +6,19 @@
 //	Description : Movement manager for game paths
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "movement_manager.h"
 #include "alife_simulator.h"
 #include "alife_graph_registry.h"
 #include "alife_level_registry.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 #include "game_location_selector.h"
 #include "game_path_manager.h"
 #include "level_location_selector.h"
 #include "level_path_manager.h"
 #include "detail_path_manager.h"
 #include "ai_object_location.h"
-#include "custommonster.h"
+#include "CustomMonster.h"
 #include "level_path_builder.h"
 #include "detail_path_builder.h"
 #include "mt_config.h"

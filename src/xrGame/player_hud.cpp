@@ -1,14 +1,14 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "player_hud.h"
 #include "HudItem.h"
 #include "ui_base.h"
-#include "actor.h"
+#include "Actor.h"
 #include "physic_item.h"
 #include "static_cast_checked.hpp"
-#include "actoreffector.h"
+#include "ActorEffector.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "inventory_item.h"
-#include "weapon.h"
+#include "Weapon.h"
 #include "script_attachment_manager.h"
 #include "../xrEngine/CameraBase.h"
 
@@ -20,8 +20,8 @@ Fvector _wpn_root_pos;
 
 player_hud_motion* player_hud_motion_container::find_motion(const shared_str& name)
 {
-	xr_vector<player_hud_motion>::iterator it = m_anims.begin();
-	xr_vector<player_hud_motion>::iterator it_e = m_anims.end();
+	auto it = m_anims.begin();
+	auto it_e = m_anims.end();
 	for (; it != it_e; ++it)
 	{
 		const shared_str& s = (true) ? (*it).m_alias_name : (*it).m_base_name;

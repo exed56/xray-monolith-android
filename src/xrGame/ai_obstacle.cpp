@@ -6,7 +6,7 @@
 //	Description : ai obstacle class inline functions
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "ai_obstacle.h"
 #include "ai_space.h"
 #include "level_graph.h"

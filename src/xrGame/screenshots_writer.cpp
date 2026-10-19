@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "screenshots_writer.h"
 #include "screenshots_common.h"
 

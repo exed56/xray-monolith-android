@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #pragma warning(disable:4995)
@@ -10,7 +10,7 @@
 #include "../../xrCore/xrPool.h"
 #include "r_constants.h"
 
-#include "../xrRender/dxRenderDeviceRender.h"
+#include "dxRenderDeviceRender.h"
 #include "../../xrEngine/shader_bus.h"
 
 // pool

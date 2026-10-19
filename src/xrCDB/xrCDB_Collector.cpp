@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 //.#include "../xrCore/xrCore.h"
 #pragma hdrstop
 
@@ -123,8 +123,8 @@ namespace CDB
 		edge* edges = xr_alloc<edge>(edge_count);
 #endif
 		edge* i = edges;
-		xr_vector<TRI>::const_iterator B = faces.begin(), I = B;
-		xr_vector<TRI>::const_iterator E = faces.end();
+		auto B = faces.begin(), I = B;
+		auto E = faces.end();
 		for (; I != E; ++I)
 		{
 			u32 face_id = u32(I - B);
@@ -216,9 +216,9 @@ namespace CDB
 		}
 
 		{
-			xr_vector<u32>::const_iterator	I = test.begin();
-			xr_vector<u32>::const_iterator	E = test.end();
-			xr_vector<u32>::const_iterator	J = dest.begin();
+			auto I = test.begin();
+			auto E = test.end();
+			auto J = dest.begin();
 			for ( ; I != E; ++I, ++J) {
 				VERIFY	(*I == *J);
 			}

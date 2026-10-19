@@ -1,4 +1,4 @@
-//#include "stdafx.h"
+//#include "../../xrCore/stdafx.h"
 #include "pch_script.h"
 #include "UIActorMenu.h"
 #include "UIInventoryUpgradeWnd.h"
@@ -13,11 +13,11 @@
 #include "UICellItemFactory.h"
 #include "../InventoryOwner.h"
 #include "../Inventory.h"
-#include "../actor.h"
-#include "../uigamesp.h"
+#include "../Actor.h"
+#include "../UIGameSP.h"
 #include "UI3tButton.h"
 
-#include "inventory_upgrade.h"
+#include "../inventory_upgrade.h"
 #include "UITalkWnd.h"
 
 void CUIActorMenu::InitUpgradeMode()

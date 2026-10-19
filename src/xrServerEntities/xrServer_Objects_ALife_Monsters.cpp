@@ -6,7 +6,7 @@
 //	Description : Server objects monsters for ALife simulator
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "xrServer_Objects_ALife_Items.h"
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "object_broker.h"
@@ -315,7 +315,7 @@ void CSE_ALifeTraderAbstract::OnChangeProfile(PropValue* sender)
 #ifdef XRGAME_EXPORTS
 
 #include "game_base_space.h"
-#include "Level.h"
+#include "../xrGame/Level.h"
 
 #endif
 

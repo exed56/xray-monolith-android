@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "ChangeWeatherDialog.hpp"
 #include "UIXmlInit.h"
 #include "UI3tButton.h"
@@ -6,7 +6,7 @@
 #include "UIKickPlayer.h"
 #include "UIChangeMap.h"
 #include <dinput.h>
-#include "xrEngine/XR_IOConsole.h"
+#include "../../xrEngine/XR_IOConsole.h"
 #include "UIMapList.h"
 #include "../UIGameCustom.h"
 

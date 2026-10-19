@@ -7,6 +7,13 @@
 #define stdafxH
 //#pragma once
 
+// XR_MONOLITH_PORT: OPCODE_API определён в Opcode.h, но OPC_*.h его напрямую
+// не включают — на MSVC он попадал через stdafx по порядку включения, на Linux
+// такого нет. Определяем здесь.
+#ifndef OPCODE_API
+#define OPCODE_API
+#endif
+
 #include "../xrCore/xrCore.h"
 
 #ifdef USE_ARENA_ALLOCATOR
@@ -59,7 +66,7 @@ IC void cdelete(T* & ptr)
 }
 
 #define ENGINE_API
-#include "opcode.h"
+#include "Opcode.h"
 
 // TODO: reference additional headers your program requires here
 

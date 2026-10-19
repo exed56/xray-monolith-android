@@ -1,30 +1,30 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "ModelPool.h"
 
 #ifndef _EDITOR
 #include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/fmesh.h"
-#include "fhierrarhyvisual.h"
+#include "../../xrEngine/Fmesh.h"
+#include "FHierrarhyVisual.h"
 #include "SkeletonAnimated.h"
-#include "fvisual.h"
-#include "fprogressive.h"
-#include "fskinned.h"
-#include "flod.h"
-#include "ftreevisual.h"
+#include "FVisual.h"
+#include "FProgressive.h"
+#include "FSkinned.h"
+#include "FLOD.h"
+#include "FTreeVisual.h"
 #include "ParticleGroup.h"
 #include "ParticleEffect.h"
 #else
-    #include "fmesh.h"
-    #include "fvisual.h"
-    #include "fprogressive.h"
+    #include "../../xrEngine/Fmesh.h"
+    #include "FVisual.h"
+    #include "FProgressive.h"
     #include "ParticleEffect.h"
     #include "ParticleGroup.h"
-	#include "fskinned.h"
-    #include "fhierrarhyvisual.h"
+	#include "FSkinned.h"
+    #include "FHierrarhyVisual.h"
     #include "SkeletonAnimated.h"
-	#include "IGame_Persistent.h"
+	#include "../../xrEngine/IGame_Persistent.h"
 #endif
 
 dxRender_Visual* CModelPool::Instance_Create(u32 type)
@@ -88,7 +88,7 @@ dxRender_Visual* CModelPool::Instance_Duplicate(dxRender_Visual* V)
 	N->Copy(V);
 	N->Spawn();
 	// inc ref counter
-	for (xr_vector<ModelDef>::iterator I = Models.begin(); I != Models.end(); I++)
+	for (auto I = Models.begin(); I != Models.end(); I++)
 		if (I->model == V)
 		{
 			I->refs++;
@@ -189,8 +189,8 @@ void CModelPool::Destroy()
 	}
 
 	// Base/Reference
-	xr_vector<ModelDef>::iterator I = Models.begin();
-	xr_vector<ModelDef>::iterator E = Models.end();
+	auto I = Models.begin();
+	auto E = Models.end();
 	for (; I != E; I++)
 	{
 		I->model->Release();
@@ -368,8 +368,8 @@ void CModelPool::Discard(dxRender_Visual* & V, BOOL b_complete)
 	{
 		// Base
 		const shared_str& name = it->second;
-		xr_vector<ModelDef>::iterator I = Models.begin();
-		xr_vector<ModelDef>::iterator I_e = Models.end();
+		auto I = Models.begin();
+		auto I_e = Models.end();
 
 		for (; I != I_e; ++I)
 		{
@@ -491,7 +491,7 @@ void CModelPool::dump()
 	Log("--- model pool --- begin:");
 	u32 sz = 0;
 	u32 k = 0;
-	for (xr_vector<ModelDef>::iterator I = Models.begin(); I != Models.end(); I++)
+	for (auto I = Models.begin(); I != Models.end(); I++)
 	{
 		CKinematics* K = PCKinematics(I->model);
 		if (K)
@@ -529,8 +529,8 @@ void CModelPool::memory_stats(u32& vb_mem_video, u32& vb_mem_system, u32& ib_mem
 	ib_mem_video = 0;
 	ib_mem_system = 0;
 
-	xr_vector<ModelDef>::iterator it = Models.begin();
-	xr_vector<ModelDef>::const_iterator en = Models.end();
+	auto it = Models.begin();
+	auto en = Models.end();
 
 	for (; it != en; ++it)
 	{
@@ -645,7 +645,7 @@ void 	CModelPool::Render(dxRender_Visual* m_pVisual, const Fmatrix& mTransform, 
             for (PS::CParticleGroup::SItemVecIt i_it=pG->items.begin(); i_it!=pG->items.end(); i_it++){
                 xr_vector<dxRender_Visual*>	visuals;
                 i_it->GetVisuals			(visuals);
-                for (xr_vector<dxRender_Visual*>::iterator it=visuals.begin(); it!=visuals.end(); it++)
+                for (auto it =visuals.begin(); it!=visuals.end(); it++)
                     Render					(*it,Fidentity,priority,strictB2F,m_fLOD);
             }
         }

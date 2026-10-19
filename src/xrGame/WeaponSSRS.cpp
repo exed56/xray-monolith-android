@@ -1,26 +1,26 @@
-﻿#include "stdafx.h"
+﻿#include "../xrCore/stdafx.h"
 #include "WeaponSSRS.h"
 
 extern BOOL g_launcher_dynamic_range_zoom;
-#include "entity.h"
-#include "explosiveRocket.h"
-#include "level.h"
-#include "../xrphysics/MathUtils.h"
-#include "actor.h"
+#include "Entity.h"
+#include "ExplosiveRocket.h"
+#include "Level.h"
+#include "../xrPhysics/MathUtils.h"
+#include "Actor.h"
 #include "GrenadeLauncher.h"
 #include "WeaponMagazined.h"
 #include "pch_script.h"
 #include "ParticlesObject.h"
 #include "Scope.h"
 #include "Silencer.h"
-#include "inventory.h"
+#include "Inventory.h"
 #include "InventoryOwner.h"
 #include "xrserver_objects_alife_items.h"
 #include "ActorEffector.h"
 #include "EffectorZoomInertion.h"
 #include "xr_level_controller.h"
 #include "UIGameCustom.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 #include "string_table.h"
 #include "MPPlayersBag.h"
 #include "ui/UIXmlInit.h"
@@ -90,7 +90,7 @@ void CWeaponSSRS::OnEvent(NET_Packet& P, u16 type)
 		{
 			P.r_u16(id);
 			inheritedRL::AttachRocket(id, this);
-			xr_vector<shared_str>::iterator it = std::find(m_pendingRockets.begin(), m_pendingRockets.end(), getCurrentRocket()->cNameSect());
+			auto it = std::find(m_pendingRockets.begin(), m_pendingRockets.end(), getCurrentRocket()->cNameSect());
 			if (it != m_pendingRockets.end())
 				m_pendingRockets.erase(it);
 		}
@@ -101,7 +101,7 @@ void CWeaponSSRS::OnEvent(NET_Packet& P, u16 type)
 			bool bLaunch = (type == GE_LAUNCH_ROCKET);
 			P.r_u16(id);
 			// a stripped rocket already left m_rockets, detach it here so its destroy can land
-			xr_vector<u16>::iterator it = std::find(m_strippedRockets.begin(), m_strippedRockets.end(), id);
+			auto it = std::find(m_strippedRockets.begin(), m_strippedRockets.end(), id);
 			if (it != m_strippedRockets.end())
 			{
 				m_strippedRockets.erase(it);

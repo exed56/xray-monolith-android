@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "WeaponAmmo.h"
 
 void CCartridge::DumpActiveParams(shared_str const& section_name,

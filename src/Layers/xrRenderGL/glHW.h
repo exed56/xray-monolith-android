@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Layers/xrRender/HWCaps.h"
+#include "../xrRender/HWCaps.h"
 #include "xrCore/ModuleLookup.hpp"
 
 namespace xray::render::RENDER_NAMESPACE

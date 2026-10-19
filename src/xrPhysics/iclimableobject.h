@@ -40,7 +40,11 @@ public:
 	virtual IPhysicsShellHolder* cast_IPhysicsShellHolder() =0;
 
 protected:
-	virtual ~IClimableObject() =0
-	{
-	}
+	virtual ~IClimableObject() =0;
+
 };
+
+// XR_MONOLITH_PORT: чисто виртуальный деструктор обязан иметь
+// определение — компилятор строит vtable и ссылается на него.
+// MSVC на Windows это почему-то прощал, clang требует.
+inline IClimableObject::~IClimableObject() {}

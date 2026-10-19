@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxDebugRender.h"
 #include "dxUIShader.h"
 #include "dxRenderDeviceRender.h"

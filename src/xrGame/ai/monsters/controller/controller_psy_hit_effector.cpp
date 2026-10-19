@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "controller_psy_hit_effector.h"
 
 

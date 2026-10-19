@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
 #ifdef PROJECTOR_NEW
 #include "searchlight.h"

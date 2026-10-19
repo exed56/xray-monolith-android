@@ -9,9 +9,11 @@
 	#define PARTICLES_API
 //__declspec(dllimport)
 #ifdef _EDITOR
-		#pragma comment(lib,"x:\\xrParticlesB.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-		#pragma comment(lib,"xrParticles.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 #endif
 

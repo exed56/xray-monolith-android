@@ -1,17 +1,17 @@
 #include "pch_script.h"
 
-#include "uiiteminfo.h"
-#include "uistatic.h"
+#include "UIItemInfo.h"
+#include "UIStatic.h"
 #include "UIXmlInit.h"
 
 #include "UIProgressBar.h"
 #include "UIScrollView.h"
 #include "UIFrameWindow.h"
 
-#include "ai_space.h"
-#include "alife_simulator.h"
+#include "../ai_space.h"
+#include "../alife_simulator.h"
 #include "../string_table.h"
-#include "../Inventory_Item.h"
+#include "../inventory_item.h"
 #include "UIInventoryUtilities.h"
 #include "../PhysicsShellHolder.h"
 #include "UIWpnParams.h"
@@ -25,7 +25,7 @@
 #include "../eatable_item.h"
 #include "UICellItem.h"
 #include "luabind/luabind.hpp"
-#include "script_game_object.h"
+#include "../script_game_object.h"
 
 extern const LPCSTR g_inventory_upgrade_xml;
 

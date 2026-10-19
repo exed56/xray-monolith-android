@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIMpTradeWnd.h"
 
 #include "UIXmlInit.h"
@@ -10,7 +10,7 @@
 #include "UIHelper.h"
 #include "UIBuyWeaponTab.h"
 
-#include "object_broker.h"
+#include "../../Common/object_broker.h"
 
 
 LPCSTR _list_names[] = {

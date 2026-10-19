@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "dx10StateCache.h"
 
 dx10StateCache<ID3DRasterizerState, D3D_RASTERIZER_DESC> RSManager;

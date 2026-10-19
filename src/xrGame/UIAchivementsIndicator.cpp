@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "UIAchivementsIndicator.h"
 #include "ui/UIXmlInit.h"
 #include "ui/UIGameLog.h"

@@ -4,7 +4,7 @@
 //	Copyright (C) GSC Game World - 2009
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "stats_manager.h"
 
 #ifdef _EDITOR
@@ -175,8 +175,8 @@ void stats_manager::decrement_stats(u32 size, enum_stats_buffer_type type, _D3DP
 		return;
 
 #ifdef DEBUG
-	xr_vector<stats_item>::iterator			it = m_buffers_list.begin();
-	xr_vector<stats_item>::const_iterator	en = m_buffers_list.end();
+	auto it = m_buffers_list.begin();
+	auto en = m_buffers_list.end();
 	bool find = false;
 	for( ; it != en; ++it )
 	{

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIPdaMsgListItem.h"
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"

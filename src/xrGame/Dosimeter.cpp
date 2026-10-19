@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "Dosimeter.h"
 #include "UIDosimeter.h"
 

@@ -1,5 +1,5 @@
 #pragma once
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "imgui/imgui.h"
 
 static bool ugly_hack = false;

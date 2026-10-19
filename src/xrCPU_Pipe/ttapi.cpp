@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #pragma hdrstop
 
 typedef struct TTAPI_WORKER_PARAMS

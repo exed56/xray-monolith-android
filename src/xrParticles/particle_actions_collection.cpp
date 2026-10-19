@@ -1678,7 +1678,8 @@ extern void noise3Init();
 
 #include <xmmintrin.h>
 #include "../xrCPU_Pipe/ttapi.h"
-#pragma comment(lib,"xrCPU_Pipe.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
 __forceinline __m128 _mm_load_fvector(const Fvector& v)
 {

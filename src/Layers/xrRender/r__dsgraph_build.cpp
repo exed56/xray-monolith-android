@@ -1,12 +1,12 @@
-﻿#include "stdafx.h"
+﻿#include "../../xrCore/stdafx.h"
 
-#include "fhierrarhyvisual.h"
+#include "FHierrarhyVisual.h"
 #include "SkeletonCustom.h"
-#include "../../xrEngine/fmesh.h"
-#include "../../xrEngine/irenderable.h"
+#include "../../xrEngine/Fmesh.h"
+#include "../../xrEngine/IRenderable.h"
 
-#include "flod.h"
-#include "particlegroup.h"
+#include "FLOD.h"
+#include "ParticleGroup.h"
 #include "FTreeVisual.h"
 
 using namespace R_dsgraph;
@@ -842,11 +842,11 @@ void CRender::add_leafs_Dynamic(dxRender_Visual* pVisual)
 			{
 				PS::CParticleGroup::SItem& I = *i_it;
 				if (I._effect) add_leafs_Dynamic(I._effect);
-				for (xr_vector<dxRender_Visual*>::iterator pit = I._children_related.begin(); pit != I
+				for (auto pit = I._children_related.begin(); pit != I
 				                                                                                     ._children_related.
 				                                                                                     end(); ++pit)
 					add_leafs_Dynamic(*pit);
-				for (xr_vector<dxRender_Visual*>::iterator pit = I._children_free.begin(); pit != I._children_free.end()
+				for (auto pit = I._children_free.begin(); pit != I._children_free.end()
 				     ; ++pit)
 					add_leafs_Dynamic(*pit);
 			}
@@ -927,11 +927,11 @@ void CRender::add_leafs_Static(dxRender_Visual* pVisual)
 			{
 				PS::CParticleGroup::SItem& I = *i_it;
 				if (I._effect) add_leafs_Dynamic(I._effect);
-				for (xr_vector<dxRender_Visual*>::iterator pit = I._children_related.begin(); pit != I
+				for (auto pit = I._children_related.begin(); pit != I
 				                                                                                     ._children_related.
 				                                                                                     end(); ++pit)
 					add_leafs_Dynamic(*pit);
-				for (xr_vector<dxRender_Visual*>::iterator pit = I._children_free.begin(); pit != I._children_free.end()
+				for (auto pit = I._children_free.begin(); pit != I._children_free.end()
 				     ; ++pit)
 					add_leafs_Dynamic(*pit);
 			}
@@ -1035,12 +1035,12 @@ BOOL CRender::add_Dynamic(dxRender_Visual* pVisual, u32 planes)
 				if (fcvPartial == VIS)
 				{
 					if (I._effect) add_Dynamic(I._effect, planes);
-					for (xr_vector<dxRender_Visual*>::iterator pit = I._children_related.begin(); pit != I
+					for (auto pit = I._children_related.begin(); pit != I
 					                                                                                     .
 					                                                                                     _children_related
 					                                                                                     .end(); ++pit)
 						add_Dynamic(*pit, planes);
-					for (xr_vector<dxRender_Visual*>::iterator pit = I._children_free.begin(); pit != I
+					for (auto pit = I._children_free.begin(); pit != I
 					                                                                                  ._children_free.
 					                                                                                  end(); ++pit)
 						add_Dynamic(*pit, planes);
@@ -1048,12 +1048,12 @@ BOOL CRender::add_Dynamic(dxRender_Visual* pVisual, u32 planes)
 				else
 				{
 					if (I._effect) add_leafs_Dynamic(I._effect);
-					for (xr_vector<dxRender_Visual*>::iterator pit = I._children_related.begin(); pit != I
+					for (auto pit = I._children_related.begin(); pit != I
 					                                                                                     .
 					                                                                                     _children_related
 					                                                                                     .end(); ++pit)
 						add_leafs_Dynamic(*pit);
-					for (xr_vector<dxRender_Visual*>::iterator pit = I._children_free.begin(); pit != I
+					for (auto pit = I._children_free.begin(); pit != I
 					                                                                                  ._children_free.
 					                                                                                  end(); ++pit)
 						add_leafs_Dynamic(*pit);

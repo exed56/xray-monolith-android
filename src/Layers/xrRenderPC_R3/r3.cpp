@@ -1,10 +1,10 @@
 #include "stdafx.h"
 #include "r3.h"
-#include "../xrRender/fbasicvisual.h"
+#include "../xrRender/FBasicVisual.h"
 #include "../../xrEngine/xr_object.h"
 #include "../../xrEngine/CustomHUD.h"
-#include "../../xrEngine/igame_persistent.h"
-#include "../../xrEngine/environment.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
 #include "../xrRender/SkeletonCustom.h"
 #include "../xrRender/LightTrack.h"
 #include "../xrRender/dxRenderDeviceRender.h"
@@ -12,7 +12,7 @@
 #include "../xrRender/dxUIShader.h"
 #include "../../xrCore/ShaderSourceCRC.h"
 
-#include "..\xrRenderDX10\3DFluid\dx103DFluidManager.h"
+#include "../xrRenderDX10/3DFluid/dx103DFluidManager.h"
 
 #include "D3DX10Core.h"
 
@@ -906,7 +906,8 @@ static inline bool match_shader_id(LPCSTR const debug_shader_id, LPCSTR const fu
                                    FS_FileSet const& file_set, string_path& result);
 
 /////////
-#pragma comment(lib,"d3dx9.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 /*
 extern "C"
 {

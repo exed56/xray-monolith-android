@@ -1,16 +1,20 @@
 #pragma once
-#include "physicsexternalcommon.h"
+#include "PhysicsExternalCommon.h"
 
 class IPHStaticGeomShell
 {
 protected:
-	virtual ~IPHStaticGeomShell() =0
-	{
-	}
+	virtual ~IPHStaticGeomShell() =0;
+
 
 	//	virtual void						set_ObjectContactCallback	(ObjectContactCallbackFun* callback);											
 };
 
+
+// XR_MONOLITH_PORT: чисто виртуальный деструктор обязан иметь
+// определение — компилятор строит vtable и ссылается на него.
+// MSVC на Windows это почему-то прощал, clang требует.
+inline IPHStaticGeomShell::~IPHStaticGeomShell() {}
 class IPhysicsShellHolder;
 class IClimableObject;
 XRPHYSICS_API IPHStaticGeomShell* P_BuildStaticGeomShell(IPhysicsShellHolder* obj,

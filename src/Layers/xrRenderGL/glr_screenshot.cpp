@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-//#include "xr_effgamma.h"
+//#include "../xrRender/xr_effgamma.h"
 #include "xrCore/Media/Image.hpp"
-#include "xrEngine/xrImage_Resampler.h"
+#include "../../xrEngine/xrImage_Resampler.h"
 
 #include <gli/gli.hpp>
 

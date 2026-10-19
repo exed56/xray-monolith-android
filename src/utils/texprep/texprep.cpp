@@ -1,11 +1,11 @@
 #include "texprep.h"
 #include "texture_convert.h"
 
-#include "Common/Platform.hpp"
-#include "xrCore/xrCore.h"
-#include "xrCore/LocatorAPI.h"
-#include "xrCore/FS.h"
-#include "xrCore/xrDebug.h"
+#include "../../Common/Platform.hpp"
+#include "../../xrCore/xrCore.h"
+#include "../../xrCore/LocatorAPI.h"
+#include "../../xrCore/FS.h"
+#include "../../xrCore/xrDebug.h"
 
 #include <algorithm>
 #include <atomic>

@@ -6,10 +6,14 @@
 
 #include "../3rd party/ode/include/ode/memory.h"
 
-#pragma comment(lib,"ode.lib")
-#pragma comment(lib,"xrCDB.lib")
-#pragma comment( lib, "xrSound.lib"	)
-#pragma comment( lib, "xrAPI.lib"	)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 //#pragma comment(lib,"xrEngine.lib")
 
 
@@ -29,24 +33,12 @@ static void ode_free(void* ptr, size_t size) { return xr_free(ptr); }
 #endif // DEBUG_MEMORY_MANAGER
 
 
-//BOOL APIENTRY DllMain( HMODULE hModule,
-BOOL DllMainXrPhysics(HANDLE hModule, DWORD ul_reason_for_call, LPVOID lpReserved)
-{
-	lpReserved;
-	switch (ul_reason_for_call)
-	{
-	case DLL_PROCESS_ATTACH:
-
-		dSetAllocHandler(ode_alloc);
-		dSetReallocHandler(ode_realloc);
-		dSetFreeHandler(ode_free);
-
-		break;
-	case DLL_PROCESS_DETACH:
-		break;
-	}
-	return TRUE;
-}
+// XR_MONOLITH_PORT: оригинальная точка входа DLL. Тело на Windows делало две
+// вещи: регистрировало аллокаторы ODE и висело на DLL_PROCESS_*. На Android
+// точки входа DLL нет, а аллокаторы ODE надо ставить явно при старте —
+// это делает xrPhysics::_initialize (см. ниже). Оставляем только typedef,
+// чтобы код, звавший DllMainXrPhysics через GetProcAddress, собирался.
+typedef void (*xrPhysics_DllMain_t)(HANDLE, DWORD, LPVOID);
 
 #ifdef _MANAGED
 #pragma managed(pop)

@@ -6,7 +6,7 @@
 #include "LightShadows.h"
 #include "../xrRender/LightTrack.h"
 #include "../../xrEngine/xr_object.h"
-#include "../xrRender/fbasicvisual.h"
+#include "../xrRender/FBasicVisual.h"
 #include "../../xrEngine/CustomHUD.h"
 
 #ifndef _EDITOR
@@ -431,7 +431,7 @@ void CLightShadows::render()
 		CI_what.O = S.O;
 		CI_what.L = S.L;
 		CI_what.tris = 0;
-		xr_vector<cache_item>::iterator CI_ptr = std::lower_bound(cache.begin(), cache.end(), CI_what, cache_search);
+		auto CI_ptr = std::lower_bound(cache.begin(), cache.end(), CI_what, cache_search);
 		if (CI_ptr == cache.end())
 		{
 			// empty ?

@@ -6,7 +6,7 @@
 //	Description : 32-bit peudo random number generator
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "random32.h"
 
 CRandom32 Random32;

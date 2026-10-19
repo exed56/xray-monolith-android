@@ -2,7 +2,7 @@
 #define XRCORE_PLATFORM_H
 #pragma once
 
-#include "Platform.hpp"
+#include "../Common/Platform.hpp"
 
 // POSIX/Android: сам Platform.hpp подключает нужный Platform*.inl (Win32-шим live там).
 // Отдельный posix-шим (xrCore_platform_posix.h) удалён — дубль PlatformLinux.inl.

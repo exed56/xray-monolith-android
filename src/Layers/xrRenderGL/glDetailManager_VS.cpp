@@ -1,7 +1,7 @@
-#include "stdafx.h"
-#include "Layers/xrRender/DetailManager.h"
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/Environment.h"
+#include "../../xrCore/stdafx.h"
+#include "../xrRender/DetailManager.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
 #include "Layers/xrRender/BufferUtils.h"
 
 namespace xray::render::RENDER_NAMESPACE

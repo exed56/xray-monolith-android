@@ -1,3 +1,5 @@
+#include "stdafx.h"
+#include "../xrCDB/xrCDB.h"
 #ifndef TRI_PRIMITIVE_COLIDE_CLASS_DEF
 #define TRI_PRIMITIVE_COLIDE_CLASS_DEF
 

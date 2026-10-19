@@ -1,5 +1,5 @@
 #pragma once
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "script_wallmarks_manager.h"
 #include "Level.h"
 #include "material_manager.h"

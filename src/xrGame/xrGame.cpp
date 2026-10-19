@@ -6,17 +6,19 @@
 //	Description : Defines the entry point for the DLL application.
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "object_factory.h"
 #include "ui/xrUIXmlParser.h"
 #include "xr_level_controller.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 
 //AVO: lua re-org
 #ifdef USE_LUAJIT_ONE //defined in project props
-#pragma comment(lib, "LuaJIT-1.1.8.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-#pragma comment(lib, "lua51.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 //#include "lua/library_linkage.h"
 //-AVO

@@ -9,7 +9,8 @@
 #else
 	#define XRXMLPARSER_API
 //__declspec(dllimport)
-	#pragma comment			(lib,"xrXMLParser.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
+	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 
 const LPCSTR CONFIG_PATH = "$game_config$";

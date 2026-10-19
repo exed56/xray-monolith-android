@@ -7,12 +7,12 @@
 //
 // copyright 2005 GSC Game World
 
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "UITextureMaster.h"
-#include "UIStaticItem.h"
+#include "../UIStaticItem.h"
 #include "uiabstract.h"
 #include "xrUIXmlParser.h"
-#include "../Include/xrRender/UIShader.h"
+#include "../../Include/xrRender/UIShader.h"
 #include <iostream>
 
 xr_map<shared_str, TEX_INFO> CUITextureMaster::m_textures;
@@ -82,11 +82,11 @@ bool CUITextureMaster::IsSh(const shared_str& texture_name)
 void CUITextureMaster::InitTexture(const shared_str& texture_name, const shared_str& shader_name, ui_shader& out_shader,
                                    Frect& out_rect)
 {
-	xr_map<shared_str, TEX_INFO>::iterator it = m_textures.find(texture_name);
+	auto it = m_textures.find(texture_name);
 	if (it != m_textures.end())
 	{
 		sh_pair p = {it->second.file, shader_name};
-		xr_map<sh_pair, ui_shader>::iterator sh_it = m_shaders.find(p);
+		auto sh_it = m_shaders.find(p);
 		if (sh_it == m_shaders.end())
 			m_shaders[p]->create(shader_name.c_str(), it->second.file.c_str());
 
@@ -99,11 +99,11 @@ void CUITextureMaster::InitTexture(const shared_str& texture_name, const shared_
 
 void CUITextureMaster::InitTexture(const shared_str& texture_name, CUIStaticItem* tc, const shared_str& shader_name)
 {
-	xr_map<shared_str, TEX_INFO>::iterator it = m_textures.find(texture_name);
+	auto it = m_textures.find(texture_name);
 	if (it != m_textures.end())
 	{
 		sh_pair p = {it->second.file, shader_name};
-		xr_map<sh_pair, ui_shader>::iterator sh_it = m_shaders.find(p);
+		auto sh_it = m_shaders.find(p);
 		if (sh_it == m_shaders.end())
 			m_shaders[p]->create(shader_name.c_str(), it->second.file.c_str());
 

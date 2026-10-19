@@ -52,7 +52,12 @@ CSoundRender_Core::CSoundRender_Core()
 	fTimer_Value = Timer.GetElapsed_sec();
 	fTimer_Delta = 0.0f;
 	m_iPauseCounter = 1;
+	// XR_MONOLITH_PORT: CNotificationClient — обёртка над WASAPI
+	// (IMMNotificationClient), на Android её нет. Уведомления об устройствах
+	// вывода в OpenAL-порте не используются.
+#if defined(XR_PLATFORM_WINDOWS)
 	pSysNotification = xr_new<CNotificationClient>();
+#endif
 }
 
 CSoundRender_Core::~CSoundRender_Core()
@@ -63,7 +68,9 @@ CSoundRender_Core::~CSoundRender_Core()
 #else
 	xr_delete(geom_ENV);
 	xr_delete(geom_SOM);
+#if defined(XR_PLATFORM_WINDOWS)
 	xr_delete(pSysNotification);
+#endif
 #endif
 }
 

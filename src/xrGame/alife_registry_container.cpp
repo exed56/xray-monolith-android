@@ -6,9 +6,9 @@
 //	Description : ALife registry container class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "alife_registry_container.h"
-#include "object_interfaces.h"
+#include "../Common/object_interfaces.h"
 #include "alife_space.h"
 
 void CALifeRegistryContainer::load(IReader& file_stream)

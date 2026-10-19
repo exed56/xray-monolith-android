@@ -8,7 +8,7 @@
 
 #ifndef XRAY_ALIFE_SPACE
 #define XRAY_ALIFE_SPACE
-//#include "../xrcore/_std_extensions.h"
+//#include "../xrCore/_std_extensions.h"
 
 // ALife objects, events and tasks
 #define ALIFE_VERSION				0x0006
@@ -89,7 +89,10 @@ namespace ALife
 		eRelationTypeDummy = u32(-1),
 	};
 
-	enum EHitType
+	// XR_MONOLITH_PORT: фиксированный базовый тип — иначе предварительное
+	// объявление `enum EHitType;` в xrPhysics/PHCharacter.h и xrGame невалидно
+	// для clang (C++ требует известный underlying type).
+	enum EHitType : int
 	{
 		eHitTypeBurn = u32(0),
 		eHitTypeShock,

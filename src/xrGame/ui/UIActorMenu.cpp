@@ -1,15 +1,15 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIActorMenu.h"
 #include "UIActorStateInfo.h"
-#include "../actor.h"
-#include "../uigamesp.h"
-#include "../inventory.h"
+#include "../Actor.h"
+#include "../UIGameSP.h"
+#include "../Inventory.h"
 #include "../inventory_item.h"
 #include "../InventoryBox.h"
-#include "object_broker.h"
-#include "../ai/monsters/BaseMonster/base_monster.h"
+#include "../../Common/object_broker.h"
+#include "../ai/monsters/basemonster/base_monster.h"
 #include "UIInventoryUtilities.h"
-#include "game_cl_base.h"
+#include "../game_cl_base.h"
 
 #include "../Weapon.h"
 #include "../WeaponMagazinedWGrenade.h"
@@ -27,7 +27,7 @@
 #include "../WeaponPistol.h"
 
 #include "UIProgressBar.h"
-#include "UICursor.h"
+#include "../UICursor.h"
 #include "UICellItem.h"
 #include "UICharacterInfo.h"
 #include "UIItemInfo.h"
@@ -39,7 +39,7 @@
 #include "UIMessageBoxEx.h"
 #include "UIPropertiesBox.h"
 #include "UIMainIngameWnd.h"
-#include "../Trade.h"
+#include "../trade.h"
 
 void CUIActorMenu::SetActor(CInventoryOwner* io)
 {
@@ -647,7 +647,7 @@ void CUIActorMenu::highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDropList
 	{
 		return;
 	}
-	xr_vector<shared_str>::iterator ite = ammo_types.end();
+	auto ite = ammo_types.end();
 
 	u32 const cnt = ddlist->ItemsCount();
 	for (u32 i = 0; i < cnt; ++i)
@@ -666,7 +666,7 @@ void CUIActorMenu::highlight_ammo_for_weapon(PIItem weapon_item, CUIDragDropList
 		}
 		shared_str const& ammo_name = item->object().cNameSect();
 
-		xr_vector<shared_str>::iterator itb = ammo_types.begin();
+		auto itb = ammo_types.begin();
 		for (; itb != ite; ++itb)
 		{
 			if (ammo_name._get() == (*itb)._get())
@@ -705,8 +705,8 @@ void CUIActorMenu::highlight_weapons_for_ammo(PIItem ammo_item, CUIDragDropListE
 			continue;
 		}
 
-		xr_vector<shared_str>::iterator itb = weapon->m_ammoTypes.begin();
-		xr_vector<shared_str>::iterator ite = weapon->m_ammoTypes.end();
+		auto itb = weapon->m_ammoTypes.begin();
+		auto ite = weapon->m_ammoTypes.end();
 		for (; itb != ite; ++itb)
 		{
 			if (ammo_name._get() == (*itb)._get())

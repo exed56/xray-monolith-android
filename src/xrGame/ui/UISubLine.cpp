@@ -6,7 +6,7 @@
 //
 // Copyright 2005 GSC Game World
 
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "UISubLine.h"
 #include "uilinestd.h"
 #include "../ui_base.h"
@@ -21,7 +21,7 @@ struct DBGList{
 xr_vector<DBGList>	dbg_list_sublines;
 void dump_list_sublines(){
 	Msg("------Total  SubLines %d",dbg_list_sublines.size());
-	xr_vector<DBGList>::iterator _it = dbg_list_sublines.begin();
+	auto _it = dbg_list_sublines.begin();
 	for(;_it!=dbg_list_sublines.end();++_it)
 		Msg("--leak detected ---- SubLine = %d",(*_it).num);
 }
@@ -69,7 +69,7 @@ CUISubLine::~CUISubLine()
 {
 	xr_delete(m_pTempLine);
 #ifdef LOG_ALL_LINES
-	xr_vector<DBGList>::iterator _it = dbg_list_sublines.begin();
+	auto _it = dbg_list_sublines.begin();
 	bool bOK = false;
 	for(;_it!=dbg_list_sublines.end();++_it){
 		if((*_it).wnd == this){

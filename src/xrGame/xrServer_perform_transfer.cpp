@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "xrserver.h"
+#include "../xrCore/stdafx.h"
+#include "xrServer.h"
 #include "xrmessages.h"
 #include "xrserver_objects.h"
 
@@ -18,7 +18,7 @@ void xrServer::Perform_transfer(NET_Packet& PR, NET_Packet& PT, CSE_Abstract* wh
 
 	// 2. Detach "FROM"
 	xr_vector<u16>& C = from->children;
-	xr_vector<u16>::iterator c = std::find(C.begin(), C.end(), what->ID);
+	auto c = std::find(C.begin(), C.end(), what->ID);
 	R_ASSERT(C.end()!=c);
 	C.erase(c);
 	PR.w_begin(M_EVENT);

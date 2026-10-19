@@ -10,11 +10,11 @@
 #include "ai_stalker.h"
 #include "ai_stalker_impl.h"
 #include "../../script_entity_action.h"
-#include "../../inventory.h"
+#include "../../Inventory.h"
 #include "../../ef_storage.h"
 #include "../../stalker_decision_space.h"
 #include "../../script_game_object.h"
-#include "../../customzone.h"
+#include "../../CustomZone.h"
 #include "../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../agent_manager.h"
 #include "../../stalker_animation_manager.h"
@@ -25,7 +25,7 @@
 #include "../../enemy_manager.h"
 #include "../../item_manager.h"
 #include "../../stalker_movement_manager_smart_cover.h"
-#include "../../entitycondition.h"
+#include "../../EntityCondition.h"
 #include "../../sound_player.h"
 #include "../../cover_point.h"
 #include "../../agent_member_manager.h"
@@ -34,26 +34,26 @@
 #include "../../object_handler_planner.h"
 #include "../../object_handler_space.h"
 #include "../../visual_memory_manager.h"
-#include "../../weapon.h"
+#include "../../Weapon.h"
 #include "ai_stalker_space.h"
-#include "../../effectorshot.h"
+#include "../../EffectorShot.h"
 #include "../../BoneProtections.h"
 #include "../../RadioactiveZone.h"
 #include "../../restricted_object.h"
 #include "../../ai_object_location.h"
-#include "../../missile.h"
-#include "../../../xrphysics/iphworld.h"
+#include "../../Missile.h"
+#include "../../../xrPhysics/IPHWorld.h"
 #include "../../stalker_animation_names.h"
 #include "../../agent_corpse_manager.h"
 #include "../../CharacterPhysicsSupport.h"
 #include "../../stalker_planner.h"
 #include "../../stalker_decision_space.h"
 #include "../../script_game_object.h"
-#include "../../inventory.h"
+#include "../../Inventory.h"
 
 #include "../../trajectories.h"
-#include "script_hit.h"
-#include "../../xrServerEntities/script_engine.h"
+#include "../../script_hit.h"
+#include "../../../xrServerEntities/script_engine.h"
 
 using namespace StalkerSpace;
 
@@ -560,8 +560,8 @@ void CAI_Stalker::update_best_item_info_impl()
 	// check if we remember we saw item which can kill
 	// or items which can make my item killing
 	{
-		xr_vector<const CGameObject*>::const_iterator I = memory().item().objects().begin();
-		xr_vector<const CGameObject*>::const_iterator E = memory().item().objects().end();
+		auto I = memory().item().objects().begin();
+		auto E = memory().item().objects().end();
 		for (; I != E; ++I)
 		{
 			const CInventoryItem* inventory_item = smart_cast<const CInventoryItem*>(*I);
@@ -605,8 +605,8 @@ void CAI_Stalker::update_best_item_info_impl()
 
 	// check if we remember we saw item to kill
 	// and item which can make this item killing
-	xr_vector<const CGameObject*>::const_iterator I = memory().item().objects().begin();
-	xr_vector<const CGameObject*>::const_iterator E = memory().item().objects().end();
+	auto I = memory().item().objects().begin();
+	auto E = memory().item().objects().end();
 	for (; I != E; ++I)
 	{
 		const CInventoryItem* inventory_item = smart_cast<const CInventoryItem*>(*I);
@@ -831,8 +831,8 @@ bool CAI_Stalker::undetected_anomaly()
 
 bool CAI_Stalker::inside_anomaly()
 {
-	xr_vector<CObject*>::const_iterator I = feel_touch.begin();
-	xr_vector<CObject*>::const_iterator E = feel_touch.end();
+	auto I = feel_touch.begin();
+	auto E = feel_touch.end();
 	for (; I != E; ++I)
 	{
 		CCustomZone* zone = smart_cast<CCustomZone*>(*I);

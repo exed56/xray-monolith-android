@@ -6,7 +6,7 @@
 //	Description : Server objects for ALife simulator
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "xrServer_Objects_ALife.h"
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "game_base_space.h"
@@ -36,7 +36,8 @@
 #		include <shlwapi.h>
 #	pragma warning(pop)
 
-#pragma comment(lib, "shlwapi.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
 struct logical_string_predicate {
 	static HRESULT AnsiToUnicode						(LPCSTR pszA, LPVOID buffer, u32 const& buffer_size)
@@ -332,7 +333,7 @@ static Fvector PT [5] = {
 	u32 cc;
 	string16 buff;
 	xr_sprintf(buff,"%03d_%03d_%03d_%03d",m_tLocations[0],m_tLocations[1],m_tLocations[2],m_tLocations[3]);
-	xr_map<shared_str, u32>::iterator it = fp_data.location_colors.find(buff);
+	auto it = fp_data.location_colors.find(buff);
 	if(it==fp_data.location_colors.end())
 	{
 		it = fp_data.location_colors.find("default");
@@ -1961,7 +1962,7 @@ void CSE_ALifeCar::data_save(NET_Packet& tNetPacket)
 	tNetPacket.w_vec3(o_Angle);
 	{
 		tNetPacket.w_u16(u16(door_states.size()));
-		xr_vector<SDoorState>::iterator i = door_states.begin(), e = door_states.end();
+		auto i = door_states.begin(), e = door_states.end();
 		for (; e != i; ++i)
 		{
 			i->write(tNetPacket);
@@ -1970,7 +1971,7 @@ void CSE_ALifeCar::data_save(NET_Packet& tNetPacket)
 	}
 	{
 		tNetPacket.w_u16(u16(wheel_states.size()));
-		xr_vector<SWheelState>::iterator i = wheel_states.begin(), e = wheel_states.end();
+		auto i = wheel_states.begin(), e = wheel_states.end();
 		for (; e != i; ++i)
 		{
 			i->write(tNetPacket);

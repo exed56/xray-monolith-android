@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../../xrGame/StdAfx.h"
 #include "../xrRender/light.h"
 #include "../../xrEngine/cl_intersect.h"
 

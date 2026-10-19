@@ -12,7 +12,8 @@
 #include "stdafx.h"
 #include "MonitorList.h"
 
-#pragma comment(lib, "cfgmgr32.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #include <cfgmgr32.h>
 #include <initguid.h>
 #include <devpkey.h>

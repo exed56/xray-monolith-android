@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "dx103DFluidEmitters.h"
 
 #include "dx103DFluidBlenders.h"

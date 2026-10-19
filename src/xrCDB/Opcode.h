@@ -59,7 +59,9 @@ using namespace IceCore;
 #endif
 
 #ifndef __ICEMATHS_H__
-#include <Math.h>
+// XR_MONOLITH_PORT: оригинальный OPCODE тянет <Math.h> — Windows-заголовок из
+// поставки DirectX. В monolith его нет, а код OPC_* не использует ни одного
+// Math::, поэтому include убран. Математика объявлена локально ниже.
 #define ICEMATHS_API	OPCODE_API
 
 namespace IceMaths

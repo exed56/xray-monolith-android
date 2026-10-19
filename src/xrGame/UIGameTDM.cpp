@@ -1,14 +1,14 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "UIGameTDM.h"
 
 #include "game_cl_base.h"
 
-#include "game_cl_TeamDeathmatch.h"
+#include "game_cl_teamdeathmatch.h"
 
 #include "ui/TeamInfo.h"
 #include <dinput.h>
 
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 #include "UITeamPanels.h"
 #include "ui/UIMoneyIndicator.h"

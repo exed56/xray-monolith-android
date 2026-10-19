@@ -1,3 +1,4 @@
+#include "../xrCore/xrCore.h"
 //---------------------------------------------------------------------------
 #ifndef intersectH
 #define intersectH

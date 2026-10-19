@@ -6,12 +6,12 @@
 //	Description : Space restriction manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "space_restriction.h"
 #include "restriction_space.h"
 #include "space_restriction_manager.h"
 #include "space_restriction_bridge.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 const u32 time_to_delete = 300000;
 

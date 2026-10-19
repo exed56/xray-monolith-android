@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIHudStatesWnd.h"
 
 #include "../Actor.h"
@@ -6,7 +6,7 @@
 #include "../EntityCondition.h"
 #include "../CustomOutfit.h"
 #include "../ActorHelmet.h"
-#include "../inventory.h"
+#include "../Inventory.h"
 #include "../RadioactiveZone.h"
 
 #include "UIStatic.h"
@@ -16,10 +16,10 @@
 #include "UIHelper.h"
 #include "ui_arrow.h"
 #include "UIInventoryUtilities.h"
-#include "CustomDetector.h"
+#include "../CustomDetector.h"
 #include "../ai/monsters/basemonster/base_monster.h"
 #include "../PDA.h"
-#include "WeaponMagazinedWGrenade.h"
+#include "../WeaponMagazinedWGrenade.h"
 
 CUIHudStatesWnd::CUIHudStatesWnd()
 	: m_b_force_update(true),

@@ -4,7 +4,7 @@
 //	Description : Spawn template registry shared by ltx overlays, fragments and level packs
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "spawn_templates.h"
 #include "xrmessages.h"
 

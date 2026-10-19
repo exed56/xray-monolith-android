@@ -18,8 +18,12 @@ public:
 	virtual bool IsInitiated() const =0;
 	virtual bool GetAndResetInitiated() =0;
 protected:
-	virtual ~ICollisionDamageInfo() = 0
-	{
-	}
+	virtual ~ICollisionDamageInfo() = 0;
+
 };
+
+// XR_MONOLITH_PORT: чисто виртуальный деструктор обязан иметь
+// определение — компилятор строит vtable и ссылается на него.
+// MSVC на Windows это почему-то прощал, clang требует.
+inline ICollisionDamageInfo::~ICollisionDamageInfo() {}
 #endif

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "AdvancedDetector.h"
 #include "ui/ArtefactDetectorUI.h"
 #include "../Include/xrRender/Kinematics.h"

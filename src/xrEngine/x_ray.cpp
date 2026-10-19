@@ -6,21 +6,21 @@
 // AlexMX - Alexander Maksimchuk
 //-----------------------------------------------------------------------------
 #include "stdafx.h"
-#include "igame_level.h"
-#include "igame_persistent.h"
+#include "IGame_Level.h"
+#include "IGame_Persistent.h"
 
 #include "dedicated_server_only.h"
 #include "no_single.h"
 #include "../xrNetServer/NET_AuthCheck.h"
 
 #include "xr_input.h"
-#include "xr_ioconsole.h"
+#include "XR_IOConsole.h"
 #include "x_ray.h"
 #include "std_classes.h"
 #include "GameFont.h"
 #include "resource.h"
 #include "LightAnimLibrary.h"
-#include "../xrcdb/ispatial.h"
+#include "../xrCDB/ISpatial.h"
 #include "Text_Console.h"
 #include <process.h>
 #include <locale.h>
@@ -30,7 +30,7 @@
 #include <discord\discord.h>
 #include "../xrCore/profiler.h"
 
-#include "xrSash.h"
+#include "xrSASH.h"
 #include "MonitorList.h"
 
 extern "C" void XR_EARLY_INIT();
@@ -61,18 +61,21 @@ discord::Core* discord_core{};
 discord::Activity discordPresence{};
 static int64_t StartTime;
 bool use_discord = true;
-#pragma comment(lib, "discord_game_sdk.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 rpc_info discord_gameinfo;
 rpc_strings discord_strings;
 float discord_update_rate = .5f;
 
 //UTF-8 (ICU)
-#pragma comment(lib, "icuuc.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 //#pragma comment(lib, "sicuuc.lib")
 //#pragma comment(lib, "sicudt.lib")
 
 //Reshade
-#pragma comment(lib, "reshadecompat.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 bool use_reshade = false;
 extern bool init_reshade();
 extern void unregister_reshade();
@@ -80,7 +83,8 @@ extern void GetMonitorResolution(u32& horizontal, u32& vertical);
 extern void GetMonitorPosition(int& x, int& y);
 
 //ImGui
-#pragma comment(lib, "imgui.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
 static LPSTR month_id[12] =
 {

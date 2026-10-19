@@ -1,14 +1,14 @@
 //---------------------------------------------------------------------------
-#include 	"stdafx.h"
+#include 	"../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include 	"SkeletonAnimated.h"
 
 #include	"AnimationKeyCalculate.h"
 #include	"SkeletonX.h"
-#include	"../../xrEngine/fmesh.h"
+#include	"../../xrEngine/Fmesh.h"
 #ifdef DEBUG
-#include	"../../xrcore/dump_string.h"
+#include	"../../xrCore/dump_string.h"
 #endif
 extern int psSkeletonUpdate;
 extern shared_str current_player_hud_sect;
@@ -562,8 +562,8 @@ void CKinematicsAnimated::LL_UpdateTracks(float dt, bool b_force, bool leave_ble
 			//else{
 			//	CMotionDef* m_def						= m_Motions[B.motionID.slot].motions.motion_def(B.motionID.idx);
 			//	float timeCurrent						= B.timeCurrent;
-			//	xr_vector<motion_marks>::iterator it	= m_def->marks.begin();
-			//	xr_vector<motion_marks>::iterator it_e	= m_def->marks.end();
+			//	auto it = m_def->marks.begin();
+			//	auto it_e = m_def->marks.end();
 			//	for(;it!=it_e; ++it)
 			//	{
 			//		if( (*it).pick_mark(timeCurrent) )

@@ -1,11 +1,11 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIVotingCategory.h"
 #include "UIXmlInit.h"
 #include "UI3tButton.h"
 #include "UIKickPlayer.h"
 #include "UIChangeMap.h"
 #include "ChangeWeatherDialog.hpp"
-#include "UIGameCustom.h"
+#include "../UIGameCustom.h"
 
 #include "../game_cl_teamdeathmatch.h"
 #include "../game_sv_mp_vote_flags.h"
@@ -114,7 +114,7 @@ bool CUIVotingCategory::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 	return false;
 }
 
-#include "../../xrEngine/xr_ioconsole.h"
+#include "../../xrEngine/XR_IOConsole.h"
 
 void CUIVotingCategory::OnBtn(int i)
 {

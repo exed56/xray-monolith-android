@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 #include "dx10EventWrapper.h"
 #include "../xrRender/HW.h"

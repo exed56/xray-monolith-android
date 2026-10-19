@@ -29,8 +29,8 @@
   MODIFICATIONS.
 
  */
-#include "StdAfx.h"
-#include "dof7control.h"
+#include "../StdAfx.h"
+#include "Dof7control.h"
 #include "mathTrig.h"
 
 

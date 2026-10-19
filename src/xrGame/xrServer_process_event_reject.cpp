@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "xrserver.h"
+#include "../xrCore/stdafx.h"
+#include "xrServer.h"
 #include "xrserver_objects.h"
 
 bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const u32 time, const u16 id_parent,
@@ -36,7 +36,7 @@ bool xrServer::Process_event_reject(NET_Packet& P, const ClientID sender, const 
 #endif // MP_LOGGING
 
 	xr_vector<u16>& C = e_parent->children;
-	xr_vector<u16>::iterator c = std::find(C.begin(), C.end(), id_entity);
+	auto c = std::find(C.begin(), C.end(), id_entity);
 	if (c == C.end())
 	{
 		xr_string clildrenList;

@@ -1,25 +1,25 @@
 #include "pch_script.h"
-#include "gamepersistent.h"
-#include "../xrEngine/fmesh.h"
-#include "../xrEngine/xr_ioconsole.h"
-#include "../xrEngine/gamemtllib.h"
+#include "GamePersistent.h"
+#include "../xrEngine/Fmesh.h"
+#include "../xrEngine/XR_IOConsole.h"
+#include "../xrEngine/GameMtlLib.h"
 #include "../Include/xrRender/Kinematics.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 #include "MainMenu.h"
 #include "script_wallmarks_manager.h"
 #include "UICursor.h"
 #include "game_base_space.h"
-#include "level.h"
+#include "Level.h"
 #include "ParticlesObject.h"
 #include "game_base_space.h"
 #include "stalker_animation_data_storage.h"
 #include "stalker_velocity_holder.h"
 
 #include "ActorEffector.h"
-#include "actor.h"
-#include "spectator.h"
+#include "Actor.h"
+#include "Spectator.h"
 
-#include "UI/UItextureMaster.h"
+#include "ui/UITextureMaster.h"
 
 #include "../xrEngine/xrSASH.h"
 #include "ai_space.h"
@@ -29,7 +29,7 @@
 #include "game_cl_base.h"
 #include "xrserver_objects_alife_monsters.h"
 #include "../xrServerEntities/xrServer_Object_Base.h"
-#include "UI/UIGameTutorial.h"
+#include "ui/UIGameTutorial.h"
 
 #include "../xrEngine/xr_input.h"
 
@@ -781,7 +781,7 @@ void CGamePersistent::OnFrame()
                         VERIFY(e);
                         CSE_ALifeCreatureActor*	s_actor = smart_cast<CSE_ALifeCreatureActor*>(e);
                         VERIFY(s_actor);
-                        xr_vector<u16>::iterator it = s_actor->children.begin();
+                        auto it = s_actor->children.begin();
                         for (; it != s_actor->children.end(); it++)
                         {
                             CObject* obj = Level().Objects.net_Find(*it);
@@ -1059,7 +1059,7 @@ void CGamePersistent::RestoreEffectorDOF()
 	SetEffectorDOF(m_dof[3]);
 }
 
-#include "hudmanager.h"
+#include "HUDManager.h"
 
 //	m_dof		[4];	// 0-dest 1-current 2-from 3-original
 void CGamePersistent::UpdateDof()

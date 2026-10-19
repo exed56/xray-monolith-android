@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../xrCore/stdafx.h"
 
 #include "UITeamState.h"
 #include "UITeamPanels.h"
@@ -302,8 +302,8 @@ void UITeamState::Update()
 {
 	if (toDeletePlayers.size())
 	{
-		xr_vector<ClientID>::iterator ie = toDeletePlayers.end();
-		for (xr_vector<ClientID>::iterator i = toDeletePlayers.begin();
+		auto ie = toDeletePlayers.end();
+		for (auto i = toDeletePlayers.begin();
 		     i != ie; ++i)
 		{
 			MapClientIdToUIPlayer::iterator tempIter = myPlayers.find(*i);

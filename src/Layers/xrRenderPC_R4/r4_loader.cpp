@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "r4.h"
 #include "../xrRender/ResourceManager.h"
-#include "../xrRender/fbasicvisual.h"
-#include "../../xrEngine/fmesh.h"
+#include "../xrRender/FBasicVisual.h"
+#include "../../xrEngine/Fmesh.h"
 #include "../../xrEngine/xrLevel.h"
 #include "../../xrEngine/x_ray.h"
 #include "../../xrEngine/IGame_Persistent.h"
@@ -387,8 +387,8 @@ void CRender::LoadSWIs(CStreamReader* base_fs)
 		CStreamReader* fs = base_fs->open_chunk(fsL_SWIS);
 		u32 item_count = fs->r_u32();
 
-		xr_vector<FSlideWindowItem>::iterator it = SWIs.begin();
-		xr_vector<FSlideWindowItem>::iterator it_e = SWIs.end();
+		auto it = SWIs.begin();
+		auto it_e = SWIs.end();
 
 		for (; it != it_e; ++it)
 			xr_free((*it).sw);

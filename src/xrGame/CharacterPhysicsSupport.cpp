@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
 #include "CharacterPhysicsSupport.h"
 #include "alife_space.h"
-#include "hit.h"
+#include "Hit.h"
 #include "PHDestroyable.h"
 #include "PHMovementControl.h"
 #include "CustomMonster.h"
@@ -11,14 +11,14 @@
 #include "../Include/xrRender/KinematicsAnimated.h"
 
 
-#include "../xrphysics/PhysicsShell.h"
-#include "../xrphysics/iActivationShape.h"
-//#include "../xrphysics/Extendedgeom.h"
-#include "../xrphysics/geometry.h"
-//#include "../xrphysics/phdynamicdata.h"
-#include "../xrphysics/IPHCapture.h"
-//#include "../xrphysics/ICollideValidator.h"
-#include "../xrphysics/IPHWorld.h"
+#include "../xrPhysics/PhysicsShell.h"
+#include "../xrPhysics/IActivationShape.h"
+//#include "../xrPhysics/ExtendedGeom.h"
+#include "../xrPhysics/Geometry.h"
+//#include "../xrPhysics/PHDynamicData.h"
+#include "../xrPhysics/IPHCapture.h"
+//#include "../xrPhysics/ICollideValidator.h"
+#include "../xrPhysics/IPHWorld.h"
 
 //#include "Physics.h"
 
@@ -32,9 +32,9 @@
 #include "xrServer_Object_Base.h"
 #include "interactive_animation.h"
 #include "stalker_animation_manager.h"
-#include "inventoryowner.h"
-#include "inventory.h"
-#include "activatingcharcollisiondelay.h"
+#include "InventoryOwner.h"
+#include "Inventory.h"
+#include "ActivatingCharCollisionDelay.h"
 #include "stalker_movement_manager_smart_cover.h"
 
 #include "../build_config_defines.h"
@@ -593,7 +593,7 @@ BOOL dbg_draw_character_physics_pones	=false;
 
 void dbg_draw_geoms(xr_vector<CODEGeom*>& m_weapon_geoms)
 {
-	xr_vector<CODEGeom*>::iterator ii =m_weapon_geoms.begin(), ee = m_weapon_geoms.end();
+	auto ii =m_weapon_geoms.begin(), ee = m_weapon_geoms.end();
 	for( ;ii!=ee; ++ii )
 	{
 		CODEGeom *g  =(*ii);
@@ -939,7 +939,7 @@ void CCharacterPhysicsSupport::RemoveActiveWeaponCollision()
 	VERIFY(m_pPhysicsShell);
 	VERIFY(m_weapon_attach_bone);
 	VERIFY(!m_weapon_geoms.empty());
-	xr_vector<CODEGeom*>::iterator ii = m_weapon_geoms.begin(), ee = m_weapon_geoms.end();
+	auto ii = m_weapon_geoms.begin(), ee = m_weapon_geoms.end();
 	Fmatrix m0;
 	(*ii)->get_xform(m0);
 	CPhysicsElement* root = m_active_item_obj->PPhysicsShell()->get_ElementByStoreOrder(0);
@@ -988,7 +988,7 @@ void CCharacterPhysicsSupport::RemoveActiveWeaponCollision()
 
 void CCharacterPhysicsSupport::bone_fix_clear()
 {
-	xr_vector<anim_bone_fix*>::iterator i = m_weapon_bone_fixes.begin(), e = m_weapon_bone_fixes.end();
+	auto i = m_weapon_bone_fixes.begin(), e = m_weapon_bone_fixes.end();
 	for (; i != e; ++i)
 	{
 		(*i)->deinit();
@@ -1064,7 +1064,7 @@ void CCharacterPhysicsSupport::AddActiveWeaponCollision()
 	u16 geom_num = weapon_element->numberOfGeoms();
 	for (u16 i = 0; i < geom_num; ++i)
 		m_weapon_geoms.push_back(weapon_element->geometry(i));
-	xr_vector<CODEGeom*>::iterator ii = m_weapon_geoms.begin(), ee = m_weapon_geoms.end();
+	auto ii = m_weapon_geoms.begin(), ee = m_weapon_geoms.end();
 
 
 	//DBG_OpenCashedDraw();

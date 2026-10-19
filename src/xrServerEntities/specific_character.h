@@ -13,8 +13,8 @@
 
 #ifdef XRGAME_EXPORTS
 
-#include "PhraseDialogDefs.h"
-#include "character_community.h"
+#include "../xrGame/PhraseDialogDefs.h"
+#include "../xrGame/character_community.h"
 
 #endif
 

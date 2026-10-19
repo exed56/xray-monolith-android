@@ -13,7 +13,7 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 */
-#include "stdafx.h"
+#include "../stdafx.h"
 
 #include "Task.hpp"
 // XR_MONOLITH_PORT: отсюда Threading::RunThread
@@ -25,7 +25,7 @@
 #include <thread>
 #include <SDL_events.h>
 
-#include "Math/fast_lc16.hpp"
+#include "../Math/fast_lc16.hpp"
 
 #include <random>
 

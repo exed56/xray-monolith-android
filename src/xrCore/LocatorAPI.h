@@ -6,11 +6,11 @@
 #include <io.h>
 #endif
 #pragma warning(pop)
-#include "Common/Util.hpp"
+#include "../Common/Util.hpp"
 #include "LocatorAPI_defs.h"
-//#include "xrCore/Threading/Lock.hpp"
-#include "xrCommon/xr_smart_pointers.h"
-#include "Common/Noncopyable.hpp"
+//#include "Threading/Lock.hpp"
+#include "../xrCommon/xr_smart_pointers.h"
+#include "../Common/Noncopyable.hpp"
 
 #if defined(XR_PLATFORM_POSIX)
 #include <stdint.h>

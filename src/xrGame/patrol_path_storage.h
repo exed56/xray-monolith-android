@@ -13,7 +13,7 @@ class CLevelGraph;
 class CGameLevelCrossTable;
 class CGameGraph;
 
-#include "object_interfaces.h"
+#include "../Common/object_interfaces.h"
 #include "associative_vector.h"
 #include "game_graph_space.h"
 

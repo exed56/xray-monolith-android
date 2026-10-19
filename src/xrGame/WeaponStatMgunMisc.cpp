@@ -1,8 +1,8 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #ifdef STATIONARYMGUN_NEW
 #include "WeaponStatMgun.h"
 #include "../Include/xrRender/Kinematics.h"
-#include "../xrphysics/PhysicsShell.h"
+#include "../xrPhysics/PhysicsShell.h"
 #include "CustomRocket.h"
 
 void CWeaponStatMgun::OnEvent(NET_Packet &P, u16 type)
@@ -320,7 +320,7 @@ void CWeaponStatMgun::SStmAnimWeapon::LaunchMagazine(CObject *O)
 	vel.normalize_safe().mul(m_magazine_vel);
 	mag->SetLaunchParams(xfm, vel, Fvector().set(0, 0, 0));
 
-	xr_vector<CCustomRocket *>::iterator I = std::find(m_magazine_object.begin(), m_magazine_object.end(), mag);
+	auto I = std::find(m_magazine_object.begin(), m_magazine_object.end(), mag);
 	VERIFY(I != m_magazine_object.end());
 	m_magazine_object.erase(I);
 	m_magazine_launch.push_back(mag);
@@ -344,7 +344,7 @@ void CWeaponStatMgun::SStmAnimWeapon::DetachMagazine(u16 id)
 	CCustomRocket *mag = smart_cast<CCustomRocket *>(Level().Objects.net_Find(id));
 	VERIFY2(mag, m_stm->cNameSect_str());
 	{
-		xr_vector<CCustomRocket *>::iterator I = std::find(m_magazine_object.begin(), m_magazine_object.end(), mag);
+		auto I = std::find(m_magazine_object.begin(), m_magazine_object.end(), mag);
 		if (I != m_magazine_object.end())
 		{
 			(*I)->H_SetParent(nullptr);
@@ -352,7 +352,7 @@ void CWeaponStatMgun::SStmAnimWeapon::DetachMagazine(u16 id)
 		}
 	}
 	{
-		xr_vector<CCustomRocket *>::iterator I = std::find(m_magazine_launch.begin(), m_magazine_launch.end(), mag);
+		auto I = std::find(m_magazine_launch.begin(), m_magazine_launch.end(), mag);
 		if (I != m_magazine_launch.end())
 		{
 			(*I)->H_SetParent(nullptr);

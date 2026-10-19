@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 
 template <typename _object_type>
 class CQuadTree

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "stats_submitter.h"
 
 namespace gamespy_profile

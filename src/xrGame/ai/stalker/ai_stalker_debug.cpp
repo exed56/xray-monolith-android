@@ -17,13 +17,13 @@
 #include "../../enemy_manager.h"
 #include "../../danger_manager.h"
 #include "../../item_manager.h"
-#include "../../actor.h"
+#include "../../Actor.h"
 #include "../../stalker_planner.h"
 #include "../../script_game_object.h"
 #include "../../stalker_animation_manager.h"
-#include "../../weapon.h"
+#include "../../Weapon.h"
 #include "../../sound_player.h"
-#include "../../inventory.h"
+#include "../../Inventory.h"
 #include "../../object_handler_planner.h"
 #include "../../stalker_movement_manager_smart_cover.h"
 #include "../../movement_manager_space.h"
@@ -33,7 +33,7 @@
 #include "../../detail_path_manager.h"
 #include "../../sight_manager.h"
 #include "../../ai_object_location.h"
-#include "../../entitycondition.h"
+#include "../../EntityCondition.h"
 #include "../ai_monsters_misc.h"
 #include "../../agent_manager.h"
 #include "../../agent_member_manager.h"
@@ -41,15 +41,15 @@
 #include "../../agent_corpse_manager.h"
 #include "../../agent_location_manager.h"
 #include "../../cover_point.h"
-#include "../../../xrEngine/camerabase.h"
+#include "../../../xrEngine/CameraBase.h"
 #include "../../mt_config.h"
-#include "../../weaponmagazined.h"
+#include "../../WeaponMagazined.h"
 #include "../../object_handler_space.h"
 #include "../../debug_renderer.h"
 #include "../../CharacterPhysicsSupport.h"
 #include "../../smart_cover_animation_selector.h"
 #include "../../animation_movement_controller.h"
-#include "../../phdebug.h"
+#include "../../PHDebug.h"
 #include "../../game_object_space.h"
 #include "../../aimers_weapon.h"
 #include "../../aimers_bone.h"
@@ -163,7 +163,7 @@ void draw_planner						(const planner_type &brain, LPCSTR start_indent, LPCSTR i
 	planner_type::EVALUATORS::const_iterator	I = brain.evaluators().begin();
 	planner_type::EVALUATORS::const_iterator	E = brain.evaluators().end();
 	for ( ; I != E; ++I) {
-		xr_vector<planner_type::COperatorCondition>::const_iterator J = std::lower_bound(brain.current_state().conditions().begin(),brain.current_state().conditions().end(),planner_type::CWorldProperty((*I).first,false));
+		auto J = std::lower_bound(brain.current_state().conditions().begin(),brain.current_state().conditions().end(),planner_type::CWorldProperty((*I).first,false));
 		char				temp = '?';
 		if ((J != brain.current_state().conditions().end()) && ((*J).condition() == (*I).first)) {
 			temp			= (*J).value() ? '+' : '-';
@@ -174,7 +174,7 @@ void draw_planner						(const planner_type &brain, LPCSTR start_indent, LPCSTR i
 	DBG_OutText	("%s%starget world state",start_indent,indent);
 	I = brain.evaluators().begin();
 	for ( ; I != E; ++I) {
-		xr_vector<planner_type::COperatorCondition>::const_iterator J = std::lower_bound(brain.target_state().conditions().begin(),brain.target_state().conditions().end(),planner_type::CWorldProperty((*I).first,false));
+		auto J = std::lower_bound(brain.target_state().conditions().begin(),brain.target_state().conditions().end(),planner_type::CWorldProperty((*I).first,false));
 		char				temp = '?';
 		if ((J != brain.target_state().conditions().end()) && ((*J).condition() == (*I).first)) {
 			temp			= (*J).value() ? '+' : '-';
@@ -338,7 +338,7 @@ void CAI_Stalker::debug_text			()
 		DBG_OutText	("%s%sselected",indent,indent);
 		
 		float								fuzzy = 0.f;
-		xr_vector<feel_visible_Item>::iterator I=feel_visible.begin(),E=feel_visible.end();
+		auto I =feel_visible.begin(),E=feel_visible.end();
 		for (; I!=E; I++)
 			if (I->O->ID() == memory().enemy().selected()->ID()) {
 				fuzzy						= I->fuzzy;
@@ -799,8 +799,8 @@ void CAI_Stalker::debug_text			()
 		DBG_OutText("%s%sobjects     : %d",indent,indent,object_count);
 	}
 	{
-		xr_vector<CSoundPlayer::CSoundSingle>::const_iterator	I = sound().playing_sounds().begin();
-		xr_vector<CSoundPlayer::CSoundSingle>::const_iterator	E = sound().playing_sounds().end();
+		auto I = sound().playing_sounds().begin();
+		auto E = sound().playing_sounds().end();
 		for ( ; I != E; ++I)
 			DBG_OutText(
 				"%s%s%s[%s]%s",

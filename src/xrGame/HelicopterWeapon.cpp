@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "helicopter.h"
 #include "ExplosiveRocket.h"
 #include "xrMessages.h"

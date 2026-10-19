@@ -6,9 +6,9 @@
 //	Description : ALife spawn registry
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "alife_spawn_registry.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 #include "game_base.h"
 #include "ai_space.h"
 #include "game_graph.h"
@@ -304,7 +304,7 @@ void CALifeSpawnRegistry::build_root_spawns()
 	process_spawns(m_temp1);
 
 	m_spawn_roots.resize(m_temp0.size() + m_temp1.size());
-	xr_vector<ALife::_SPAWN_ID>::iterator I = std::set_difference(
+	auto I = std::set_difference(
 		m_temp0.begin(),
 		m_temp0.end(),
 		m_temp1.begin(),

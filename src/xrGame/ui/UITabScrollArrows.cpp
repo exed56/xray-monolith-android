@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "UITabScrollArrows.h"
 #include "UIStatic.h"
 #include "UILines.h"

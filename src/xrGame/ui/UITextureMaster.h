@@ -10,7 +10,7 @@
 #pragma once
 
 class CUIStaticItem;
-#include "ui_defs.h"
+#include "../ui_defs.h"
 
 struct TEX_INFO
 {

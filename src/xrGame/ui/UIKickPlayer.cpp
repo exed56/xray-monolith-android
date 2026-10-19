@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../StdAfx.h"
 
 #include "UIKickPlayer.h"
 #include "UIVotingCategory.h"
@@ -7,11 +7,11 @@
 #include "UIListBox.h"
 #include "UIListBoxItem.h"
 #include "UISpinNum.h"
-#include "UIGameCustom.h"
-#include "../level.h"
+#include "../UIGameCustom.h"
+#include "../Level.h"
 #include "../game_cl_base.h"
 #include "../game_cl_teamdeathmatch.h"
-#include "../../xrEngine/xr_ioconsole.h"
+#include "../../xrEngine/XR_IOConsole.h"
 
 CUIKickPlayer::CUIKickPlayer()
 {

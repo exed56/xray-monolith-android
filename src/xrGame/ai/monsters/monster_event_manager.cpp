@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "monster_event_manager.h"
 
 CMonsterEventManager::CMonsterEventManager()

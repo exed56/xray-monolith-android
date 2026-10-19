@@ -4,9 +4,9 @@
 
 #include "stdafx.h"
 #include "LightPPA.h"
-#include "../../xrEngine/igame_persistent.h"
-#include "../../xrEngine/environment.h"
-#include "../xrRender/fbasicvisual.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
+#include "../xrRender/FBasicVisual.h"
 #include "../../xrEngine/CustomHUD.h"
 
 const u32 MAX_POLYGONS = 1024 * 8;
@@ -62,7 +62,7 @@ void CLightR_Manager::render_point	()
 
 	RImplementation.r1_dlight_light		= selected_point.front();
 	RCache.set_Shader					(hShader);
-	for (xr_vector<light*>::iterator it=selected_point.begin(); it!=selected_point.end(); it++)
+	for (auto it =selected_point.begin(); it!=selected_point.end(); it++)
 	{
 		//		2. Set global light-params to be used by shading
 		RImplementation.r1_dlight_light		= *it;
@@ -151,7 +151,7 @@ void CLightR_Manager::render_point(u32 _priority)
 	// for each light
 	Fvector lc_COP = Device.vCameraPosition;
 	float lc_limit = ps_r1_dlights_clip;
-	for (xr_vector<light*>::iterator it = selected_point.begin(); it != selected_point.end(); it++)
+	for (auto it = selected_point.begin(); it != selected_point.end(); it++)
 	{
 		light* L = *it;
 		VERIFY(L->spatial.sector && _valid(L->range));
@@ -235,7 +235,7 @@ void CLightR_Manager::render_spot(u32 _priority)
 	Fvector lc_COP = Device.vCameraPosition;
 	float lc_limit = ps_r1_dlights_clip;
 
-	for (xr_vector<light*>::iterator it = selected_spot.begin(); it != selected_spot.end(); it++)
+	for (auto it = selected_spot.begin(); it != selected_spot.end(); it++)
 	{
 		light* L = *it;
 

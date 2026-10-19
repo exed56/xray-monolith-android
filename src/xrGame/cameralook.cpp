@@ -1,12 +1,12 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #pragma hdrstop
 
-#include "CameraLook.h"
-#include "../xrEngine/Cameramanager.h"
+#include "cameralook.h"
+#include "../xrEngine/CameraManager.h"
 #include "xr_level_controller.h"
-#include "actor.h"
+#include "Actor.h"
 
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 #include "../xrEngine/GameMtlLib.h"
 #include "CustomRocket.h"

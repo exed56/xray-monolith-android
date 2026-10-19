@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "phmovestorage.h"
+#include "PHMoveStorage.h"
 #pragma warning(disable:4995)
 #pragma warning(disable:4267)
 #include "../3rd party/ode/ode/src/collision_kernel.h"
@@ -16,7 +16,9 @@ struct dxGeomTransform : public dxGeom
 	dVector3 final_pos;
 	dMatrix3 final_R;
 
-	dxGeomTransform::dxGeomTransform(dSpaceID space) : dxGeom(space, 1)
+	// XR_MONOLITH_PORT: без имени класса в определении конструктора —
+	// clang считает лишнюю квалификацию ошибкой.
+	dxGeomTransform(dSpaceID space) : dxGeom(space, 1)
 	{
 		type = dGeomTransformClass;
 		obj = 0;

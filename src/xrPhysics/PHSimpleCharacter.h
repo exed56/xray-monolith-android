@@ -4,11 +4,14 @@
 #include "MathUtils.h"
 #include "ElevatorState.h"
 #include "IColisiondamageInfo.h"
-#include "../xrEngine/gamemtllib.h"
+#include "../xrEngine/GameMtlLib.h"
 
+// XR_MONOLITH_PORT: базовый тип фиксирован, чтобы совпадало с определением
+// в xrServerEntities/alife_space.h (clang не допускает предварительного
+// объявления enum без underlying type).
 namespace ALife
 {
-	enum EHitType;
+	enum EHitType : int;
 };
 #ifdef DEBUG
 #include "debug_output.h"

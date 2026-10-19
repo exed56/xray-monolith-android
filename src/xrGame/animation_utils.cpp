@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
 #include "animation_utils.h"
 #include "../Include/xrRender/Kinematics.h"

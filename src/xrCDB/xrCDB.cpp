@@ -1,11 +1,11 @@
 // xrCDB.cpp : Defines the entry point for the DLL application.
 //
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #pragma hdrstop
 
 #include "xrCDB.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 
 #ifdef USE_ARENA_ALLOCATOR
 static const u32	s_arena_size = (128+16)*1024*1024;
@@ -21,22 +21,11 @@ namespace Opcode
 using namespace CDB;
 using namespace Opcode;
 
-//BOOL APIENTRY DllMain( HANDLE hModule, 
-BOOL DllMainIgnore1(HANDLE hModule,
-                    u32 ul_reason_for_call,
-                    LPVOID lpReserved
-)
-{
-	switch (ul_reason_for_call)
-	{
-	case DLL_PROCESS_ATTACH:
-	case DLL_THREAD_ATTACH:
-	case DLL_THREAD_DETACH:
-	case DLL_PROCESS_DETACH:
-		break;
-	}
-	return TRUE;
-}
+// XR_MONOLITH_PORT: оригинальная точка входа DLL. Её тело — пустой switch по
+// DLL_*, то есть ровно ничего не делает, а на Android точки входа DLL тем более
+// нет. Оставляем только typedef, чтобы код, звавший её через GetProcAddress,
+// продолжал собираться.
+typedef void (*xrCDB_DllMain_t)(HANDLE, u32, LPVOID);
 
 // Model building
 MODEL::MODEL()

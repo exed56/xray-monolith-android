@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "TextureStreamer.h"
 
-#include "xrCore/log.h"
+#include "../xrCore/log.h"
 
 #include <algorithm>
 

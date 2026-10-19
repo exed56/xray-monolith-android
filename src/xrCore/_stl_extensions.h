@@ -41,9 +41,9 @@ public:
     xr_vector() : std::vector<T>() {}
     xr_vector(size_t _count, const T& _value) : std::vector<T>(_count, _value) {}
     explicit xr_vector(size_t _count) : std::vector<T>(_count) {}
-    void clear() { erase(inherited::begin(), inherited::end()); }
+    void clear() { this->erase(inherited::begin(), inherited::end()); }
     void clear_and_free() { std::vector<T>::clear(); }
-    void clear_not_free() { erase(inherited::begin(), inherited::end()); }
+    void clear_not_free() { this->erase(inherited::begin(), inherited::end()); }
     ICF const_reference operator[] (size_type _Pos) const { {VERIFY(_Pos < size()); } return (*(inherited::begin() + _Pos)); }
     ICF reference operator[] (size_type _Pos) { {VERIFY(_Pos < size()); } return (*(inherited::begin() + _Pos)); }
 };
@@ -57,7 +57,7 @@ public:
     xr_vector<T>(size_t _count, const T& _value) : std::vector<T>(_count, _value) {}
     explicit xr_vector<T>(size_t _count) : std::vector<T>(_count) {}
     u32 size() const { return (u32)std::vector<T>::size(); }
-    void clear() { erase(inherited::begin(), inherited::end()); }
+    void clear() { this->erase(inherited::begin(), inherited::end()); }
 };
 
 #else
@@ -159,7 +159,13 @@ private:
 	typedef std::vector<T, allocator> inherited;
 
 public:
+	// XR_MONOLITH_PORT: наследуем итераторы из базы наружу. Без этого код
+	// вида xr_vector<T*>::iterator в шаблонах требует typename, а движок
+	// написан в MSVC-стиле без него.
+	typedef typename std::vector<T, allocator>::iterator iterator;
+	typedef typename std::vector<T, allocator>::const_iterator const_iterator;
 	typedef allocator allocator_type;
+
 
 public:
 	xr_vector() : inherited()
@@ -177,7 +183,7 @@ public:
 	u32 size() const { return (u32)inherited::size(); }
 
 	void clear_and_free() { inherited::clear(); }
-	void clear_not_free() { erase(inherited::begin(), inherited::end()); }
+	void clear_not_free() { this->erase(inherited::begin(), inherited::end()); }
 
 	void clear_and_reserve()
 	{
@@ -221,23 +227,29 @@ public:
 template <>
 class xr_vector<bool, xalloc<bool>> : public std::vector<bool, xalloc<bool>>
 {
-private:
+public:
+	// XR_MONOLITH_PORT: наследуем итераторы из базы наружу.
+	typedef typename std::vector<bool, xalloc<bool>>::iterator iterator;
+	typedef typename std::vector<bool, xalloc<bool>>::const_iterator const_iterator;
 	typedef std::vector<bool, xalloc<bool>> inherited;
 
 public:
 	u32 size() const { return (u32)inherited::size(); }
-	void clear() { erase(inherited::begin(), inherited::end()); }
+	void clear() { this->erase(inherited::begin(), inherited::end()); }
 };
 
 template <typename allocator>
 class xr_vector<bool, allocator> : public std::vector<bool, allocator>
 {
-private:
+public:
+	// XR_MONOLITH_PORT: наследуем итераторы из базы наружу.
+	typedef typename std::vector<bool, allocator>::iterator iterator;
+	typedef typename std::vector<bool, allocator>::const_iterator const_iterator;
 	typedef std::vector<bool, allocator> inherited;
 
 public:
 	u32 size() const { return (u32)inherited::size(); }
-	void clear() { erase(inherited::begin(), inherited::end()); }
+	void clear() { this->erase(inherited::begin(), inherited::end()); }
 };
 
 // deque
@@ -330,6 +342,9 @@ template <typename T, typename allocator = xalloc<T>>
 class xr_list : public std::list<T, allocator>
 {
 public:
+	// XR_MONOLITH_PORT: наследуем итераторы из базы наружу.
+	typedef typename std::list<T, allocator>::iterator iterator;
+	typedef typename std::list<T, allocator>::const_iterator const_iterator;
 	u32 size() const { return (u32)std::list<T, allocator>::size(); }
 };
 
@@ -337,6 +352,9 @@ template <typename K, class P = std::less<K>, typename allocator = xalloc<K>>
 class xr_set : public std::set<K, P, allocator>
 {
 public:
+	// XR_MONOLITH_PORT: наследуем итераторы из базы наружу.
+	typedef typename std::set<K, P, allocator>::iterator iterator;
+	typedef typename std::set<K, P, allocator>::const_iterator const_iterator;
 	u32 size() const { return (u32)std::set<K, P, allocator>::size(); }
 };
 
@@ -351,6 +369,9 @@ template <typename K, class V, class P = std::less<K>, typename allocator = xall
 class xr_map : public std::map<K, V, P, allocator>
 {
 public:
+	// XR_MONOLITH_PORT: наследуем итераторы из базы наружу.
+	typedef typename std::map<K, V, P, allocator>::iterator iterator;
+	typedef typename std::map<K, V, P, allocator>::const_iterator const_iterator;
 	u32 size() const { return (u32)std::map<K, V, P, allocator>::size(); }
 };
 

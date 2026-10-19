@@ -6,7 +6,7 @@
 //	Description : Feelings for monster "Stalker"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
 #include "ai_stalker.h"
 #include "../../inventory_item.h"
 #include "../../memory_manager.h"
@@ -14,7 +14,7 @@
 #include "../../sight_manager.h"
 #include "../../stalker_movement_manager_smart_cover.h"
 #include "../../stalker_animation_manager.h"
-#include "CustomZone.h"
+#include "../../CustomZone.h"
 
 #ifdef DEBUG
 #	include "../../ai_debug.h"

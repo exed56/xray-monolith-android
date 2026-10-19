@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "UIFrameLineWnd.h"
 #include "UITextureMaster.h"
 

@@ -1,1 +1,1 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"

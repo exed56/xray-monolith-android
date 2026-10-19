@@ -1,14 +1,14 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #ifdef DEBUG
 
 #include "PHDebug.h"
 #endif
 #include "alife_space.h"
-#include "hit.h"
+#include "Hit.h"
 #include "PHDestroyable.h"
-#include "car.h"
+#include "Car.h"
 #include "../Include/xrRender/Kinematics.h"
-#include "../xrphysics/ExtendedGeom.h"
+#include "../xrPhysics/ExtendedGeom.h"
 
 CCar::SWheel::SWheelCollisionParams::SWheelCollisionParams()
 {
@@ -42,7 +42,7 @@ void CCar::SWheel::WheellCollisionCallback(bool& do_colide, bool bo1, dContact& 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CCar::WheelHit(float P, s16 element, ALife::EHitType hit_type)
 {
-	xr_map<u16, SWheel>::iterator i = m_wheels_map.find(element);
+	auto i = m_wheels_map.find(element);
 	if (i != m_wheels_map.end())
 	{
 		i->second.Hit(P);

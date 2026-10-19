@@ -1,12 +1,12 @@
 // glHW.cpp: implementation of the OpenGL specialisation of CHW.
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "glHW.h"
-#include "xrEngine/XR_IOConsole.h"
-#include "xrRender_console.h"
+#include "../../xrEngine/XR_IOConsole.h"
+#include "../xrRender/xrRender_console.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

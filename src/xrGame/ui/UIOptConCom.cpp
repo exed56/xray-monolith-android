@@ -1,13 +1,13 @@
-#include "StdAfx.h"
-#include "../../xrEngine/xr_ioconsole.h"
+#include "../StdAfx.h"
+#include "../../xrEngine/XR_IOConsole.h"
 #include "../../xrEngine/xr_ioc_cmd.h"
 #include "UIOptConCom.h"
-#include "../../xrcore/xrCore.h"
+#include "../../xrCore/xrCore.h"
 //#include "game_base_space.h"
 #include "gametype_chooser.h"
 #include "../RegistryFuncs.h"
 
-#include "ui/UICDkey.h"
+#include "UICDkey.h"
 
 xr_token g_GameModes [] = {
 	{"st_deathmatch", eGameIDDeathmatch},

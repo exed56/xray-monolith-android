@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "chimera.h"
 #include "chimera_state_manager.h"
 

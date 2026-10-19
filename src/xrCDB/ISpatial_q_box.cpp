@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ISpatial.h"
 
 extern Fvector c_spatial_offset[8];
@@ -31,8 +31,8 @@ public:
 		if (!BB.intersect(box)) return;
 
 		// test items
-		xr_vector<ISpatial*>::iterator _it = N->items.begin();
-		xr_vector<ISpatial*>::iterator _end = N->items.end();
+		auto _it = N->items.begin();
+		auto _end = N->items.end();
 		for (; _it != _end; _it++)
 		{
 			ISpatial* S = *_it;

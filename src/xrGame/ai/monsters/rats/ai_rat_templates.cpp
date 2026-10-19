@@ -6,7 +6,7 @@
 //	Description : Templates for monster "Rat"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "ai_rat.h"
 #include "../../ai_monsters_misc.h"
 #include "../../../game_graph.h"
@@ -16,7 +16,7 @@
 #include "../../../level_graph.h"
 #include "../../../movement_manager.h"
 #include "../../../location_manager.h"
-#include "../../../level.h"
+#include "../../../Level.h"
 #include "../../../random32.h"
 #include "../../../ai_space.h"
 #include "../../../restricted_object.h"
@@ -477,8 +477,8 @@ bool CAI_Rat::can_stand_in_position()
 	M.c = C2;
 	MagicBox3 box(M, d);
 
-	xr_vector<CObject*>::iterator I = tpNearestList.begin();
-	xr_vector<CObject*>::iterator E = tpNearestList.end();
+	auto I = tpNearestList.begin();
+	auto E = tpNearestList.end();
 	for (; I != E; ++I)
 	{
 		if (!smart_cast<CAI_Rat*>(*I))
@@ -510,8 +510,8 @@ bool CAI_Rat::can_stand_here()
 	M.c = C2;
 	MagicBox3 box(M, d);
 
-	xr_vector<CObject*>::iterator I = tpNearestList.begin();
-	xr_vector<CObject*>::iterator E = tpNearestList.end();
+	auto I = tpNearestList.begin();
+	auto E = tpNearestList.end();
 	for (; I != E; ++I)
 	{
 		if (!smart_cast<CAI_Rat*>(*I))

@@ -6,9 +6,9 @@
 //	Description : Stalker velocity holder inline functions
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "stalker_velocity_holder.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 #include "stalker_velocity_collection.h"
 
 CStalkerVelocityHolder* g_stalker_velocity_holder = 0;

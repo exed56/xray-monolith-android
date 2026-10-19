@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxUIShader.h"
 
 xr_unordered_map<std::string, ref_shader> g_UIShadersCache;

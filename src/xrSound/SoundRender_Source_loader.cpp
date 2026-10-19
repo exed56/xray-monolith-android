@@ -1,7 +1,11 @@
 #include "stdafx.h"
 #pragma hdrstop
 
+// XR_MONOLITH_PORT: msacm.h — Windows ACM. Нужен только для загрузки
+// сжатого (IMA-ADPCM) звука; на Android используются wav/ogg.
+#if defined(XR_PLATFORM_WINDOWS)
 #include <msacm.h>
+#endif
 
 #include "SoundRender_Core.h"
 #include "SoundRender_Source.h"
@@ -9,7 +13,10 @@
 //	SEEK_SET	0	File beginning
 //	SEEK_CUR	1	Current file pointer position
 //	SEEK_END	2	End-of-file
-int ov_seek_func(void* datasource, s64 offset, int whence)
+// XR_MONOLITH_PORT: ogg_int64_t на 64-битном Linux — это long, а s64 в движке
+// long long. Типы не совпадают, поэтому в сигнатуре колбэка используем
+// ровно тот тип, который ждёт libvorbis.
+int ov_seek_func(void* datasource, ogg_int64_t offset, int whence)
 {
 	switch (whence)
 	{

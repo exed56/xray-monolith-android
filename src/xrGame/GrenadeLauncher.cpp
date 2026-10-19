@@ -3,9 +3,9 @@
 // GrenadeLauncher - апгрейд оружия поствольный гранатомет
 ///////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 
-#include "grenadelauncher.h"
+#include "GrenadeLauncher.h"
 //#include "PhysicsShell.h"
 
 CGrenadeLauncher::CGrenadeLauncher()

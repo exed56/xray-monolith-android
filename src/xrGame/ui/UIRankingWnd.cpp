@@ -16,7 +16,7 @@
 #include "UIHelper.h"
 #include "UIInventoryUtilities.h"
 
-#include "../actor.h"
+#include "../Actor.h"
 #include "../ai_space.h"
 #include "../alife_simulator.h"
 
@@ -26,7 +26,7 @@
 #include "../relation_registry.h"
 #include "../string_table.h"
 #include "UICharacterInfo.h"
-#include "ui_base.h"
+#include "../ui_base.h"
 
 #define  PDA_RANKING_XML		"pda_ranking.xml"
 

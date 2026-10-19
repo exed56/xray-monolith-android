@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "../stdafx.h"
 #include "trivial_encryptor.h"
-#include "Math/Random32.hpp"
+#include "../Math/Random32.hpp"
 
 trivial_encryptor g_trivial_encryptor;
 

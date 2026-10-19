@@ -8,7 +8,7 @@
 #ifndef SMART_COVER_H_INCLUDED
 #define SMART_COVER_H_INCLUDED
 
-#include "_noncopyable.h"
+#include "../xrCore/_noncopyable.h"
 #include "smart_cover_description.h"
 #include "cover_point.h"
 #include "smart_cover_loophole.h"

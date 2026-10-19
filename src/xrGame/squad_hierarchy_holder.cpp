@@ -6,10 +6,10 @@
 //	Description : Squad hierarchy holder
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "squad_hierarchy_holder.h"
 #include "group_hierarchy_holder.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 #include "seniority_hierarchy_space.h"
 #include "memory_space.h"
 

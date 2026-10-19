@@ -52,40 +52,50 @@
 #define ECORE_API
 
 // Our headers
-#include "engine.h"
+#include "Engine.h"
 #include "defines.h"
 #ifndef NO_XRLOG
-#include "../xrcore/log.h"
+#include "../xrCore/log.h"
 #endif
 #include "device.h"
-#include "../xrcore/fs.h"
+#include "../xrCore/FS.h"
 
-#include "../xrcdb/xrXRC.h"
+#include "../xrCDB/xrXRC.h"
 
-#include "../xrSound/sound.h"
+#include "../xrSound/Sound.h"
 
 extern ENGINE_API CInifile* pGameIni;
 
-#pragma comment( lib, "xrCore.lib" )
-#pragma comment( lib, "xrCDB.lib" )
-#pragma comment( lib, "xrSound.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
 //AVO: lua re-org
 #ifdef USE_LUAJIT_ONE //defined in project props
-#pragma comment(lib, "LuaJIT-1.1.8.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #else
-#pragma comment(lib, "lua51.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #endif
 //#include "lua/library_linkage.h"
 //-AVO
 
-#pragma comment( lib, "xrAPI.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
-#pragma comment( lib, "winmm.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
-#pragma comment( lib, "d3d9.lib" )
-#pragma comment( lib, "dinput8.lib" )
-#pragma comment( lib, "dxguid.lib" )
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
 #ifndef DEBUG
 # define LUABIND_NO_ERROR_CHECKING

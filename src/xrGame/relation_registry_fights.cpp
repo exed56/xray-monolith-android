@@ -3,7 +3,7 @@
 //									другим персонажам
 //////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "relation_registry.h"
 
 

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #pragma hdrstop
 #pragma warning(push)
 #pragma warning(disable:4995)
@@ -12,7 +12,14 @@ using namespace Opcode;
 
 // can you say "barebone"?
 #ifndef _MM_ALIGN16
+// XR_MONOLITH_PORT: макрос выравнивания из xmmintrin.h есть только на x86.
+// __declspec(align) — расширение MSVC; clang/gcc понимают __attribute__((aligned))
+// и в позиции типа, и в позиции переменной (alignas() нельзя применить к массиву).
+#if defined(_MSC_VER)
 #	define _MM_ALIGN16	__declspec(align(16))
+#else
+#	define _MM_ALIGN16	__attribute__((aligned(16)))
+#endif
 #endif // _MM_ALIGN16
 
 struct _MM_ALIGN16 vec_t : public Fvector3

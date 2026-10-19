@@ -17,8 +17,8 @@
 
 #include "UIInvUpgradeProperty.h"
 
-#include "inventory_upgrade.h"
-#include "inventory_upgrade_property.h"
+#include "../inventory_upgrade.h"
+#include "../inventory_upgrade_property.h"
 
 
 UIInvUpgradeInfo::UIInvUpgradeInfo()

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "fracture.h"
 #include "fracture_state_manager.h"
 #include "../monster_velocity_space.h"

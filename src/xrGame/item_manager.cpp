@@ -6,16 +6,16 @@
 //	Description : Item manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "item_manager.h"
 #include "inventory_item.h"
-#include "custommonster.h"
+#include "CustomMonster.h"
 #include "ai_object_location.h"
 #include "level_graph.h"
 #include "restricted_object.h"
 #include "movement_manager.h"
 #include "ai_space.h"
-#include "profiler.h"
+#include "../xrCore/profiler.h"
 #include "ai/stalker/ai_stalker.h"
 #include "stalker_movement_manager_smart_cover.h"
 #include "restricted_object.h"

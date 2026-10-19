@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "../xrRender/ResourceManager.h"
@@ -6,7 +6,7 @@
 #include "../xrRender/Blender.h"
 #include "../xrRender/Blender_Recorder.h"
 #include "Layers/xrRender/BufferUtils.h"
-#include "Layers/xrRender/ShaderResourceTraits.h"
+#include "../xrRender/ShaderResourceTraits.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

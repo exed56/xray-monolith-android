@@ -1,4 +1,10 @@
 #pragma once
+
+// XR_MONOLITH_PORT: перечисление выходных устройств через WASAPI
+// (IMMNotificationClient). Звук в monolith идёт через OpenAL, а WASAPI на
+// Android не существует. Поэтому файл целиком выключен на не-Windows.
+#if defined(XR_PLATFORM_WINDOWS)
+#pragma once
 #include <mmdeviceapi.h>
 #include <endpointvolume.h>
 
@@ -47,3 +53,4 @@ private:
     IMMDeviceEnumerator* m_pEnumerator;
     bool m_bComInitialized;
 };
+#endif

@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "UITabButton.h"
 #include "UIStatic.h"
 #include "UITextureMaster.h"

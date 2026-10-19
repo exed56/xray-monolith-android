@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxStatGraphRender.h"
 
 void dxStatGraphRender::Copy(IStatGraphRender& _in)

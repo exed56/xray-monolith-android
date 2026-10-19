@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "ActorBackpack.h"
 #include "Actor.h"
 #include "Inventory.h"

@@ -2,22 +2,17 @@
 //
 
 #include "stdafx.h"
-#include "../../Include/xrApi/xrAPI.h"
+#include "../../Include/xrAPI/xrAPI.h"
 
 #include "../xrRender/dxRenderFactory.h"
 
 extern dxRenderFactory RenderFactoryImpl;
 
-XRAPI_API IRender_interface* Render = NULL;
+// XR_MONOLITH_PORT: Render/DU/vid_mode_token/UIRender/PGMLib/DRender перенесены
+// в xrCore (xrCore/xrAPI_globals.cpp) — иначе xrRender и xrCDB образуют
+// циклическую зависимость, которую нельзя слинковать с --no-undefined.
+// RenderFactory остаётся здесь: он указывает на RenderFactoryImpl из xrRender.
 XRAPI_API dxRenderFactory* RenderFactory = &RenderFactoryImpl;
-XRAPI_API CDUInterface* DU = NULL;
-XRAPI_API xr_token* vid_mode_token = NULL;
-XRAPI_API IUIRender* UIRender = NULL;
-#ifndef	_EDITOR
-//XRAPI_API CSound_manager_interface*	Sound = NULL;
-XRAPI_API CGameMtlLibrary* PGMLib = NULL;
-#endif
-XRAPI_API IDebugRender*	DRender = NULL;
 
 /*
 // This is an example of an exported variable

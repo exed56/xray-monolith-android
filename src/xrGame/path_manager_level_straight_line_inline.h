@@ -67,8 +67,8 @@ IC void CLevelStraightLinePathManager::create_path(T& vertex)
 
 	Fvector tPosition = m_parameters->m_start_point;
 
-	xr_vector<_index_type>::iterator I = path->begin();
-	xr_vector<_index_type>::iterator E = path->end();
+	auto I = path->begin();
+	auto E = path->end();
 	_index_type& dwNode = *I;
 	for (++I; I != E; ++I)
 	{

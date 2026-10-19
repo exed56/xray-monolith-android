@@ -4,10 +4,10 @@
 #endif
 #include "PHObject.h"
 #include "PHInterpolation.h"
-#include "../xrserverentities/PHSynchronize.h"
+#include "../xrServerEntities/PHSynchronize.h"
 #include "PHDisabling.h"
 
-#include "../xrEngine/iphysicsshell.h"
+#include "../xrEngine/IPhysicsShell.h"
 
 
 class IPhysicsShellHolder;
@@ -18,9 +18,12 @@ class CElevatorState;
 class CPHActorCharacter;
 class CPHAICharacter;
 
+// XR_MONOLITH_PORT: EHitType определён в xrServerEntities/alife_space.h.
+// Предварительное объявление без базового типа MSVC допускает, clang — нет;
+// фиксируем базовый тип, чтобы объявление совпадало с определением.
 namespace ALife
 {
-	enum EHitType;
+	enum EHitType : int;
 };
 
 static enum EEnvironment

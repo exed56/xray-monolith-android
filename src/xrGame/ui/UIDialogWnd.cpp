@@ -1,6 +1,6 @@
-#include "stdafx.h"
-#include "uidialogwnd.h"
-#include "UICursor.h"
+#include "../../xrCore/stdafx.h"
+#include "UIDialogWnd.h"
+#include "../UICursor.h"
 
 CUIDialogWnd::CUIDialogWnd()
 {

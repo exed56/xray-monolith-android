@@ -2,7 +2,7 @@
 #pragma hdrstop
 
 #include "LocatorAPI_defs.h"
-#include "Common/FSMacros.hpp"
+#include "../Common/FSMacros.hpp"
 
 #if defined(XR_PLATFORM_WINDOWS)
 #include <io.h>

@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "../xrCore/stdafx.h"
 #include "UITeamPanels.h"
 #include "ui/UIStatsIcon.h"
 #include "ui/UIFrameLineWnd.h"

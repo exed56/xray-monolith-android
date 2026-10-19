@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "hud_item_object.h"
 
 CHudItemObject::CHudItemObject()

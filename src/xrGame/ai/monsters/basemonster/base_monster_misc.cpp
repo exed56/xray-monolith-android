@@ -6,9 +6,9 @@
 //	Description : Miscellanious functions for all the biting monsters
 ////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "base_monster.h"
-#include "../../../entitycondition.h"
+#include "../../../EntityCondition.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Входные воздействия 

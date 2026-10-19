@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include "stdafx.h"
-#include "exooutfit.h"
+#include "../xrCore/stdafx.h"
+#include "ExoOutfit.h"
 
 CExoOutfit::CExoOutfit()
 {

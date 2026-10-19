@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #pragma warning(disable:4995)
@@ -12,7 +12,7 @@
 
 #include "../xrRender/dxRenderDeviceRender.h"
 
-#include "../xrRenderDX10/dx10ConstantBuffer.h"
+#include "dx10ConstantBuffer.h"
 
 IC bool p_sort(ref_constant C1, ref_constant C2)
 {

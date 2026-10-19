@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #pragma hdrstop // huh?
-#include "xrCore/Threading/Lock.hpp"
+#include "Threading/Lock.hpp"
 
 struct auth_options
 {

@@ -3,5 +3,7 @@
 
 #include "stdafx.h"
 
-#pragma comment(lib,	"xrCore"			)
-#pragma comment(lib,	"dxguid.lib"			)
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.

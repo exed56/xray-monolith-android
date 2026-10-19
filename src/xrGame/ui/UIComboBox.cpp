@@ -1,8 +1,8 @@
-#include "StdAfx.h"
+#include "../StdAfx.h"
 #include "UIComboBox.h"
 #include "UITextureMaster.h"
 #include "UIScrollBar.h"
-#include "uilistboxitem.h"
+#include "UIListBoxItem.h"
 #include "../string_table.h"
 
 #define CB_HEIGHT 20.0f
@@ -117,7 +117,7 @@ void CUIComboBox::disable_id(int id)
 
 void CUIComboBox::enable_id(int id)
 {
-	xr_vector<int>::iterator it = std::find(m_disabled.begin(), m_disabled.end(), id);
+	auto it = std::find(m_disabled.begin(), m_disabled.end(), id);
 
 	if (m_disabled.end() != it)
 		m_disabled.erase(it);

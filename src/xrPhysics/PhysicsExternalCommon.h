@@ -1,6 +1,10 @@
 #ifndef	_PHYSICS_EXTERNAL_COMMON_
 #define _PHYSICS_EXTERNAL_COMMON_
 #pragma once
+
+// XR_MONOLITH_PORT: cast_fv (reinterpret float* как Fvector) живёт в
+// xrPhysics/MathUtils.h; на Windows он попадал транзитивно.
+#include "MathUtils.h"
 struct dContactGeom;
 struct dContact;
 struct SGameMtl;

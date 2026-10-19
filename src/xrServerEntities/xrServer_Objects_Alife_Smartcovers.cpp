@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "pch_script.h"
-#include "xrServer_Objects_ALife_Smartcovers.h"
+#include "xrServer_Objects_Alife_Smartcovers.h"
 
 #ifndef AI_COMPILER
 #	include "character_info.h"
@@ -22,7 +22,8 @@
 #		include <shlwapi.h>
 #	pragma warning(pop)
 
-#pragma comment(lib, "shlwapi.lib")
+	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
+	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 static SFillPropData			fp_data;
 #endif // XRSE_FACTORY_EXPORTS
 
@@ -295,7 +296,7 @@ void CSE_SmartCover::set_enterable (shared_str const &id)
 		  }
 	};
 
-	xr_vector<SSCDrawHelper>::iterator	found = std::find_if(
+	auto found = std::find_if(
 		m_draw_data.begin(),
 		m_draw_data.end(),
 		id_predicate(id)
@@ -352,8 +353,8 @@ void CSE_SmartCover::fill_visuals()
 {
 	delete_data(m_visuals);
 
-	xr_vector<SSCDrawHelper>::iterator I = m_draw_data.begin();
-	xr_vector<SSCDrawHelper>::iterator E = m_draw_data.end();
+	auto I = m_draw_data.begin();
+	auto E = m_draw_data.end();
 	for ( ; I != E; ++I) {
 		if (!I->is_enterable)
 			return;
@@ -568,8 +569,8 @@ void CSE_SmartCover::on_render	(CDUInterface* du, ISE_AbstractLEOwner* owner, bo
 	if (!bSelected)
 		return;
 
-	xr_vector<SSCDrawHelper>::iterator it = m_draw_data.begin();
-	xr_vector<SSCDrawHelper>::iterator it_e = m_draw_data.end();
+	auto it = m_draw_data.begin();
+	auto it_e = m_draw_data.end();
 
 	for( ; it!=it_e; ++it){
 		SSCDrawHelper& H = *it;

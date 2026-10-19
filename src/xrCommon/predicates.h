@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xrCore/xrstring.h"
+#include "../xrCore/xrstring.h"
 
 struct pred_str
 {

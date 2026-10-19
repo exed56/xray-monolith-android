@@ -1,11 +1,11 @@
-#include "stdafx.h"
+#include "../../../../xrCore/stdafx.h"
 #include "psy_dog_aura.h"
 #include "psy_dog.h"
-#include "../../../actor.h"
+#include "../../../Actor.h"
 #include "../../../ActorEffector.h"
 #include "../../../actor_memory.h"
 #include "../../../visual_memory_manager.h"
-#include "../../../level.h"
+#include "../../../Level.h"
 
 CPPEffectorPsyDogAura::CPPEffectorPsyDogAura(const SPPInfo& ppi, u32 time_to_fade)
 	: inherited(ppi)
@@ -81,7 +81,7 @@ void CPsyDogAura::update_schedule()
 	}
 
 	// check memory and enemy manager of phantoms whether they see actor
-	xr_vector<CPsyDogPhantom*>::iterator it = m_object->m_storage.begin();
+	auto it = m_object->m_storage.begin();
 	for (; it != m_object->m_storage.end(); ++it)
 	{
 		if ((*it)->EnemyMan.get_enemy() == m_actor)

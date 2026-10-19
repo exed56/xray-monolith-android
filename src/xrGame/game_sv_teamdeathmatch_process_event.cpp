@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../xrCore/stdafx.h"
 #include "game_sv_teamdeathmatch.h"
 #include "xrServer.h"
 #include "xrMessages.h"

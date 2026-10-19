@@ -8,7 +8,10 @@
 
 #include "../xrCore/xrCore.h"
 
-// mmsystem.h
+// XR_MONOLITH_PORT: mmsystem.h/mmreg.h — Windows Multimedia. Звуковой слой
+// monolith работает через OpenAL, а WAVEFORMATEX (единственное, что оттуда
+// нужно) описан в нашем платформенном слое.
+#if defined(XR_PLATFORM_WINDOWS)
 #define MMNOSOUND
 #define MMNOMIDI
 #define MMNOAUX
@@ -16,13 +19,13 @@
 #define MMNOJOY
 #include <mmsystem.h>
 
-// mmreg.h
 #define NOMMIDS
 #define NONEWRIFF
 #define NOJPEGDIB
 #define NONEWIC
 #define NOBITMAP
 #include <mmreg.h>
+#endif
 
 #include <vorbis/codec.h>
 #include <vorbis/vorbisfile.h>

@@ -15,18 +15,18 @@
 #include "UIDragDropReferenceList.h"
 #include "UICellCustomItems.h"
 
-#include "../actor.h"
+#include "../Actor.h"
 #include "../inventory_item.h"
 #include "UICellItem.h"
 #include "../ai_space.h"
 #include "../../xrServerEntities/script_engine.h"
-#include "eatable_item.h"
+#include "../eatable_item.h"
 
 #include "UIPdaWnd.h"
 #include "UITabControl.h"
 
 #include "UIMainIngameWnd.h"
-#include "UIZoneMap.h"
+#include "../UIZoneMap.h"
 #include "UIMap.h"
 #include "UIMotionIcon.h"
 #include "UIHudStatesWnd.h"

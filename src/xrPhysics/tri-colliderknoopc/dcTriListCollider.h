@@ -1,4 +1,6 @@
-//#include "stdafx.h"
+#include "stdafx.h"
+#include "../xrCDB/xrCDB.h"
+//#include "../../xrCore/stdafx.h"
 #ifndef __DCTRILISTCOLLIDER_INCLUDED__
 #define __DCTRILISTCOLLIDER_INCLUDED__
 #include "dcTriangle.h"
@@ -144,7 +146,7 @@ TRI_PRIMITIVE_COLIDE_CLASS_IMPLEMENT(Sphere)
 IC void dcTriListCollider::VxToGlClTriState(u32 v, CDB::TRI* T_array)
 {
 	//CDB::TRI*       T_array      = Level().ObjectSpace.GetStaticTris();
-	xr_vector<int>::iterator LI = I + 1;
+	auto LI = I + 1;
 	for (; E != LI; ++LI)
 	{
 		u32* verts = T_array[*LI].verts;
@@ -158,7 +160,7 @@ IC void dcTriListCollider::VxToGlClTriState(u32 v, CDB::TRI* T_array)
 IC void dcTriListCollider::SideToGlClTriState(u32 v0, u32 v1, CDB::TRI* T_array)
 {
 	//      = Level().ObjectSpace.GetStaticTris();
-	xr_vector<int>::iterator LI = I + 1;
+	auto LI = I + 1;
 	for (; E != LI; ++LI)
 	{
 		u32* verts = T_array[*LI].verts;

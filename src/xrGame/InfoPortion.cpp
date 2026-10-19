@@ -1,12 +1,12 @@
 #include "pch_script.h"
 #include "xml_str_id_loader.h"
-#include "object_broker.h"
+#include "../Common/object_broker.h"
 
 /*
 #include "InfoPortion.h"
-#include "gameobject.h"
+#include "GameObject.h"
 #include "encyclopedia_article.h"
-#include "gametask.h"
+#include "GameTask.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_story_registry.h"
@@ -126,7 +126,7 @@ void _destroy_item_data_vector_cont(T_VECTOR* vec)
 	xr_vector<CUIXml*> _tmp;
 	for (; it != it_e; ++it)
 	{
-		xr_vector<CUIXml*>::iterator it_f = std::find(_tmp.begin(), _tmp.end(), (*it)._xml);
+		auto it_f = std::find(_tmp.begin(), _tmp.end(), (*it)._xml);
 		if (it_f == _tmp.end())
 			_tmp.push_back((*it)._xml);
 	}
