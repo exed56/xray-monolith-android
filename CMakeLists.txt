@@ -1,0 +1,57 @@
+cmake_minimum_required(VERSION 3.22)
+
+# Старые сторонние зависимости (ogg 1.3.5, lzo 2.10) требуют cmake по старым политикам
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(PreProjectInit)
+
+calculate_xray_build_id(XRAY_BUILD_ID)
+project(Monolith
+    DESCRIPTION "X-Ray Monolith (Anomaly) - Android port"
+    VERSION 1.5.3.${XRAY_BUILD_ID}
+    HOMEPAGE_URL "https://github.com/themrdemonized/xray-monolith"
+    LANGUAGES CXX C
+)
+
+option(BUILD_SHARED_LIBS "Build shared libraries" ON)
+option(XRAY_USE_LUAJIT "Use LuaJIT" ON)
+option(XRAY_USE_ASAN "Use AddressSanitizer" OFF)
+option(XRAY_ENABLE_TRACY "Enable tracy profiler" OFF)
+option(XRAY_ENABLE_GL_ERROR_CHECK "Check every GL call with glGetError" OFF)
+option(XRAY_USE_GLES "Use OpenGL ES (3.2) renderer backend" ON)
+
+include(XRay.Build)
+include(XRay.Packaging)
+include(XRay.Android)
+
+if (ANDROID AND CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
+    string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,-z,max-page-size=16384")
+    string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,-z,max-page-size=16384")
+endif()
+
+add_subdirectory(Externals)
+add_subdirectory(src)
+
+if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res/CMakeLists.txt")
+    add_subdirectory(res)
+endif()
+
+if (NOT ANDROID AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/misc/CMakeLists.txt")
+    add_subdirectory(misc)
+endif()
+
+if (ANDROID)
+    set(_all_oxr_targets
+        xrCore xrAPI xrEngine xrRender_GL xrGame xrPhysics
+        xrUICore xrScriptEngine xrSound xrAICore xrCDB
+        xrLuaJIT xrLuabind xrNetServer xrODE xrOPCODE
+        xrParticles xrMaterialSystem xrGameSpy xrImGui
+        SDL2 main OpenAL
+    )
+    foreach(_target IN LISTS _all_oxr_targets)
+        if (TARGET ${_target})
+            set_target_properties(${_target} PROPERTIES PREFIX "lib")
+        endif()
+    endforeach()
+endif()

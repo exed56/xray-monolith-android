@@ -1,0 +1,28 @@
+[submodule "src/3rd party/optick-git"]
+	path = src/3rd party/optick-git
+	url = https://github.com/bombomby/optick.git
+[submodule "Externals/GameSpy"]
+	path = Externals/GameSpy
+	url = https://github.com/OpenXRay/GameSpy.git
+[submodule "Externals/LuaJIT"]
+	path = Externals/LuaJIT
+	url = https://github.com/OpenXRay/LuaJIT.git
+[submodule "Externals/imgui"]
+	path = Externals/imgui
+	url = https://github.com/ocornut/imgui.git
+	branch = docking
+[submodule "Externals/gli"]
+	path = Externals/gli
+	url = https://github.com/g-truc/gli.git
+[submodule "Externals/luabind"]
+	path = Externals/luabind
+	url = https://github.com/OpenXRay/luabind-deboostified.git
+[submodule "Externals/sse2neon"]
+	path = Externals/sse2neon
+	url = https://github.com/DLTcollab/sse2neon.git
+[submodule "Externals/xrLuaFix"]
+	path = Externals/xrLuaFix
+	url = https://github.com/OpenXRay/xrLuaFix.git
+[submodule "Externals/astcenc"]
+	path = Externals/astcenc
+	url = https://github.com/ARM-software/astc-encoder.git
