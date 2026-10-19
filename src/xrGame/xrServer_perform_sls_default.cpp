@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #if 1//def DEBUG
 #	define USE_DESIGNER_KEY

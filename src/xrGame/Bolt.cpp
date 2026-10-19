@@ -7,6 +7,8 @@
 // Tronex
 #include "Inventory.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 CBolt::CBolt(void)
 {

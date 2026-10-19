@@ -1,9 +1,9 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "game_cl_base.h"
 #include "Level.h"
 #include "GamePersistent.h"
 #include "UIGameCustom.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "xr_level_controller.h"
 #include "ui/UIMainIngameWnd.h"
 #include "ui/UIGameTutorial.h"
@@ -12,6 +12,7 @@
 #include "string_table.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "game_sv_mp_vote_flags.h"
+#include "../xrCore/xr_ini.h"
 
 EGameIDs ParseStringToGameType(LPCSTR str);
 LPCSTR GameTypeToString(EGameIDs gt, bool bShort);

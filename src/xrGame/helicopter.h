@@ -6,7 +6,7 @@
 #include "Entity.h"
 #include "PHSkeleton.h"
 #include "hit_immunity.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "memory_manager.h"
 #include "HudSound.h"
 

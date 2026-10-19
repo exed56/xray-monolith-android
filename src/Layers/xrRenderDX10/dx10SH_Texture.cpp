@@ -14,6 +14,7 @@
 #include "../xrRender/dxRenderDeviceRender.h"
 
 #include "StateManager/dx10ShaderResourceStateCache.h"
+#include "../../xrEngine/device.h"
 
 #define		PRIORITY_HIGH	12
 #define		PRIORITY_NORMAL	8

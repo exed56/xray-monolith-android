@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../xrRender/ColorMapManager.h"
+#include "../../xrCore/_std_extensions.h"
 
 
 class CRenderTarget : public IRender_Target

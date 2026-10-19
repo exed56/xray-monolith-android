@@ -89,7 +89,7 @@ void ScriptWallmarksManager::PlaceWallmark(Fvector dir, Fvector start_pos,
 			end_point.set(0, 0, 0);
 			end_point.mad(start_pos, dir, result.range);
 
-			::Render->add_StaticWallmark(FindSection(section), end_point, wallmark_size, pTri, pVerts, ttl, true, rotation);
+			::GEnv.Render->add_StaticWallmark(FindSection(section), end_point, wallmark_size, pTri, pVerts, ttl, true, rotation);
 		}
 	}
 }
@@ -104,7 +104,7 @@ void ScriptWallmarksManager::PlaceSkeletonWallmark(CScriptGameObject* obj, LPCST
 	}
 
 	CObject* object = &obj->object();
-	Render->add_SkeletonWallmark(&object->renderable.xform, object->Visual()->dcast_PKinematics(), FindSection(section), start,
+	GEnv.Render->add_SkeletonWallmark(&object->renderable.xform, object->Visual()->dcast_PKinematics(), FindSection(section), start,
 		dir, size, ttl, true);
 }
 

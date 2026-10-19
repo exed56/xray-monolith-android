@@ -33,6 +33,8 @@
 #include "../Inventory.h"
 #include "../Artefact.h"
 #include "../string_table.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../Include/xrRender/Kinematics.h"
 
 ui_actor_state_wnd::ui_actor_state_wnd()
 {

@@ -25,9 +25,9 @@
 #include <cmath>
 #include <mutex>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "alc/context.h"
 #include "almalloc.h"

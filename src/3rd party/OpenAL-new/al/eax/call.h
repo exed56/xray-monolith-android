@@ -1,7 +1,7 @@
 #ifndef EAX_EAX_CALL_INCLUDED
 #define EAX_EAX_CALL_INCLUDED
 
-#include "AL/al.h"
+#include "../../../../../sdk/include/AL/al.h"
 #include "alnumeric.h"
 #include "alspan.h"
 #include "api.h"

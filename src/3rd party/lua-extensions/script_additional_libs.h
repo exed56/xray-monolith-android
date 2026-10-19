@@ -2,7 +2,7 @@
 
 #include "../../build_config_defines.h"
 
-#include "lua.hpp"
+#include "../luajit-2/src/lua.hpp"
 
 #include <cstdlib>
 #include <cctype>

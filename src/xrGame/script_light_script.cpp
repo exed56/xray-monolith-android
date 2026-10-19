@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_light.h"
 
 using namespace luabind;

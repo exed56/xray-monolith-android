@@ -6,11 +6,11 @@
 //	Description : Script game object class script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "cover_evaluators.h"
 #include "cover_point.h"
 #include "cover_manager.h"
@@ -38,6 +38,10 @@
 #include "level_debug.h"
 #include "ai/monsters/basemonster/base_monster.h"
 #include "ai/monsters/state_manager.h"
+#include "../Include/xrRender/Kinematics.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "ai/monsters/monster_cover_manager.h"
 #include "ai/monsters/control_manager_custom.h"
 #include "ai/monsters/chimera/chimera.h"
@@ -49,7 +53,7 @@
 #include "ai/monsters/control_run_attack.h"
 #include "ai/monsters/bloodsucker/bloodsucker.h"
 #include "trade_parameters.h"
-#include "script_ini_file.h"
+#include "../xrServerEntities/script_ini_file.h"
 #include "sound_player.h"
 #include "stalker_decision_space.h"
 #include "space_restriction_manager.h"

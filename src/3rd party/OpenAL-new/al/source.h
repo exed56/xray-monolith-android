@@ -8,8 +8,8 @@
 #include <limits>
 #include <deque>
 
-#include "AL/al.h"
-#include "AL/alc.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
 
 #include "alc/alu.h"
 #include "alc/context.h"
@@ -19,7 +19,7 @@
 #include "alnumeric.h"
 #include "atomic.h"
 #include "core/voice.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 #ifdef ALSOFT_EAX
 #include "eax/call.h"

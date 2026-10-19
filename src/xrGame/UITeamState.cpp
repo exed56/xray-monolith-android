@@ -11,6 +11,7 @@
 #include "ui/UIStatic.h"
 
 #include "game_cl_mp.h"
+#include "../xrServerEntities/smart_cast.h"
 
 UITeamState::UITeamState()
 {

@@ -13,6 +13,7 @@
 #include "UIXmlInit.h"
 #include "uilinestd.h"
 #include "../string_table.h"
+#include "../../xrEngine/GameFont.h"
 
 
 CUILines::CUILines()

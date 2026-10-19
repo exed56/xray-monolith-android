@@ -30,6 +30,8 @@
 #include "../Level.h"
 #include "../GametaskManager.h"
 #include "../Actor.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 
 UITaskListWnd::UITaskListWnd()

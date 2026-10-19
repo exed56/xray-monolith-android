@@ -11,6 +11,7 @@
 #include "ShadersExternalData.h" //--#SM+#--
 #include "GameFont.h"
 #include "pure.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 class IRenderVisual;
 class IMainMenu;

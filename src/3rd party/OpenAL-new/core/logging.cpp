@@ -9,7 +9,7 @@
 
 #include "alspan.h"
 #include "strutils.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 #if defined(_WIN32)

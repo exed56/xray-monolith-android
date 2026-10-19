@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "../xrEngine/FDemoRecord.h"
 #include "../xrEngine/FDemoPlay.h"
 #include "../xrEngine/Environment.h"
@@ -15,9 +15,9 @@
 #include "ShootingObject.h"
 #include "GametaskManager.h"
 #include "Level_Bullet_Manager.h"
-#include "script_process.h"
-#include "script_engine.h"
-#include "script_engine_space.h"
+#include "../xrServerEntities/script_process.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/script_engine_space.h"
 #include "team_base_zone.h"
 #include "InfoPortion.h"
 #include "patrol_path_storage.h"
@@ -38,6 +38,8 @@
 #include "trade_parameters.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "MainMenu.h"
+#include "../xrEngine/GameFont.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "Actor.h"
 #include "player_hud.h"
@@ -609,7 +611,7 @@ void CLevel::ProcessPrefetchEvents(void* args)
                 if (not_prefetched)
                 {
                     if (spawn_antifreeze_debug) Msg("[ProcessPrefetchEvents] Prefetching model '%s' for spawn event", model.c_str());
-                    ::Render->models_PrefetchOne(model.c_str(), false);
+                    ::GEnv.Render->models_PrefetchOne(model.c_str(), false);
 
                     {
                         xrSRWLockGuard g(prefetch_lock);
@@ -1278,7 +1280,7 @@ void CLevel::OnRender()
 				if (is_top)
 					cursor->OnRender();
 			}
-			Render->RenderToTarget(Render->rtPDA);
+			GEnv.Render->RenderToTarget(GEnv.Render->rtPDA);
 
 			ps_r4_hdr10_pda = 0;
 		}
@@ -1297,7 +1299,7 @@ void CLevel::OnRender()
 	BulletManager().Render();
 
 	if (Device.m_SecondViewport.IsSVPFrame())
-		Render->RenderToTarget(Render->rtSVP);
+		GEnv.Render->RenderToTarget(GEnv.Render->rtSVP);
 
 	if (use_reshade)
 		render_reshade_effects();
@@ -1432,7 +1434,7 @@ void CLevel::ScriptDebugRender()
 
 	// demonized: fix of showing console window when there are no visible gizmos 
 	if (hasVisibleObj)
-		DRender->OnFrameEnd();
+		GEnv.DRender->OnFrameEnd();
 }
 
 script_attachment* CLevel::add_attachment(LPCSTR name, script_attachment* att)

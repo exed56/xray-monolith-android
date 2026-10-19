@@ -6,7 +6,7 @@
 #include "game_cl_base.h"
 #include "game_cl_mp.h"
 #include "Actor.h"
-#include "xrServer_Object_base.h"
+#include "../xrServerEntities/xrServer_Object_Base.h"
 #include "RegistryFuncs.h"
 #include "GamePersistent.h"
 #include "MainMenu.h"
@@ -19,6 +19,8 @@
 #include "string_table.h"
 #include "DemoPlay_Control.h"
 #include "account_manager_console.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/IGame_Level.h"
 
 EGameIDs ParseStringToGameType(LPCSTR str);
 LPCSTR GameTypeToString(EGameIDs gt, bool bShort);

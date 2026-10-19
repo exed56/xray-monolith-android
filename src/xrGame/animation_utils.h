@@ -1,4 +1,5 @@
 #pragma once
+#include "../Include/xrRender/Kinematics.h"
 class CBoneInstance;
 class IKinematics;
 

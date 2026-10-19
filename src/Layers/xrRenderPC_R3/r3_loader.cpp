@@ -18,6 +18,8 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrCore/xr_ini.h"
 #pragma warning(pop)
 
 void CRender::level_Load(IReader* fs)

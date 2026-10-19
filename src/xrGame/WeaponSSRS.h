@@ -2,7 +2,7 @@
 
 #include "RocketLauncher.h"
 #include "WeaponMagazined.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "WeaponSSRS.h"
 
 class CWeaponSSRS : public CRocketLauncher,

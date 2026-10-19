@@ -16,7 +16,7 @@
 
 #include <array>
 
-#include "AL/al.h"
+#include "../../../../../sdk/include/AL/al.h"
 
 
 #ifndef GUID_DEFINED

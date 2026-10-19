@@ -4,6 +4,8 @@
 #include "chimera_attack_state.h"
 
 #include "../../../debug_renderer.h"
+#include "../../../../xrCore/_std_extensions.h"
+#include "../../../../xrCore/vector.h"
 
 #ifdef DEBUG
 #define	DEBUG_STATE

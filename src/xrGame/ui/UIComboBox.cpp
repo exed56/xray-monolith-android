@@ -4,6 +4,7 @@
 #include "UIScrollBar.h"
 #include "UIListBoxItem.h"
 #include "../string_table.h"
+#include "../../xrEngine/device.h"
 
 #define CB_HEIGHT 20.0f
 

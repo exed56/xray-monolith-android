@@ -2,6 +2,8 @@
 
 #include "ui_arrow.h"
 #include "UIXmlInit.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 
 UI_Arrow::UI_Arrow()

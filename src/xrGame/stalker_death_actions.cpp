@@ -17,9 +17,11 @@
 #include "Inventory.h"
 #include "Weapon.h"
 #include "xr_level_controller.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "CharacterPhysicsSupport.h"
 #include "WeaponMagazined.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerDecisionSpace;
 

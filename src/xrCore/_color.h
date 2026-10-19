@@ -41,6 +41,16 @@ public:
 public:
 	T r, g, b, a;
 
+	// XR_MONOLITH_PORT: конструктор по умолчанию нужен явно: после добавления
+	// конструктора из u32 неявный конструктор по умолчанию подавляется,
+	// а код движка создаёт Fcolor без аргументов.
+	IC _color() noexcept : r(0), g(0), b(0), a(0) {}
+
+	// XR_MONOLITH_PORT: конструктор из четырёх компонент — в openxray он есть
+	// (constexpr), в монолите только set(). Его использует слой рендера
+	// (SH_Constant.h: Fcolor const_float{0,0,0,0}).
+	IC _color(T _r, T _g, T _b, T _a) noexcept : r(_r), g(_g), b(_b), a(_a) {}
+
 	ICF SelfRef set(u32 dw)
 	{
 		const T f = T(1.0) / T(255.0);
@@ -66,6 +76,16 @@ public:
 		a = dw.a;
 		return *this;
 	};
+	// XR_MONOLITH_PORT: конструктор из u32 — в openxray он есть, в монолите
+	// нет. Его использует слой рендера (SH_Constant.h: const_float = c).
+	IC _color(u32 dw)
+	{
+		constexpr float f = 1.f / 255.f;
+		a = f * float((dw >> 24) & 0xff);
+		r = f * float((dw >> 16) & 0xff);
+		g = f * float((dw >> 8) & 0xff);
+		b = f * float((dw >> 0) & 0xff);
+	}
 	ICF u32 get() const { return color_rgba_f(r, g, b, a); }
 	IC u32 get_windows() const
 	{

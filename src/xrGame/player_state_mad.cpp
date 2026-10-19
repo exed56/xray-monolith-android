@@ -2,6 +2,7 @@
 #include "player_state_mad.h"
 #include "game_base.h"
 #include "game_state_accumulator.h"
+#include "../xrEngine/device.h"
 
 namespace award_system
 {

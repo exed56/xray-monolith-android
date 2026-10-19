@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/_std_extensions.h"
 
 #define TEMPLATE_SPECIALIZATION template <typename _object_type>
 #define CSQuadTree				CQuadTree<_object_type>

@@ -4,6 +4,9 @@
 #include "Inventory.h"
 #include "Weapon.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 float const CFireDispertionController::default_inertion = 5.91f; //time to pass value of dispertion = 1
 

@@ -14,8 +14,8 @@
 #include <thread>
 #include <utility>
 
-#include "AL/al.h"
-#include "AL/alc.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
 
 #include "albyte.h"
 #include "alc/context.h"

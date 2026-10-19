@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "HairsZone.h"
 #include "Level.h"
 #include "PhysicsShellHolder.h"
@@ -7,6 +7,7 @@
 #include "CharacterPhysicsSupport.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 bool CHairsZone::BlowoutState()
 {

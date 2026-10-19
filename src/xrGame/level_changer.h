@@ -10,7 +10,7 @@
 
 #include "GameObject.h"
 #include "../xrEngine/Feel_Touch.h"
-#include "game_graph_space.h"
+#include "../xrServerEntities/game_graph_space.h"
 
 class CLevelChanger : public CGameObject, public Feel::Touch
 {

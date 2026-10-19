@@ -5,12 +5,12 @@
 //	Description : Transition class for smart_cover
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_transition.hpp"
 #include "smart_cover_transition_animation.hpp"
 #include "smart_cover_detail.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "../xrServerEntities/object_broker.h"
 
 using smart_cover::detail::parse_table;

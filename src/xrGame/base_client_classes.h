@@ -8,7 +8,9 @@
 
 #pragma once
 
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 
 class DLL_Pure;
 class ISpatial;

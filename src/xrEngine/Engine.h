@@ -11,6 +11,14 @@
 #include "../xrCPU_Pipe/xrCPU_Pipe.h"
 #include "xrSheduler.h"
 
+// XR_MONOLITH_PORT: количество контекстов рендера. В openxray эти макросы
+// живут в xrEngine/Engine.h, слой рендера на них ссылается.
+#define R__NUM_SUN_CASCADES         (3u) // csm/s.ligts
+#define R__NUM_AUX_CONTEXTS         (1u) // rain/s.lights
+#define R__NUM_PARALLEL_CONTEXTS    (R__NUM_SUN_CASCADES + R__NUM_AUX_CONTEXTS)
+#define R__NUM_CONTEXTS             (R__NUM_PARALLEL_CONTEXTS + 1/* imm */)
+
+
 class ENGINE_API CEngine
 {
 	HMODULE hPSGP;

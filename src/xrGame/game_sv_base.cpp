@@ -1,9 +1,9 @@
 #include "../xrCore/stdafx.h"
 #include "../Common/LevelGameDef.h"
-#include "script_process.h"
-#include "xrServer_Objects_ALife_Monsters.h"
-#include "script_engine.h"
-#include "script_engine_space.h"
+#include "../xrServerEntities/script_process.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/script_engine_space.h"
 #include "Level.h"
 #include "xrServer.h"
 #include "ai_space.h"
@@ -15,6 +15,8 @@
 #include "debug_renderer.h"
 #include "xrGameSpyServer.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 
 extern ENGINE_API bool g_dedicated_server;
 

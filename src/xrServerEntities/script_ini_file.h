@@ -12,6 +12,7 @@
 #include "script_export_space.h"
 
 #include "pch_script.h"
+#include "../xrCore/xr_ini.h"
 
 
 

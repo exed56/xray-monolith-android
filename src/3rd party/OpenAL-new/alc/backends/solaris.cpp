@@ -45,7 +45,7 @@
 #include "core/helpers.h"
 #include "core/logging.h"
 #include "threads.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 #include <sys/audioio.h>
 

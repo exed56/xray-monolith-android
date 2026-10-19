@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/xr_ini.h"
 
 IC CTradeParameters::CTradeParameters(const shared_str& section) :
 	m_buy(

@@ -5,6 +5,8 @@
 #include "../../CustomZone.h"
 #include "../../Level.h"
 #include "../../space_restriction_manager.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/xr_ini.h"
 
 CAnomalyDetector::CAnomalyDetector(CBaseMonster* monster) : m_object(monster)
 {

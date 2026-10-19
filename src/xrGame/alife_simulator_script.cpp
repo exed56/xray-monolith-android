@@ -6,14 +6,14 @@
 //	Description : ALife Simulator script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "alife_simulator.h"
 #include "ai_space.h"
 #include "alife_object_registry.h"
 #include "alife_story_registry.h"
-#include "script_engine.h"
-#include "xrServer_Objects_ALife_Monsters.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "alife_graph_registry.h"
 #include "alife_spawn_registry.h"
 #include "alife_registry_container.h"
@@ -25,6 +25,7 @@
 
 #include <luabind/iterator_policy.hpp>
 #include <luabind/iterator_pair_policy.hpp>
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

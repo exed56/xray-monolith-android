@@ -18,6 +18,10 @@
 #include "../../xrCore/ShaderSourceCRC.h"
 
 #include "D3DX10Core.h"
+#include "../../xrEngine/device.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
 
 CRender RImplementation;
 

@@ -1,34 +1,23 @@
 #include "../../xrCore/stdafx.h"
-#include "dxImGuiRender.h"
 
-#include <imgui.h>
+#include "dxImGuiRender.h"
 
 #if defined(USE_DX11)
 #include <backends/imgui_impl_dx11.h>
-#elif defined(USE_DX10)
-#include <backends/imgui_impl_dx10.h>
-#else
-#include <backends/imgui_impl_dx9.h>
+#elif defined(USE_OGL)
+#include <backends/imgui_impl_opengl3.h>
 #endif
 
+namespace xray::render::RENDER_NAMESPACE
+{
 void dxImGuiRender::Copy(IImGuiRender& _in)
 {
-    *this = *fast_dynamic_cast<dxImGuiRender*>(&_in);
+    *this = *dynamic_cast<dxImGuiRender*>(&_in);
 }
 
 void dxImGuiRender::SetState(ImDrawData* data)
 {
-#if defined(USE_DX11) || defined(USE_DX10)
-    D3D_VIEWPORT VP = { 0, 0, data->DisplaySize.x, data->DisplaySize.y, 0, 1.f };
-#if defined(USE_DX11)
-    HW.pContext->RSSetViewports(1, &VP);
-#else
-    HW.pDevice->RSSetViewports(1, &VP);
-#endif
-#else
-    D3DVIEWPORT9 VP = { 0, 0, data->DisplaySize.x, data->DisplaySize.y, 0, 1.f };
-    HW.pDevice->SetViewport(&VP);
-#endif
+    RCache.SetViewport({ 0.f, 0.f, data->DisplaySize.x, data->DisplaySize.y, 0.f, 1.f });
 
     // Setup shader and vertex buffers
     /*unsigned int stride = sizeof(ImDrawVert);
@@ -57,10 +46,8 @@ void dxImGuiRender::Frame()
 {
 #if defined(USE_DX11)
     ImGui_ImplDX11_NewFrame();
-#elif defined(USE_DX10)
-    ImGui_ImplDX10_NewFrame();
-#else
-    ImGui_ImplDX9_NewFrame();
+#elif defined(USE_OGL)
+    ImGui_ImplOpenGL3_NewFrame();
 #endif
 }
 
@@ -68,10 +55,8 @@ void dxImGuiRender::Render(ImDrawData* data)
 {
 #if defined(USE_DX11)
     ImGui_ImplDX11_RenderDrawData(data);
-#elif defined(USE_DX10)
-    ImGui_ImplDX10_RenderDrawData(data);
-#else
-    ImGui_ImplDX9_RenderDrawData(data);
+#elif defined(USE_OGL)
+    ImGui_ImplOpenGL3_RenderDrawData(data);
 #endif
 }
 
@@ -89,22 +74,27 @@ void dxImGuiRender::OnDeviceCreate(ImGuiContext* context)
     );
     ImGui::SetCurrentContext(context);
 
+    ImGuiIO& io = ImGui::GetIO();
+    io.BackendRendererName = "xrRender";
+
 #if defined(USE_DX11)
-    ImGui_ImplDX11_Init(HW.pDevice, HW.pContext);
-#elif defined(USE_DX10)
-    ImGui_ImplDX10_Init(HW.pDevice);
+    ImGui_ImplDX11_Init(HW.pDevice, HW.get_context(CHW::IMM_CTX_ID));
+#elif defined(USE_OGL)
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+    // The desktop default (#version 130 with fixed client arrays) is not
+    // accepted by OpenGL ES. Use the ES GLSL profile (3.0+) + VBOs instead.
+    ImGui_ImplOpenGL3_Init("#version 300 es");
 #else
-    ImGui_ImplDX9_Init(HW.pDevice);
+    ImGui_ImplOpenGL3_Init();
+#endif
 #endif
 }
 void dxImGuiRender::OnDeviceDestroy()
 {
 #if defined(USE_DX11)
     ImGui_ImplDX11_Shutdown();
-#elif defined(USE_DX10)
-    ImGui_ImplDX10_Shutdown();
-#else
-    ImGui_ImplDX9_Shutdown();
+#elif defined(USE_OGL)
+    ImGui_ImplOpenGL3_Shutdown();
 #endif
 }
 
@@ -112,10 +102,8 @@ void dxImGuiRender::OnDeviceResetBegin()
 {
 #if defined(USE_DX11)
     ImGui_ImplDX11_InvalidateDeviceObjects();
-#elif defined(USE_DX10)
-    ImGui_ImplDX10_InvalidateDeviceObjects();
-#else
-    ImGui_ImplDX9_InvalidateDeviceObjects();
+#elif defined(USE_OGL)
+    ImGui_ImplOpenGL3_DestroyDeviceObjects();
 #endif
 }
 
@@ -123,9 +111,8 @@ void dxImGuiRender::OnDeviceResetEnd()
 {
 #if defined(USE_DX11)
     ImGui_ImplDX11_CreateDeviceObjects();
-#elif defined(USE_DX10)
-    ImGui_ImplDX10_CreateDeviceObjects();
-#else
-    ImGui_ImplDX9_CreateDeviceObjects();
+#elif defined(USE_OGL)
+    ImGui_ImplOpenGL3_CreateDeviceObjects();
 #endif
 }
+} // namespace xray::render::RENDER_NAMESPACE

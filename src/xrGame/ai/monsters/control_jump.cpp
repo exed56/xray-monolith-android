@@ -23,6 +23,12 @@
 #include "../../../xrPhysics/IPHWorld.h"
 #include "../../../xrPhysics/PHCharacter.h"
 #include "../../../xrCore/_vector3d_ext.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/_std_extensions.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
+#include "../../../Include/xrRender/Kinematics.h"
 
 void CControlJump::reinit()
 {

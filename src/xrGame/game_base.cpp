@@ -1,10 +1,12 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "game_base.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "Level.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 u64 g_qwStartGameTime = 12 * 60 * 60 * 1000;
 float g_fTimeFactor = 10.0f;

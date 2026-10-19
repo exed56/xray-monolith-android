@@ -3,6 +3,7 @@
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"
 #include "UIGameLog.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIMoneyIndicator::CUIMoneyIndicator()
 {

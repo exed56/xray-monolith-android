@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "pp_effector_distance.h"
+#include "../xrCore/xr_ini.h"
 
 ////////////////////////////////////////////////////////////////////////////////////
 // CPPEffectorDistance

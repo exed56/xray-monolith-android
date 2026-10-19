@@ -11,6 +11,7 @@
 #include "Actor.h"
 #include "../xrEngine/CameraBase.h"
 #include "GamePersistent.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CActorMemory::CActorMemory(CActor* actor) :
 	inherited(

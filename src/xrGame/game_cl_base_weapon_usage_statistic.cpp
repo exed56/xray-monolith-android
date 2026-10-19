@@ -2,7 +2,7 @@
 #include "game_cl_base.h"
 #include "Level.h"
 #include "Weapon.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "Actor.h"
 #include "ExplosiveItem.h"
@@ -10,6 +10,9 @@
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "game_cl_mp.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 class statistic_sync_quard : private xray::noncopyable

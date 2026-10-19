@@ -6,7 +6,7 @@
 //	Description : Fire and enemy parameters for monster "Stalker"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../xrServerEntities/pch_script.h"
 #include "ai_stalker.h"
 #include "ai_stalker_impl.h"
 #include "../../script_entity_action.h"
@@ -38,6 +38,10 @@
 #include "ai_stalker_space.h"
 #include "../../EffectorShot.h"
 #include "../../BoneProtections.h"
+#include "../../../Include/xrRender/Kinematics.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/_std_extensions.h"
+#include "../../../xrServerEntities/smart_cast.h"
 #include "../../RadioactiveZone.h"
 #include "../../restricted_object.h"
 #include "../../ai_object_location.h"

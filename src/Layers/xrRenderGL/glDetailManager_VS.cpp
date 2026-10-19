@@ -2,7 +2,8 @@
 #include "../xrRender/DetailManager.h"
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/Environment.h"
-#include "Layers/xrRender/BufferUtils.h"
+#include "../xrRender/BufferUtils.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

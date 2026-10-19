@@ -10,7 +10,7 @@
 #define OBSTACLES_QUERY_H
 
 #include "../Common/object_broker.h"
-#include "associative_vector.h"
+#include "../xrServerEntities/associative_vector.h"
 #include "../xrEngine/xr_object.h"
 
 class CGameObject;

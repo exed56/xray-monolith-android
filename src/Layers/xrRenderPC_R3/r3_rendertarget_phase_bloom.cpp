@@ -2,6 +2,7 @@
 
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/Environment.h"
+#include "../../xrEngine/device.h"
 
 #pragma pack(push,4)
 struct v_build

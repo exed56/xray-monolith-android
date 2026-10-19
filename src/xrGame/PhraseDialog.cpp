@@ -1,12 +1,13 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "PhraseDialog.h"
 #include "PhraseDialogManager.h"
 #include "GameObject.h"
 #include "ai_debug.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "script_game_object.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 //предикат для сортировки вектора фраз

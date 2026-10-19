@@ -8,6 +8,9 @@
 #include "../../xrEngine/Environment.h"
 #include "../xrRender/FBasicVisual.h"
 #include "../../xrEngine/CustomHUD.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 const u32 MAX_POLYGONS = 1024 * 8;
 const float MAX_DISTANCE = 50.f;

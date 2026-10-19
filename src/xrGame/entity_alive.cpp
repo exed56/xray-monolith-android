@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "entity_alive.h"
 #include "InventoryOwner.h"
 #include "Inventory.h"
@@ -6,7 +6,7 @@
 #include "../xrEngine/GameMtlLib.h"
 #include "PHMovementControl.h"
 #include "Wound.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "relation_registry.h"
@@ -19,7 +19,10 @@
 #include "script_callback_ex.h"
 #include "game_object_space.h"
 #include "material_manager.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define SMALL_ENTITY_RADIUS		0.6f
 #define BLOOD_MARKS_SECT		"bloody_marks"
@@ -448,8 +451,8 @@ void CEntityAlive::PlaceBloodWallmark(const Fvector& dir, const Fvector& start_p
 			VERIFY(!pwallmarks_vector->empty());
 			{
 				//добавить отметку на материале
-				//::Render->add_StaticWallmark(wallmarkShader, end_point, wallmark_size, pTri, pVerts);
-				::Render->add_StaticWallmark(pwallmarks_vector, end_point, wallmark_size, pTri, pVerts);
+				//::GEnv.Render->add_StaticWallmark(wallmarkShader, end_point, wallmark_size, pTri, pVerts);
+				::GEnv.Render->add_StaticWallmark(pwallmarks_vector, end_point, wallmark_size, pTri, pVerts);
 			}
 		}
 	}

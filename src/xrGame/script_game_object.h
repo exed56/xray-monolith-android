@@ -8,12 +8,12 @@
 
 #pragma once
 
-#include "script_space_forward.h"
+#include "../xrServerEntities/script_space_forward.h"
 #include "script_bind_macroses.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "xr_time.h"
-#include "character_info_defs.h"
-#include "game_graph_space.h"
+#include "../xrServerEntities/character_info_defs.h"
+#include "../xrServerEntities/game_graph_space.h"
 #include "game_location_selector.h"
 #include "Actor.h"
 #include "Car.h"

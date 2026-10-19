@@ -3,9 +3,10 @@
 
 #include "PHSimpleCalls.h"
 #ifdef DEBUG
-//#include "phworld.h"
+//#include "../xrPhysics/PHWorld.h"
 //extern CPHWorld	*ph_world;
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
 #endif
 
 CPHCall::CPHCall(CPHCondition* condition, CPHAction* action)

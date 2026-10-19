@@ -8,7 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "alife_switch_manager.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
 #include "alife_schedule_registry.h"
@@ -17,6 +17,7 @@
 #include "ai_space.h"
 #include "level_graph.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 #ifdef DEBUG
 #	include "level.h"

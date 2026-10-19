@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../../xrEngine/device.h"
 
 template <typename Object>
 CStateBurerAttackGravi<Object>::CStateBurerAttackGravi(Object* obj) : inherited(obj), m_action()

@@ -5,6 +5,7 @@
 #include "game_cl_capture_the_artefact.h"
 #include "game_cl_capture_the_artefact_captions_manager.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CTAGameClCaptionsManager::CTAGameClCaptionsManager()
 {

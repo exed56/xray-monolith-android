@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 
 #include "WeaponMagazined.h"
 #include "Actor.h"
@@ -8,7 +8,7 @@
 #include "GrenadeLauncher.h"
 #include "Inventory.h"
 #include "InventoryOwner.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "ActorEffector.h"
 #include "EffectorZoomInertion.h"
 #include "xr_level_controller.h"
@@ -26,6 +26,9 @@
 
 #include "../build_config_defines.h"
 #include "WeaponRG6.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 extern ENGINE_API bool g_dedicated_server;
 ENGINE_API extern float psHUD_FOV_def;

@@ -2,8 +2,8 @@
 
 #ifdef PROJECTOR_NEW
 #include "searchlight.h"
-#include "pch_script.h"
-#include "alife_space.h"
+#include "../xrServerEntities/pch_script.h"
+#include "../xrServerEntities/alife_space.h"
 
 using namespace luabind;
 

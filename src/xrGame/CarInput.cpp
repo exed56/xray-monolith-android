@@ -4,7 +4,7 @@
 
 #include "PHDebug.h"
 #endif
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"
@@ -17,6 +17,9 @@
 #include "Level.h"
 #include "CarWeapon.h"
 #include "HUDManager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 void CCar::OnMouseMove(int dx, int dy)
 {

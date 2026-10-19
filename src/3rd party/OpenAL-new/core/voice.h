@@ -23,7 +23,7 @@
 #include "mixer/hrtfdefs.h"
 #include "resampler_limits.h"
 #include "uhjfilter.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 struct ContextBase;
 struct DeviceBase;

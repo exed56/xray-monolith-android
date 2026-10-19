@@ -7,19 +7,22 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/xr_ini.h"
 
+// XR_MONOLITH_PORT: имена параметров шаблона переименованы в T_* (см.
+// graph_abstract.h) — здесь они должны совпадать.
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _data_type,\
-	typename _edge_weight_type,\
-	typename _vertex_id_type,\
-	typename _edge_data_type\
+	typename T_data_type,\
+	typename T_edge_weight_type,\
+	typename T_vertex_id_type,\
+	typename T_edge_data_type\
 >
 
 #define CAbstractGraph CGraphAbstract<\
-	_data_type,\
-	_edge_weight_type,\
-	_vertex_id_type,\
-	_edge_data_type\
+	T_data_type,\
+	T_edge_weight_type,\
+	T_vertex_id_type,\
+	T_edge_data_type\
 >
 
 TEMPLATE_SPECIALIZATION
@@ -35,25 +38,25 @@ IC CAbstractGraph::~CGraphAbstract()
 }
 
 TEMPLATE_SPECIALIZATION
-IC void CAbstractGraph::add_vertex(const _data_type& data, const _vertex_id_type& vertex_id)
+IC void CAbstractGraph::add_vertex(const T_data_type& data, const T_vertex_id_type& vertex_id)
 {
 	VERIFY(!vertex(vertex_id));
 	m_vertices.insert(std::make_pair(vertex_id, xr_new<CVertex>(data, vertex_id, &m_edge_count)));
 }
 
 TEMPLATE_SPECIALIZATION
-IC void CAbstractGraph::remove_vertex(const _vertex_id_type& vertex_id)
+IC void CAbstractGraph::remove_vertex(const T_vertex_id_type& vertex_id)
 {
 	vertex_iterator I = m_vertices.find(vertex_id);
 	VERIFY(m_vertices.end() != I);
-	VERTICES::value_type v = *I;
+	typename VERTICES::value_type v = *I;
 	delete_data(v);
 	m_vertices.erase(I);
 }
 
 TEMPLATE_SPECIALIZATION
-IC void CAbstractGraph::add_edge(const _vertex_id_type& vertex_id0, const _vertex_id_type& vertex_id1,
-                                 const _edge_weight_type& edge_weight)
+IC void CAbstractGraph::add_edge(const T_vertex_id_type& vertex_id0, const T_vertex_id_type& vertex_id1,
+                                 const T_edge_weight_type& edge_weight)
 {
 	CVertex* _vertex0 = vertex(vertex_id0);
 	VERIFY(_vertex0);
@@ -63,15 +66,15 @@ IC void CAbstractGraph::add_edge(const _vertex_id_type& vertex_id0, const _verte
 }
 
 TEMPLATE_SPECIALIZATION
-IC void CAbstractGraph::add_edge(const _vertex_id_type& vertex_id0, const _vertex_id_type& vertex_id1,
-                                 const _edge_weight_type& edge_weight0, const _edge_weight_type& edge_weight1)
+IC void CAbstractGraph::add_edge(const T_vertex_id_type& vertex_id0, const T_vertex_id_type& vertex_id1,
+                                 const T_edge_weight_type& edge_weight0, const T_edge_weight_type& edge_weight1)
 {
 	add_edge(vertex_id0, vertex_id1, edge_weight0);
 	add_edge(vertex_id1, vertex_id0, edge_weight1);
 }
 
 TEMPLATE_SPECIALIZATION
-IC void CAbstractGraph::remove_edge(const _vertex_id_type& vertex_id0, const _vertex_id_type& vertex_id1)
+IC void CAbstractGraph::remove_edge(const T_vertex_id_type& vertex_id0, const T_vertex_id_type& vertex_id1)
 {
 	CVertex* _vertex = vertex(vertex_id0);
 	VERIFY(_vertex);
@@ -106,7 +109,7 @@ IC void CAbstractGraph::clear()
 }
 
 TEMPLATE_SPECIALIZATION
-IC const typename CAbstractGraph::CVertex*CAbstractGraph::vertex(const _vertex_id_type& vertex_id) const
+IC const typename CAbstractGraph::CVertex*CAbstractGraph::vertex(const T_vertex_id_type& vertex_id) const
 {
 	const_vertex_iterator I = vertices().find(vertex_id);
 	if (vertices().end() == I)
@@ -115,7 +118,7 @@ IC const typename CAbstractGraph::CVertex*CAbstractGraph::vertex(const _vertex_i
 }
 
 TEMPLATE_SPECIALIZATION
-IC typename CAbstractGraph::CVertex*CAbstractGraph::vertex(const _vertex_id_type& vertex_id)
+IC typename CAbstractGraph::CVertex*CAbstractGraph::vertex(const T_vertex_id_type& vertex_id)
 {
 	vertex_iterator I = m_vertices.find(vertex_id);
 	if (m_vertices.end() == I)
@@ -124,8 +127,8 @@ IC typename CAbstractGraph::CVertex*CAbstractGraph::vertex(const _vertex_id_type
 }
 
 TEMPLATE_SPECIALIZATION
-IC const typename CAbstractGraph::CEdge*CAbstractGraph::edge(const _vertex_id_type& vertex_id0,
-                                                             const _vertex_id_type& vertex_id1) const
+IC const typename CAbstractGraph::CEdge*CAbstractGraph::edge(const T_vertex_id_type& vertex_id0,
+                                                             const T_vertex_id_type& vertex_id1) const
 {
 	const CVertex* _vertex = vertex(vertex_id0);
 	if (!_vertex)
@@ -134,8 +137,8 @@ IC const typename CAbstractGraph::CEdge*CAbstractGraph::edge(const _vertex_id_ty
 }
 
 TEMPLATE_SPECIALIZATION
-IC typename CAbstractGraph::CEdge*CAbstractGraph::edge(const _vertex_id_type& vertex_id0,
-                                                       const _vertex_id_type& vertex_id1)
+IC typename CAbstractGraph::CEdge*CAbstractGraph::edge(const T_vertex_id_type& vertex_id0,
+                                                       const T_vertex_id_type& vertex_id1)
 {
 	CVertex* _vertex = vertex(vertex_id0);
 	if (!_vertex)
@@ -174,21 +177,21 @@ IC bool CAbstractGraph::operator==(const CGraphAbstract& obj) const
 }
 
 TEMPLATE_SPECIALIZATION
-IC const _edge_weight_type CAbstractGraph::get_edge_weight(const _vertex_id_type vertex_index0,
-                                                           const _vertex_id_type vertex_index1, const_iterator i) const
+IC const T_edge_weight_type CAbstractGraph::get_edge_weight(const T_vertex_id_type vertex_index0,
+                                                           const T_vertex_id_type vertex_index1, const_iterator i) const
 {
 	VERIFY(edge(vertex_index0,vertex_index1));
 	return ((*i).weight());
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CAbstractGraph::is_accessible(const _vertex_id_type vertex_index) const
+IC bool CAbstractGraph::is_accessible(const T_vertex_id_type vertex_index) const
 {
 	return (true);
 }
 
 TEMPLATE_SPECIALIZATION
-IC typename CAbstractGraph::_vertex_id_type const&CAbstractGraph::value(_vertex_id_type const& vertex_index,
+IC T_vertex_id_type const&CAbstractGraph::value(T_vertex_id_type const& vertex_index,
                                                                         const_iterator i) const
 {
 	return ((*i).vertex_id());
@@ -203,7 +206,7 @@ IC void CAbstractGraph::begin(const CVertex* vertex, const_iterator& b, const_it
 }
 
 TEMPLATE_SPECIALIZATION
-IC void CAbstractGraph::begin(_vertex_id_type const& vertex_index, const_iterator& b, const_iterator& e) const
+IC void CAbstractGraph::begin(T_vertex_id_type const& vertex_index, const_iterator& b, const_iterator& e) const
 {
 	begin(vertex(vertex_index), b, e);
 }
@@ -212,15 +215,15 @@ IC void CAbstractGraph::begin(_vertex_id_type const& vertex_index, const_iterato
 #undef CAbstractGraph
 
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _data_type,\
-	typename _edge_weight_type,\
-	typename _vertex_id_type\
+	typename T_data_type,\
+	typename T_edge_weight_type,\
+	typename T_vertex_id_type\
 >
 
 #define CAbstractGraph CGraphAbstractSerialize<\
-	_data_type,\
-	_edge_weight_type,\
-	_vertex_id_type\
+	T_data_type,\
+	T_edge_weight_type,\
+	T_vertex_id_type\
 >
 
 TEMPLATE_SPECIALIZATION
@@ -279,8 +282,8 @@ IC void CAbstractGraph::load(IReader& stream)
 	clear();
 
 	u32 id;
-	_data_type data;
-	_vertex_id_type vertex_id;
+	T_data_type data;
+	T_vertex_id_type vertex_id;
 	IReader *chunk0, *chunk1, *chunk2;
 
 	chunk0 = stream.open_chunk(0);
@@ -309,17 +312,17 @@ IC void CAbstractGraph::load(IReader& stream)
 
 	while (!chunk0->eof())
 	{
-		_vertex_id_type vertex_id0;
+		T_vertex_id_type vertex_id0;
 		load_data(vertex_id0, *chunk0);
 
 		u32 n = chunk0->r_u32();
 		VERIFY(n);
 		for (u32 i = 0; i < n; ++i)
 		{
-			_vertex_id_type vertex_id1;
+			T_vertex_id_type vertex_id1;
 			load_data(vertex_id1, *chunk0);
 
-			_edge_weight_type edge_weight;
+			T_edge_weight_type edge_weight;
 			load_data(edge_weight, *chunk0);
 
 			add_edge(vertex_id0, vertex_id1, edge_weight);

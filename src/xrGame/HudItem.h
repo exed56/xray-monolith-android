@@ -8,9 +8,11 @@ class CMotionDef;
 class CUIWindow;
 
 #include "actor_defs.h"
-#include "inventory_space.h"
+#include "../xrServerEntities/inventory_space.h"
 #include "HudSound.h"
 #include "HUDManager.h"
+#include "../xrEngine/device.h"
+#include "../Include/xrRender/Kinematics.h"
 
 #define TENDTO_SPEED         1.0f     // Модификатор силы инерции (больше - чувствительней)
 #define TENDTO_SPEED_AIM     1.0f     // (Для прицеливания)

@@ -6,10 +6,12 @@
 #include "../xrCore/stdafx.h"
 #include "RocketLauncher.h"
 #include "CustomRocket.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "Level.h"
 #include "ai_object_location.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 CRocketLauncher::CRocketLauncher()
 {

@@ -1,6 +1,9 @@
 #include "stdafx.h"
 #include "FStaticRender_RenderTarget.h"
 #include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 
 static LPCSTR RTname = "$user$rendertarget";

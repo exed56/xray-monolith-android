@@ -32,9 +32,9 @@
 #include <new>
 #include <numeric>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "albit.h"
 #include "alc/context.h"
@@ -43,7 +43,7 @@
 #include "alnumeric.h"
 #include "core/except.h"
 #include "opthelpers.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 namespace {

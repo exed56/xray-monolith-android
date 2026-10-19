@@ -43,7 +43,7 @@
 #include "core/helpers.h"
 #include "core/logging.h"
 #include "strutils.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 namespace {

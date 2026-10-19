@@ -1,7 +1,7 @@
 #pragma once
 
 #include "UIWindow.h"
-#include "gametype_chooser.h"
+#include "../../xrServerEntities/gametype_chooser.h"
 #include "../UIGameCustom.h"
 
 class CUIListBox;

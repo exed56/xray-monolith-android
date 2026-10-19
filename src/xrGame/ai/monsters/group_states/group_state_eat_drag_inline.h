@@ -4,6 +4,7 @@
 #include "../../../../xrPhysics/IPHCapture.h"
 #include "../../../CaptureBoneCallback.h"
 #include "../../../../Include/xrRender/Kinematics.h"
+#include "../../../detail_path_manager.h"
 
 
 #define TEMPLATE_SPECIALIZATION template <\

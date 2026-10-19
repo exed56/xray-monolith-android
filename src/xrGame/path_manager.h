@@ -45,9 +45,9 @@ class CPathManager :
 #	include "path_manager_game_vertex.h"
 #endif
 
-#include "path_manager_game_Level.h"
+#include "path_manager_game_level.h"
 
-#include "path_manager_Level.h"
+#include "path_manager_level.h"
 #include "path_manager_level_flooder.h"
 
 #ifdef AI_COMPILER

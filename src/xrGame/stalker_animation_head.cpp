@@ -14,6 +14,7 @@
 #include "stalker_animation_data.h"
 #include "UIGameSP.h"
 #include "ui/UITalkWnd.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CStalkerAnimationManager::head_play_callback(CBlend* blend)
 {

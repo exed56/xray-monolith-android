@@ -2,6 +2,7 @@
 #include "first_bullet_controller.h"
 #include "Level.h"
 #include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 first_bullet_controller::first_bullet_controller()
 {

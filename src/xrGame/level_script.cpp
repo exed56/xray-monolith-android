@@ -6,7 +6,7 @@
 //	Description : Level script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Level.h"
 #include "Actor.h"
 #include "script_game_object.h"
@@ -22,7 +22,7 @@
 #include "level_graph.h"
 #include "PHCommander.h"
 #include "PHScriptCall.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "game_cl_single.h"
 #include "game_sv_single.h"
 #include "map_manager.h"
@@ -37,7 +37,11 @@
 #include "string_table.h"
 #include "ui/UIInventoryUtilities.h"
 #include "alife_object_registry.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "HUDManager.h"
 #include "ui/UIMainIngameWnd.h"
 #include "ui/UIHudStatesWnd.h"
@@ -54,7 +58,7 @@
 #include "xr_level_controller.h"
 #include "../xrEngine/GameMtlLib.h"
 #include "../xrEngine/xr_input.h"
-#include "script_ini_file.h"
+#include "../xrServerEntities/script_ini_file.h"
 #include "EffectorBobbing.h"
 #include "LevelDebugScript.h"
 #include "script_attachment_manager.h"
@@ -241,23 +245,23 @@ void stop_weather_fx()
 
 Fvector get_sun_pos()
 {
-	return Render->GetSunPosition();
+	return GEnv.Render->GetSunPosition();
 }
 
 Fcolor get_sun_color()
 {
-	return Render->GetSunColor();
+	return GEnv.Render->GetSunColor();
 }
 
 float get_sun_intensity()
 {
-	return Render->GetSunIntensity();
+	return GEnv.Render->GetSunIntensity();
 }
 
 bool is_sun_visible()
 {
 	//return Render().RImplementation->is_sun();
-	return Render->IsSun();
+	return GEnv.Render->IsSun();
 }
 
 void set_time_factor(float time_factor)
@@ -1308,7 +1312,7 @@ u32 vertex_id(Fvector position)
 
 u32 render_get_dx_level()
 {
-	return ::Render->get_dx_level();
+	return ::GEnv.Render->get_dx_level();
 }
 
 CUISequencer* g_tutorial = NULL;
@@ -1737,13 +1741,13 @@ bool AllowHudMotion()
 
 bool MotionExists(LPCSTR model_path, LPCSTR motion_name)
 {
-	::Render->hud_loading = true;
-	IRenderVisual* vis = ::Render->model_Create(model_path);
-	::Render->hud_loading = false;
+	::GEnv.Render->hud_loading = true;
+	IRenderVisual* vis = ::GEnv.Render->model_Create(model_path);
+	::GEnv.Render->hud_loading = false;
 	if (!vis) return false;
 	IKinematicsAnimated* ka = smart_cast<IKinematicsAnimated*>(vis);
 	bool found = ka && ka->ID_Cycle_Safe(motion_name).valid();
-	::Render->model_Delete(vis);
+	::GEnv.Render->model_Delete(vis);
 	return found;
 }
 
@@ -2038,7 +2042,7 @@ Fvector2 get_texture_size(LPCSTR name)
 		return size;
 	}
 
-	UIRender->GetTextureResolution(name, size);
+	GEnv.UIRender->GetTextureResolution(name, size);
 	return size;
 }
 
@@ -2234,7 +2238,7 @@ void prefetch_texture(LPCSTR name)
 
 void prefetch_model(LPCSTR name)
 {
-	::Render->models_PrefetchOne(name);
+	::GEnv.Render->models_PrefetchOne(name);
 }
 #endif
 //-Alundaio
@@ -2562,7 +2566,7 @@ void IterateAttachments(::luabind::functor<bool> functor)
 // Antglobes: Export Screenshot Func + variable resolution & encoding
 void take_screenshot(LPCSTR path, Fvector2 dimensions, IRender_interface::DxEncoding dx_encoding)
 {
-	Render->TakeScreenshot(path, dimensions, dx_encoding);
+	GEnv.Render->TakeScreenshot(path, dimensions, dx_encoding);
 }
 
 

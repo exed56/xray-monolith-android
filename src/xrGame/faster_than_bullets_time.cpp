@@ -3,6 +3,7 @@
 #include "hits_store.h"
 #include "game_state_accumulator.h"
 #include "Level.h"
+#include "../xrEngine/device.h"
 
 namespace award_system
 {

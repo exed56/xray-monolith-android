@@ -4,12 +4,15 @@
 #include "PhysicsShellHolder.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../Common/object_broker.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "WeaponAmmo.h"
 #include "xr_level_controller.h"
 #include "game_object_space.h"
 #include "holder_custom.h"
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 void CCarWeapon::BoneCallbackX(CBoneInstance* B)
 {

@@ -1,4 +1,6 @@
 #pragma once
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 class ICollisionDamageInfo;
 class IDamageSource;
 //class IKinematics;

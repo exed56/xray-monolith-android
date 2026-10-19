@@ -6,7 +6,7 @@
 //	Description : Stalker danger planner
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_danger_planner.h"
 #include "ai/stalker/ai_stalker.h"
 #include "ai/stalker/ai_stalker_space.h"
@@ -27,6 +27,7 @@
 #include "stalker_danger_in_direction_planner.h"
 #include "stalker_danger_grenade_planner.h"
 #include "stalker_danger_by_sound_planner.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerSpace;
 using namespace StalkerDecisionSpace;

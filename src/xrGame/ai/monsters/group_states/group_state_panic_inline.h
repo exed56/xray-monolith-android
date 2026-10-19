@@ -5,6 +5,7 @@
 #include "../states/state_look_unprotected_area.h"
 #include "group_state_panic_run.h"
 #include "../states/monster_state_home_point_attack.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

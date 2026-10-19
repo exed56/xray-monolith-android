@@ -15,7 +15,7 @@
 #include "bufferline.h"
 #include "threads.h"
 #include "vecmat.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 struct DeviceBase;
 struct EffectSlot;

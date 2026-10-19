@@ -4,6 +4,8 @@
 #include "ui/UIStatic.h"
 #include "ui/UIBtnHint.h"
 #include "../xrEngine/IInputReceiver.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/GameFont.h"
 
 #define C_DEFAULT	D3DCOLOR_XRGB(0xff,0xff,0xff)
 

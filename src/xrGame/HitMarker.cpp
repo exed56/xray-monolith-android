@@ -9,6 +9,7 @@
 
 #include "../Include/xrRender/UIRender.h"
 #include "../Include/xrRender/UIShader.h"
+#include "../xrEngine/device.h"
 
 
 //--------------------------------------------------------------------

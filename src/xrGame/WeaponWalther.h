@@ -2,7 +2,7 @@
 
 //#include "WeaponRevolver.h"
 #include "WeaponPistol.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CWeaponWalther :
 	public CWeaponPistol

@@ -6,12 +6,13 @@
 //	Description : Memory space script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "memory_space.h"
 #include "script_game_object.h"
 #include "GameObject.h"
 #include "entity_alive.h"
 #include "danger_object.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

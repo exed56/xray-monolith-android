@@ -13,7 +13,7 @@
 
 
 //AVO: lua re-org
-#include "lua.hpp"
+#include "../3rd party/luajit-2/src/lua.hpp"
 /*extern "C" {
 	#include <lua/lua.h>
 	#include <lua/lualib.h>

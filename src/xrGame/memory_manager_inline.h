@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrServerEntities/smart_cast.h"
 
 template <typename T, typename _predicate>
 IC void CMemoryManager::fill_enemies(const xr_vector<T>& objects, const _predicate& predicate) const

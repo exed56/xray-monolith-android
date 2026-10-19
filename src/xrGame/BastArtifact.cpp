@@ -8,6 +8,9 @@
 #include "../xrPhysics/PhysicsShell.h"
 #include "../xrPhysics/ExtendedGeom.h"
 #include "ParticlesObject.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 CBastArtefact::CBastArtefact(void)

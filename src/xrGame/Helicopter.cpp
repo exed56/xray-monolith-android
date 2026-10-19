@@ -1,17 +1,22 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "helicopter.h"
-#include "xrserver_objects_alife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "Level.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "script_callback_ex.h"
 #include "game_object_space.h"
 #include "script_game_object.h"
 #include "../xrEngine/LightAnimLibrary.h"
-//#include "physicscommon.h"
+//#include "../xrPhysics/PhysicsCommon.h"
 #include "ui_base.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrEngine/GameFont.h"
 //50fps fixed
 float STEP = 0.02f;
 
@@ -230,7 +235,7 @@ BOOL CHelicopter::net_Spawn(CSE_Abstract* DC)
 	m_stepRemains = 0.0f;
 
 	//lighting
-	m_light_render = ::Render->light_create();
+	m_light_render = ::GEnv.Render->light_create();
 	m_light_render->set_shadow(false);
 	m_light_render->set_type(IRender_Light::POINT);
 	m_light_render->set_range(m_light_range);

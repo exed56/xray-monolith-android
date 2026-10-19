@@ -2,6 +2,8 @@
 #include "control_melee_jump.h"
 #include "basemonster/base_monster.h"
 #include "control_manager.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrEngine/device.h"
 
 #define CHECK_YAW					165 * PI / 180
 #define ROTATION_JUMP_DELAY_MIN		500

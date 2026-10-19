@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "monster_community.h"
 #include "Level.h"
 #include "ai_space.h"

@@ -1,4 +1,5 @@
 #include "../../xrCore/stdafx.h"
+#include "../../xrEngine/device.h"
 
 void CRenderTarget::phase_lut()
 {

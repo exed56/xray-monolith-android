@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/device.h"
 
 IC CGraphEngine::CGraphEngine(u32 max_vertex_count)
 {

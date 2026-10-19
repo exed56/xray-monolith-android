@@ -6,7 +6,7 @@
 //	Description : Stalker danger property evaluators classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_danger_property_evaluators.h"
 #include "ai/stalker/ai_stalker.h"
 #include "script_game_object.h"
@@ -23,6 +23,7 @@
 #include "stalker_movement_restriction.h"
 #include "enemy_manager.h"
 #include "stalker_animation_manager.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace StalkerDecisionSpace;
 

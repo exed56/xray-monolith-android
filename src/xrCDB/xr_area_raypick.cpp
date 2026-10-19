@@ -5,6 +5,7 @@
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/cl_intersect.h"
 #include "d3d9types.h"
+#include "../xrCore/_std_extensions.h"
 //#include "../xrEngine/IGame_Level.h"
 //#include "../xrEngine/x_ray.h"
 //#include "../xrEngine/GameFont.h"

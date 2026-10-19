@@ -9,7 +9,7 @@
 #include "../xrPhysics/MathUtils.h"
 #include "../Include/xrRender/RenderVisual.h"
 #include "../Include/xrRender/Kinematics.h"
-//#include "ode_include.h"
+//#include "../xrPhysics/ode_include.h"
 #include "CharacterPhysicsSupport.h"
 #include "../xrEngine/motion.h"
 #ifdef DEBUG
@@ -17,6 +17,9 @@
 #endif // DEBUG
 
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 CIKLimbsController::CIKLimbsController(): m_object(0), m_legs_blend(0)
 {

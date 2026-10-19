@@ -9,6 +9,7 @@
 
 #include "SoundRender_Core.h"
 #include "SoundRender_Source.h"
+#include "../xrCore/xr_ini.h"
 
 //	SEEK_SET	0	File beginning
 //	SEEK_CUR	1	Current file pointer position

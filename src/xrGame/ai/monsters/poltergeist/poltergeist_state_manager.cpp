@@ -16,6 +16,7 @@
 #include "../states/monster_state_hear_danger_sound.h"
 #include "../states/monster_state_hitted.h"
 #include "../../../EntityCondition.h"
+#include "../../../../xrEngine/device.h"
 
 CStateManagerPoltergeist::CStateManagerPoltergeist(CPoltergeist* obj) : inherited(obj)
 {

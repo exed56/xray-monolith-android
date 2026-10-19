@@ -6,7 +6,7 @@
 //	Description : Miscellaneous functions for monster "Stalker"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../xrServerEntities/pch_script.h"
 #include "ai_stalker.h"
 #include "ai_stalker_space.h"
 #include "../../Bolt.h"
@@ -31,6 +31,8 @@
 #include "../../agent_enemy_manager.h"
 #include "../../script_game_object.h"
 #include "../../ai_space.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
 
 const u32 TOLLS_INTERVAL = 2000;
 const u32 GRENADE_INTERVAL = 0 * 1000;

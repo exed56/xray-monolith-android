@@ -3,6 +3,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <xmmintrin.h>
+#include "../xrCore/_std_extensions.h"
 #pragma warning(pop)
 
 // can you say "barebone"?

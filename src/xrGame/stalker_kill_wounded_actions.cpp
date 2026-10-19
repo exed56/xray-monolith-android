@@ -6,7 +6,7 @@
 //	Description : Stalker kill wounded action classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_kill_wounded_actions.h"
 #include "ai/stalker/ai_stalker.h"
 #include "Inventory.h"
@@ -27,6 +27,8 @@
 #include "stalker_decision_space.h"
 #include "agent_manager.h"
 #include "agent_enemy_manager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../Include/xrRender/Kinematics.h"
 
 const u32 MIN_QUEUE = 0;
 const u32 MAX_QUEUE = 1;

@@ -8,10 +8,10 @@
 
 #pragma once
 
-#include "game_graph_space.h"
-#include "xrServer_Space.h"
-#include "alife_space.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/game_graph_space.h"
+#include "../xrServerEntities/xrServer_Space.h"
+#include "../xrServerEntities/alife_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CSE_ALifeOnlineOfflineGroup;
 class CALifeMonsterMovementManager;

@@ -6,7 +6,7 @@
 //	Description : inventory upgrade class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ai_space.h"
 #include "../xrServerEntities/script_engine.h"
 #include "string_table.h"

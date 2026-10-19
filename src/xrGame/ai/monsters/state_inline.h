@@ -1,6 +1,7 @@
 #pragma once
 #include "../../../xrEngine/device.h"
 #include "../../../xrEngine/xr_object.h"
+#include "../../../xrServerEntities/smart_cast.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\
@@ -226,8 +227,8 @@ EMonsterState CStateAbstract::get_state_type()
 TEMPLATE_SPECIALIZATION
 void CStateAbstract::remove_links(CObject* object)
 {
-	SubStates::iterator i = substates.begin();
-	SubStates::iterator e = substates.end();
+	typename SubStates::iterator i = substates.begin();
+	typename SubStates::iterator e = substates.end();
 	for (; i != e; ++i)
 		(*i).second->remove_links(object);
 }

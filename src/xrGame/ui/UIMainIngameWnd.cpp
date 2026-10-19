@@ -37,6 +37,9 @@
 #include "UIPdaMsgListItem.h"
 #include "UIPdaWnd.h"
 #include "../alife_registry_wrappers.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../xrEngine/device.h"
 
 #include "../string_table.h"
 

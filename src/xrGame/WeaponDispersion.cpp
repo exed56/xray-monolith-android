@@ -12,6 +12,7 @@
 #include "ActorEffector.h"
 #include "EffectorShot.h"
 #include "EffectorShotX.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 //возвращает 1, если оружие в отличном состоянии и >1 если повреждено

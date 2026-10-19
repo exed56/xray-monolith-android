@@ -7,6 +7,8 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define TEMPLATE_SPECIALIZATION \
 	template <\

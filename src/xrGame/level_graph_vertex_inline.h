@@ -7,6 +7,8 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/vector.h"
 
 IC float CLevelGraph::distance(const Fvector& position, const Fvector& point0, const Fvector& point1) const
 {

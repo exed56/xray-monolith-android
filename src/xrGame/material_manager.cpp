@@ -8,7 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "material_manager.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "PHMovementControl.h"
 #include "entity_alive.h"
 #include "ai/monsters/basemonster/base_monster.h"

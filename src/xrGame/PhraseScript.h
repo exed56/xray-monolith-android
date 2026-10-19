@@ -4,7 +4,8 @@
 ///////////////////////////////////////////////////////////////
 
 
-#include "InfoPortionDefs.h"
+#include "../xrServerEntities/InfoPortionDefs.h"
+#include "../xrCore/_stl_extensions.h"
 
 #ifndef DIALOG_UPGRADE
 #define DIALOG_UPGRADE
@@ -37,6 +38,7 @@ public:
 	const PRECONDITION_VECTOR& Preconditions() const { return m_Preconditions; }
 
 	DEFINE_VECTOR(shared_str, ACTION_NAME_VECTOR, ACTION_NAME_VECTOR_IT);
+	ACTION_NAME_VECTOR m_ScriptActions;
 	const ACTION_NAME_VECTOR& Actions() const { return m_ScriptActions; }
 
 
@@ -63,8 +65,9 @@ protected:
 
 	//скриптовые действия, которые активируется после того как 
 	//говорится фраза
-	DEFINE_VECTOR(shared_str, ACTION_NAME_VECTOR, ACTION_NAME_VECTOR_IT);
-	ACTION_NAME_VECTOR m_ScriptActions;
+		// XR_MONOLITH_PORT: повторное объявление ACTION_NAME_VECTOR
+	// удалено (было в двух местах файла).
+
 
 	DEFINE_VECTOR(shared_str, INFO_VECTOR, INFO_VECTOR_IT);
 
@@ -73,7 +76,8 @@ protected:
 
 	//список скриптовых предикатов, выполнение, которых необходимо
 	//для того чтоб фраза стала доступной
-	DEFINE_VECTOR(shared_str, PRECONDITION_VECTOR, PRECONDITION_VECTOR_IT);
+		// XR_MONOLITH_PORT: повторное объявление PRECONDITION_VECTOR удалено
+	// (в исходном файле оно было в двух местах).
 
 	PRECONDITION_VECTOR m_Preconditions;
 	//проверка наличия/отсутствия информации

@@ -4,6 +4,7 @@
 
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/bone.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CPHGeometryOwner::CPHGeometryOwner()
 {

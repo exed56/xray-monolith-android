@@ -9,6 +9,10 @@
 
 #ifdef DEBUG_VISBOX
 #include "debug_renderer.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 #endif
 
 static void update_visbox_attachment(IKinematics* k)
@@ -144,7 +148,7 @@ void script_attachment::renderable_Render()
 		m_script_light->SetXFORM(LM);
 	}
 
-	if (::Render->get_generation() == ::Render->GENERATION_R1)
+	if (::GEnv.Render->get_generation() == ::GEnv.Render->GENERATION_R1)
 		g_pGamePersistent->AttachmentUIsToRender.push_back(this);
 	else
 		RenderUI();
@@ -154,8 +158,8 @@ void script_attachment::renderable_Render()
 	m_kinematics->CalculateBones_Invalidate();
 	m_kinematics->CalculateBones(TRUE);
 
-	::Render->set_Transform(&renderable.xform);
-	::Render->add_Visual(renderable.visual);
+	::GEnv.Render->set_Transform(&renderable.xform);
+	::GEnv.Render->add_Visual(renderable.visual);
 
 	if (m_children.size())
 	{
@@ -196,8 +200,8 @@ void script_attachment::Render(IKinematics* model, Fmatrix* mat)
 		m_kinematics->CalculateBones(TRUE);
 	}
 
-	::Render->set_Transform(&renderable.xform);
-	::Render->add_Visual(renderable.visual);
+	::GEnv.Render->set_Transform(&renderable.xform);
+	::GEnv.Render->add_Visual(renderable.visual);
 
 	if (m_children.size())
 	{
@@ -305,7 +309,7 @@ void script_attachment::RenderUI()
 
 		bk = UI().m_currentPointType;
 		UI().m_currentPointType = IUIRender::pttLIT;
-		UIRender->CacheSetCullMode(IUIRender::cmNONE);
+		GEnv.UIRender->CacheSetCullMode(IUIRender::cmNONE);
 
 		Fmatrix LM;
 		Fmatrix ui_bone;
@@ -316,10 +320,10 @@ void script_attachment::RenderUI()
 
 		LM.mul(renderable.xform, ui_bone);
 		LM.mulB_43(m_script_ui_mat);
-		UIRender->CacheSetXformWorld(LM);
+		GEnv.UIRender->CacheSetXformWorld(LM);
 		m_script_ui->Draw();
 		
-		UIRender->CacheSetCullMode(IUIRender::cmCCW);
+		GEnv.UIRender->CacheSetCullMode(IUIRender::cmCCW);
 		UI().m_currentPointType = bk;
 	}
 
@@ -735,10 +739,10 @@ void script_attachment::LoadModel(LPCSTR model_name, bool keep_bc)
 	if (renderable.visual)
 	{
 		count_prev = m_kinematics->LL_BoneCount();
-		::Render->model_Delete(renderable.visual);
+		::GEnv.Render->model_Delete(renderable.visual);
 	}
 	
-	renderable.visual = ::Render->model_Create(*m_model_name);
+	renderable.visual = ::GEnv.Render->model_Create(*m_model_name);
 	R_ASSERT(renderable.visual);
 	m_kinematics = renderable.visual->dcast_PKinematics();
 	R_ASSERT(m_kinematics);

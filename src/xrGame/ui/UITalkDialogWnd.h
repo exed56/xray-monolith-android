@@ -11,6 +11,7 @@
 #include "UIItemInfo.h"
 
 #include "UIWndCallback.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUIScrollView;
 class CUIXml;

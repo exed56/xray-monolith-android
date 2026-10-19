@@ -2,6 +2,7 @@
 
 #include "../xrRender/ColorMapManager.h"
 #include "../xrRender/Light_DB.h"
+#include "../../xrCore/_std_extensions.h"
 class light;
 
 //#define DU_SPHERE_NUMVERTEX 92

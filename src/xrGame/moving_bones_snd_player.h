@@ -1,5 +1,6 @@
 #pragma once
 #include "../xrSound/Sound.h"
+#include "../Include/xrRender/Kinematics.h"
 
 
 class IKinematics;

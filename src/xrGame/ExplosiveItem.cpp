@@ -10,6 +10,7 @@
 #include "../xrCore/stdafx.h"
 #include "../../script_game_object.h"
 #include "ExplosiveItem.h"
+#include "../xrCore/xr_ini.h"
 
 
 CExplosiveItem::CExplosiveItem(void)

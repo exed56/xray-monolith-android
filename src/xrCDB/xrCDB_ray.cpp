@@ -6,6 +6,7 @@
 #pragma warning(pop)
 
 #include "xrCDB.h"
+#include "../xrCore/_std_extensions.h"
 
 using namespace CDB;
 using namespace Opcode;

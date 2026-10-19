@@ -11,10 +11,11 @@
 #include "date_time.h"
 #include "ai_space.h"
 #include "Level.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "UIGameCustom.h"
 #include "Actor.h"
 #include "MainMenu.h"
+#include "../xrEngine/device.h"
 
 extern LPCSTR alife_section;
 

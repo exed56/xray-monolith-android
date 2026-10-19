@@ -12,6 +12,7 @@
 #include <dinput.h>
 #include "ximage.h"
 #include "xmemfile.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIServerInfo::CUIServerInfo()
 {

@@ -1,6 +1,7 @@
 #ifndef xrCPU_PipeH
 #define xrCPU_PipeH
 #pragma once
+#include "../xrEngine/device.h"
 
 // Forward references
 struct ENGINE_API vertRender;

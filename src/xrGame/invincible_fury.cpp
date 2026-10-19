@@ -3,6 +3,7 @@
 #include "kills_store.h"
 #include "game_cl_base.h"
 #include "game_state_accumulator.h"
+#include "../xrEngine/device.h"
 
 namespace award_system
 {

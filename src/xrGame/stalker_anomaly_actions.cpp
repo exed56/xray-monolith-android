@@ -6,7 +6,7 @@
 //	Description : Stalker anomaly action classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_anomaly_actions.h"
 #include "ai/stalker/ai_stalker.h"
 #include "script_game_object.h"
@@ -29,6 +29,8 @@
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
 #include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerSpace;
 using namespace StalkerDecisionSpace;

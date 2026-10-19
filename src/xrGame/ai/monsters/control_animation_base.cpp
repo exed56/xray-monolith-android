@@ -12,6 +12,8 @@
 #include "control_jump.h"
 #include "../../sound_player.h"
 #include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrEngine/device.h"
 
 // DEBUG purpose only
 char* dbg_action_name_table[] = {

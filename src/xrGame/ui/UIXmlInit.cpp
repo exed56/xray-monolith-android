@@ -15,7 +15,7 @@
 #include "UIListBox.h"
 #include "UIComboBox.h"
 #include "UITrackBar.h"
-#include "game_base_space.h"
+#include "../../xrServerEntities/game_base_space.h"
 
 #include "UITextureMaster.h"
 #include "UIDragDropListEx.h"
@@ -23,6 +23,7 @@
 #include "UITabButtonMP.h"
 #include "UITabScrollArrows.h"
 #include "UILines.h"
+#include "../../xrEngine/GameFont.h"
 
 extern int keyname_to_dik(LPCSTR);
 

@@ -6,7 +6,8 @@
 #include "../xrCore/stdafx.h"
 
 #include "GrenadeLauncher.h"
-//#include "PhysicsShell.h"
+#include "../xrCore/xr_ini.h"
+//#include "../xrPhysics/PhysicsShell.h"
 
 CGrenadeLauncher::CGrenadeLauncher()
 {

@@ -2,7 +2,7 @@
 
 #include "../xrPhysics/iphysics_scripted.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 class cphysics_element_scripted;
 class CPhysicsJoint;
 

@@ -444,7 +444,9 @@ Status Run(const char* gameDir, IProgress& progress)
     // process (see AndroidManifest.xml), so this initialisation never overlaps
     // with the engine's own.
     xrDebug::Initialize(commandLine.c_str());
-    Core.Initialize("texprep", commandLine.c_str(), true, "fsgame.ltx");
+    // XR_MONOLITH_PORT: в монолите API инициализации ядра называется
+    // _initialize(имя_приложения, колбэк_лога, инициализировать_фс, имя_фс).
+    Core._initialize("texprep", 0, TRUE, "fsgame.ltx");
 
     const Status status = RunWithFileSystem(gameDir, progress);
 

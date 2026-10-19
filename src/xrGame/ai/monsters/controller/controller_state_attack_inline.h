@@ -6,6 +6,7 @@
 #include "controller_state_attack_camp.h"
 #include "controller_state_attack_fire.h"
 #include "controller_tube.h"
+#include "../../../../xrCore/_std_extensions.h"
 
 #define CONTROL_FIRE_PERC 80
 #define CONTROL_TUBE_PERC 20

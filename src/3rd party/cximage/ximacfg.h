@@ -7,13 +7,13 @@ extern "C" void*	cxrealloc(void* ptr, size_t size);
 
 #ifdef CXIMAGE_AS_SHARED_LIBRARY //must be defined in Release_Shared configuration
 
-#include "xrCore/xrCore.h"
+#include "../../xrCore/xrCore.h"
 
 #pragma comment(lib,"libjpeg.lib")
 #pragma comment(lib,"xrCore.lib")
 
 #ifdef DEBUG
-#include "xrCore/ftimer.h"
+#include "../../xrCore/FTimer.h"
 #endif //#ifdef DEBUG
 
 #ifdef	CXIMAGE_BUILD

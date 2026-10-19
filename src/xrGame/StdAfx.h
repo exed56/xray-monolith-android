@@ -43,11 +43,11 @@
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/IGame_Level.h"
 #include "../xrPhysics/xrPhysics.h"
-#include "smart_cast.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #include "../xrCore/profiler.h"
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 
 // XR_MONOLITH_PORT: xrSound/Sound.h — ref_sound, ref_sound_data_ptr. На Windows эти заголовки
 // приезжали через общий precompiled header редактора, который в Android-порту

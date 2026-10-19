@@ -13,9 +13,9 @@
 #include "game_graph.h"
 
 #include "date_time.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 
-#include "specific_character.h"
+#include "../xrServerEntities/specific_character.h"
 
 GAME_NEWS_DATA::GAME_NEWS_DATA()
 {

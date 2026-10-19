@@ -1,6 +1,7 @@
 #include	"stdafx.h"
 
 #include	"params.h"
+#include "../xrCore/xr_ini.h"
 float object_damage_factor = 1.f; //times increace damage from object collision
 void LoadParams()
 {

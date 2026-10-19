@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 
 #include "UIItemInfo.h"
 #include "UIStatic.h"
@@ -26,6 +26,8 @@
 #include "UICellItem.h"
 #include "../../3rd party/luabind/luabind.hpp"
 #include "../script_game_object.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/IGame_Level.h"
 
 extern const LPCSTR g_inventory_upgrade_xml;
 

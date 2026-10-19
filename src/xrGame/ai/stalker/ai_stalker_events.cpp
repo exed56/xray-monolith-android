@@ -17,6 +17,8 @@
 #include "../../CharacterPhysicsSupport.h"
 #include "../../CustomZone.h"
 #include "../../script_game_object.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../Include/xrRender/Kinematics.h"
 
 using namespace StalkerSpace;
 using namespace MonsterSpace;

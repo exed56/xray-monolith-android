@@ -15,6 +15,7 @@
 
 #include "xr_object.h"
 #include "MonitorList.h"
+#include "../xrCore/xr_ini.h"
 
 xr_token* vid_quality_token = NULL;
 
@@ -450,7 +451,7 @@ public:
 	virtual void Execute(LPCSTR args)
 	{
 		Msg("Exporting particles...");
-		Render->ExportParticles();
+		GEnv.Render->ExportParticles();
 	}
 };
 
@@ -462,7 +463,7 @@ public:
 	virtual void Execute(LPCSTR args)
 	{
 		Msg("Importing particles...");
-		Render->ImportParticles();
+		GEnv.Render->ImportParticles();
 	}
 };
 

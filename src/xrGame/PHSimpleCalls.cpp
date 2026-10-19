@@ -1,8 +1,8 @@
 #include	"../xrCore/stdafx.h"
 #include	"../xrPhysics/PhysicsShell.h"
 #include	"PHSimpleCalls.h"
-//#include	"phobject.h"
-//#include	"PHWorld.h"
+//#include	"../xrPhysics/PHObject.h"
+//#include	"../xrPhysics/PHWorld.h"
 //extern		CPHWorld			*ph_world;
 #include "../xrPhysics/IPHWorld.h"
 #include "../xrEngine/device.h"

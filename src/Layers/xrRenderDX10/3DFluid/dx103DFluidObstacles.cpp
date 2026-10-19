@@ -14,6 +14,7 @@
 /*
 #ifdef	DEBUG
 #include "../../xrRender/dxDebugRender.h"
+#include "../../../xrEngine/device.h"
 #endif
 
 static void draw_obb		( const Fmatrix &matrix, const u32 &color )

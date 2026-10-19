@@ -13,6 +13,7 @@
 #include "ximage.h"
 #include "xmemfile.h"
 #include "../xrCore/profiler.h"
+#include "../xrServerEntities/smart_cast.h"
 
 	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
 	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
@@ -200,7 +201,7 @@ void screenshot_manager::shedule_Update(u32 dt)
 	}
 	else if (is_make_in_progress && (--m_defered_ssframe_counter == 0))
 	{
-		Render->ScreenshotAsyncEnd(m_result_writer);
+		GEnv.Render->ScreenshotAsyncEnd(m_result_writer);
 		/*	//---------
 		#ifdef DEBUG
 				if (!m_result_writer.size())
@@ -251,7 +252,7 @@ void screenshot_manager::make_screenshot(complete_callback_t cb)
 	m_state |= making_screenshot;
 	m_defered_ssframe_counter = defer_framescount;
 
-	Render->ScreenshotAsyncBegin();
+	GEnv.Render->ScreenshotAsyncBegin();
 }
 
 void screenshot_manager::set_draw_downloads(bool draw)

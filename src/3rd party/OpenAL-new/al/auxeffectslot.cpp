@@ -31,9 +31,9 @@
 #include <numeric>
 #include <thread>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "albit.h"
 #include "alc/alu.h"

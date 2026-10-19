@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "space_restriction_holder.h"
 #include "space_restriction_bridge.h"
 #include "space_restriction_abstract.h"

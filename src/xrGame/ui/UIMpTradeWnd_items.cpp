@@ -11,6 +11,8 @@
 #include "../Weapon.h"
 #include "../WeaponMagazinedWGrenade.h"
 #include "UICellCustomItems.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/GameFont.h"
 
 extern "C"
 DLL_Pure* __cdecl xrFactory_Create(CLASS_ID clsid);

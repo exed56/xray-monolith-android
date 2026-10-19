@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "Level.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../xrEngine/x_ray.h"
 
 

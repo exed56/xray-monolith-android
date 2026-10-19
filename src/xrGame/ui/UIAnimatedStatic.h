@@ -4,6 +4,7 @@
 #pragma once
 
 #include "UIStatic.h"
+#include "../../xrEngine/device.h"
 
 class CUIAnimatedStatic : public CUIStatic
 {

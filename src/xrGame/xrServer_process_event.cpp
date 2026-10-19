@@ -2,13 +2,15 @@
 #include "xrServer.h"
 #include "game_sv_single.h"
 #include "alife_simulator.h"
-#include "xrserver_objects.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "game_base.h"
 #include "game_cl_base.h"
 #include "ai_space.h"
 #include "alife_object_registry.h"
-#include "xrServer_Objects_ALife_Items.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 void xrServer::Process_event(NET_Packet& P, ClientID sender)
 {

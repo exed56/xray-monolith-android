@@ -13,6 +13,7 @@
 #include "agent_enemy_manager.h"
 #include "ai/stalker/ai_stalker.h"
 #include "cover_point.h"
+#include "../xrEngine/device.h"
 
 const float MIN_SUITABLE_ENEMY_DISTANCE = 3.f; //10.f;
 

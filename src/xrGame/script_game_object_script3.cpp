@@ -6,9 +6,9 @@
 //	Description : XRay Script game object script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "script_entity_space.h"
 #include "movement_manager_space.h"
 #include "pda_space.h"
@@ -16,7 +16,7 @@
 #include "cover_point.h"
 #include "script_hit.h"
 #include "script_binder_object.h"
-#include "script_ini_file.h"
+#include "../xrServerEntities/script_ini_file.h"
 #include "script_sound_info.h"
 #include "script_monster_hit_info.h"
 #include "script_entity_action.h"

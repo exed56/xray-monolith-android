@@ -33,7 +33,7 @@ protected:
 
 #pragma once
 #include "GameObject.h"
-#include "PhysicsShell.h"
+#include "../xrPhysics/PhysicsShell.h"
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // Ртутный шар

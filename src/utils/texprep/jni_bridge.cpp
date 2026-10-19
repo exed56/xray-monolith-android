@@ -1,6 +1,7 @@
 #include "texprep.h"
 
 #include <jni.h>
+#include "../../xrGame/detail_path_manager.h"
 
 // JNI entry point for the launcher: org.openxray.TexPrepper.nativePrepare().
 //

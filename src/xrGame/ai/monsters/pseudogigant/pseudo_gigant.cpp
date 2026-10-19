@@ -18,8 +18,11 @@
 #include "../../../inventory_item.h"
 
 #include "../../../script_hit.h"
-#include "pch_script.h"
+#include "../../../../xrServerEntities/pch_script.h"
 #include "../../script_game_object.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 // demonized: Flag for damaging NPCs and other objects by the stomp attack
 BOOL pseudogiantCanDamageObjects = 1;

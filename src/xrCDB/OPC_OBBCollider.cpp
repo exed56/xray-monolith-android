@@ -35,6 +35,7 @@ using namespace Opcode;
 
 #include "OPC_BoxBoxOverlap.h"
 #include "OPC_TriBoxOverlap.h"
+#include "../xrCore/_std_extensions.h"
 
 //! OBB-triangle test
 #ifdef OPC_USE_CALLBACKS

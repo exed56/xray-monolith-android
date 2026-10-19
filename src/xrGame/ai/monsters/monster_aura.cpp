@@ -3,6 +3,8 @@
 #include "basemonster/base_monster.h"
 #include "../../Actor.h"
 #include "../../ActorEffector.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
 
 //#include "../../HudSound.h"
 

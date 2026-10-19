@@ -11,6 +11,9 @@
 #include "../../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../ai_debug.h"
 #include "../../../movement_manager.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/_std_extensions.h"
+#include "../../../../xrEngine/device.h"
 
 #define MIN_TURN_ANGLE PI_DIV_6*.5f
 

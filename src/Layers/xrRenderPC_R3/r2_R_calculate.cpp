@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "../../xrEngine/CustomHUD.h"
+#include "../../xrEngine/device.h"
 
 float g_fSCREEN;
 

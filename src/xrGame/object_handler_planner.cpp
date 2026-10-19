@@ -18,6 +18,8 @@
 #include "WeaponMagazined.h"
 #include "Missile.h"
 #include "ai_monster_space.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 using namespace ObjectHandlerSpace;
 

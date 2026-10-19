@@ -3,7 +3,7 @@
 struct ImGuiContext;
 struct ImDrawData;
 
-class IImGuiRender
+class XR_NOVTABLE IImGuiRender
 {
 public:
     virtual ~IImGuiRender() = 0;

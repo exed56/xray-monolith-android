@@ -1,5 +1,5 @@
 #include <lua.hpp>
-#include "xrCore.h"
+#include "../../xrCore/xrCore.h"
 
 #include <fstream>
 #include <ctime>

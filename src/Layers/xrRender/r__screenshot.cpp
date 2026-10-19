@@ -8,6 +8,8 @@
 #if defined(USE_DX10) || defined(USE_DX11)
 #include "d3dx10tex.h"
 #include "xrRender_console.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 #endif	//	USE_DX10
 
 #define	GAMESAVE_SIZE	128

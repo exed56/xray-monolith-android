@@ -1,5 +1,6 @@
 #include "../../xrCore/stdafx.h"
 #include "xrRender_console.h"
+#include "../../xrEngine/device.h"
 
 
 IC bool SortLights(light* i, light* j)

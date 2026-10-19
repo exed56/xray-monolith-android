@@ -1,6 +1,7 @@
 #pragma once
 
 #include "glStateUtils.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -10,6 +10,7 @@
 #include <malloc.h>
 #include "dxerr.h"
 #include "../xrCore/profiler.h"
+#include "../xrEngine/device.h"
 
 //#pragma warning(pop)
 

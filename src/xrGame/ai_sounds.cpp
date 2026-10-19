@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #pragma hdrstop
 
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 
 xr_token anomaly_type_token[] = {
 	{"undefined", sg_Undefined},

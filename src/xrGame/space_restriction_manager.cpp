@@ -8,10 +8,11 @@
 
 #include "../xrCore/stdafx.h"
 #include "space_restriction.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "space_restriction_manager.h"
 #include "space_restriction_bridge.h"
 #include "../Common/object_broker.h"
+#include "../xrEngine/device.h"
 
 const u32 time_to_delete = 300000;
 

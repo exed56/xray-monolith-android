@@ -522,6 +522,8 @@ LPCSTR CXml::CheckUniqueAttrib (XML_NODE* start_node, LPCSTR tag_name, LPCSTR at
 }
 #endif
 
+#ifdef _WIN32
+// XR_MONOLITH_PORT: DllMain — только для Windows.
 //BOOL APIENTRY DllMain( HANDLE hModule,
 BOOL DllMainIgnore3(HANDLE hModule,
                     u32 ul_reason_for_call,
@@ -539,3 +541,5 @@ BOOL DllMainIgnore3(HANDLE hModule,
 	}
 	return TRUE;
 }
+#endif
+

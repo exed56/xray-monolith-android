@@ -4,6 +4,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "hit_immunity.h"
+#include "../xrCore/xr_ini.h"
 
 
 CHitImmunity::CHitImmunity()

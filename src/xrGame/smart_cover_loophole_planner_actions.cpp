@@ -5,7 +5,7 @@
 //	Description 	: Smart cover loophole planner action classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_loophole_planner_actions.h"
 #include "script_game_object.h"
 #include "ai/stalker/ai_stalker.h"
@@ -33,6 +33,8 @@
 #include "Weapon.h"
 #include "animation_movement_controller.h"
 #include "visual_memory_manager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 using smart_cover::loophole_action_base;
 using smart_cover::loophole_action;

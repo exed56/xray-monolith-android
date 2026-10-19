@@ -11,6 +11,7 @@
 #include "Weapon.h"
 #include "game_cl_mp.h"
 #include "../xrCore/profiler.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace mp_anticheat
 {

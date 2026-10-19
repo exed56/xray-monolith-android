@@ -3,6 +3,7 @@
 
 #include "../xrRender/ResourceManager.h"
 #include "glTextureUtils.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

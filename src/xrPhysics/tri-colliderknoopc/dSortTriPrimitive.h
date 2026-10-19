@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "../../xrCDB/xrCDB.h"
 #ifndef D_SORT_TRI_PRIMITIVE_H
 #define D_SORT_TRI_PRIMITIVE_H
@@ -13,6 +13,7 @@
 #include "../../xrEngine/GameMtlLib.h"
 #ifdef DEBUG
 #include "../debug_output.h"
+#include "../../xrEngine/IGame_Level.h"
 #endif
 
 IC bool negative_tri_set_ignored_by_positive_tri(const Triangle& neg_tri, const Triangle& pos_tri,

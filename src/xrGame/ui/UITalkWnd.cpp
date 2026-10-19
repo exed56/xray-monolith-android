@@ -19,6 +19,8 @@
 #include "../../xrEngine/CameraBase.h"
 #include "UIXmlInit.h"
 #include "UI3tButton.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 CUITalkWnd::CUITalkWnd()
 {

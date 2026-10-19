@@ -18,7 +18,7 @@ private:
 public:
 	ScriptGlow()
 	{
-		m_glow = ::Render->glow_create();
+		m_glow = ::GEnv.Render->glow_create();
 
 		SetRange(10.f);
 		SetColor(Fcolor().set(1, 1, 1, 1));
@@ -103,7 +103,7 @@ protected:
 public:
 	ScriptLight() 
 	{
-		m_light = ::Render->light_create();
+		m_light = ::GEnv.Render->light_create();
 
 		SetType(IRender_Light::POINT);
 		SetShadow(false);

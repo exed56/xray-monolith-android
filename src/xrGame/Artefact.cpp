@@ -10,9 +10,9 @@
 #include "Inventory.h"
 #include "Level.h"
 #include "ai_object_location.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "../xrPhysics/IPHWorld.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "../xrEngine/IGame_Persistent.h"
 
 #include "artefact_activation.h"
@@ -21,6 +21,9 @@
 #include "patrol_path.h"
 #include "patrol_path_storage.h"
 #include "player_hud.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define	FASTMODE_DISTANCE (50.f)	//distance to camera from sphere, when zone switches to fast update sequence
 
@@ -254,7 +257,7 @@ void CArtefact::StartLights()
 	if (!m_bLightsEnabled) return;
 
 	VERIFY(m_pTrailLight == NULL);
-	m_pTrailLight = ::Render->light_create();
+	m_pTrailLight = ::GEnv.Render->light_create();
 	bool const b_light_shadow = !!READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "idle_light_shadow", false);
 	bool const b_light_volumetric = !!READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "idle_light_volumetric", false);
 

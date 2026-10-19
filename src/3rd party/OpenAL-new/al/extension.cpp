@@ -24,8 +24,8 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "AL/al.h"
-#include "AL/alc.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
 
 #include "alc/context.h"
 #include "alstring.h"

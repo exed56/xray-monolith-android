@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "helicopter.h"
 //#include "Level.h"
 #include "script_game_object.h"
@@ -13,6 +13,9 @@
 
 #include "Actor.h"
 #include "physics_game.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 bool CHelicopter::isObjectVisible(CObject* O)
 {

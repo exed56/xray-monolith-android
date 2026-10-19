@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "xrServer_Space.h"
+#include "../xrServerEntities/xrServer_Space.h"
 #include "alife_combat_manager.h"
 #include "alife_communication_manager.h"
 

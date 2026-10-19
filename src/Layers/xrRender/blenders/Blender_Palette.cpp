@@ -89,7 +89,7 @@ void IBlender::Destroy(IBlender*& B)
 #include "../Blender_Lm(EbB).h"
 #include "../Blender_BmmD.h"
 #include "blender_B.h"
-#include "blender_shadow_texture.h"
+#include "Blender_Shadow_Texture.h"
 #include "../../xrRenderPC_R1/Blender_Shadow_World.h"
 #include "../../xrRenderPC_R1/Blender_Blur.h"
 #include "../../xrRenderPC_R1/Blender_Model.h"

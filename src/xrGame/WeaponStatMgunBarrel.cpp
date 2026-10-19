@@ -3,6 +3,8 @@
 #include "WeaponStatMgun.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrPhysics/PhysicsShell.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 SStmBarrel::SStmBarrel(CWeaponStatMgun *stm, LPCSTR name)
 {
@@ -210,8 +212,8 @@ void SStmBarrel::LoadLights(LPCSTR section, LPCSTR prefix)
 
 void SStmBarrel::Light_Create()
 {
-    light_render = ::Render->light_create();
-    if (::Render->get_generation() == IRender_interface::GENERATION_R2)
+    light_render = ::GEnv.Render->light_create();
+    if (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R2)
         light_render->set_shadow(true);
     else
         light_render->set_shadow(false);

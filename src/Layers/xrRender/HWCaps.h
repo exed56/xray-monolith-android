@@ -1,75 +1,89 @@
-#ifndef _HW_CAPS_
-#define _HW_CAPS_
 #pragma once
 
-#define	CAP_VERSION(a,b)	(u32(a)*10 + u32(b))
+#define CAP_VERSION(a, b) (u32(a) * 10 + u32(b))
 
+namespace xray::render::RENDER_NAMESPACE
+{
 class CHWCaps
 {
 public:
-	enum
-	{
-		MAX_GPUS = 8
-	};
+    enum
+    {
+        MAX_GPUS = 8
+    };
 
 public:
-	struct caps_Geometry
-	{
-		u32 dwRegisters : 16;
-		u32 dwInstructions : 16;
-		u32 bSoftware : 1;
-		u32 bPointSprites : 1;
-		u32 bVTF : 1; // vertex-texture-fetch
-		u32 bNPatches : 1;
-		u32 dwClipPlanes : 4;
-		u32 dwVertexCache : 8;
-	};
-
-	struct caps_Raster
-	{
-		u32 dwRegisters : 16;
-		u32 dwInstructions : 16;
-		u32 dwStages : 4; // number of tex-stages
-		u32 dwMRT_count : 4;
-		u32 b_MRT_mixdepth : 1;
-		u32 bNonPow2 : 1;
-		u32 bCubemap : 1;
-	};
+    struct caps_Geometry
+    {
+        u32 dwRegisters : 16;
+        u32 dwInstructions : 16;
+        u32 bSoftware : 1;
+        u32 bPointSprites : 1;
+        u32 bVTF : 1; // vertex-texture-fetch
+        u32 bNPatches : 1;
+        u32 dwClipPlanes : 4;
+        u32 dwVertexCache : 8;
+    };
+    struct caps_Raster
+    {
+        u32 dwRegisters : 16;
+        u32 dwInstructions : 16;
+        u32 dwStages : 4; // number of tex-stages
+        u32 dwMRT_count : 4;
+        u32 b_MRT_mixdepth : 1;
+        u32 bNonPow2 : 1;
+        u32 bCubemap : 1;
+    };
 
 public:
-	// force flags
-	BOOL bForceGPU_REF;
-	BOOL bForceGPU_SW;
-	BOOL bForceGPU_NonPure;
-	BOOL SceneMode;
+    // force flags
+    bool bForceGPU_REF;
+    bool bForceGPU_SW;
+    bool bForceGPU_NonPure;
+    BOOL SceneMode;
 
-	u32 iGPUNum;
+    u32 iGPUNum;
 
-	// device format
-	D3DFORMAT fTarget;
-	D3DFORMAT fDepth;
-	u32 dwRefreshRate;
+    // device format
+    D3DFORMAT fTarget;
+    D3DFORMAT fDepth;
+    u32 dwRefreshRate;
 
-	// caps itself
-	u16 geometry_major;
-	u16 geometry_minor;
-	caps_Geometry geometry;
-	u16 raster_major;
-	u16 raster_minor;
-	caps_Raster raster;
+    // caps itself
+    u16 geometry_major;
+    u16 geometry_minor;
+    pcstr geometry_profile;
+    caps_Geometry geometry;
+    u16 raster_major;
+    u16 raster_minor;
+    pcstr raster_profile;
+    caps_Raster raster;
+    u32 max_ffp_lights;
 
-	u32 id_vendor;
-	u32 id_device;
+    u32 id_vendor;
+    u32 id_device;
 
-	BOOL bStencil; // stencil buffer present
-	BOOL bScissor; // scissor rect supported
-	BOOL bTableFog; //
+    BOOL bStencil; // stencil buffer present
+    BOOL bScissor; // scissor rect supported
+    BOOL bTableFog; //
 
-	// some precalculated values
-	D3DSTENCILOP soDec, soInc; // best stencil OPs for shadows
-	u32 dwMaxStencilValue; // maximum value the stencil buffer can hold
+    // some precalculated values
+    D3DSTENCILOP soDec, soInc; // best stencil OPs for shadows
+    u32 dwMaxStencilValue; // maximum value the stencil buffer can hold
 
-	void Update(void);
+    bool hasFixedPipeline{};     // device has support for fixed pipeline
+    bool useCombinedSamplers{};  // texture and sampler settings represented as single object
+
+    // RGBA16F is the deferred g-buffer's position target and the light
+    // accumulator. It is only colour-renderable with EXT_color_buffer_half_float
+    // (GLES 3.0) or as core GLES 3.2, and blending into it needs EXT_float_blend
+    // or GLES 3.2. Several Mali and Adreno parts report neither, and a
+    // framebuffer with an unsupportable attachment is simply incomplete, which
+    // shows up as a black screen or a driver abort rather than a clean error.
+    bool bColorBufferHalfFloat{};
+    bool bFloatBlend{};
+
+public:
+    void Update(void);
 };
-
-#endif
+} // namespace xray::render::RENDER_NAMESPACE

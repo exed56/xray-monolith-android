@@ -1,41 +1,64 @@
 #include "../../xrCore/stdafx.h"
 #include "dxUIShader.h"
 
-xr_unordered_map<std::string, ref_shader> g_UIShadersCache;
-
-static ref_shader& GetCachedUIShader(const char* sh, const char* tex)
+namespace xray::render::RENDER_NAMESPACE
 {
-    std::string key{ tex ? tex : "" };
-    key += "_";
-    key += sh;
+void dxUIShader::Copy(IUIShader& _in) { *this = *((dxUIShader*)&_in); }
+void dxUIShader::create(LPCSTR sh, LPCSTR tex) { hShader.create(sh, tex); }
+void dxUIShader::destroy() { hShader.destroy(); }
 
-    if (const auto it = g_UIShadersCache.find(key); it != g_UIShadersCache.end())
-    {
-        return it->second;
-    }
-    else
-    {
-        auto& shader = g_UIShadersCache[key];
-        shader.create(sh, tex);
-        return shader;
-    }
+bool dxUIShader::operator==(const IUIShader& other) const
+{
+    return hShader == static_cast<const dxUIShader&>(other).hShader;
 }
 
-void dxUIShader::Copy(IUIShader& _in)
+CTexture* dxUIShader::GetBaseTexture() const
 {
-	*this = *((dxUIShader*)&_in);
+    if (!hShader || !hShader->E[0] || hShader->E[0]->passes.empty())
+        return nullptr;
+
+    const auto& pass_ptr = hShader->E[0]->passes[0];
+    if (!pass_ptr || !pass_ptr->T)
+        return nullptr;
+
+    const STextureList& textures = *pass_ptr->T;
+    if (textures.empty())
+        return nullptr;
+
+    const R_constant* sbase = pass_ptr->constants ? pass_ptr->constants->get(baseTexture)._get() : nullptr;
+    const size_t idx = (sbase && sbase->samp.index < textures.size()) ? sbase->samp.index : 0;
+    if (idx >= textures.size())
+        return nullptr;
+
+    return textures[idx].second._get();
 }
 
-void dxUIShader::create(LPCSTR sh, LPCSTR tex, bool no_cache)
+xrImTextureData dxUIShader::GetImGuiTextureId()
 {
-    if (no_cache)
+    const auto texture = GetBaseTexture();
+    if (!texture)
+        return {};
+
+    return
     {
-        hShader.create(sh, tex);
-    }
-    else
-    {
-        hShader = GetCachedUIShader(sh, tex);
-    }
+        texture->GetImTextureID(),
+        {
+            (float)texture->get_Width(),
+            (float)texture->get_Height()
+        }
+    };
 }
 
-//void dxUIShader::destroy() { hShader.destroy(); }
+bool dxUIShader::GetBaseTextureResolution(Fvector2& res)
+{
+    const auto texture = GetBaseTexture();
+    if (!texture)
+    {
+        res = {};
+        return false;
+    }
+
+    res = { float(texture->get_Width()), float(texture->get_Height()) };
+    return true;
+}
+} // namespace xray::render::RENDER_NAMESPACE

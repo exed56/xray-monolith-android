@@ -11,6 +11,9 @@
 
 #ifndef _EDITOR
 #include "../../xrCPU_Pipe/ttapi.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 #endif
 
 const float S_distance = 256;

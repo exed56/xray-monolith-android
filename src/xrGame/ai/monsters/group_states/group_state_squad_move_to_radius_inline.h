@@ -1,4 +1,6 @@
 #pragma once
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

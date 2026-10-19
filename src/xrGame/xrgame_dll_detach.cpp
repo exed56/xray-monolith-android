@@ -1,6 +1,6 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ai_space.h"
-#include "object_factory.h"
+#include "../xrServerEntities/object_factory.h"
 #include "ai/monsters/ai_monster_squad_manager.h"
 #include "string_table.h"
 
@@ -14,8 +14,8 @@
 #include "GameTask.h"
 #include "encyclopedia_article.h"
 
-#include "character_info.h"
-#include "specific_character.h"
+#include "../xrServerEntities/character_info.h"
+#include "../xrServerEntities/specific_character.h"
 #include "character_community.h"
 #include "monster_community.h"
 #include "character_rank.h"

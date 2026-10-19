@@ -20,6 +20,8 @@
 
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrPhysics/PhysicsShell.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 #endif
 
 const Fvector& CWeaponStatMgun::get_CurrentFirePoint()

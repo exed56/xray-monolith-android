@@ -2,7 +2,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #endif
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "overlay_manager.h"
 
 #include "core.h"

@@ -8,204 +8,161 @@
 #include "Shader.h"
 #include "ResourceManager.h"
 
-#include "dxRenderDeviceRender.h"
-
-
-//
-STextureList::~STextureList()
+namespace xray::render::RENDER_NAMESPACE
 {
-	DEV->_DeleteTextureList(this);
-}
-
-SMatrixList::~SMatrixList()
-{
-	DEV->_DeleteMatrixList(this);
-}
-
-SConstantList::~SConstantList()
-{
-	DEV->_DeleteConstantList(this);
-}
-
-SPass::~SPass()
-{
-	DEV->_DeletePass(this);
-}
-
-ShaderElement::~ShaderElement()
-{
-	DEV->_DeleteElement(this);
-}
-
-SGeometry::~SGeometry()
-{
-	DEV->DeleteGeom(this);
-}
-
-Shader::~Shader()
-{
-	DEV->Delete(this);
-}
-
-// demonized: Possible race condition with spawn antifreeze, add guard
-#ifdef SPAWN_ANTIFREEZE
-xrCriticalSection shaderCreate_cs;
-#endif
-//////////////////////////////////////////////////////////////////////////					 
+// XXX: render scripts should call these destructors before resource manager gets destroyed
+STextureList::~STextureList() { RImplementation.Resources->_DeleteTextureList(this); }
+SMatrixList::~SMatrixList() { RImplementation.Resources->_DeleteMatrixList(this); }
+SConstantList::~SConstantList() { RImplementation.Resources->_DeleteConstantList(this); }
+SPass::~SPass() { RImplementation.Resources->_DeletePass(this); }
+ShaderElement::~ShaderElement() { RImplementation.Resources->_DeleteElement(this); }
+SGeometry::~SGeometry() { RImplementation.Resources->DeleteGeom(this); }
+Shader::~Shader() { RImplementation.Resources->Delete(this); }
+//////////////////////////////////////////////////////////////////////////
 void resptrcode_shader::create(LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants, LPCSTR s_matrices)
 {
-#ifdef SPAWN_ANTIFREEZE
-	xrCriticalSectionGuard g(shaderCreate_cs);
-#endif
-	_set(DEV->Create(s_shader, s_textures, s_constants, s_matrices));
+    _set(RImplementation.Resources->Create(s_shader, s_textures, s_constants, s_matrices));
 }
-
 void resptrcode_shader::create(IBlender* B, LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants, LPCSTR s_matrices)
 {
-#ifdef SPAWN_ANTIFREEZE
-	xrCriticalSectionGuard g(shaderCreate_cs);
-#endif
-	_set(DEV->Create(B, s_shader, s_textures, s_constants, s_matrices));
+    _set(RImplementation.Resources->Create(B, s_shader, s_textures, s_constants, s_matrices));
 }
 
 //////////////////////////////////////////////////////////////////////////
-void resptrcode_geom::create(u32 FVF, ID3DVertexBuffer* vb, ID3DIndexBuffer* ib)
+void resptrcode_geom::create(u32 FVF, VertexBufferHandle vb, IndexBufferHandle ib)
 {
-	_set(DEV->CreateGeom(FVF, vb, ib));
+    _set(RImplementation.Resources->CreateGeom(FVF, vb, ib));
 }
 
-void resptrcode_geom::create(D3DVERTEXELEMENT9* decl, ID3DVertexBuffer* vb, ID3DIndexBuffer* ib)
+void resptrcode_geom::create(const VertexElement* decl, VertexBufferHandle vb, IndexBufferHandle ib)
 {
-	_set(DEV->CreateGeom(decl, vb, ib));
+    _set(RImplementation.Resources->CreateGeom(decl, vb, ib));
 }
+
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
-BOOL SPass::equal(const SPass& other)
+bool SPass::equal(const SPass& other) const
 {
-	if (state != other.state) return FALSE;
-	if (ps != other.ps) return FALSE;
-	if (vs != other.vs) return FALSE;
-#if defined(USE_DX10) || defined(USE_DX11)
-	if (gs != other.gs) return FALSE;
-#	ifdef USE_DX11
-	if (hs != other.hs) return FALSE;
-	if (ds != other.ds) return FALSE;
-	if (cs != other.cs) return FALSE;
-#	endif
-#endif	//	USE_DX10
-	if (constants != other.constants) return FALSE; // is this nessesary??? (ps+vs already combines)
-
-	if (T != other.T) return FALSE;
-	if (C != other.C) return FALSE;
-#ifdef _EDITOR
-	if (M != other.M)					return FALSE;
+    if (state != other.state)
+        return false;
+    if (ps != other.ps)
+        return false;
+    if (vs != other.vs)
+        return false;
+    if (gs != other.gs)
+        return false;
+#ifdef USE_DX11
+    if (hs != other.hs)
+        return false;
+    if (ds != other.ds)
+        return false;
+    if (cs != other.cs)
+        return false;
+#elif defined(USE_OGL)
+    if (pp != other.pp)
+        return false;
 #endif
-	return TRUE;
+    if (constants != other.constants)
+        return false; // is this nessesary??? (ps+vs already combines)
+
+    if (T != other.T)
+        return false;
+    if (C != other.C)
+        return false;
+#ifdef _EDITOR
+    if (M != other.M)
+        return false;
+#endif
+    return true;
 }
 
 //
 ShaderElement::ShaderElement()
 {
-	flags.iPriority = 1;
-	flags.bStrictB2F = FALSE;
-	flags.bEmissive = FALSE;
-	flags.bDistort = FALSE;
-	flags.bWmark = FALSE;
-	flags.bLandscape = FALSE;
-	
-	// SSS Custom rendering
-	flags.isLandscape = FALSE;
-	flags.isWater = FALSE;
-
-	flags.iScopeLense = 0; 	//  Redotix99: for 3D Shader Based Scopes
-	//	0 = eNoLense, 
-	//  1 = eBackLense, 
-	//  2 = eZwriteLense, 
-	//	3 = eReticleLense
+    flags.iPriority = 1;
+    flags.bStrictB2F = FALSE;
+    flags.bEmissive = FALSE;
+    flags.bDistort = FALSE;
+    flags.bWmark = FALSE;
 }
 
 BOOL ShaderElement::equal(ShaderElement& S)
 {
-	if (flags.iPriority != S.flags.iPriority) return FALSE;
-	if (flags.bStrictB2F != S.flags.bStrictB2F) return FALSE;
-	if (flags.bEmissive != S.flags.bEmissive) return FALSE;
-
-	if (flags.iScopeLense != S.flags.iScopeLense) return FALSE;		//  Redotix99: for 3D Shader Based Scopes
-
-	if (flags.bLandscape != S.flags.bLandscape) return FALSE;
-	if (flags.bWmark != S.flags.bWmark) return FALSE;
-	if (flags.bDistort != S.flags.bDistort) return FALSE;
-	if (passes.size() != S.passes.size()) return FALSE;
-	for (u32 p = 0; p < passes.size(); p++)
-		if (passes[p] != S.passes[p]) return FALSE;
-	return TRUE;
+    if (flags.iPriority != S.flags.iPriority)
+        return FALSE;
+    if (flags.bStrictB2F != S.flags.bStrictB2F)
+        return FALSE;
+    if (flags.bEmissive != S.flags.bEmissive)
+        return FALSE;
+    if (flags.bWmark != S.flags.bWmark)
+        return FALSE;
+    if (flags.bDistort != S.flags.bDistort)
+        return FALSE;
+    if (passes.size() != S.passes.size())
+        return FALSE;
+    for (u32 p = 0; p < passes.size(); p++)
+        if (passes[p] != S.passes[p])
+            return FALSE;
+    return TRUE;
 }
 
-BOOL ShaderElement::equal(ShaderElement* S)
+BOOL Shader::equal(Shader* S, int index)
 {
-	if (0 == S && 0 == this) return TRUE;
-	if (0 == S || 0 == this) return FALSE;
-	return equal(*S);
-}
+    if(nullptr == E[index] && nullptr == S->E[index])
+        return TRUE;
+    if(nullptr == E[index] || nullptr == S->E[index])
+        return FALSE;
 
-//
-BOOL Shader::equal(Shader& S)
-{
-	return
-		E[0]->equal(&*S.E[0]) &&
-		E[1]->equal(&*S.E[1]) &&
-		E[2]->equal(&*S.E[2]) &&
-		E[3]->equal(&*S.E[3]) &&
-		E[4]->equal(&*S.E[4]);
+    return E[index]->equal(*S->E[index]);
 }
 
 BOOL Shader::equal(Shader* S)
 {
-	return equal(*S);
+    for (int i = 0; i < 5; i++)
+    {
+        if (!equal(S, i))
+            return FALSE;
+    }
+    return TRUE;
 }
 
 void STextureList::clear()
 {
-	iterator it = begin();
-	iterator it_e = end();
-	for (; it != it_e; ++it)
-		(*it).second.destroy();
+    iterator it = begin();
+    iterator it_e = end();
+    for (; it != it_e; ++it)
+        (*it).second.destroy();
 
-	erase(begin(), end());
+    erase(begin(), end());
 }
 
-void STextureList::clear_not_free()
+u32 STextureList::find_texture_stage(const shared_str& TexName, bool warnIfMissing /*= true*/) const
 {
-	iterator it = begin();
-	iterator it_e = end();
-	for (; it != it_e; ++it)
-		(*it).second.destroy();
+    for (const auto& [stage, texture] : *this)
+    {
+        if (!texture)
+            continue;
+        if (texture->cName == TexName)
+            return stage;
+    }
 
-	erase(begin(), end());
+    if (!warnIfMissing)
+        return u32(-1);
+    VERIFY3(false, "Couldn't find texture stage", TexName.c_str());
+    return 0;
 }
 
-u32 STextureList::find_texture_stage(const shared_str& TexName) const
+void STextureList::create_texture(u32 stage, pcstr textureName, bool overrideIfExists)
 {
-	u32 dwTextureStage = 0;
-
-	STextureList::const_iterator _it = this->begin();
-	STextureList::const_iterator _end = this->end();
-	for (; _it != _end; _it++)
-	{
-		const std::pair<u32, ref_texture>& loader = *_it;
-
-		//	Shadowmap texture always uses 0 texture unit
-		if (loader.second->cName == TexName)
-		{
-			//	Assign correct texture
-			dwTextureStage = loader.first;
-			break;
-		}
-	}
-
-	VERIFY(_it!=_end);
-
-	return dwTextureStage;
+    for (auto& loader : *this)
+    {
+        if (loader.first == stage && (!loader.second || overrideIfExists))
+        {
+            //  Assign correct texture
+            loader.second.create(textureName);
+        }
+    }
 }
+} // namespace xray::render::RENDER_NAMESPACE

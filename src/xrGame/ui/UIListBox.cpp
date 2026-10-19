@@ -4,6 +4,7 @@
 #include "UIScrollBar.h"
 #include "UIStatic.h"
 #include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIListBox::CUIListBox()
 {

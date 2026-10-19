@@ -10,6 +10,7 @@
 #include "vision_client.h"
 #include "Entity.h"
 #include "visual_memory_manager.h"
+#include "../xrEngine/device.h"
 
 IC const CEntity& vision_client::object() const
 {

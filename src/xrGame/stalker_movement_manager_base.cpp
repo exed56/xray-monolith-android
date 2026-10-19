@@ -23,6 +23,8 @@
 #include "stalker_velocity_collection.h"
 #include "stalker_animation_manager.h"
 #include "smart_cover_animation_selector.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 #ifdef DEBUG
 #	include "stalker_decision_space.h"

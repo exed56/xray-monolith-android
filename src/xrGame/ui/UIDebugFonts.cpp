@@ -36,6 +36,7 @@ bool CUIDebugFonts::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 }
 
 #include "../string_table.h"
+#include "../../xrEngine/GameFont.h"
 
 void CUIDebugFonts::FillUpList()
 {

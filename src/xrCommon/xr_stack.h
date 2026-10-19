@@ -1,8 +1,6 @@
 #pragma once
-#include <stack>
-#include "xr_vector.h"
 
-template <typename T, class container = xr_vector<T>>
-using xr_stack = std::stack<T, container>;
-
-#define DEFINE_STACK(T, N) using N = xr_stack<T>;
+// XR_MONOLITH_PORT: xr_stack определён в src/xrCore/_stl_extensions.h.
+// Здесь была вторая копия — clang ругался «redefinition of xr_stack
+// as different kind of symbol».
+#include "../xrCore/_stl_extensions.h"

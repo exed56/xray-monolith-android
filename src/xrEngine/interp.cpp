@@ -14,6 +14,7 @@
 #pragma hdrstop
 
 #include "envelope.h"
+#include "../xrCore/_std_extensions.h"
 
 //======================================================================
 //range()

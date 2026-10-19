@@ -2,6 +2,7 @@
 
 #include "UIScrollView.h"
 #include "UIStatsPlayerInfo.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUIXml;
 class CUITextWnd;

@@ -6,7 +6,7 @@
 //	Description : Script render device script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_render_device.h"
 #include "../xrEngine/device.h"
 
@@ -50,6 +50,7 @@ u32 time_continual(const CRenderDevice* self)
 }
 
 #pragma optimize("s",on)
+template <>
 void CScriptRenderDevice::script_register(lua_State* L)
 {
 	module(L)

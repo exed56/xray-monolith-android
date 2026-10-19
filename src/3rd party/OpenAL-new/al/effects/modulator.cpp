@@ -3,8 +3,8 @@
 
 #include <stdexcept>
 
-#include "AL/al.h"
-#include "AL/efx.h"
+#include "../../../../../sdk/include/AL/al.h"
+#include "../../../../../sdk/include/AL/efx.h"
 
 #include "alc/effects/base.h"
 #include "aloptional.h"

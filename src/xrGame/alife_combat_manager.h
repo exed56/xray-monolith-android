@@ -10,7 +10,7 @@
 
 #include "alife_simulator_base.h"
 
-//#include "game_graph_space.h"
+//#include "../xrServerEntities/game_graph_space.h"
 
 class CALifeCombatManager : public virtual CALifeSimulatorBase, CRandom
 {

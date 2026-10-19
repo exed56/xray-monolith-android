@@ -10,11 +10,11 @@
 #include "Level.h"
 #include "GamePersistent.h"
 #include "game_cl_base.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "Actor.h"
 #include "ai/stalker/ai_stalker.h"
-#include "character_info.h"
+#include "../xrServerEntities/character_info.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "../xrCDB/xr_collide_defs.h"
 #include "../xrEngine/xr_collide_form.h"
@@ -23,6 +23,9 @@
 #include "Actor.h"
 #include "ai/monsters/basemonster/base_monster.h"
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 //константы ShootFactor, определяющие 
 //поведение пули при столкновении с объектом
@@ -188,7 +191,7 @@ void CBulletManager::FireShotmark(SBullet* bullet, const Fvector& vDir, const Fv
 			Fvector p;
 			p.mad(bullet->bullet_pos, bullet->dir, R.range - 0.01f);
 			if (!g_dedicated_server)
-				::Render->add_SkeletonWallmark(&R.O->renderable.xform,
+				::GEnv.Render->add_SkeletonWallmark(&R.O->renderable.xform,
 				                               PKinematics(R.O->Visual()),
 				                               &*mtl_pair->m_pCollideMarks,
 				                               p,
@@ -205,7 +208,7 @@ void CBulletManager::FireShotmark(SBullet* bullet, const Fvector& vDir, const Fv
 		if (mtl_pair && !mtl_pair->m_pCollideMarks->empty() && ShowMark)
 		{
 			//добавить отметку на материале
-			::Render->add_StaticWallmark(&*mtl_pair->m_pCollideMarks, vEnd, bullet->wallmark_size, pTri, pVerts);
+			::GEnv.Render->add_StaticWallmark(&*mtl_pair->m_pCollideMarks, vEnd, bullet->wallmark_size, pTri, pVerts);
 		}
 	}
 

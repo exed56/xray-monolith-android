@@ -11,6 +11,8 @@
 #include "CameraFirstEye.h"
 #include "cameralook.h"
 #include "xr_level_controller.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/xr_ini.h"
 
 float DAMPING_ESP_VEL = 0.01;
 float DAMPING_ESP_ANG = deg2rad(1.0);

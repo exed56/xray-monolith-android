@@ -6,10 +6,10 @@
 //	Description : Script object binder wrapper
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_binder_object_wrapper.h"
 #include "script_game_object.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 
 CScriptBinderObjectWrapper::CScriptBinderObjectWrapper(CScriptGameObject* object) :
 	CScriptBinderObject(object)

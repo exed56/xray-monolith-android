@@ -2,7 +2,7 @@
 
 #include "inventory_item_object.h"
 #include "HudSound.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CLAItem;
 class CNightVisionEffector;

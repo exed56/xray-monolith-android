@@ -10,6 +10,7 @@
 #include "../xr_level_controller.h"
 #include "../UICursor.h"
 #include "../UIGameCustom.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUISpawnWnd::CUISpawnWnd()
 	: m_iCurTeam(0)

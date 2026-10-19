@@ -1,6 +1,6 @@
 #pragma	once
 
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 
 #include "../Common/object_interfaces.h"
 

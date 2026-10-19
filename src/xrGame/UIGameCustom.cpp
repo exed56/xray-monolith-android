@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "UIGameCustom.h"
 #include "Level.h"
 #include "ui/UIXmlInit.h"
@@ -19,6 +19,9 @@
 #include "../xrEngine/x_ray.h"
 
 #include "ui/UICellItem.h" //Alundaio
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 //#include "script_game_object.h" //Alundaio
 
 EGameIDs ParseStringToGameType(const char* str);

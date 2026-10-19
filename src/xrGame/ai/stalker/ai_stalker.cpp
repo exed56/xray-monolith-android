@@ -6,7 +6,7 @@
 //	Description : AI Behaviour for monster "Stalker"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../xrServerEntities/pch_script.h"
 #include "ai_stalker.h"
 #include "../ai_monsters_misc.h"
 #include "../../Weapon.h"
@@ -38,6 +38,10 @@
 #include "../../memory_manager.h"
 #include "../../sight_manager.h"
 #include "../../ai_object_location.h"
+#include "../../../xrCore/xr_ini.h"
+#include "../../../xrEngine/IGame_Level.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrServerEntities/smart_cast.h"
 #include "../../stalker_movement_manager_smart_cover.h"
 #include "../../EntityCondition.h"
 #include "../../../xrServerEntities/script_engine.h"

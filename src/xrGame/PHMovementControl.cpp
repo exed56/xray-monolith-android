@@ -24,6 +24,11 @@
 #endif
 
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 #define GROUND_FRICTION	10.0f
 #define AIR_FRICTION	0.01f

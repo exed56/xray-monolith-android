@@ -5,7 +5,7 @@
 #include "PHDestroyable.h"
 #include "Actor.h"
 #include "ParticlesObject.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "../xrEngine/LightAnimLibrary.h"
 #include "Level.h"
 #include "game_cl_base.h"
@@ -18,6 +18,9 @@
 #include "BreakableObject.h"
 #include "GamePersistent.h"
 #include "../../script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define WIND_RADIUS (4*Radius())	//расстояние до актера, когда появляется ветер 
 #define FASTMODE_DISTANCE (100.f)	//distance to camera from sphere, when zone switches to fast update sequence
@@ -395,7 +398,7 @@ BOOL CCustomZone::net_Spawn(CSE_Abstract* DC)
 
 	if (m_zone_flags.test(eIdleLight) && render_ver_allowed)
 	{
-		m_pIdleLight = ::Render->light_create();
+		m_pIdleLight = ::GEnv.Render->light_create();
 		m_pIdleLight->set_shadow(!!m_zone_flags.test(eIdleLightShadow));
 
 		if (m_zone_flags.test(eIdleLightVolumetric))
@@ -412,7 +415,7 @@ BOOL CCustomZone::net_Spawn(CSE_Abstract* DC)
 
 	if (m_zone_flags.test(eBlowoutLight))
 	{
-		m_pLight = ::Render->light_create();
+		m_pLight = ::GEnv.Render->light_create();
 		m_pLight->set_shadow(true);
 	}
 	else

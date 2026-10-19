@@ -6,7 +6,7 @@
 //	Description : inventory upgrade UI class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "../../Common/object_broker.h"
 #include "../string_table.h"
 

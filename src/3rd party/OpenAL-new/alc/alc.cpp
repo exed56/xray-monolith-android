@@ -54,10 +54,10 @@
 #include <type_traits>
 #include <utility>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/alext.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "al/auxeffectslot.h"
 #include "al/buffer.h"
@@ -97,11 +97,11 @@
 #include "device.h"
 #include "effects/base.h"
 #include "inprogext.h"
-#include "intrusive_ptr.h"
+#include "../../../xrCore/intrusive_ptr.h"
 #include "opthelpers.h"
 #include "strutils.h"
 #include "threads.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 #include "backends/base.h"
 #include "backends/null.h"

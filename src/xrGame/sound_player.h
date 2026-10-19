@@ -9,9 +9,9 @@
 #pragma once
 
 #include "random32.h"
-#include "ai_sounds.h"
-#include "associative_vector.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/ai_sounds.h"
+#include "../xrServerEntities/associative_vector.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "../xrSound/Sound.h"
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/device.h"

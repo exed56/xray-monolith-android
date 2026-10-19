@@ -9,6 +9,7 @@
 
 #include "../UIDialogHolder.h"
 #include "../game_cl_deathmatch.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 
 void CUIMpTradeWnd::OnBtnOkClicked(CUIWindow* w, void* d)

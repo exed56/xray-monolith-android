@@ -19,6 +19,8 @@
 #else
 #include "xr_object.h"
 #include "IGame_Level.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 #define FAR_DIST g_pGamePersistent->Environment().CurrentEnv->far_plane

@@ -1,22 +1,25 @@
-﻿#include "pch_script.h"
+﻿#include "../xrServerEntities/pch_script.h"
 #include "PDA.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "Entity.h"
 #include "Actor.h"
 
 #include "xrServer.h"
-#include "xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "Level.h"
 
-#include "specific_character.h"
+#include "../xrServerEntities/specific_character.h"
 #include "alife_registry_wrappers.h"
 #include "../xrServerEntities/script_engine.h"
 
 #include "player_hud.h"
 #include "UIGameCustom.h"
 #include "ui"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "Inventory.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 CPda::CPda(void)
 {

@@ -9,7 +9,7 @@
 #include "GameObject.h"
 #include "entity_alive.h"
 
-//#include "ode_include.h"
+//#include "../xrPhysics/ode_include.h"
 #include "../xrPhysics/MathUtils.h"
 
 #include "ik_collide_data.h"
@@ -17,6 +17,8 @@
 
 #ifdef DEBUG
 #include "PHDebug.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../Include/xrRender/RenderVisual.h"
 #endif
 
 ik_foot_collider::ik_foot_collider()

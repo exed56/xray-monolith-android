@@ -3,6 +3,8 @@
 #include "../../xrEngine/Environment.h"
 
 #include "../xrRender/dxEnvironmentRender.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 #define STENCIL_CULL 0
 

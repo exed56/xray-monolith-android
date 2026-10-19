@@ -7,7 +7,7 @@
 #pragma once
 
 #include "FoodItem.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CBottleItem : public CFoodItem
 {

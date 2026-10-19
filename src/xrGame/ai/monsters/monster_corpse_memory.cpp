@@ -5,6 +5,8 @@
 #include "../../visual_memory_manager.h"
 #include "../../item_manager.h"
 #include "../../ai_object_location.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
 
 CMonsterCorpseMemory::CMonsterCorpseMemory()
 {

@@ -11,7 +11,7 @@
 #include "bufferline.h"
 #include "devformat.h"
 #include "filters/splitter.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 struct FrontStablizer;
 

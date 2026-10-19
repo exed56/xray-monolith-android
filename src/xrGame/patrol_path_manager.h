@@ -9,7 +9,7 @@
 #pragma once
 
 #include "Level.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "patrol_path_storage.h"
 #include "patrol_path.h"
 #include "patrol_path_manager_space.h"

@@ -24,6 +24,8 @@
 #include "../xrGame/PHDebug.h"
 #include "../xrEngine/device.h"
 #include "smart_cast.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/stdafx.h"
 #endif
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeInventoryItem

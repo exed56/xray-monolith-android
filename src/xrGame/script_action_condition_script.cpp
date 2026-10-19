@@ -6,7 +6,7 @@
 //	Description : Script action condition class script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_action_condition.h"
 
 using namespace luabind;

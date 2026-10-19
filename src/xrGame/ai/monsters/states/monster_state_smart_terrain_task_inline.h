@@ -8,6 +8,7 @@
 #include "state_move_to_point.h"
 #include "state_custom_action.h"
 #include "monster_state_smart_terrain_task_graph_walk.h"
+#include "../../../../xrServerEntities/smart_cast.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

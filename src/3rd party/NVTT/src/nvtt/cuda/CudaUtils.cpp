@@ -38,6 +38,7 @@ using namespace cuda;
 
 #define WINDOWS_LEAN_AND_MEAN
 #include <windows.h>
+#include "../../../../../xrEngine/device.h"
 
 static bool isWindowsVista()
 {

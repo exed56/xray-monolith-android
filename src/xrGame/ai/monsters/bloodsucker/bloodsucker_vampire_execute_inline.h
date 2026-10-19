@@ -7,6 +7,9 @@
 // #include "../../../../xrEngine/CameraBase.h"
 //#include "../../../ActorCondition.h"
 #include "../../../HUDManager.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

@@ -5,7 +5,7 @@
 
 #include "EntityCondition.h"
 #include "actor_defs.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "Wound.h"
 
 template <typename _return_type>

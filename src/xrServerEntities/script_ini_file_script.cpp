@@ -12,6 +12,8 @@
 #include "../xrGame/string_table.h"
 #include "script_engine.h"
 #include "../xrGame/ai_space.h"
+#include "../xrEngine/stdafx.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace luabind;
 
@@ -90,11 +92,15 @@ CScriptIniFile* create_ini_file(LPCSTR ini_string)
 {
 	return (
 		(CScriptIniFile*)
+		// XR_MONOLITH_PORT: &IReader(...) — адрес временного объекта.
 		xr_new<CInifile>(
-			&IReader(
-				(void*)ini_string,
-				xr_strlen(ini_string)
-			),
+			&[&]() -> IReader& {
+				static IReader reader(
+					(void*)ini_string,
+					xr_strlen(ini_string)
+				);
+				return reader;
+			}(),
 			FS.get_path("$game_config$")->m_Path
 		)
 	);

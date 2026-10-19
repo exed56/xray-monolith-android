@@ -13,14 +13,14 @@
 #include "Actor.h"
 #include "Artefact.h"
 #include "Inventory.h"
-#include "xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "Weapon.h"
 #include "WeaponMagazinedWGrenade.h"
 #include "WeaponKnife.h"
 #include "xr_level_controller.h"
 
 #include "../Common/object_broker.h"
-//#include "clsid_game.h"
+//#include "../xrServerEntities/clsid_game.h"
 #include "WeaponKnife.h"
 
 #include "ui/UISkinSelector.h"
@@ -38,6 +38,7 @@
 #include "ui/UIVoteStatusWnd.h"
 #include "ui/UIActorMenu.h"
 #include "ui/UISkinSelector.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "ui/UIHelper.h"
 
 #define CTA_GAME_WND_XML	"ui_game_cta.xml"

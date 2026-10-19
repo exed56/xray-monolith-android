@@ -1,202 +1,170 @@
 #include "../../xrCore/stdafx.h"
+
+#ifdef DEBUG
+
 #include "dxDebugRender.h"
 #include "dxUIShader.h"
-#include "dxRenderDeviceRender.h"
-#include "R_Backend.h"
+#include "../../xrEngine/device.h"
 
+namespace xray::render::RENDER_NAMESPACE
+{
 dxDebugRender DebugRenderImpl;
+dxDebugRender::dxDebugRender()
+{
+    m_line_indices.reserve(line_vertex_limit);
+    m_line_vertices.reserve(line_index_limit);
+}
 
 void dxDebugRender::Render()
 {
-	RCache.set_xform_world(Fidentity);
+    if (m_line_vertices.empty())
+        return;
 
-	if (!m_line_vertices_hud.empty())
-	{
-		// Change projection
-		Fmatrix FTold = Device.mFullTransform;
-		Device.mFullTransform = Device.mFullTransformHud;
-		RCache.set_xform_project(Device.mProjectHud);
+    RCache.set_xform_world(Fidentity);
+#ifndef USE_DX9 // when we don't have FFP support
+    RCache.set_Shader(RImplementation.m_WireShader);
+    const u32 color = m_line_vertices[0].color;
+    RCache.set_c("tfactor", float(color_get_R(color)) / 255.f, float(color_get_G(color)) / 255.f, \
+        float(color_get_B(color)) / 255.f, float(color_get_A(color)) / 255.f);
+#endif // !USE_DX9
 
-		// Rendering
-		::Render->rmNear();
-
-		for (auto& m_vert : m_line_vertices_hud)
-		{
-			const u32& color = m_vert.first;
-			std::vector<FVF::L>& vert_vec = m_vert.second;
-			auto& ind_vec = m_line_indices_hud.at(color);
-
-#if defined(USE_DX10) || defined(USE_DX11)
-			RCache.set_Shader(dxRenderDeviceRender::Instance().m_WireShader);
-			RCache.set_c("tfactor", float(color_get_R(color)) / 255.f, float(color_get_G(color)) / 255.f, float(color_get_B(color)) / 255.f, float(color_get_A(color)) / 255.f);
-#endif
-			RCache.dbg_Draw(D3DPT_LINELIST, &vert_vec.front(), vert_vec.size(), &ind_vec.front(), ind_vec.size() / 2);
-		}
-
-		m_line_vertices_hud.clear();
-		m_line_indices_hud.clear();
-
-		::Render->rmNormal();
-
-		// Restore projection
-		Device.mFullTransform = FTold;
-		RCache.set_xform_project(Device.mProject);
-	}
-
-	if (m_line_vertices.empty())
-		return;
-
-	for (auto& m_vert : m_line_vertices)
-	{
-		const u32& color = m_vert.first;
-		std::vector<FVF::L>& vert_vec = m_vert.second;
-		auto& ind_vec = m_line_indices.at(color);
-
-#if defined(USE_DX10) || defined(USE_DX11)
-		RCache.set_Shader(dxRenderDeviceRender::Instance().m_WireShader);
-		RCache.set_c("tfactor", float(color_get_R(color)) / 255.f, float(color_get_G(color)) / 255.f, float(color_get_B(color)) / 255.f, float(color_get_A(color)) / 255.f);
-#endif
-		RCache.dbg_Draw(D3DPT_LINELIST, &vert_vec.front(), vert_vec.size(), &ind_vec.front(), ind_vec.size() / 2);
-	}
-
-	m_line_vertices.clear();
-	m_line_indices.clear();
+    RCache.dbg_Draw(D3DPT_LINELIST, &*m_line_vertices.begin(), m_line_vertices.size(), &*m_line_indices.begin(),
+        m_line_indices.size() / 2);
+    m_line_vertices.resize(0);
+    m_line_indices.resize(0);
 }
 
-void dxDebugRender::add_lines(Fvector const* vertices, u32 const& vertex_count, u16 const* pairs, u32 const& pair_count, u32 const& color, bool bHud)
+void dxDebugRender::try_render(u32 const& vertex_count, u32 const& index_count)
 {
-	size_t all_verts_count{}, all_inds_count{};
-	for (auto& m_vert : m_line_vertices)
-	{
-		const u32& color = m_vert.first;
-		const std::vector<FVF::L>& vert_vec = m_vert.second;
-		all_verts_count += vert_vec.size();
-		all_inds_count += m_line_indices.at(color).size();
-	}
+    VERIFY((m_line_indices.size() % 2) == 0);
 
-	for (auto& m_vert : m_line_vertices_hud)
-	{
-		const u32& color = m_vert.first;
-		const std::vector<FVF::L>& vert_vec = m_vert.second;
-		all_verts_count += vert_vec.size();
-		all_inds_count += m_line_indices_hud.at(color).size();
-	}
+    if ((m_line_vertices.size() + vertex_count) >= line_vertex_limit)
+    {
+        Render();
+        return;
+    }
 
-	if (((all_verts_count + vertex_count) >= u16(-1)) || ((all_inds_count + 2 * pair_count) >= u16(-1)))
-		Render();
+    if ((m_line_indices.size() + 2 * index_count) >= line_index_limit)
+    {
+        Render();
+        return;
+    }
+}
+void _add_lines(xr_vector<FVF::L>& vertices, xr_vector<u16>& indices, Fvector const* pvertices, u32 const& vertex_count,
+    u16 const* pairs, u32 const& pair_count, u32 const& color)
+{
+    VERIFY(vertices.size() < u16(-1));
+    u16 vertices_size = (u16)vertices.size();
 
-	auto& vert_vec = bHud ? m_line_vertices_hud[color] : m_line_vertices[color];
-	auto& ind_vec = bHud ? m_line_indices_hud[color] : m_line_indices[color];
+    u32 indices_size = indices.size();
+    indices.resize(indices_size + 2 * pair_count);
+    xr_vector<u16>::iterator I = indices.begin() + indices_size;
+    xr_vector<u16>::iterator E = indices.end();
+    const u16* J = pairs;
+    for (; I != E; ++I, ++J)
+        *I = vertices_size + *J;
 
-	const auto vertices_size = vert_vec.size(), indices_size = ind_vec.size();
-
-	ind_vec.resize(indices_size + 2 * pair_count);
-	auto I = ind_vec.begin() + indices_size, E = ind_vec.end();
-	const u16* J = pairs;
-	for (; I != E; ++I, ++J)
-		*I = vertices_size + *J;
-
-	vert_vec.resize(vertices_size + vertex_count);
-	auto i = vert_vec.begin() + vertices_size, e = vert_vec.end();
-	Fvector const* j = vertices;
-	for (; i != e; ++i, ++j) {
-		i->color = color;
-		i->p = *j;
-	}
+    vertices.resize(vertices_size + vertex_count);
+    xr_vector<FVF::L>::iterator i = vertices.begin() + vertices_size;
+    xr_vector<FVF::L>::iterator e = vertices.end();
+    Fvector const* j = pvertices;
+    for (; i != e; ++i, ++j)
+    {
+        (*i).color = color;
+        (*i).p = *j;
+    }
+}
+void dxDebugRender::add_lines(
+    Fvector const* vertices, u32 const& vertex_count, u16 const* pairs, u32 const& pair_count, u32 const& color)
+{
+    try_render(vertex_count, pair_count);
+    _add_lines(m_line_vertices, m_line_indices, vertices, vertex_count, pairs, pair_count, color);
 }
 
 void dxDebugRender::NextSceneMode()
 {
-//	This mode is not supported in DX10
-#if	!(defined(USE_DX10) || defined(USE_DX11))
-	HW.Caps.SceneMode			= (HW.Caps.SceneMode+1)%3;
-#endif	//	USE_DX10
+    // XXX: Fix overdraw on DX10+, OpenGL
+#ifdef USE_DX9
+    HW.Caps.SceneMode = (HW.Caps.SceneMode + 1) % 3;
+#endif
 }
 
 void dxDebugRender::ZEnable(bool bEnable)
 {
-	RCache.set_Z(bEnable);
+    // CHK_DX(HW.pDevice->SetRenderState(D3DRS_ZENABLE,bEnable));
+    RCache.set_Z(bEnable);
 }
 
-void dxDebugRender::OnFrameEnd()
-{
-	RCache.OnFrameEnd();
-}
-
-void dxDebugRender::SetShader(const debug_shader &shader)
-{
-	RCache.set_Shader(((dxUIShader*)&*shader)->hShader);
-}
-
-void dxDebugRender::CacheSetXformWorld(const Fmatrix& M)
-{
-	RCache.set_xform_world(M);
-}
-
-void dxDebugRender::CacheSetCullMode(CullMode m)
-{
-	RCache.set_CullMode	(CULL_NONE+m);
-}
-
+void dxDebugRender::OnFrameEnd() { RCache.OnFrameEnd(); }
+void dxDebugRender::SetShader(const debug_shader& shader) { RCache.set_Shader(((dxUIShader*)&*shader)->hShader); }
+void dxDebugRender::CacheSetXformWorld(const Fmatrix& M) { RCache.set_xform_world(M); }
+void dxDebugRender::CacheSetCullMode(CullMode m) { RCache.set_CullMode(CULL_NONE + m); }
 void dxDebugRender::SetAmbient(u32 colour)
 {
-#if defined(USE_DX10) || defined(USE_DX11)
-	//	TODO: DX10: Check if need this for DX10
-	VERIFY(!"Not implemented for DX10");
-#else	//	USE_DX10
-	CHK_DX(HW.pDevice->SetRenderState (D3DRS_AMBIENT, colour));
-#endif	//	USE_DX10
+    //	TODO: DX11: Check if need this for DX11
+    VERIFY(!"Not implemented for DX11");
+    UNUSED(colour);
 }
 
 void dxDebugRender::SetDebugShader(dbgShaderHandle shdHandle)
 {
-	R_ASSERT(shdHandle<dbgShaderCount);
+    R_ASSERT(shdHandle < dbgShaderCount);
 
-	static const LPCSTR dbgShaderParams[][2] = 
-	{
-		{"hud\\default", "ui\\ui_pop_up_active_back"},
-	};
+    static const LPCSTR dbgShaderParams[][2] = {
+        {"hud" DELIMITER "default", "ui" DELIMITER "ui_pop_up_active_back"}, // dbgShaderWindow
+    };
 
-	if(!m_dbgShaders[shdHandle])
-		m_dbgShaders[shdHandle].create(
-			dbgShaderParams[shdHandle][0], dbgShaderParams[shdHandle][1]);
-	
-	RCache.set_Shader(m_dbgShaders[shdHandle]);
+    if (!m_dbgShaders[shdHandle])
+        m_dbgShaders[shdHandle].create(dbgShaderParams[shdHandle][0], dbgShaderParams[shdHandle][1]);
+
+    RCache.set_Shader(m_dbgShaders[shdHandle]);
 }
 
 void dxDebugRender::DestroyDebugShader(dbgShaderHandle shdHandle)
 {
-	R_ASSERT(shdHandle<dbgShaderCount);
-	m_dbgShaders[shdHandle].destroy();
+    R_ASSERT(shdHandle < dbgShaderCount);
+
+    m_dbgShaders[shdHandle].destroy();
 }
 
 void dxDebugRender::dbg_DrawTRI(Fmatrix& T, Fvector& p1, Fvector& p2, Fvector& p3, u32 C)
 {
-	RCache.dbg_DrawTRI(T, p1, p2, p3, C);
+    RCache.dbg_DrawTRI(T, p1, p2, p3, C);
 }
 
-struct RDebugRender: public dxDebugRender, public pureRender
+struct RDebugRender : public dxDebugRender, public pureRender
 {
+private:
+    xr_vector<u16> _line_indices;
+    xr_vector<FVF::L> _line_vertices;
+
 public:
-	RDebugRender()
-	{
-		Device.seqRender.Add(this,REG_PRIORITY_LOW-100);
-	}
+    void Register() override
+    {
+        Device.seqRender.Add(this, REG_PRIORITY_LOW - 100);
+    }
 
-	virtual	~RDebugRender()
-	{
-		Device.seqRender.Remove(this);
-	}
+    void Unregister() override
+    {
+        Device.seqRender.Remove(this);
+    }
 
-	void OnRender()
-	{
-		Render();
-	}
+    void OnRender()
+    {
+        m_line_indices = _line_indices;
+        m_line_vertices = _line_vertices;
 
-	virtual void add_lines(Fvector const *vertices, u32 const &vertex_count, u16 const *pairs, u32 const &pair_count, u32 const &color, bool bHud = false)
-	{
-		__super::add_lines(vertices, vertex_count, pairs, pair_count, color, bHud);
-	}
+        Render();
+    }
+    virtual void add_lines(
+        Fvector const* vertices, u32 const& vertex_count, u16 const* pairs, u32 const& pair_count, u32 const& color)
+    {
+        _line_indices.resize(0);
+        _line_vertices.resize(0);
+        _add_lines(_line_vertices, _line_indices, vertices, vertex_count, pairs, pair_count, color);
+    }
 } rdebug_render_impl;
+dxDebugRender* rdebug_render = &rdebug_render_impl;
 
-dxDebugRender *rdebug_render = &rdebug_render_impl; 
+} // namespace xray::render::RENDER_NAMESPACE
+#endif //	DEBUG

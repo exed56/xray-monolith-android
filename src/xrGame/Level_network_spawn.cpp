@@ -1,5 +1,5 @@
-#include "pch_script.h"
-#include "xrServer_Objects_ALife_All.h"
+#include "../xrServerEntities/pch_script.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_All.h"
 #include "Level.h"
 #include "game_cl_base.h"
 #include "NET_Queue.h"
@@ -9,6 +9,8 @@
 #include "client_spawn_manager.h"
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 void CLevel::cl_Process_Spawn(NET_Packet& P)
 {

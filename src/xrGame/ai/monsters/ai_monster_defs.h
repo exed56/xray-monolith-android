@@ -3,6 +3,7 @@
 #include "../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../xrEngine/CameraManager.h"
 #include "../../../xrEngine/xr_object.h"
+#include "../../../xrCore/_std_extensions.h"
 
 typedef u32 TTime;
 

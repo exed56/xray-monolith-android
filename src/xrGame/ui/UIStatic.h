@@ -4,6 +4,7 @@
 #include "../UIStaticItem.h"
 #include "../../xrServerEntities/script_export_space.h"
 #include "UILines.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUIFrameWindow;
 class CLAItem;

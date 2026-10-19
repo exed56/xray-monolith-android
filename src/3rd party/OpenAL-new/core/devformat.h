@@ -2,6 +2,7 @@
 #define CORE_DEVFORMAT_H
 
 #include <cstdint>
+#include "../../../xrEngine/device.h"
 
 
 using uint = unsigned int;

@@ -11,6 +11,9 @@
 #include	"WeaponMagazined.h"
 #include	"CharacterPhysicsSupport.h"
 #include	"animation_utils.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../Include/xrRender/Kinematics.h"
 #ifdef	DEBUG
 extern xr_token motion_dirs[];
 #endif

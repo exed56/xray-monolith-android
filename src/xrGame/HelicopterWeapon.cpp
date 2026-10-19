@@ -1,9 +1,12 @@
 #include "../xrCore/stdafx.h"
 #include "helicopter.h"
 #include "ExplosiveRocket.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 void
 CHelicopter::BoneMGunCallbackX(CBoneInstance* B)

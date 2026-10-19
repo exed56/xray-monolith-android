@@ -12,6 +12,7 @@
 #include "GameObject.h"
 #include "ai_object_location.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
 
 static float min_deficit_factor = .3f;
 

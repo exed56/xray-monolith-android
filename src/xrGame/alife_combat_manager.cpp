@@ -8,7 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "alife_combat_manager.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "alife_graph_registry.h"
 #include "alife_schedule_registry.h"
 
@@ -20,6 +20,7 @@
 #include "alife_time_manager.h"
 #include "relation_registry.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace ALife;
 

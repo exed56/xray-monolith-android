@@ -10,8 +10,8 @@
 
 #include "space_restrictor.h"
 #include "../xrEngine/Feel_Touch.h"
-#include "script_space_forward.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_space_forward.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CScriptGameObject;
 

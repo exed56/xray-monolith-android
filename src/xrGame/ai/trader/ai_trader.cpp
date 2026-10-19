@@ -6,7 +6,7 @@
 //	Description : AI Behaviour for monster "Trader"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../xrServerEntities/pch_script.h"
 #include "ai_trader.h"
 #include "../../trade.h"
 #include "../../script_entity_action.h"
@@ -23,6 +23,11 @@
 #include "../../game_object_space.h"
 #include "trader_animation.h"
 #include "../../../xrServerEntities/clsid_game.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/_std_extensions.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
+#include "../../../Include/xrRender/Kinematics.h"
 
 CAI_Trader::CAI_Trader()
 {

@@ -6,7 +6,7 @@
 //	Description : AI Behaviour for monster "Crow"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../xrServerEntities/pch_script.h"
 #include "../../../xrPhysics/PhysicsShell.h"
 #include "../../../xrPhysics/phvalide.h"
 #include "ai_crow.h"
@@ -19,6 +19,9 @@
 #include "../../game_object_space.h"
 #include "../../script_game_object.h"
 #include "../../Hit.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
 #ifdef	DEBUG
 //#include "../../../xrPhysics/phvalide.h"
 #endif

@@ -31,6 +31,7 @@
  */
 #include "../StdAfx.h"
 #include "math3d.h"
+#include "../../xrCore/_std_extensions.h"
 
 #ifndef JACK
 

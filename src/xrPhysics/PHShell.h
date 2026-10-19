@@ -11,6 +11,7 @@ class CPHShellSplitterHolder;
 #include "PHShellSplitter.h"
 #include "PHMoveStorage.h"
 #include "physics_scripted.h"
+#include "../Include/xrRender/Kinematics.h"
 
 
 class CPhysicsShellAnimator;

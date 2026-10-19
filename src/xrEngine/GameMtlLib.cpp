@@ -6,6 +6,7 @@
 //#include "../Include/xrAPI/xrAPI.h"
 
 #include "../xrCore/mezz_stringbuffer.h"
+#include "../xrCore/xr_ini.h"
 
 CGameMtlLibrary GMLib;
 //CSound_manager_interface* Sound = NULL;

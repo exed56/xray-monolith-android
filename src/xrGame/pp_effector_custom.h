@@ -1,6 +1,7 @@
 #pragma once
 #include "../xrEngine/EffectorPP.h"
 #include "../xrEngine/CameraManager.h"
+#include "../xrCore/xr_ini.h"
 
 //////////////////////////////////////////////////////////////////////////
 

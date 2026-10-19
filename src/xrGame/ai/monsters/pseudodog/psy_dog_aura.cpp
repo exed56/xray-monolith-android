@@ -6,6 +6,8 @@
 #include "../../../actor_memory.h"
 #include "../../../visual_memory_manager.h"
 #include "../../../Level.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
 
 CPPEffectorPsyDogAura::CPPEffectorPsyDogAura(const SPPInfo& ppi, u32 time_to_fade)
 	: inherited(ppi)

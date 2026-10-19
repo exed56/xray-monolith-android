@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "DisablingParams.h"
+#include "../xrCore/xr_ini.h"
 
 
 SAllDDWParams worldDisablingParams =

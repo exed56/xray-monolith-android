@@ -19,6 +19,7 @@
 #include "ai/stalker/ai_stalker.h"
 #include "stalker_movement_manager_smart_cover.h"
 #include "restricted_object.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CItemManager::CItemManager(CCustomMonster* object)
 {

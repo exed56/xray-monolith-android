@@ -6,7 +6,7 @@
 //	Description : Visibility and look for all the biting monsters
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../../xrServerEntities/pch_script.h"
 #include "base_monster.h"
 #include "../../../Actor.h"
 #include "../../../ActorEffector.h"
@@ -25,6 +25,10 @@
 #include "../../../../xrCore/profiler.h"
 #include "../../../ActorEffector.h"
 #include "../../../../xrEngine/CameraBase.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 void CBaseMonster::feel_sound_new(CObject* who, int eType, CSound_UserDataPtr user_data, const Fvector& Position,
                                   float power)

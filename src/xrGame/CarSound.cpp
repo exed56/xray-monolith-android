@@ -2,14 +2,17 @@
 #ifdef DEBUG
 #include "PHDebug.h"
 #endif
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"
 #include "../Include/xrRender/Kinematics.h"
-//#include "PHWorld.h"
+//#include "../xrPhysics/PHWorld.h"
 //extern CPHWorld*	ph_world;
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 CCar::SCarSound::SCarSound(CCar* car)
 {

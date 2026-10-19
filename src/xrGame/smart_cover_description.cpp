@@ -5,10 +5,10 @@
 //	Description : Smart cover description class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_description.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "../Common/object_broker.h"
 #include "smart_cover_loophole.h"
 #include "smart_cover_object.h"

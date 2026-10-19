@@ -21,6 +21,7 @@
 #include "dx10ConstantBuffer.h"
 
 #include "../xrRender/ShaderResourceTraits.h"
+#include "../../xrEngine/device.h"
 
 #ifdef USE_DX11
 SHS* CResourceManager::_CreateHS(LPCSTR Name)

@@ -11,6 +11,7 @@
 //#include "../game_cl_base.h"
 #include "../game_cl_teamdeathmatch.h"
 #include "../../xrEngine/XR_IOConsole.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 
 

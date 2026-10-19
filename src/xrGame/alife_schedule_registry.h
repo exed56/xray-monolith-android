@@ -9,7 +9,7 @@
 #pragma once
 
 #include "safe_map_iterator.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "ai_debug.h"
 #include "../xrCore/profiler.h"
 

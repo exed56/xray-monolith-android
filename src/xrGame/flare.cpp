@@ -2,6 +2,10 @@
 #include "flare.h"
 #include "player_hud.h"
 #include "../xrEngine/LightAnimLibrary.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/Kinematics.h"
 
 void CFlare::Load(LPCSTR section)
 {
@@ -105,7 +109,7 @@ void CFlare::SwitchOn()
 {
 	static int lt = 1; //IRender_Light::POINT
 	static bool ls = true;
-	light_render = ::Render->light_create();
+	light_render = ::GEnv.Render->light_create();
 	light_render->set_type((IRender_Light::LT)lt);
 	light_render->set_shadow(ls);
 	light_lanim = LALib.FindItem("flare_lanim_showing");

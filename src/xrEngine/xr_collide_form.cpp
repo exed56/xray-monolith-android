@@ -20,6 +20,7 @@ IC float DET(const Fmatrix& a)
           a._13 * (a._21 * a._32 - a._22 * a._31)));
 }
 #include "ObjectDump.h"
+#include "../Include/xrRender/RenderVisual.h"
 #endif
 using namespace collide;
 //----------------------------------------------------------------------

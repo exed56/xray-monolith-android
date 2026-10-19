@@ -34,7 +34,7 @@
 #include "mixer/hrtfdefs.h"
 #include "opthelpers.h"
 #include "polyphase_resampler.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 namespace {

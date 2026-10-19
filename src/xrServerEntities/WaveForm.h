@@ -1,6 +1,7 @@
 #ifndef WAVEFORM_H
 #define WAVEFORM_H
 #pragma once
+#include "../xrCore/_std_extensions.h"
 
 #pragma pack(push,4)
 struct WaveForm

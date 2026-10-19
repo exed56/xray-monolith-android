@@ -32,6 +32,7 @@
 #include "../StdAfx.h"
 
 #include "mathTrig.h"
+#include "../../xrCore/_std_extensions.h"
 
 //
 // Normalize an angle to the range -Pi..Pi

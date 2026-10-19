@@ -9,6 +9,7 @@
 #include "dx103DFluidRenderer.h"
 #include "dx103DFluidObstacles.h"
 #include "dx103DFluidEmitters.h"
+#include "../../../xrCore/_std_extensions.h"
 
 dx103DFluidManager FluidManager;
 

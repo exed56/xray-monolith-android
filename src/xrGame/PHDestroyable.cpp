@@ -1,11 +1,11 @@
 #include "../xrCore/stdafx.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "PhysicsShellHolder.h"
-#include "xrMessages.h"
-#include "object_factory.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/object_factory.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "Level.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "Actor.h"
@@ -13,14 +13,16 @@
 #include "ai_object_location.h"
 #include "ai_space.h"
 #include "game_graph.h"
-//#include "PHCollideValidator.h"
-//#include "PHShell.h"
+//#include "../xrPhysics/PHCollideValidator.h"
+//#include "../xrPhysics/PHShell.h"
 #include "../xrPhysics/MathUtils.h"
 #ifdef DEBUG
 #include "../xrPhysics/IPHWorld.h"
 #endif
 
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 /*
 [impulse_transition_to_parts]

@@ -2,12 +2,12 @@
 
 #include "PHMovementControl.h"
 
-//#include "ExtendedGeom.h"
-//#include "MathUtils.h"
-//#include "Physics.h"
+//#include "../xrPhysics/ExtendedGeom.h"
+//#include "../xrPhysics/MathUtils.h"
+//#include "../xrPhysics/Physics.h"
 //#include "Level.h"
 //#include "../xrEngine/GameMtlLib.h"
-//#include "IPhysicsShellHolder.h"
+//#include "../xrPhysics/IPhysicsShellHolder.h"
 //#include "../xrPhysics/IPHWorld.h"
 //extern	class CPHWorld	*ph_world;
 #include "../xrPhysics/PHCharacter.h"

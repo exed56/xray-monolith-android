@@ -8,6 +8,8 @@
 #include "CameraFirstEye.h"
 #include "cameralook.h"
 #include "xr_level_controller.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 bool CCar::is_ai_obstacle() const
 {

@@ -7,6 +7,9 @@
 #include "control_movement_base.h"
 #include "control_animation_base.h"
 #include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/_std_extensions.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrEngine/device.h"
 
 #define ROTATION_JUMP_DELAY_MIN		3000
 #define ROTATION_JUMP_DELAY_MAX		5000

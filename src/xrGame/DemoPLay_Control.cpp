@@ -2,6 +2,8 @@
 #include "DemoPlay_Control.h"
 #include "Level.h"
 #include "game_cl_base.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 demoplay_control::user_callback_t demoplay_control::no_user_callback;
 

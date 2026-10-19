@@ -21,7 +21,7 @@
 #include "ui_base.h"
 #include "InventoryOwner.h"
 #include "relation_registry.h"
-#include "character_info.h"
+#include "../xrServerEntities/character_info.h"
 
 #include "string_table.h"
 #include "entity_alive.h"
@@ -30,6 +30,8 @@
 #include "Inventory.h"
 
 #include <ai/monsters/poltergeist/poltergeist.h>
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/GameFont.h"
 
 u32 C_DEFAULT D3DCOLOR_RGBA(0xff, 0xff, 0xff, 0x80);
 u32 C_ON_ENEMY D3DCOLOR_RGBA(0xff, 0, 0, 0x80);

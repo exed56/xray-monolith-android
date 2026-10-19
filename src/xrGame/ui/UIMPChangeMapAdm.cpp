@@ -10,6 +10,7 @@
 #include "../../xrEngine/XR_IOConsole.h"
 #include "../UIGameCustom.h"
 #include "../string_table.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIMpChangeMapAdm::CUIMpChangeMapAdm()
 {

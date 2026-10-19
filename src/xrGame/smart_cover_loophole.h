@@ -10,8 +10,8 @@
 
 
 #include "smart_cover_detail.h"
-#include "script_space_forward.h"
-#include "associative_vector.h"
+#include "../xrServerEntities/script_space_forward.h"
+#include "../xrServerEntities/associative_vector.h"
 #include "graph_abstract.h"
 #include "smart_cover_action.h"
 

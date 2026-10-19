@@ -2,8 +2,9 @@
 
 #include "MPPlayersBag.h"
 #include "Level.h"
-//#include "xrMessages.h"
-#include "game_base_space.h"
+//#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/game_base_space.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #define BAG_REMOVE_TIME		60000
 

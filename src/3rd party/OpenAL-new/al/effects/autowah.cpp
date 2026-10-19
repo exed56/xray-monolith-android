@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-#include "AL/efx.h"
+#include "../../../../../sdk/include/AL/efx.h"
 
 #include "alc/effects/base.h"
 #include "effects.h"

@@ -2,8 +2,8 @@
 
 #include "PHCommander.h"
 #include "PHReqComparer.h"
-#include "alife_space.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/alife_space.h"
+#include "../xrServerEntities/script_export_space.h"
 class CPhysicsShell;
 
 class CPHCallOnStepCondition :

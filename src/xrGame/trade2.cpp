@@ -1,12 +1,12 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "trade.h"
 #include "Actor.h"
 #include "ai/stalker/ai_stalker.h"
 #include "ai/trader/ai_trader.h"
 #include "Artefact.h"
 #include "Inventory.h"
-#include "xrmessages.h"
-#include "character_info.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/character_info.h"
 #include "relation_registry.h"
 #include "Level.h"
 #include "script_callback_ex.h"
@@ -14,6 +14,9 @@
 #include "game_object_space.h"
 #include "trade_parameters.h"
 #include "eatable_item.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/vector.h"
 
 bool CTrade::CanTrade()
 {

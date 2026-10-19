@@ -11,6 +11,8 @@
 #include "../xrCore/xrstring.h"
 #include "../xrCommon/xr_string.h"
 #include "../xrServerEntities/object_interfaces.h"
+#include "object_type_traits.h"
+#include "../xrCore/xr_ini.h"
 
 template <class M, typename P>
 struct CLoader

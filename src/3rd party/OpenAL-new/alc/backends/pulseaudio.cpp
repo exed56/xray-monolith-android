@@ -49,7 +49,7 @@
 #include "dynload.h"
 #include "opthelpers.h"
 #include "strutils.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 #include <pulse/pulseaudio.h>
 

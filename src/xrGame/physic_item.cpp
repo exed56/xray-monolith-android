@@ -9,10 +9,11 @@
 #include "../xrCore/stdafx.h"
 #include "physic_item.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "xrserver_objects.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "../Include/xrRender/RenderVisual.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
 #define CHOOSE_MAX(x,inst_x,y,inst_y,z,inst_z)\
 	if(x>y)\
 	if(x>z){inst_x;}\

@@ -9,6 +9,8 @@
 #include "../../../Actor.h"
 #include "../../../ActorEffector.h"
 #include "../ai_monster_effector.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/xr_ini.h"
 
 CPolterFlame::CPolterFlame(CPoltergeist* polter) : inherited(polter)
 {

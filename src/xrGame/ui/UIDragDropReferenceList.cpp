@@ -11,6 +11,8 @@
 #include "../../xrEngine/xr_input.h"
 #include "../UICursor.h"
 #include "UICellItemFactory.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrCore/xr_ini.h"
 
 CUIDragDropReferenceList::CUIDragDropReferenceList()
 {

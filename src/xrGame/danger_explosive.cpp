@@ -10,6 +10,7 @@
 #include "danger_explosive.h"
 #include "GameObject.h"
 #include "Explosive.h"
+#include "../xrServerEntities/smart_cast.h"
 
 bool CDangerExplosive::operator==(const u16& object_id) const
 {

@@ -14,6 +14,7 @@
 #include "Missile.h"
 #include "FoodItem.h"
 #include "WeaponMagazined.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //////////////////////////////////////////////////////////////////////////
 // CObjectPropertyEvaluatorState

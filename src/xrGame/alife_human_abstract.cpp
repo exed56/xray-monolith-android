@@ -7,8 +7,8 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
-#include "xrServer_objects_ALife_Monsters.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/alife_human_brain.h"
 #include "alife_human_object_handler.h"
 #include "ai_space.h"
 #include "alife_simulator.h"

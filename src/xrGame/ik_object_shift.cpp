@@ -5,6 +5,7 @@
 #ifdef	DEBUG
 #include "PHDebug.h"
 #include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
 #endif
 #ifdef	DEBUG
 

@@ -1,5 +1,6 @@
 #include "../../xrGame/StdAfx.h"
 #include "../xrRender/light.h"
+#include "../../xrEngine/IGame_Level.h"
 
 /*
 	LV:

@@ -6,7 +6,7 @@
 //	Description : Stalker combat action classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_combat_actions.h"
 #include "ai/stalker/ai_stalker.h"
 #include "script_game_object.h"
@@ -38,6 +38,9 @@ extern BOOL g_ai_move_to_cover_run;
 #include "detail_path_manager.h"
 #include "WeaponMagazined.h"
 #include "stalker_animation_manager.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "hit_memory_manager.h"
 #include "level_path_manager.h"
 

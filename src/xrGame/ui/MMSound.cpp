@@ -2,6 +2,7 @@
 
 #include "MMSound.h"
 #include "xrUIXmlParser.h"
+#include "../../xrEngine/device.h"
 
 CMMSound::CMMSound()
 {

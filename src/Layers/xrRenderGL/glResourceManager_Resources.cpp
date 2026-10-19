@@ -5,7 +5,7 @@
 #include "../xrRender/tss.h"
 #include "../xrRender/Blender.h"
 #include "../xrRender/Blender_Recorder.h"
-#include "Layers/xrRender/BufferUtils.h"
+#include "../xrRender/BufferUtils.h"
 #include "../xrRender/ShaderResourceTraits.h"
 
 namespace xray::render::RENDER_NAMESPACE

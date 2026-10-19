@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIAchievements.h"
 #include "UIScrollView.h"
 #include "UIXmlInit.h"

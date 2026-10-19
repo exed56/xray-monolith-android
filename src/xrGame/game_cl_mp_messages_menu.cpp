@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "game_cl_mp.h"
 #include "ui/UISpeechMenu.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "ui/UIMessagesWindow.h"
 #include "string_table.h"

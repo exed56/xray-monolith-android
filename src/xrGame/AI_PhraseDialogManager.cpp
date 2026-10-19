@@ -9,7 +9,7 @@
 #include "AI_PhraseDialogManager.h"
 #include "PhraseDialog.h"
 #include "InventoryOwner.h"
-#include "character_info.h"
+#include "../xrServerEntities/character_info.h"
 #include "GameObject.h"
 #include "relation_registry.h"
 
@@ -32,6 +32,7 @@ void CAI_PhraseDialogManager::ReceivePhrase(DIALOG_SHARED_PTR& phrase_dialog)
 #include "UIGameSP.h"
 #include "Level.h"
 #include "ui/UITalkWnd.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CAI_PhraseDialogManager::AnswerPhrase(DIALOG_SHARED_PTR& phrase_dialog)
 {

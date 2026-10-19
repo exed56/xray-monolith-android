@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "../../xrCDB/xrCDB.h"
 #include "../../xrCore/stdafx.h"
 #include "dTriColliderCommon.h"

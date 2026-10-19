@@ -6,7 +6,7 @@
 //	Description : Level graph debug functions
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 
 #ifdef DEBUG
 #ifndef AI_COMPILER
@@ -19,7 +19,7 @@
 #include "game_sv_single.h"
 #include "CustomMonster.h"
 #include "ai/stalker/ai_stalker.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "cover_point.h"
 #include "cover_manager.h"
 #include "cover_evaluators.h"
@@ -38,6 +38,10 @@
 #include "memory_space.h"
 #include "Level.h"
 #include "ai_object_location.h"
+#include "../xrEngine/GameFont.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "movement_manager.h"
 #include "graph_engine.h"
 #include "debug_renderer.h"
@@ -80,7 +84,7 @@ void CLevelGraph::draw_nodes	()
 	Fvector	DUP;		DUP.set(0,1,0);
 
 	//RCache.set_Shader	(sh_debug);
-	DRender->SetShader(sh_debug);
+	GEnv.DRender->SetShader(sh_debug);
 
 	F->SetColor			(color_rgba(255,255,255,255));
 
@@ -116,7 +120,7 @@ void CLevelGraph::draw_nodes	()
 		if (Device.vCameraPosition.distance_to(PC)>30) continue;
 
 		float			sr	= header().cell_size();
-		if (::Render->ViewBase.testSphere_dirty(PC,sr)) {
+		if (::GEnv.Render->ViewBase.testSphere_dirty(PC,sr)) {
 			
 			u32	LL = 255;
 			
@@ -145,8 +149,8 @@ void CLevelGraph::draw_nodes	()
 			v.set(PC.x-st,PC.y,PC.z+st);	PL.intersectRayPoint(v,DUP,v4);	v4.mad(v4,PL.n,tt);	// minX,maxZ
 
 			// render quad
-			DRender->dbg_DrawTRI(Fidentity,v3,v2,v1,CT);
-			DRender->dbg_DrawTRI(Fidentity,v1,v4,v3,CT);
+			GEnv.DRender->dbg_DrawTRI(Fidentity,v3,v2,v1,CT);
+			GEnv.DRender->dbg_DrawTRI(Fidentity,v1,v4,v3,CT);
 			//RCache.dbg_DrawTRI	(Fidentity,v3,v2,v1,CT);
 //RCache.dbg_DrawTRI	(Fidentity,v1,v4,v3,CT);
 

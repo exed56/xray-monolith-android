@@ -24,6 +24,12 @@
 
 #include "../../../PHDestroyable.h"
 #include "../../../CharacterPhysicsSupport.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/_std_extensions.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 #ifdef DEBUG
 #	include <dinput.h>

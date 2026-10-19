@@ -9,11 +9,14 @@
 #include "relation_registry.h"
 #include "../Common/object_broker.h"
 
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "Level.h"
 #include "game_cl_base.h"
 #include "ai/monsters/basemonster/base_monster.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define RECT_SIZE	11
 

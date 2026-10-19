@@ -1,11 +1,12 @@
 #include "../xrCore/stdafx.h"
 #include "PhysicsSkeletonObject.h"
-//#include "PhysicsShell.h"
+//#include "../xrPhysics/PhysicsShell.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "phsynchronize.h"
-#include "xrserver_objects_alife.h"
+#include "../xrServerEntities/PHSynchronize.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CPhysicsSkeletonObject::CPhysicsSkeletonObject()
 {

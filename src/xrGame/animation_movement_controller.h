@@ -3,6 +3,7 @@
 
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "poses_blending.h"
+#include "../Include/xrRender/Kinematics.h"
 
 //class IKinematicsAnimated;
 class poses_blending;

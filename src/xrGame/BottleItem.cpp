@@ -5,7 +5,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "BottleItem.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "entity_alive.h"
 #include "EntityCondition.h"
 

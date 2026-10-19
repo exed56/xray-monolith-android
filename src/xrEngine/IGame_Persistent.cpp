@@ -185,7 +185,7 @@ void IGame_Persistent::Prefetch()
 	Log("Loading objects...");
 	ObjectPool.prefetch();
 	Log("Loading models...");
-	Render->models_Prefetch();
+	GEnv.Render->models_Prefetch();
 	Log("Loading textures...");
 	
 	const auto loadFileFolder = [&](LPCSTR _folder)
@@ -257,7 +257,7 @@ void IGame_Persistent::OnGameEnd()
 {
 #ifndef _EDITOR
 	ObjectPool.clear();
-	Render->models_Clear(TRUE);
+	GEnv.Render->models_Clear(TRUE);
 #endif
 }
 
@@ -384,7 +384,7 @@ void IGame_Persistent::GrassBendersUpdate(u16 id, u8& data_idx, u32& data_frame,
 		}
 	}
 
-	CFrustum& view_frust = ::Render->ViewBase;
+	CFrustum& view_frust = ::GEnv.Render->ViewBase;
 	u32 mask = 0xff;
 	float rad = data_idx == NULL ? 1.0 : std::max(1.0f, grass_shader_data.radius_curr[data_idx] + 0.5f);
 

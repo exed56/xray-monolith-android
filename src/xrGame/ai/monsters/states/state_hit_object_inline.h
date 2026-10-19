@@ -1,4 +1,7 @@
 #pragma once
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

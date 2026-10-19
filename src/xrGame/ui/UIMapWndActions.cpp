@@ -3,6 +3,7 @@
 #include "UIMapWndActionsSpace.h"
 #include "UIMap.h"
 #include "UIMapWnd.h"
+#include "../../xrEngine/device.h"
 
 typedef CActionBase<CUIMapWnd> WORLD_OPERATOR;
 static const float map_resize_speed = 350.f; // y.e./sec

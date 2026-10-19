@@ -2,6 +2,7 @@
 #include "PhysicsExternalCommon.h"
 #include "ExtendedGeom.h"
 #include "MathUtilsOde.h"
+#include "../xrCore/_std_extensions.h"
 
 bool ContactShotMarkGetEffectPars(dContactGeom* c, dxGeomUserData* & data, float& vel_cret, bool& b_invert_normal)
 {

@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_cl_artefacthunt.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "UIGameAHunt.h"
 #include "map_manager.h"
@@ -22,7 +22,7 @@
 #include "ui/TeamInfo.h"
 #include "string_table.h"
 #include "CustomOutfit.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "ui/UIActorMenu.h"
 
 #define TEAM0_MENU		"artefacthunt_team0"
@@ -35,6 +35,7 @@
 #include "../xrEngine/IGame_Persistent.h"
 
 #include "reward_event_generator.h"
+#include "../xrServerEntities/smart_cast.h"
 
 game_cl_ArtefactHunt::game_cl_ArtefactHunt()
 {

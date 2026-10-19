@@ -7,6 +7,7 @@
 
 #include "WeaponAmmo.h"
 #include "Tracer.h"
+#include "../xrEngine/device.h"
 
 //коэфициенты и параметры патрона
 struct SBullet_Hit

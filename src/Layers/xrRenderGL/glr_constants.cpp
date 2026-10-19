@@ -2,7 +2,6 @@
 #pragma hdrstop
 
 #include "../xrRender/r_constants.h"
-#include "../xrRender/R_Backend.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

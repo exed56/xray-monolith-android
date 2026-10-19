@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "UIGameSP.h"
 #include "Actor.h"
 #include "Level.h"
@@ -22,6 +22,8 @@
 #include "ui/UIMessageBox.h"
 
 #include "Inventory.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 
 CUIGameSP::CUIGameSP()

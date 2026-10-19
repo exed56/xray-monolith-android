@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "F1.h"
 #include "WeaponAmmo.h"
 #include "medkit.h"

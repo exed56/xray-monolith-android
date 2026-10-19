@@ -7,6 +7,7 @@
 //#include "../xrGame/game_object_space.h"
 #include "IPhysicsShellHolder.h"
 #include "../xrEngine/bone.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 CPhysicsShellAnimator::

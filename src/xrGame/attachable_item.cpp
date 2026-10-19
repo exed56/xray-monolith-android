@@ -13,6 +13,8 @@
 #include "Inventory.h"
 #include "../xrEngine/xr_input.h"
 #include "ui_base.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/GameFont.h"
 
 #ifdef DEBUG
 	CAttachableItem*	CAttachableItem::m_dbgItem = NULL;
@@ -67,8 +69,8 @@ void CAttachableItem::OnH_A_Chield()
 
 void CAttachableItem::renderable_Render()
 {
-	::Render->set_Transform(&object().XFORM());
-	::Render->add_Visual(object().Visual());
+	::GEnv.Render->set_Transform(&object().XFORM());
+	::GEnv.Render->add_Visual(object().Visual());
 }
 
 void CAttachableItem::OnH_A_Independent()

@@ -18,6 +18,7 @@
 #include "visual_memory_manager.h"
 #include "sound_memory_manager.h"
 #include "hit_memory_manager.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CGroupHierarchyHolder::~CGroupHierarchyHolder()
 {

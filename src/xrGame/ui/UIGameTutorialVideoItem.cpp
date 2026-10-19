@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIGameTutorial.h"
 #include "UIWindow.h"
 #include "UIStatic.h"
@@ -11,6 +11,7 @@
 #include "../../Include/xrRender/UIShader.h"
 #include "../../Include/xrRender/UIRender.h"
 #include "../UICursor.h"
+#include "../../xrEngine/device.h"
 
 extern ENGINE_API BOOL bShowPauseString;
 
@@ -164,7 +165,7 @@ void CUISequenceVideoItem::OnRender()
 {
 	if (!m_texture->HasTexture() && m_wnd->GetShader() && m_wnd->GetShader()->inited())
 	{
-		UIRender->SetShader(*m_wnd->GetShader());
+		GEnv.UIRender->SetShader(*m_wnd->GetShader());
 		m_texture->CaptureTexture();
 		m_texture->video_Stop();
 	}

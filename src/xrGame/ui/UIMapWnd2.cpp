@@ -7,6 +7,7 @@
 #include "UIHelper.h"
 #include "UITaskWnd.h"
 #include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 void CUIMapWnd::init_xml_nav(CUIXml& xml)
 {

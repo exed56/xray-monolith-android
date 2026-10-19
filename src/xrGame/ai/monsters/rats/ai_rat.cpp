@@ -33,6 +33,10 @@
 #include "../../../patrol_path_storage.h"
 #include "../../../patrol_path.h"
 #include "../../../Actor.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 
 #ifdef DEBUG

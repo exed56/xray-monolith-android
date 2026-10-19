@@ -4,6 +4,7 @@
 #include "game_state_accumulator.h"
 #include "Weapon.h"
 #include "WeaponKnife.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace award_system
 {

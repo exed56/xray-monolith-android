@@ -5,6 +5,9 @@
 #include "UIDragDropListEx.h"
 #include "UIProgressBar.h"
 #include "UIXmlInit.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../xrEngine/GameFont.h"
 #define INV_GRID_WIDTHF			50.0f
 #define INV_GRID_HEIGHTF		50.0f
 

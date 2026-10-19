@@ -6,7 +6,8 @@
 
 #include "../xrCore/stdafx.h"
 #include "spawn_templates.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace
 {

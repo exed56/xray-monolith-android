@@ -5,7 +5,7 @@
 //	Description : Target provider for target selector
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_planner_target_provider.h"
 #include "script_game_object.h"
 #include "smart_cover_animation_planner.h"
@@ -13,6 +13,7 @@
 #include "agent_manager.h"
 #include "agent_enemy_manager.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using smart_cover::animation_planner;
 using smart_cover::target_provider;

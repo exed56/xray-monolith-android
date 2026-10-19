@@ -2,6 +2,7 @@
 #include "dx103DFluidData.h"
 
 #include "dx103DFluidManager.h"
+#include "../../../xrCore/xr_ini.h"
 
 namespace
 {

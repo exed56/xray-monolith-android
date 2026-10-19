@@ -24,8 +24,8 @@
 #endif
 #endif
 
-#include "lua.h"
-#include "lauxlib.h"
+#include "../../luajit-2/src/lua.h"
+#include "../../luajit-2/src/lauxlib.h"
 #include "compat.h"
 
 /*-------------------------------------------------------------------------*\

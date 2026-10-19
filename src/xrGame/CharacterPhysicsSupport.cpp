@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 
 #include "CharacterPhysicsSupport.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "PHMovementControl.h"
@@ -20,7 +20,7 @@
 //#include "../xrPhysics/ICollideValidator.h"
 #include "../xrPhysics/IPHWorld.h"
 
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 
 
 #include "IKLimbsController.h"
@@ -29,7 +29,7 @@
 #include "imotion_position.h"
 #include "imotion_velocity.h"
 #include "animation_movement_controller.h"
-#include "xrServer_Object_Base.h"
+#include "../xrServerEntities/xrServer_Object_Base.h"
 #include "interactive_animation.h"
 #include "stalker_animation_manager.h"
 #include "InventoryOwner.h"
@@ -38,6 +38,11 @@
 #include "stalker_movement_manager_smart_cover.h"
 
 #include "../build_config_defines.h"
+#include "../Include/xrRender/Kinematics.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //const float default_hinge_friction = 5.f;//gray_wolf comment
 #ifdef DEBUG
@@ -649,7 +654,7 @@ void CCharacterPhysicsSupport::in_UpdateCL()
 		//} 
 	else if (ik_controller())
 	{
-		CFrustum& view_frust = ::Render->ViewBase;
+		CFrustum& view_frust = ::GEnv.Render->ViewBase;
 		vis_data& vis = m_EntityAlife.Visual()->getVisData();
 		Fvector p;
 

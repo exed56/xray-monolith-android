@@ -15,6 +15,14 @@
 #     в CMake остались как были.
 if (ANDROID)
     add_subdirectory(xrRender)
+    # XR_MONOLITH_PORT: GL-бэкенд. В openxray-android это одна библиотека
+    # xrRender_GL = общий слой xrRender + GL-замены (xrRenderGL) + точка входа
+    # (xrRenderPC_GL). Здесь разнесено на три OBJECT-библиотеки, но набор
+    # файлов и порядок сборки — тот же.
+    if (XRAY_USE_GLES)
+        add_subdirectory(xrRenderGL)
+        add_subdirectory(xrRenderPC_GL)
+    endif()
     add_library(xrAPI INTERFACE)
     target_include_directories(xrAPI INTERFACE
         "${CMAKE_CURRENT_SOURCE_DIR}/xrAPI"
@@ -31,8 +39,8 @@ else()
 endif()
 
 # OpenGL ES рендер для Android
-if (ANDROID AND XRAY_USE_GLES)
-    add_subdirectory(xrRenderGL)
+if (ANDROID AND XRAY_USE_GLES AND NOT WIN32)
+    # уже добавлено выше (xrRenderGL, xrRenderPC_GL)
 endif()
 
 # DirectX-рендереры — только Windows (апстрим-таргеты)

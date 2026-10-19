@@ -1,11 +1,11 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_mp.h"
 #include "xrServer.h"
-#include "xrMessages.h"
-#include "xrServer_Object_Base.h"
-#include "xrServer_Objects.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/xrServer_Object_Base.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "Level.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Actor.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/IGame_Persistent.h"
@@ -22,6 +22,10 @@
 
 #include "game_sv_mp_vote_flags.h"
 #include "player_name_modifyer.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 u32 g_dwMaxCorpses = 10;
 //-----------------------------------------------------------------

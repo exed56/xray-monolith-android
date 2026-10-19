@@ -1,13 +1,16 @@
 #include "../xrCore/stdafx.h"
 #include "BreakableObject.h"
-#include "xrserver_objects_alife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../xrPhysics/IPHStaticGeomShell.h"
 #include "../xrPhysics/PhysicsShell.h"
 //#include "../xrPhysics/ExtendedGeom.h"
 //#include "../xrPhysics/MathUtilsOde.h"
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -202,7 +205,7 @@ void CBreakableObject::net_Destroy()
 	xr_delete(collidable.model);
 	Init();
 	//Visual()->vis.box.set(m_saved_box);
-	Render->model_Delete(renderable.visual,TRUE);
+	GEnv.Render->model_Delete(renderable.visual,TRUE);
 	cNameVisual_set("");
 }
 

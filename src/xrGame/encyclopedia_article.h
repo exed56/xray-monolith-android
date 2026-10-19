@@ -6,8 +6,8 @@
 #pragma once
 
 #include "encyclopedia_article_defs.h"
-#include "xml_str_id_loader.h"
-#include "shared_data.h"
+#include "../xrServerEntities/xml_str_id_loader.h"
+#include "../xrServerEntities/shared_data.h"
 
 #include "ui/UIStatic.h"
 

@@ -5,7 +5,7 @@
 //	Description : UI Ranking window class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIRankingWnd.h"
 
 #include "UIFixedScrollBar.h"
@@ -27,6 +27,7 @@
 #include "../string_table.h"
 #include "UICharacterInfo.h"
 #include "../ui_base.h"
+#include "../../xrEngine/device.h"
 
 #define  PDA_RANKING_XML		"pda_ranking.xml"
 

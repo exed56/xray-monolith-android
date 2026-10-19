@@ -1,8 +1,8 @@
 #ifndef AL_EFFECT_H
 #define AL_EFFECT_H
 
-#include "AL/al.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "al/effects/effects.h"
 #include "alc/effects/base.h"

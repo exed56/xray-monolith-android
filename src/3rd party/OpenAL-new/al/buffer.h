@@ -3,14 +3,14 @@
 
 #include <atomic>
 
-#include "AL/al.h"
+#include "../../../../sdk/include/AL/al.h"
 
 #include "albyte.h"
 #include "alc/inprogext.h"
 #include "almalloc.h"
 #include "atomic.h"
 #include "core/buffer_storage.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 #ifdef ALSOFT_EAX
 #include "eax/x_ram.h"

@@ -6,7 +6,7 @@
 //	Description : Miscellanious routines for monsters
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "ai_monsters_misc.h"
 #include "../ai_space.h"
 #include "../CustomMonster.h"
@@ -25,6 +25,8 @@
 #include "../agent_manager.h"
 #include "../agent_member_manager.h"
 #include "stalker/ai_stalker.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 bool bfGetActionSuccessProbability(GroupHierarchyHolder::MEMBER_REGISTRY& Members,
                                    const xr_vector<const CEntityAlive *>& VisibleEnemies, float fMinProbability,

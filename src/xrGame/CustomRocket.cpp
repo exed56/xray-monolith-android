@@ -12,15 +12,19 @@
 #include "../xrPhysics/tri-colliderknoopc/dcTriangle.h"
 
 #include "Level.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../xrEngine/GameMtlLib.h"
 //#include "../xrPhysics/tri-colliderknoopc/dTriList.h"
 #include "../Include/xrRender/RenderVisual.h"
-//#include "CalculateTriangle.h"
+//#include "../xrPhysics/CalculateTriangle.h"
 #include "Actor.h"
 #ifdef DEBUG
 #include "PHDebug.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 extern ENGINE_API bool g_dedicated_server;
@@ -61,7 +65,7 @@ void CCustomRocket::reinit()
 	inherited::reinit();
 
 	m_pTrailLight.destroy();
-	m_pTrailLight = ::Render->light_create();
+	m_pTrailLight = ::GEnv.Render->light_create();
 	m_pTrailLight->set_shadow(true);
 
 	m_pEngineParticles = NULL;

@@ -1,6 +1,8 @@
 #include "../../../xrCore/stdafx.h"
 #include "monster_sound_memory.h"
 #include "basemonster/base_monster.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
 
 #define CHECK_SOUND_TYPE(a,b,c) { if ((a & b) == b) return c; }
 

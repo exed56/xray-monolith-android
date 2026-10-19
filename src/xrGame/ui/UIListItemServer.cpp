@@ -2,6 +2,7 @@
 
 #include "UIListItemServer.h"
 #include "UITextureMaster.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIListItemServer::CUIListItemServer(float height)
 	: inherited(height)

@@ -11,6 +11,7 @@
 #include "../../../level_graph.h"
 
 #include "psy_dog_state_psy_attack.h"
+#include "../../../../xrServerEntities/smart_cast.h"
 
 CStateManagerPsyDog::CStateManagerPsyDog(CAI_PseudoDog* monster) : inherited(monster)
 {

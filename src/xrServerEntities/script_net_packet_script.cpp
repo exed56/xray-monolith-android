@@ -8,6 +8,7 @@
 
 #include "pch_script.h"
 #include "script_net_packet.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace luabind;
 
@@ -49,6 +50,7 @@ ClientID r_clientID(NET_Packet* self)
 extern u16 script_server_object_version();
 
 #pragma optimize("s",on)
+template <>
 void CScriptNetPacket::script_register(lua_State* L)
 {
 	module(L)

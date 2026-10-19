@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "../../xrCDB/xrCDB.h"
 #include "../../xrCore/stdafx.h"
 #include "dTriColliderCommon.h"
@@ -8,6 +8,7 @@
 #include "dcTriListCollider.h"
 #include "../PHWorld.h"
 #include "../../xrCDB/xr_area.h"
+#include "../../xrEngine/IGame_Level.h"
 
 //////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////

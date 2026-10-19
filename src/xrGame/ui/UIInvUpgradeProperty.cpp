@@ -6,7 +6,7 @@
 //	Description : inventory upgrade property UIWindow class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIInvUpgradeProperty.h"
 #include "UIInvUpgradeInfo.h"
 
@@ -19,6 +19,7 @@
 #include "../inventory_upgrade_manager.h"
 #include "../inventory_upgrade.h"
 #include "../inventory_upgrade_property.h"
+#include "../../xrCore/xr_ini.h"
 
 
 UIProperty::UIProperty()

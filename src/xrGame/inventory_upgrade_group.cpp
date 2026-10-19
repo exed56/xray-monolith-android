@@ -6,9 +6,10 @@
 //	Description : inventory upgrade group class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "inventory_upgrade_group.h"
 #include "inventory_upgrade.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace inventory
 {

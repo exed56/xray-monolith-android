@@ -6,12 +6,12 @@
 //	Description : Script game object class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 #include "script_entity_action.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "script_entity.h"
 #include "PhysicsShellHolder.h"
 #include "helicopter.h"
@@ -20,9 +20,9 @@
 #include "movement_manager.h"
 #include "entity_alive.h"
 #include "WeaponMagazined.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Inventory.h"
-#include "script_ini_file.h"
+#include "../xrServerEntities/script_ini_file.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "HangingLamp.h"
 #include "patrol_path_manager.h"
@@ -38,6 +38,8 @@
 #include "smart_cover_object.h"
 #include "smart_cover.h"
 #include "smart_cover_description.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "physics_shell_scripted.h"
 #include "ai/phantom/phantom.h"
 

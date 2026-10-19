@@ -8,6 +8,7 @@
 #include "../../detail_path_manager.h"
 #include "monster_velocity_space.h"
 #include "control_path_builder_base.h"
+#include "../../../xrCore/_std_extensions.h"
 
 // DEBUG purpose only
 char* dbg_anim_name_table[] = {

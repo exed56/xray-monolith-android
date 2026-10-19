@@ -6,15 +6,16 @@
 //	Description : Script objects binder
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "script_binder.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "script_binder_object.h"
 #include "script_game_object.h"
 #include "GameObject.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
 
 // comment next string when commiting
 //#define DBG_DISABLE_SCRIPTS

@@ -1,7 +1,10 @@
 #pragma once
 
 #include "../xrRender/HWCaps.h"
-#include "xrCore/ModuleLookup.hpp"
+#include "../../xrCore/ModuleLookup.hpp"
+// XR_MONOLITH_PORT: SDL_GLContext объявлен в SDL_video.h, который
+// входит в SDL.h.
+#include <SDL.h>
 
 namespace xray::render::RENDER_NAMESPACE
 {

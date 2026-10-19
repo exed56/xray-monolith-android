@@ -10,6 +10,8 @@
 #include "PHCollideValidator.h"
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/bone.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 //#include "../xrGame/game_object_space.h"
 

@@ -2,6 +2,7 @@
 
 //#include "../../../PHCharacter.h"
 #include "../../../../xrPhysics/IPHCapture.h"
+#include "../../../detail_path_manager.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

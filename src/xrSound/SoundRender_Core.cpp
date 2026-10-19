@@ -10,6 +10,7 @@
 #include "NotificationClient.h"
 
 #include <AL/efx.h>
+#include "../xrCore/xr_ini.h"
 
 float psSpeedOfSound = 1.f;
 int psSoundTargets = 1024;

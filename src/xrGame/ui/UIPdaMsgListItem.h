@@ -1,6 +1,7 @@
 #pragma once
 #include "UIStatic.h"
 #include "../alife_registry_wrappers.h"
+#include "../../xrEngine/GameFont.h"
 
 struct GAME_NEWS_DATA;
 

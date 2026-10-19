@@ -1,12 +1,14 @@
 #include "../xrCore/stdafx.h"
 #include "RadioactiveZone.h"
 #include "Level.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../xrEngine/bone.h"
 #include "Actor.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "Hit.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 CRadioactiveZone::CRadioactiveZone(void)
 {

@@ -6,6 +6,7 @@
 #include "best_scores_store.h"
 #include "stats_submitter.h"
 #include "atlas_submit_queue.h"
+#include "../xrCore/xr_ini.h"
 
 namespace gamespy_profile
 {

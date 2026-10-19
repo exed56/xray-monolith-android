@@ -1,4 +1,5 @@
 #pragma once
+#include "../xrCore/_std_extensions.h"
 IC float clamp_rotation(Fquaternion& q, float v)
 {
 	float angl;

@@ -6,7 +6,7 @@
 //	Description : Crow script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ai/crow/ai_crow.h"
 
 using namespace luabind;

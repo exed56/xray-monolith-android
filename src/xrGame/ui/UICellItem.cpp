@@ -19,6 +19,8 @@
 #include "../Weapon.h"
 #include "../CustomOutfit.h"
 #include "../ActorHelmet.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 CUICellItem* CUICellItem::m_mouse_selected_item = NULL;
 

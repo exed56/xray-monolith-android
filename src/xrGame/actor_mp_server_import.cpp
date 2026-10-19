@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "actor_mp_server.h"
-//#include "Physics.h"
-//#include "mathutils.h"
+//#include "../xrPhysics/Physics.h"
+//#include "../xrPhysics/MathUtils.h"
 #include "../xrPhysics/phvalide.h"
 
 void CSE_ActorMP::UPDATE_Read(NET_Packet& packet)

@@ -14,6 +14,7 @@
 #include <dinput.h>
 
 #include "UICellCustomItems.h"
+#include "../../xrEngine/device.h"
 
 bool CUIMpTradeWnd::OnKeyboardAction(int dik, EUIMessages keyboard_action)
 {

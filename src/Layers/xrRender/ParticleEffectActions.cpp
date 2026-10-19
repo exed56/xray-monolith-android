@@ -7,6 +7,7 @@
 #include "ParticleEffectActions.h"
 //#include "../xrServerEntities/PropertiesListHelper.h"
 #include "../../xrParticles/particle_actions_collection.h"
+#include "../../xrCore/xr_ini.h"
 
 using namespace PAPI;
 #define PARTICLE_ACTION_VERSION		0x0001

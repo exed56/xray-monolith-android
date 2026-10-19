@@ -1,7 +1,7 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "PhysicsShellHolder.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "ph_shell_interface.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "script_callback_ex.h"
@@ -11,7 +11,7 @@
 #include "CustomRocket.h"
 #include "Grenade.h"
 
-//#include "phactivationshape.h"
+//#include "../xrPhysics/PHActivationShape.h"
 #include "../xrPhysics/IPHWorld.h"
 #include "../xrPhysics/IActivationShape.h"
 //#include "../xrPhysics/phvalide.h"
@@ -22,6 +22,7 @@
 #include "../xrEngine/IPhysicsShell.h"
 #ifdef	DEBUG
 #include "../xrEngine/ObjectDump.h"
+#include "../xrServerEntities/smart_cast.h"
 #endif
 CPhysicsShellHolder::CPhysicsShellHolder()
 {

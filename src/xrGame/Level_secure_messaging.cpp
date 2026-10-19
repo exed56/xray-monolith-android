@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "Level.h"
 #include "NET_Queue.h"
+#include "../xrCore/xr_ini.h"
 
 void CLevel::OnSecureMessage(NET_Packet& P)
 {

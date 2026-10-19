@@ -9,7 +9,11 @@
 #include "../xrEngine/FDemoRecord.h"
 #include "../xrEngine/CameraBase.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 BOOL g_legs_enabled = FALSE;
 float legs_fwd_offset = -0.5f;
@@ -25,7 +29,7 @@ void player_legs_controller::destroy()
             continue;
 
         if (IRenderVisual* v = (*model)->dcast_RenderVisual())
-            ::Render->model_Delete(v);
+            ::GEnv.Render->model_Delete(v);
 
         *model = nullptr;
     }
@@ -120,7 +124,7 @@ bool player_legs_controller::ensure_model(const shared_str& sect, const shared_s
     // of the main model, which is drawn again after shadows (emissive, forward passes)
     for (IKinematics** target : { &m_model, &m_shadow_model })
     {
-        IRenderVisual* raw = ::Render->model_Create(model.c_str());
+        IRenderVisual* raw = ::GEnv.Render->model_Create(model.c_str());
         if (!raw)
         {
             destroy();
@@ -131,7 +135,7 @@ bool player_legs_controller::ensure_model(const shared_str& sect, const shared_s
         IKinematics* K = smart_cast<IKinematics*>(raw);
         if (!K)
         {
-            ::Render->model_Delete(raw);
+            ::GEnv.Render->model_Delete(raw);
             destroy();
             warn_once("model [%s] is not a skeleton", model.c_str());
             return false;
@@ -256,6 +260,6 @@ void player_legs_controller::render(bool isShadowPass)
     if (!visual)
         return;
 
-    ::Render->set_Transform(&m_legs_transform);
-    ::Render->add_Visual(visual);
+    ::GEnv.Render->set_Transform(&m_legs_transform);
+    ::GEnv.Render->add_Visual(visual);
 }

@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
-#include "object_factory.h"
+#include "../xrServerEntities/object_factory.h"
 #include "ui/xrUIXmlParser.h"
 #include "xr_level_controller.h"
 #include "../xrCore/profiler.h"

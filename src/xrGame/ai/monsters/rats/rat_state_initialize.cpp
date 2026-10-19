@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../../../xrServerEntities/pch_script.h"
 #include "ai_rat.h"
 #include "../../ai_monsters_misc.h"
 #include "../../../game_level_cross_table.h"
@@ -15,6 +15,7 @@
 #include "../../../sound_player.h"
 #include "ai_rat_impl.h"
 #include "../../../ai_space.h"
+#include "../../../../xrEngine/device.h"
 
 void CAI_Rat::init_state_under_fire()
 {

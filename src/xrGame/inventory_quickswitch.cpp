@@ -4,6 +4,8 @@
 #include "Actor.h"
 #include "../xrCore/xr_ini.h"
 #include "Grenade.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 static u32 const ammo_to_cost_map_koef = 3;
 

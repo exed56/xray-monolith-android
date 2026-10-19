@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/xr_ini.h"
 
 IC CALifeSwitchManager::CALifeSwitchManager(xrServer* server, LPCSTR section) :
 	inherited(server, section)

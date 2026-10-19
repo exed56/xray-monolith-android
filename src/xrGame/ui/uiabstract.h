@@ -4,6 +4,7 @@
 #pragma warning (disable : 4512 )
 
 #include "../ui_base.h"
+#include "../../xrEngine/GameFont.h"
 
 
 typedef CGameFont::EAligment ETextAlignment;

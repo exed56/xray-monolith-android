@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
-//#include "PHdynamicdata.h"
-//#include "Physics.h"
+//#include "../xrPhysics/PHDynamicData.h"
+//#include "../xrPhysics/Physics.h"
 #include "Level.h"
 #include "../xrEngine/x_ray.h"
 #include "../xrEngine/IGame_Persistent.h"
@@ -24,6 +24,7 @@ bool CLevel::net_Start_client(const char* options)
 }
 
 #include "string_table.h"
+#include "../xrEngine/device.h"
 
 bool CLevel::net_start_client1()
 {

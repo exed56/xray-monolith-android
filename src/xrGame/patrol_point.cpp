@@ -13,6 +13,7 @@
 #include "game_level_cross_table.h"
 #include "game_graph.h"
 #include "../Common/object_broker.h"
+#include "../xrCore/xr_ini.h"
 
 #ifdef XRGAME_EXPORTS
 #	include "ai_space.h"

@@ -4,6 +4,8 @@
 #include "../xrRender/FBasicVisual.h"
 
 #include "r3_R_sun_support.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 const float tweak_COP_initial_offs = 1200.f;
 const float tweak_ortho_xform_initial_offs = 1000.f; //. ?

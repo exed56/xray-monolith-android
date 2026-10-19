@@ -7,6 +7,8 @@
 #include "Actor.h"
 #include "xr_level_controller.h"
 #include "../xrEngine/CustomHUD.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/IGame_Level.h"
 
 dlgItem::dlgItem(CUIWindow* pWnd)
 {

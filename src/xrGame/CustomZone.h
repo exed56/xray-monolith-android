@@ -2,8 +2,9 @@
 
 #include "space_restrictor.h"
 #include "../xrEngine/Feel_Touch.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "../xrSound/Sound.h"
+#include "../xrEngine/device.h"
 
 class CActor;
 class CLAItem;

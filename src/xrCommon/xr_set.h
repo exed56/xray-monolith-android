@@ -1,17 +1,6 @@
 #pragma once
-#include <set>
-#include "xr_allocator.h"
 
-template <typename K, class P = std::less<K>, typename allocator = xr_allocator<K>>
-using xr_set = std::set<K, P, allocator>;
-
-template <typename K, class P = std::less<K>, typename allocator = xr_allocator<K>>
-using xr_multiset = std::multiset<K, P, allocator>;
-
-#define DEFINE_SET(T, N, I)\
-    using N = xr_set<T>;\
-    using I = N::iterator;
-
-#define DEFINE_SET_PRED(T, N, I, P)\
-    using N = xr_set<T, P>;\
-    using I = N::iterator;
+// XR_MONOLITH_PORT: xr_set определён в src/xrCore/_stl_extensions.h.
+// Здесь была вторая копия — clang ругался «redefinition of xr_set
+// as different kind of symbol».
+#include "../xrCore/_stl_extensions.h"

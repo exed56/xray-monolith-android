@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "xrServer_Objects_ALife_All.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_All.h"
 #include "alife_level_registry.h"
 
 class CSE_ALifeCreatureActor;

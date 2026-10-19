@@ -8,10 +8,10 @@
 
 #pragma once
 
-#include "ai_sounds.h"
-#include "xrServer_Space.h"
-#include "alife_space.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/ai_sounds.h"
+#include "../xrServerEntities/xrServer_Space.h"
+#include "../xrServerEntities/alife_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 //#define USE_GAME_TIME
 #define USE_LEVEL_TIME

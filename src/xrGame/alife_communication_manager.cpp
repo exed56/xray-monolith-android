@@ -11,16 +11,18 @@
 
 /**
 #include "alife_communication_space.h"
-#include "xrServer_objects_ALife_All.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_All.h"
 #include "alife_object_registry.h"
 #include "alife_graph_registry.h"
 #include "ai_debug.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/alife_human_brain.h"
 #include "alife_human_object_handler.h"
 
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
 #pragma warning(pop)
 
 using namespace ALife;

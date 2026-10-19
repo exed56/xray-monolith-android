@@ -9,6 +9,7 @@
 #include "NewZoomFlag.h"
 #include "../Common/object_broker.h"
 #include "Inventory.h"
+#include "../xrEngine/device.h"
 BOOL binoculars_dynamic_zoom_check = FALSE;
 BOOL useNewZoomDeltaAlgorithm = FALSE;
 extern float n_zoom_step_count;

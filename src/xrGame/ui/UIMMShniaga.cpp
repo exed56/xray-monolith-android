@@ -6,7 +6,7 @@
 #include "UIScrollView.h"
 #include "UIXmlInit.h"
 #include "MMSound.h"
-#include "game_base_space.h"
+#include "../../xrServerEntities/game_base_space.h"
 #include "../Level.h"
 #include "../../Common/object_broker.h"
 #include <math.h>
@@ -14,6 +14,9 @@
 #include "../saved_game_wrapper.h"
 #include "../login_manager.h"
 #include "../MainMenu.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrEngine/GameFont.h"
 
 extern string_path g_last_saved_game;
 

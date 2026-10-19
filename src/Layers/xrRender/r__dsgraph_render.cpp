@@ -1,1072 +1,420 @@
 #include "../../xrCore/stdafx.h"
 
-#include "../../xrEngine/Render.h"
 #include "../../xrEngine/IRenderable.h"
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/Environment.h"
 #include "../../xrEngine/CustomHUD.h"
 
 #include "FBasicVisual.h"
-#include "xrRender_console.h"
+#include "SkeletonCustom.h"
+#include "FLOD.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
+extern ENGINE_API float psHUD_FOV;
+
+namespace xray::render::RENDER_NAMESPACE
+{
 using namespace R_dsgraph;
 
-extern float r_ssaDISCARD;
-extern float r_ssaDONTSORT;
 extern float r_ssaHZBvsTEX;
 extern float r_ssaGLOD_start, r_ssaGLOD_end;
 
-ICF float calcLOD(float ssa/*fDistSq*/, float R)
+ICF float calcLOD(float ssa /*fDistSq*/, float /*R*/)
 {
-	return _sqrt(clampr((ssa - r_ssaGLOD_end) / (r_ssaGLOD_start - r_ssaGLOD_end), 0.f, 1.f));
+    return _sqrt(clampr((ssa - r_ssaGLOD_end) / (r_ssaGLOD_start - r_ssaGLOD_end), 0.f, 1.f));
 }
 
-// NORMAL
-IC bool cmp_normal_items(const _NormalItem& N1, const _NormalItem& N2)
+template <class T>
+bool cmp_ssa(const T &lhs, const T &rhs)
 {
-	return (N1.ssa > N2.ssa);
+    return lhs.ssa > rhs.ssa;
 }
 
-void __fastcall mapNormal_Render(mapNormalItems& N)
+// Sorting by SSA and changes minimizations
+template <typename T>
+bool cmp_pass(const T& left, const T& right)
 {
-	// *** DIRECT ***
-	std::sort(N.begin(), N.end(), cmp_normal_items);
-	_NormalItem *I = &*N.begin(), *E = &*N.end();
-	for (; I != E; I++)
-	{
-		_NormalItem& Ni = *I;
-		float LOD = calcLOD(Ni.ssa, Ni.pVisual->vis.sphere.R);
+    if (left->first->equal(*right->first))
+        return false;
+    return left->second.ssa >= right->second.ssa;
+}
+
+void R_dsgraph_structure::render_graph(u32 _priority)
+{
+    PIX_EVENT_CTX(cmd_list, dsgraph_render_graph);
+    RImplementation.BasicStats.Primitives.Begin(); // XXX: Refactor a bit later
+
+    cmd_list.set_xform_world(Fidentity);
+
+    // **************************************************** NORMAL
+    // Perform sorting based on ScreenSpaceArea
+    // Sorting by SSA and changes minimizations
+    // Render several passes
+    {
+        ZoneScopedN("dsgraph_render_static");
+        PIX_EVENT_CTX(cmd_list, dsgraph_render_static);
+
+        for (u32 iPass = 0; iPass < SHADER_PASSES_MAX; ++iPass)
+        {
+            auto& map = mapNormalPasses[_priority][iPass];
+
+            map.get_any_p(nrmPasses);
+            std::sort(nrmPasses.begin(), nrmPasses.end(), cmp_pass<mapNormal_T::value_type*>);
+            for (const auto& it : nrmPasses)
+            {
+                cmd_list.set_Pass(it->first);
+                cmd_list.apply_lmaterial();
+
+                mapNormalItems& items = it->second;
+                items.ssa = 0;
+
+                std::sort(items.begin(), items.end(), cmp_ssa<_NormalItem>);
+                for (const auto& item : items)
+                {
+                    const float LOD = calcLOD(item.ssa, item.pVisual->vis.sphere.R);
 #ifdef USE_DX11
-		RCache.LOD.set_LOD(LOD);
+                    cmd_list.LOD.set_LOD(LOD);
 #endif
-		Ni.pVisual->Render(LOD);
-	}
-}
+                    // --#SM+#-- Обновляем шейдерные данные модели [update shader values for this model]
+                    // RCache.hemi.c_update(item.pVisual);
 
-// Matrix
-IC bool cmp_matrix_items(const _MatrixItem& N1, const _MatrixItem& N2)
-{
-	return (N1.ssa > N2.ssa);
-}
+                    item.pVisual->Render(cmd_list, LOD, o.phase == CRender::PHASE_SMAP);
+                }
+                items.clear();
 
-void __fastcall mapMatrix_Render(mapMatrixItems& N)
-{
-	// *** DIRECT ***
-	std::sort(N.begin(), N.end(), cmp_matrix_items);
-	_MatrixItem *I = &*N.begin(), *E = &*N.end();
-	for (; I != E; I++)
-	{
-		_MatrixItem& Ni = *I;
-		RCache.set_xform_world(Ni.Matrix);
-		RImplementation.apply_object(Ni.pObject);
-		RImplementation.apply_lmaterial();
+            }
+            nrmPasses.clear();
+            map.clear();
+        }
+    }
 
-		float LOD = calcLOD(Ni.ssa, Ni.pVisual->vis.sphere.R);
+    // **************************************************** MATRIX
+    // Perform sorting based on ScreenSpaceArea
+    // Sorting by SSA and changes minimizations
+    // Render several passes
+    {
+        ZoneScopedN("dsgraph_render_dynamic");
+        PIX_EVENT_CTX(cmd_list, dsgraph_render_dynamic);
+
+        for (u32 iPass = 0; iPass < SHADER_PASSES_MAX; ++iPass)
+        {
+            auto& map = mapMatrixPasses[_priority][iPass];
+
+            map.get_any_p(matPasses);
+            std::sort(matPasses.begin(), matPasses.end(), cmp_pass<mapMatrix_T::value_type*>);
+            for (const auto& it : matPasses)
+            {
+                cmd_list.set_Pass(it->first);
+
+                mapMatrixItems& items = it->second;
+                items.ssa = 0;
+
+                std::sort(items.begin(), items.end(), cmp_ssa<_MatrixItem>);
+                for (auto& item : items)
+                {
+                    cmd_list.set_xform_world(item.Matrix);
+                    RImplementation.apply_object(cmd_list, item.pObject);
+                    cmd_list.apply_lmaterial();
+
+                    const float LOD = calcLOD(item.ssa, item.pVisual->vis.sphere.R);
 #ifdef USE_DX11
-		RCache.LOD.set_LOD(LOD);
+                    cmd_list.LOD.set_LOD(LOD);
 #endif
-		Ni.pVisual->Render(LOD);
-	}
-	N.clear();
+                    // --#SM+#-- Обновляем шейдерные данные модели [update shader values for this model]
+                    // RCache.hemi.c_update(item.pVisual);
+
+                    item.pVisual->Render(cmd_list, LOD, o.phase == CRender::PHASE_SMAP);
+                }
+                items.clear();
+            }
+            matPasses.clear();
+            map.clear();
+        }
+    }
+
+    RImplementation.BasicStats.Primitives.End(); // XXX: Refactor a bit later
 }
 
-// ALPHA
-void __fastcall sorted_L1(mapSorted_Node* N)
+//////////////////////////////////////////////////////////////////////////
+// Helper classes and functions
+
+/*
+Предназначен для установки режима отрисовки HUD и возврата оригинального после отрисовки.
+*/
+class hud_transform_helper
 {
-	VERIFY(N);
-	dxRender_Visual* V = N->val.pVisual;
-	VERIFY(V && V->shader._get());
-	RCache.set_Element(N->val.se);
-	RCache.set_xform_world(N->val.Matrix);
-	RImplementation.apply_object(N->val.pObject);
-	RImplementation.apply_lmaterial();
-	V->Render(calcLOD(N->key, V->vis.sphere.R));
+    Fmatrix Pold;
+    static u32 cullMode;
+    static bool isActive;
+
+    CBackend& cmd_list;
+
+public:
+    explicit hud_transform_helper(CBackend& cmd_list_in)
+        : cmd_list(cmd_list_in)
+    {
+        // Change projection
+        Pold  = Device.mProject;
+
+        // XXX: Xottab_DUTY: custom FOV. Implement it someday
+        // It should be something like this:
+        // float customFOV;
+        // if (isCustomFOV)
+        //     customFOV = V->getVisData().obj_data->m_hud_custom_fov;
+        // else
+        //     customFOV = psHUD_FOV * Device.fFOV;
+        //
+        // Device.mProject.build_projection(deg2rad(customFOV), Device.fASPECT,
+        //    VIEWPORT_NEAR, g_pGamePersistent->Environment().CurrentEnv.far_plane);
+        //
+        // Look at the function:
+        // void __fastcall sorted_L1_HUD(mapSorted_Node* N)
+        // In the commit:
+        // https://github.com/ShokerStlk/xray-16-SWM/commit/869de0b6e74ac05990f541e006894b6fe78bd2a5#diff-4199ef700b18ce4da0e2b45dee1924d0R83
+
+        Fmatrix prj_new;
+        prj_new.build_projection(deg2rad(psHUD_FOV * Device.fFOV /* *Device.fASPECT*/), Device.fASPECT,
+            HUD_VIEWPORT_NEAR, g_pGamePersistent->Environment().CurrentEnv.far_plane);
+        cmd_list.set_xform_project(prj_new);
+
+        RImplementation.rmNear(cmd_list);
+
+        // preserve culling mode
+        cullMode = cmd_list.get_CullMode();
+        isActive = true;
+    }
+
+    ~hud_transform_helper()
+    {
+        RImplementation.rmNormal(cmd_list);
+
+        // Restore projection
+        cmd_list.set_xform_project(Pold);
+        // restore culling mode
+        cmd_list.set_CullMode(cullMode);
+        isActive = false;
+    }
+
+    static void apply_custom_state(CBackend& cmd_list)
+    {
+        if (!isActive || !psHUD_Flags.test(HUD_LEFT_HANDED))
+            return;
+
+        // Change culling mode if HUD meshes were flipped
+        if (cullMode != CULL_NONE)
+        {
+            cmd_list.set_CullMode(cullMode == CULL_CW ? CULL_CCW : CULL_CW);
+        }
+    }
+};
+
+u32 hud_transform_helper::cullMode = CULL_NONE;
+bool hud_transform_helper::isActive = false;
+
+template<class T>
+void __fastcall render_item(u32 context_id, const T& item)
+{
+    auto& dsgraph = RImplementation.get_context(context_id);
+
+    dxRender_Visual* V = item.second.pVisual;
+    VERIFY(V && V->shader._get());
+    dsgraph.cmd_list.set_Element(item.second.se);
+    dsgraph.cmd_list.set_xform_world(item.second.Matrix);
+    RImplementation.apply_object(dsgraph.cmd_list, item.second.pObject);
+    dsgraph.cmd_list.apply_lmaterial();
+    hud_transform_helper::apply_custom_state(dsgraph.cmd_list);
+    //--#SM+#-- Обновляем шейдерные данные модели [update shader values for this model]
+    //RCache.hemi.c_update(V);
+    V->Render(dsgraph.cmd_list, calcLOD(item.first, V->vis.sphere.R), dsgraph.o.phase == CRender::PHASE_SMAP);
 }
 
-void __fastcall water_node_ssr(mapSorted_Node* N)
+template<class T>
+ICF void sort_front_to_back_render_and_clean(u32 context_id, T& vec)
 {
-#ifdef USE_DX11
-	VERIFY(N);
-	dxRender_Visual* V = N->val.pVisual;
-	VERIFY(V);
-
-	RCache.set_Shader(RImplementation.Target->s_ssfx_water_ssr);
-
-	RCache.set_xform_world(N->val.Matrix);
-	RImplementation.apply_object(N->val.pObject);
-	RImplementation.apply_lmaterial();
-
-	RCache.set_c("cam_pos", RImplementation.Target->Position_previous.x, RImplementation.Target->Position_previous.y, RImplementation.Target->Position_previous.z, 0.0f);
-
-	// Previous matrix data
-	RCache.set_c("m_current", RImplementation.Target->Matrix_current);
-	RCache.set_c("m_previous", RImplementation.Target->Matrix_previous);
-
-	V->Render(calcLOD(N->key, V->vis.sphere.R));
-#endif
+    vec.traverse_left_right(context_id, render_item);
+    vec.clear();
 }
 
-void __fastcall water_node(mapSorted_Node* N)
+template<class T>
+ICF void sort_back_to_front_render_and_clean(u32 context_id, T& vec)
 {
-	VERIFY(N);
-	dxRender_Visual* V = N->val.pVisual;
-	VERIFY(V);
-
-#ifdef USE_DX11
-	if (RImplementation.o.ssfx_water)
-	{
-		RCache.set_Shader(RImplementation.Target->s_ssfx_water);
-	}
-#endif
-
-	RCache.set_xform_world(N->val.Matrix);
-	RImplementation.apply_object(N->val.pObject);
-	RImplementation.apply_lmaterial();
-
-	// Wind settings
-	float WindDir = g_pGamePersistent->Environment().CurrentEnv->wind_direction;
-	float WindVel = g_pGamePersistent->Environment().CurrentEnv->wind_velocity;
-	RCache.set_c("wind_setup", WindDir, WindVel, 0, 0);
-
-	V->Render(calcLOD(N->key, V->vis.sphere.R));
-}
-
-/*void __fastcall hud_node(mapSorted_Node* N)
-{
-	VERIFY(N);
-	dxRender_Visual* V = N->val.pVisual;
-	VERIFY(V && V->shader._get());
-	RCache.set_xform_world(N->val.Matrix);
-
-#ifdef USE_DX11
-
-	if (N->val.se->passes[0]->ps->hud_disabled)
-		return;
-
-	int skinning = N->val.se->passes[0]->vs->skinning;
-	RCache.set_Shader(RImplementation.Target->s_ssfx_hud[skinning]);
-
-	RImplementation.Target->Matrix_HUD_previous.set(N->val.PrevMatrix);
-	N->val.PrevMatrix.set(RCache.xforms.m_wvp);
-
-	RImplementation.Target->RVelocity = true;
-
-#endif
-
-	V->Render(calcLOD(N->key, V->vis.sphere.R));
-
-#ifdef USE_DX11
-	RImplementation.Target->RVelocity = false;
-#endif
-}*/
-
-IC bool cmp_vs_nrm(mapNormalVS::TNode* N1, mapNormalVS::TNode* N2)
-{
-	return (N1->val.ssa > N2->val.ssa);
-}
-
-IC bool cmp_vs_mat(mapMatrixVS::TNode* N1, mapMatrixVS::TNode* N2)
-{
-	return (N1->val.ssa > N2->val.ssa);
-}
-
-IC bool cmp_ps_nrm(mapNormalPS::TNode* N1, mapNormalPS::TNode* N2)
-{
-#ifdef USE_DX11
-	return (N1->val.mapCS.ssa > N2->val.mapCS.ssa);
-#else
-	return (N1->val.ssa > N2->val.ssa);
-#endif
-}
-
-IC bool cmp_ps_mat(mapMatrixPS::TNode* N1, mapMatrixPS::TNode* N2)
-{
-#ifdef USE_DX11
-	return (N1->val.mapCS.ssa > N2->val.mapCS.ssa);
-#else
-	return (N1->val.ssa > N2->val.ssa);
-#endif
-}
-
-#if defined(USE_DX10) || defined(USE_DX11)
-IC bool cmp_gs_nrm(mapNormalGS::TNode* N1, mapNormalGS::TNode* N2) { return (N1->val.ssa > N2->val.ssa); }
-IC bool cmp_gs_mat(mapMatrixGS::TNode* N1, mapMatrixGS::TNode* N2) { return (N1->val.ssa > N2->val.ssa); }
-#endif	//	USE_DX10
-
-IC bool cmp_cs_nrm(mapNormalCS::TNode* N1, mapNormalCS::TNode* N2) { return (N1->val.ssa > N2->val.ssa); }
-IC bool cmp_cs_mat(mapMatrixCS::TNode* N1, mapMatrixCS::TNode* N2) { return (N1->val.ssa > N2->val.ssa); }
-
-IC bool cmp_states_nrm(mapNormalStates::TNode* N1, mapNormalStates::TNode* N2) { return (N1->val.ssa > N2->val.ssa); }
-IC bool cmp_states_mat(mapMatrixStates::TNode* N1, mapMatrixStates::TNode* N2) { return (N1->val.ssa > N2->val.ssa); }
-
-IC bool cmp_textures_lex2_nrm(mapNormalTextures::TNode* N1, mapNormalTextures::TNode* N2)
-{
-	STextureList* t1 = N1->key;
-	STextureList* t2 = N2->key;
-	if ((*t1)[0] < (*t2)[0]) return true;
-	if ((*t1)[0] > (*t2)[0]) return false;
-	if ((*t1)[1] < (*t2)[1]) return true;
-	else return false;
-}
-
-IC bool cmp_textures_lex2_mat(mapMatrixTextures::TNode* N1, mapMatrixTextures::TNode* N2)
-{
-	STextureList* t1 = N1->key;
-	STextureList* t2 = N2->key;
-	if ((*t1)[0] < (*t2)[0]) return true;
-	if ((*t1)[0] > (*t2)[0]) return false;
-	if ((*t1)[1] < (*t2)[1]) return true;
-	else return false;
-}
-
-IC bool cmp_textures_lex3_nrm(mapNormalTextures::TNode* N1, mapNormalTextures::TNode* N2)
-{
-	STextureList* t1 = N1->key;
-	STextureList* t2 = N2->key;
-	if ((*t1)[0] < (*t2)[0]) return true;
-	if ((*t1)[0] > (*t2)[0]) return false;
-	if ((*t1)[1] < (*t2)[1]) return true;
-	if ((*t1)[1] > (*t2)[1]) return false;
-	if ((*t1)[2] < (*t2)[2]) return true;
-	else return false;
-}
-
-IC bool cmp_textures_lex3_mat(mapMatrixTextures::TNode* N1, mapMatrixTextures::TNode* N2)
-{
-	STextureList* t1 = N1->key;
-	STextureList* t2 = N2->key;
-	if ((*t1)[0] < (*t2)[0]) return true;
-	if ((*t1)[0] > (*t2)[0]) return false;
-	if ((*t1)[1] < (*t2)[1]) return true;
-	if ((*t1)[1] > (*t2)[1]) return false;
-	if ((*t1)[2] < (*t2)[2]) return true;
-	else return false;
-}
-
-IC bool cmp_textures_lexN_nrm(mapNormalTextures::TNode* N1, mapNormalTextures::TNode* N2)
-{
-	STextureList* t1 = N1->key;
-	STextureList* t2 = N2->key;
-	return std::lexicographical_compare(t1->begin(), t1->end(), t2->begin(), t2->end());
-}
-
-IC bool cmp_textures_lexN_mat(mapMatrixTextures::TNode* N1, mapMatrixTextures::TNode* N2)
-{
-	STextureList* t1 = N1->key;
-	STextureList* t2 = N2->key;
-	return std::lexicographical_compare(t1->begin(), t1->end(), t2->begin(), t2->end());
-}
-
-IC bool cmp_textures_ssa_nrm(mapNormalTextures::TNode* N1, mapNormalTextures::TNode* N2)
-{
-	return (N1->val.ssa > N2->val.ssa);
-}
-
-IC bool cmp_textures_ssa_mat(mapMatrixTextures::TNode* N1, mapMatrixTextures::TNode* N2)
-{
-	return (N1->val.ssa > N2->val.ssa);
-}
-
-void sort_tlist_nrm
-(
-	xr_vector<mapNormalTextures::TNode*,render_alloc<mapNormalTextures::TNode*>>& lst,
-	xr_vector<mapNormalTextures::TNode*,render_alloc<mapNormalTextures::TNode*>>& temp,
-	mapNormalTextures& textures,
-	BOOL bSSA
-)
-{
-	int amount = textures.begin()->key->size();
-	if (bSSA)
-	{
-		if (amount <= 1)
-		{
-			// Just sort by SSA
-			textures.getANY_P(lst);
-			std::sort(lst.begin(), lst.end(), cmp_textures_ssa_nrm);
-		}
-		else
-		{
-			// Split into 2 parts
-			mapNormalTextures::TNode* _it = textures.begin();
-			mapNormalTextures::TNode* _end = textures.end();
-			for (; _it != _end; _it++)
-			{
-				if (_it->val.ssa > r_ssaHZBvsTEX) lst.push_back(_it);
-				else temp.push_back(_it);
-			}
-
-			// 1st - part - SSA, 2nd - lexicographically
-			std::sort(lst.begin(), lst.end(), cmp_textures_ssa_nrm);
-			if (2 == amount) std::sort(temp.begin(), temp.end(), cmp_textures_lex2_nrm);
-			else if (3 == amount) std::sort(temp.begin(), temp.end(), cmp_textures_lex3_nrm);
-			else std::sort(temp.begin(), temp.end(), cmp_textures_lexN_nrm);
-
-			// merge lists
-			lst.insert(lst.end(), temp.begin(), temp.end());
-		}
-	}
-	else
-	{
-		textures.getANY_P(lst);
-		if (2 == amount) std::sort(lst.begin(), lst.end(), cmp_textures_lex2_nrm);
-		else if (3 == amount) std::sort(lst.begin(), lst.end(), cmp_textures_lex3_nrm);
-		else std::sort(lst.begin(), lst.end(), cmp_textures_lexN_nrm);
-	}
-}
-
-void sort_tlist_mat
-(
-	xr_vector<mapMatrixTextures::TNode*,render_alloc<mapMatrixTextures::TNode*>>& lst,
-	xr_vector<mapMatrixTextures::TNode*,render_alloc<mapMatrixTextures::TNode*>>& temp,
-	mapMatrixTextures& textures,
-	BOOL bSSA
-)
-{
-	int amount = textures.begin()->key->size();
-	if (bSSA)
-	{
-		if (amount <= 1)
-		{
-			// Just sort by SSA
-			textures.getANY_P(lst);
-			std::sort(lst.begin(), lst.end(), cmp_textures_ssa_mat);
-		}
-		else
-		{
-			// Split into 2 parts
-			mapMatrixTextures::TNode* _it = textures.begin();
-			mapMatrixTextures::TNode* _end = textures.end();
-			for (; _it != _end; _it++)
-			{
-				if (_it->val.ssa > r_ssaHZBvsTEX) lst.push_back(_it);
-				else temp.push_back(_it);
-			}
-
-			// 1st - part - SSA, 2nd - lexicographically
-			std::sort(lst.begin(), lst.end(), cmp_textures_ssa_mat);
-			if (2 == amount) std::sort(temp.begin(), temp.end(), cmp_textures_lex2_mat);
-			else if (3 == amount) std::sort(temp.begin(), temp.end(), cmp_textures_lex3_mat);
-			else std::sort(temp.begin(), temp.end(), cmp_textures_lexN_mat);
-
-			// merge lists
-			lst.insert(lst.end(), temp.begin(), temp.end());
-		}
-	}
-	else
-	{
-		textures.getANY_P(lst);
-		if (2 == amount) std::sort(lst.begin(), lst.end(), cmp_textures_lex2_mat);
-		else if (3 == amount) std::sort(lst.begin(), lst.end(), cmp_textures_lex3_mat);
-		else std::sort(lst.begin(), lst.end(), cmp_textures_lexN_mat);
-	}
-}
-
-void R_dsgraph_structure::r_dsgraph_render_graph(u32 _priority, bool _clear)
-{
-	//PIX_EVENT(r_dsgraph_render_graph);
-	Device.Statistic->RenderDUMP.Begin();
-
-	// **************************************************** NORMAL
-	// Perform sorting based on ScreenSpaceArea
-	// Sorting by SSA and changes minimizations
-	{
-		RCache.set_xform_world(Fidentity);
-
-		// Render several passes
-		for (u32 iPass = 0; iPass < SHADER_PASSES_MAX; ++iPass)
-		{
-			//mapNormalVS&	vs				= mapNormal	[_priority];
-			mapNormalVS& vs = mapNormalPasses[_priority][iPass];
-			vs.getANY_P(nrmVS);
-			std::sort(nrmVS.begin(), nrmVS.end(), cmp_vs_nrm);
-			for (u32 vs_id = 0; vs_id < nrmVS.size(); vs_id++)
-			{
-				mapNormalVS::TNode* Nvs = nrmVS[vs_id];
-				RCache.set_VS(Nvs->key);
-
-#if defined(USE_DX10) || defined(USE_DX11)
-				//	GS setup
-				mapNormalGS& gs = Nvs->val;
-				gs.ssa = 0;
-
-				gs.getANY_P(nrmGS);
-				std::sort(nrmGS.begin(), nrmGS.end(), cmp_gs_nrm);
-				for (u32 gs_id = 0; gs_id < nrmGS.size(); gs_id++)
-				{
-					mapNormalGS::TNode* Ngs = nrmGS[gs_id];
-					RCache.set_GS(Ngs->key);
-
-					mapNormalPS& ps = Ngs->val;
-					ps.ssa = 0;
-#else	//	USE_DX10
-				mapNormalPS& ps = Nvs->val;
-				ps.ssa = 0;
-#endif	//	USE_DX10
-
-				ps.getANY_P(nrmPS);
-				std::sort(nrmPS.begin(), nrmPS.end(), cmp_ps_nrm);
-				for (u32 ps_id = 0; ps_id < nrmPS.size(); ps_id++)
-				{
-					mapNormalPS::TNode* Nps = nrmPS[ps_id];
-					RCache.set_PS(Nps->key);
-#ifdef USE_DX11
-						mapNormalCS& cs = Nps->val.mapCS;
-						cs.ssa = 0;
-						RCache.set_HS(Nps->val.hs);
-						RCache.set_DS(Nps->val.ds);
-#else
-					mapNormalCS& cs = Nps->val;
-					cs.ssa = 0;
-#endif
-					cs.getANY_P(nrmCS);
-					std::sort(nrmCS.begin(), nrmCS.end(), cmp_cs_nrm);
-					for (u32 cs_id = 0; cs_id < nrmCS.size(); cs_id++)
-					{
-						mapNormalCS::TNode* Ncs = nrmCS[cs_id];
-						RCache.set_Constants(Ncs->key);
-
-						mapNormalStates& states = Ncs->val;
-						states.ssa = 0;
-						states.getANY_P(nrmStates);
-						std::sort(nrmStates.begin(), nrmStates.end(), cmp_states_nrm);
-						for (u32 state_id = 0; state_id < nrmStates.size(); state_id++)
-						{
-							mapNormalStates::TNode* Nstate = nrmStates[state_id];
-							RCache.set_States(Nstate->key);
-
-							mapNormalTextures& tex = Nstate->val;
-							tex.ssa = 0;
-							sort_tlist_nrm(nrmTextures, nrmTexturesTemp, tex, true);
-							for (u32 tex_id = 0; tex_id < nrmTextures.size(); tex_id++)
-							{
-								mapNormalTextures::TNode* Ntex = nrmTextures[tex_id];
-								RCache.set_Textures(Ntex->key);
-								RImplementation.apply_lmaterial();
-
-								mapNormalItems& items = Ntex->val;
-								items.ssa = 0;
-								mapNormal_Render(items);
-								if (_clear) items.clear();
-							}
-							nrmTextures.clear();
-							nrmTexturesTemp.clear();
-							if (_clear) tex.clear();
-						}
-						nrmStates.clear();
-						if (_clear) states.clear();
-					}
-					nrmCS.clear();
-					if (_clear) cs.clear();
-				}
-				nrmPS.clear();
-				if (_clear) ps.clear();
-#if defined(USE_DX10) || defined(USE_DX11)
-				}
-				nrmGS.clear();
-				if (_clear) gs.clear();
-#endif	//	USE_DX10
-			}
-			nrmVS.clear();
-			if (_clear) vs.clear();
-		}
-	}
-
-	// **************************************************** MATRIX
-	// Perform sorting based on ScreenSpaceArea
-	// Sorting by SSA and changes minimizations
-	// Render several passes
-	for (u32 iPass = 0; iPass < SHADER_PASSES_MAX; ++iPass)
-	{
-		//mapMatrixVS&	vs				= mapMatrix	[_priority];
-		mapMatrixVS& vs = mapMatrixPasses[_priority][iPass];
-		vs.getANY_P(matVS);
-		std::sort(matVS.begin(), matVS.end(), cmp_vs_mat);
-		for (u32 vs_id = 0; vs_id < matVS.size(); vs_id++)
-		{
-			mapMatrixVS::TNode* Nvs = matVS[vs_id];
-			RCache.set_VS(Nvs->key);
-
-#if defined(USE_DX10) || defined(USE_DX11)
-			mapMatrixGS& gs = Nvs->val;
-			gs.ssa = 0;
-
-			gs.getANY_P(matGS);
-			std::sort(matGS.begin(), matGS.end(), cmp_gs_mat);
-			for (u32 gs_id = 0; gs_id < matGS.size(); gs_id++)
-			{
-				mapMatrixGS::TNode* Ngs = matGS[gs_id];
-				RCache.set_GS(Ngs->key);
-
-				mapMatrixPS& ps = Ngs->val;
-				ps.ssa = 0;
-#else	//	USE_DX10
-			mapMatrixPS& ps = Nvs->val;
-			ps.ssa = 0;
-#endif	//	USE_DX10
-
-			ps.getANY_P(matPS);
-			std::sort(matPS.begin(), matPS.end(), cmp_ps_mat);
-			for (u32 ps_id = 0; ps_id < matPS.size(); ps_id++)
-			{
-				mapMatrixPS::TNode* Nps = matPS[ps_id];
-				RCache.set_PS(Nps->key);
-
-#ifdef USE_DX11
-					mapMatrixCS& cs = Nps->val.mapCS;
-					cs.ssa = 0;
-					RCache.set_HS(Nps->val.hs);
-					RCache.set_DS(Nps->val.ds);
-#else
-				mapMatrixCS& cs = Nps->val;
-				cs.ssa = 0;
-#endif
-				cs.getANY_P(matCS);
-				std::sort(matCS.begin(), matCS.end(), cmp_cs_mat);
-				for (u32 cs_id = 0; cs_id < matCS.size(); cs_id++)
-				{
-					mapMatrixCS::TNode* Ncs = matCS[cs_id];
-					RCache.set_Constants(Ncs->key);
-
-					mapMatrixStates& states = Ncs->val;
-					states.ssa = 0;
-					states.getANY_P(matStates);
-					std::sort(matStates.begin(), matStates.end(), cmp_states_mat);
-					for (u32 state_id = 0; state_id < matStates.size(); state_id++)
-					{
-						mapMatrixStates::TNode* Nstate = matStates[state_id];
-						RCache.set_States(Nstate->key);
-
-						mapMatrixTextures& tex = Nstate->val;
-						tex.ssa = 0;
-						sort_tlist_mat(matTextures, matTexturesTemp, tex, true);
-						for (u32 tex_id = 0; tex_id < matTextures.size(); tex_id++)
-						{
-							mapMatrixTextures::TNode* Ntex = matTextures[tex_id];
-							RCache.set_Textures(Ntex->key);
-							RImplementation.apply_lmaterial();
-
-							mapMatrixItems& items = Ntex->val;
-							items.ssa = 0;
-							mapMatrix_Render(items);
-						}
-						matTextures.clear();
-						matTexturesTemp.clear();
-						if (_clear) tex.clear();
-					}
-					matStates.clear();
-					if (_clear) states.clear();
-				}
-				matCS.clear();
-				if (_clear) cs.clear();
-			}
-			matPS.clear();
-			if (_clear) ps.clear();
-#if defined(USE_DX10) || defined(USE_DX11)
-			}
-			matGS.clear();
-			if (_clear) gs.clear();
-#endif	//	USE_DX10
-		}
-		matVS.clear();
-		if (_clear) vs.clear();
-	}
-
-	Device.Statistic->RenderDUMP.End();
+    vec.traverse_right_left(context_id, render_item);
+    vec.clear();
 }
 
 //////////////////////////////////////////////////////////////////////////
 // HUD render
-void R_dsgraph_structure::r_dsgraph_render_hud(bool NoPS)
+void R_dsgraph_structure::render_hud()
 {
-	//PIX_EVENT(r_dsgraph_render_hud);
+    ZoneScoped;
+    PIX_EVENT_CTX(cmd_list, dsgraph_render_hud);
 
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
+    if (!mapHUD.empty())
+    {
+        hud_transform_helper helper{ cmd_list };
+        sort_front_to_back_render_and_clean(context_id, mapHUD);
+    }
 
-	Device.mFullTransform = Device.mFullTransformHud;
-	RCache.set_xform_project(Device.mProjectHud);
-
-	// Apply HUD Matrix
-	Fmatrix Pold_prev = Device.mProject_prev;
-	RCache.set_xform_project_prev(Device.mProjectHud);
-
-	// Rendering
-	rmNear();
-	if (!NoPS)
-	{
-		mapHUD.traverseLR(sorted_L1);
-		mapHUD.clear();
-
-		rmNormal();
-		
-#if defined(USE_DX11) //  Redotix99: for 3D Shader Based Scopes 		
-
-		if (scope_3D_fake_enabled)
-		{
-			RCache.set_RT(RImplementation.Target->rt_ssfx_temp->pRT, 3); // Render scope_3D to any buffer
-			
-			mapScopeHUD.traverseLR(sorted_L1);
-
-			if (!RImplementation.o.ssfx_motionvectors)
-				RCache.set_RT(NULL, 3);
-			else
-				RCache.set_RT(RImplementation.Target->rt_ssfx_motion_vectors->pRT, 3);
-		}
-		mapScopeHUD.clear();
-#endif
-
-		if (mapCamAttached.size())
-		{
-			rmNear();
-
-			// Change projection
-			Fmatrix camproj;
-			camproj.build_projection(
-				deg2rad(83.f),
-				Device.fASPECT, R_VIEWPORT_NEAR,
-				g_pGamePersistent->Environment().CurrentEnv->far_plane);
-
-			Device.mFullTransform.mul(camproj, Device.mView);
-			RCache.set_xform_project(camproj);
-
-			// Rendering
-			mapCamAttached.traverseLR(sorted_L1);
-			mapCamAttached.clear();
-
-			rmNormal();
-		}
-	}
-	/*else
-	{
-		HUDMask.traverseLR(hud_node);
-		HUDMask.clear();
-
-		if (HUDMaskCamAttached.size())
-		{
-			rmNear();
-
-			// Change projection
-			Fmatrix camproj;
-			camproj.build_projection(
-				deg2rad(83.f),
-				Device.fASPECT, R_VIEWPORT_NEAR,
-				g_pGamePersistent->Environment().CurrentEnv->far_plane);
-
-			Device.mFullTransform.mul(camproj, Device.mView);
-			RCache.set_xform_project(camproj);
-
-			// Rendering
-			HUDMaskCamAttached.traverseLR(hud_node);
-			HUDMaskCamAttached.clear();
-		}
-
-		rmNormal();
-	}*/
-
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
-
-	// Restore Prev Matrix
-	RCache.set_xform_project_prev(Pold_prev);
-}
-
-void R_dsgraph_structure::r_dsgraph_render_hud_ui()
-{
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
-
-	Device.mFullTransform = Device.mFullTransformHud;
-	RCache.set_xform_project(Device.mProjectHud);
-
-	rmNear();
-	g_hud->RenderActiveItemUI();
-	rmNormal();
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
-}
-
-void R_dsgraph_structure::r_dsgraph_render_cam_ui()
-{
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
-
-	Fmatrix camproj;
-	camproj.build_projection(
-		deg2rad(83.f),
-		Device.fASPECT, R_VIEWPORT_NEAR,
-		g_pGamePersistent->Environment().CurrentEnv->far_plane);
-
-	Device.mFullTransform.mul(camproj, Device.mView);
-	RCache.set_xform_project(camproj);
-
-	// Rendering
-	rmNear();
-	g_hud->RenderCamAttachedUI();
-	rmNormal();
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
-}
-
-//////////////////////////////////////////////////////////////////////////
-// strict-sorted render
-void R_dsgraph_structure::r_dsgraph_render_sorted()
-{
-	// Sorted (back to front)
-	mapSorted.traverseRL(sorted_L1);
-	mapSorted.clear();
-
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
-
-	Device.mFullTransform = Device.mFullTransformHud;
-	RCache.set_xform_project(Device.mProjectHud);
-
-	// Rendering
-	rmNear();
-	mapHUDSorted.traverseRL(sorted_L1);
-	mapHUDSorted.clear();
-
-	// Camera Script Attachments
-	if (mapCamAttachedSorted.size())
-	{
-		// Change projection
-		Fmatrix camproj;
-		camproj.build_projection(
-			deg2rad(83.f),
-			Device.fASPECT, R_VIEWPORT_NEAR,
-			g_pGamePersistent->Environment().CurrentEnv->far_plane);
-
-		Device.mFullTransform.mul(camproj, Device.mView);
-		RCache.set_xform_project(camproj);
-
-		// Rendering
-		mapCamAttachedSorted.traverseRL(sorted_L1);
-		mapCamAttachedSorted.clear();
-	}
-
-	rmNormal();
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
-}
-
-#if defined(USE_DX11)
-//////////////////////////////////////////////////////////////////////////
-// strict-sorted render
-void R_dsgraph_structure::r_dsgraph_render_ScopeSorted()  //  Redotix99: for 3D Shader Based Scopes 	
-{
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
-
-	Device.mFullTransform = Device.mFullTransformHud;
-	RCache.set_xform_project(Device.mProjectHud);
-
-	// Rendering
-	rmNear();
-	mapScopeHUDSorted.traverseRL(sorted_L1);
-	mapScopeHUDSorted.clear();
-	rmNormal();
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
-}
-#endif
-
-//////////////////////////////////////////////////////////////////////////
-// strict-sorted render
-void R_dsgraph_structure::r_dsgraph_render_emissive(bool clear, bool renderHUD)
-{
-#if	RENDER!=R_R1
-	// Sorted (back to front)
-	mapEmissive.traverseLR(sorted_L1);
-	if (clear)
-		mapEmissive.clear();
-
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
-	
-	Device.mFullTransform = Device.mFullTransformHud;
-	RCache.set_xform_project(Device.mProjectHud);
-
-	// Rendering
-	rmNear();
-	// Sorted (back to front)
-	mapHUDEmissive.traverseLR(sorted_L1);
-	
-	if (clear)
-		mapHUDEmissive.clear();
-
-	if (renderHUD)
-		mapHUDSorted.traverseRL(sorted_L1);
-
-	rmNormal();
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
+#if RENDER == R_R1
+    if (g_pGameLevel->pHUD && g_pGameLevel->pHUD->RenderActiveItemUIQuery())
+        render_hud_ui(); // hud ui
 #endif
 }
 
-void R_dsgraph_structure::r_dsgraph_render_water_ssr()
+void R_dsgraph_structure::render_hud_ui()
 {
-	mapWater.traverseLR(water_node_ssr);
-}
+    ZoneScoped;
+    CCustomHUD* levelHud = g_pGameLevel->pHUD;
+    VERIFY(levelHud && levelHud->RenderActiveItemUIQuery());
 
-void R_dsgraph_structure::r_dsgraph_render_water()
-{
-	mapWater.traverseLR(water_node);
-	mapWater.clear();
+    PIX_EVENT_CTX(cmd_list, dsgraph_render_hud_ui);
+
+    hud_transform_helper helper{ cmd_list };
+
+#if RENDER != R_R1
+    // Targets, use accumulator for temporary storage
+    const ref_rt rt_null;
+    cmd_list.set_RT(0, 1);
+    cmd_list.set_RT(0, 2);
+    auto zb = RImplementation.Target->rt_Base_Depth;
+
+#if (RENDER == R_R3) || (RENDER == R_R4) || (RENDER==R_GL)
+    if (RImplementation.o.msaa)
+        zb = RImplementation.Target->rt_MSAADepth;
+#endif
+
+    RImplementation.Target->u_setrt(cmd_list,
+        RImplementation.o.albedo_wo ? RImplementation.Target->rt_Accumulator : RImplementation.Target->rt_Color,
+        rt_null, rt_null, zb);
+#endif // RENDER!=R_R1
+
+    levelHud->RenderActiveItemUI();
 }
 
 //////////////////////////////////////////////////////////////////////////
 // strict-sorted render
-void R_dsgraph_structure::r_dsgraph_render_wmarks()
+void R_dsgraph_structure::render_sorted()
 {
-#if	RENDER!=R_R1
-	// Sorted (back to front)
-	mapWmark.traverseLR(sorted_L1);
-	mapWmark.clear();
+    ZoneScoped;
+    PIX_EVENT_CTX(cmd_list, dsgraph_render_sorted);
+
+    sort_back_to_front_render_and_clean(context_id, mapSorted);
+
+    if (!mapHUDSorted.empty())
+    {
+        hud_transform_helper helper{ cmd_list };
+        sort_back_to_front_render_and_clean(context_id, mapHUDSorted);
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////
+// strict-sorted render
+void R_dsgraph_structure::render_emissive()
+{
+#if RENDER != R_R1
+    ZoneScoped;
+    PIX_EVENT_CTX(cmd_list, dsgraph_render_emissive);
+
+    sort_front_to_back_render_and_clean(context_id, mapEmissive);
+
+    if (!mapHUDEmissive.empty())
+    {
+        hud_transform_helper helper{ cmd_list };
+        sort_front_to_back_render_and_clean(context_id, mapHUDEmissive);
+    }
 #endif
 }
 
 //////////////////////////////////////////////////////////////////////////
 // strict-sorted render
-void R_dsgraph_structure::r_dsgraph_render_distort()
+void R_dsgraph_structure::render_wmarks()
 {
-	// Sorted (back to front)
-	mapDistort.traverseRL(sorted_L1);
-	mapDistort.clear();
+#if RENDER != R_R1
+    ZoneScoped;
+    PIX_EVENT(dsgraph_render_wmarks);
 
-	// Change projection
-	Fmatrix FTold = Device.mFullTransform;
-	Device.mFullTransform = Device.mFullTransformHud;
-	RCache.set_xform_project(Device.mProjectHud);
-
-	rmNear();
-	mapHUDDistort.traverseLR(sorted_L1);
-	mapHUDDistort.clear();
-	rmNormal();
-
-	// Restore projection
-	Device.mFullTransform = FTold;
-	RCache.set_xform_project(Device.mProject);
+    sort_front_to_back_render_and_clean(context_id, mapWmark);
+#endif
 }
 
 //////////////////////////////////////////////////////////////////////////
-// sub-space rendering - shortcut to render with frustum extracted from matrix
-void R_dsgraph_structure::r_dsgraph_render_subspace(IRender_Sector* _sector, Fmatrix& mCombined, Fvector& _cop,
-                                                    BOOL _dynamic, BOOL _precise_portals)
+// strict-sorted render
+void R_dsgraph_structure::render_distort()
 {
-	CFrustum temp;
-	temp.CreateFromMatrix(mCombined, FRUSTUM_P_ALL & (~FRUSTUM_P_NEAR));
-	r_dsgraph_render_subspace(_sector, &temp, mCombined, _cop, _dynamic, _precise_portals);
+    ZoneScoped;
+    PIX_EVENT(dsgraph_render_distort);
+
+    sort_back_to_front_render_and_clean(context_id, mapDistort);
 }
 
-// sub-space rendering - main procedure
-void R_dsgraph_structure::r_dsgraph_render_subspace(IRender_Sector* _sector, CFrustum* _frustum, Fmatrix& mCombined,
-                                                    Fvector& _cop, BOOL _dynamic, BOOL _precise_portals)
+void R_dsgraph_structure::render_R1_box(IRender_Sector::sector_id_t sector_id, Fbox& BB, int sh)
 {
-	VERIFY(_sector);
-	RImplementation.marker ++; // !!! critical here
+    VERIFY(sector_id != IRender_Sector::INVALID_SECTOR_ID);
+    auto* S = Sectors[sector_id];
 
-	// Save and build new frustum, disable HOM
-	CFrustum ViewSave = ViewBase;
-	ViewBase = *_frustum;
-	View = &ViewBase;
+    PIX_EVENT(dsgraph_render_R1_box);
 
-	if (_precise_portals && RImplementation.rmPortals)
-	{
-		// Check if camera is too near to some portal - if so force DualRender
-		Fvector box_radius;
-		box_radius.set(EPS_L * 20, EPS_L * 20, EPS_L * 20);
-		RImplementation.Sectors_xrc.box_options(CDB::OPT_FULL_TEST);
-		RImplementation.Sectors_xrc.box_query(RImplementation.rmPortals, _cop, box_radius);
-		for (int K = 0; K < RImplementation.Sectors_xrc.r_count(); K++)
-		{
-			CPortal* pPortal = (CPortal*)RImplementation.Portals[RImplementation.rmPortals->get_tris()[RImplementation
-			                                                                                           .Sectors_xrc.
-			                                                                                           r_begin()[K].id].
-				dummy];
-			pPortal->bDualRender = TRUE;
-		}
-	}
+    lstVisuals.clear();
+    lstVisuals.push_back(((CSector*)S)->root());
 
-	// Traverse sector/portal structure
-	PortalTraverser.traverse(_sector, ViewBase, _cop, mCombined, 0);
+    for (size_t test = 0; test < lstVisuals.size(); ++test)
+    {
+        dxRender_Visual* V = lstVisuals[test];
 
-	// Determine visibility for static geometry hierrarhy
-	for (u32 s_it = 0; s_it < PortalTraverser.r_sectors.size(); s_it++)
-	{
-		CSector* sector = (CSector*)PortalTraverser.r_sectors[s_it];
-		dxRender_Visual* root = sector->root();
-		for (u32 v_it = 0; v_it < sector->r_frustums.size(); v_it++)
-		{
-			set_Frustum(&(sector->r_frustums[v_it]));
-			add_Geometry(root);
-		}
-	}
-
-	if (_dynamic)
-	{
-		set_Object(0);
-
-		// Traverse object database
-		g_SpatialSpace->q_frustum
-		(
-			lstRenderables,
-			ISpatial_DB::O_ORDERED,
-			STYPE_RENDERABLE,
-			ViewBase
-		);
-
-		// Determine visibility for dynamic part of scene
-		for (u32 o_it = 0; o_it < lstRenderables.size(); o_it++)
-		{
-			ISpatial* spatial = lstRenderables[o_it];
-			CSector* sector = (CSector*)spatial->spatial.sector;
-			if (0 == sector) continue; // disassociated from S/P structure
-			if (PortalTraverser.i_marker != sector->r_marker) continue; // inactive (untouched) sector
-			for (u32 v_it = 0; v_it < sector->r_frustums.size(); v_it++)
-			{
-				set_Frustum(&(sector->r_frustums[v_it]));
-				if (!View->testSphere_dirty(spatial->spatial.sphere.P, spatial->spatial.sphere.R)) continue;
-
-				// renderable
-				IRenderable* renderable = spatial->dcast_Renderable();
-				if (0 == renderable) continue; // unknown, but renderable object (r1_glow???)
-
-				renderable->renderable_Render();
-			}
-		}
-	}
-
-	// Restore
-	ViewBase = ViewSave;
-	View = 0;
+        // Visual is 100% visible - simply add it
+        switch (V->Type)
+        {
+        case MT_HIERRARHY:
+        {
+            // Add all children
+            FHierrarhyVisual* pV = (FHierrarhyVisual*)V;
+            for (auto& i : pV->children)
+            {
+                dxRender_Visual* T = i;
+                if (BB.intersect(T->vis.box))
+                    lstVisuals.push_back(T);
+            }
+        }
+        break;
+        case MT_SKELETON_ANIM:
+        case MT_SKELETON_RIGID:
+        {
+            // Add all children	(s)
+            CKinematics* pV = (CKinematics*)V;
+            pV->CalculateBones(TRUE);
+            for (auto& i : pV->children)
+            {
+                dxRender_Visual* T = i;
+                if (BB.intersect(T->vis.box))
+                    lstVisuals.push_back(T);
+            }
+        }
+        break;
+        case MT_LOD:
+        {
+            FLOD* pV = (FLOD*)V;
+            for (auto& i : pV->children)
+            {
+                dxRender_Visual* T = i;
+                if (BB.intersect(T->vis.box))
+                    lstVisuals.push_back(T);
+            }
+        }
+        break;
+        default:
+        {
+            // Renderable visual
+            ShaderElement* E2 = V->shader->E[sh]._get();
+            if (E2 && !(E2->flags.bDistort))
+            {
+                for (u32 pass = 0; pass < E2->passes.size(); pass++)
+                {
+                    cmd_list.set_Element(E2, pass);
+                    V->Render(cmd_list, -1.f, o.phase == CRender::PHASE_SMAP);
+                }
+            }
+        }
+        break;
+        }
+    }
 }
-
-#include "FHierrarhyVisual.h"
-#include "SkeletonCustom.h"
-#include "../../xrEngine/Fmesh.h"
-#include "FLOD.h"
-
-void R_dsgraph_structure::r_dsgraph_render_R1_box(IRender_Sector* _S, Fbox& BB, int sh)
-{
-	CSector* S = (CSector*)_S;
-	lstVisuals.clear();
-	lstVisuals.push_back(S->root());
-
-	for (u32 test = 0; test < lstVisuals.size(); test++)
-	{
-		dxRender_Visual* V = lstVisuals[test];
-
-		// Visual is 100% visible - simply add it
-		xr_vector<IRenderVisual*>::iterator I, E; // it may be usefull for 'hierrarhy' visuals
-
-		switch (V->Type)
-		{
-		case MT_HIERRARHY:
-			{
-				// Add all children
-				FHierrarhyVisual* pV = (FHierrarhyVisual*)V;
-				I = pV->children.begin();
-				E = pV->children.end();
-				for (; I != E; ++I)
-				{
-					dxRender_Visual* T = (dxRender_Visual*)*I;
-					if (BB.intersect(T->vis.box)) lstVisuals.push_back(T);
-				}
-			}
-			break;
-		case MT_SKELETON_ANIM:
-		case MT_SKELETON_RIGID:
-			{
-				// Add all children	(s)
-				CKinematics* pV = (CKinematics*)V;
-				pV->CalculateBones(TRUE);
-				I = pV->children.begin();
-				E = pV->children.end();
-				for (; I != E; ++I)
-				{
-					dxRender_Visual* T = (dxRender_Visual*)*I;
-					if (BB.intersect(T->vis.box)) lstVisuals.push_back(T);
-				}
-			}
-			break;
-		case MT_LOD:
-			{
-				FLOD* pV = (FLOD*)V;
-				I = pV->children.begin();
-				E = pV->children.end();
-				for (; I != E; ++I)
-				{
-					dxRender_Visual* T = (dxRender_Visual*)*I;
-					if (BB.intersect(T->vis.box)) lstVisuals.push_back(T);
-				}
-			}
-			break;
-		default:
-			{
-				// Renderable visual
-				ShaderElement* E = V->shader->E[sh]._get();
-				if (E && !(E->flags.bDistort))
-				{
-					for (u32 pass = 0; pass < E->passes.size(); pass++)
-					{
-						RCache.set_Element(E, pass);
-						V->Render(-1.f);
-					}
-				}
-			}
-			break;
-		}
-	}
-}
-
-void __fastcall pLandscape_0(mapLandscape_Node *N)
-{
-	VERIFY(N);
-	dxRender_Visual *V = N->val.pVisual;
-	VERIFY(V && V->shader._get());
-	RCache.set_Element(N->val.se, 0);
-	float LOD = calcLOD(N->val.ssa, V->vis.sphere.R);
-#ifdef USE_DX11
-	RCache.LOD.set_LOD(LOD);
-#endif
-	V->Render(LOD);
-}
-
-void __fastcall pLandscape_1(mapLandscape_Node *N)
-{
-	VERIFY(N);
-	dxRender_Visual *V = N->val.pVisual;
-	VERIFY(V && V->shader._get());
-	RCache.set_Element(N->val.se, 1);
-	RImplementation.apply_lmaterial();
-	float LOD = calcLOD(N->val.ssa, V->vis.sphere.R);
-#ifdef USE_DX11
-	RCache.LOD.set_LOD(LOD);
-#endif
-	V->Render(LOD);
-}
-
-void R_dsgraph_structure::r_dsgraph_render_landscape(u32 pass, bool _clear)
-{
-	RCache.set_xform_world(Fidentity);
-
-	if (pass == 0) 
-		mapLandscape.traverseLR(pLandscape_0);
-	else 
-		mapLandscape.traverseLR(pLandscape_1);
-
-	if (_clear)
-		mapLandscape.clear();
-}
+} // namespace xray::render::RENDER_NAMESPACE

@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_artefacthunt.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "xrServer.h"
 #include "Level.h"
 #include "../Common/LevelGameDef.h"
@@ -12,6 +12,9 @@
 #include "WeaponKnife.h"
 #include "ui/UIBuyWndShared.h"
 #include "game_cl_base_weapon_usage_statistic.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 BOOL g_SV_Force_Artefact_Spawn = FALSE;
 

@@ -10,6 +10,7 @@
 
 #include "movement_manager.h"
 #include "detail_path_manager.h"
+#include "../xrEngine/device.h"
 
 class CDetailPathBuilder
 {

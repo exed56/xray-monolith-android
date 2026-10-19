@@ -3,9 +3,12 @@
 #ifdef PROJECTOR_NEW
 #include "searchlight.h"
 #include "script_entity_action.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "game_object_space.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 /*----------------------------------------------------------------------------------------------------
 	SProjectorLight
@@ -15,10 +18,10 @@ SProjectorLight::SProjectorLight(CProjector *obj, LPCSTR sec)
 	m_sec._set(sec);
 	O = obj;
 	m_lanim = nullptr;
-	m_light = ::Render->light_create();
+	m_light = ::GEnv.Render->light_create();
 	m_light->set_type(IRender_Light::SPOT);
 	m_light->set_shadow(true);
-	m_glow = ::Render->glow_create();
+	m_glow = ::GEnv.Render->glow_create();
 	m_brightness = 0.0F;
 	m_light_bid = BI_NONE;
 	m_guide_bid = BI_NONE;

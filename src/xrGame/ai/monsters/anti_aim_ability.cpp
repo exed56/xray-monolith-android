@@ -7,6 +7,9 @@
 #include "control_animation_base.h"
 #include "../../Inventory.h"
 #include "../../Weapon.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
 
 namespace detail
 {

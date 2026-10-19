@@ -10,6 +10,7 @@
 #include "level_graph.h"
 #include "../xrCore/profiler.h"
 #include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
 
 LPCSTR LEVEL_GRAPH_NAME = "level.ai";
 

@@ -6,7 +6,7 @@
 //	Description : Stalker alife action classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_alife_actions.h"
 #include "ai/stalker/ai_stalker.h"
 #include "inventory_item.h"
@@ -24,6 +24,7 @@
 #include "sound_player.h"
 #include "ai/stalker/ai_stalker_space.h"
 #include "restricted_object.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerSpace;
 

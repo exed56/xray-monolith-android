@@ -8,6 +8,7 @@
 
 #include "pch_script.h"
 #include "xrServer_Objects_Alife_Smartcovers.h"
+#include "../xrCore/xr_ini.h"
 
 #ifndef AI_COMPILER
 #	include "character_info.h"

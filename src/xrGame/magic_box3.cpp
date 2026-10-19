@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "magic_box3.h"
+#include "../xrCore/_std_extensions.h"
 
 bool MagicBox3::intersects(const MagicBox3& rkBox1) const
 {

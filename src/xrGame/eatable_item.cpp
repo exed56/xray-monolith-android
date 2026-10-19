@@ -11,7 +11,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "eatable_item.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "physic_item.h"
 #include "Level.h"
 #include "entity_alive.h"
@@ -19,6 +19,8 @@
 #include "InventoryOwner.h"
 #include "UIGameCustom.h"
 #include "ui/UIActorMenu.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 CEatableItem::CEatableItem()
 {

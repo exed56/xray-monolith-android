@@ -11,13 +11,14 @@
 #include "Inventory.h"
 #include "ai/stalker/ai_stalker.h"
 #include "xr_level_controller.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "FoodItem.h"
 #include "Weapon.h"
 #include "WeaponMagazined.h"
 #include "object_handler_space.h"
 #include "stalker_animation_manager.h"
 #include "object_handler_planner.h"
+#include "../xrServerEntities/smart_cast.h"
 
 extern int g_ai_unlimited_ammo;
 

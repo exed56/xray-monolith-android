@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "map_manager.h"
 #include "alife_registry_wrappers.h"
 #include "InventoryOwner.h"
@@ -12,7 +12,9 @@
 #include "game_object_space.h"
 #include "script_callback_ex.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 struct FindLocationBySpotID
 {

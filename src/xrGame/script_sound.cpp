@@ -11,7 +11,8 @@
 #include "script_game_object.h"
 #include "GameObject.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrEngine/device.h"
 
 // { volume_mult = number } from a sound hook's return. 1.0 (vanilla) when nil, not a table, or not a number.
 static float ambient_hook_volume_mult(const ::luabind::object& output)

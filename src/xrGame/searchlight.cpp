@@ -2,12 +2,16 @@
 #include "searchlight.h"
 #include "../xrEngine/LightAnimLibrary.h"
 #include "script_entity_action.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "game_object_space.h"
 
 #ifdef PROJECTOR_NEW
 #include "../xrPhysics/PhysicsShell.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/vector.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #endif
 
@@ -23,10 +27,10 @@ CProjector::CProjector()
 	m_lights.clear();
 	m_controls.clear();
 #else
-	light_render = ::Render->light_create();
+	light_render = ::GEnv.Render->light_create();
 	light_render->set_type(IRender_Light::SPOT);
 	light_render->set_shadow(true);
-	glow_render = ::Render->glow_create();
+	glow_render = ::GEnv.Render->glow_create();
 	lanim = 0;
 	bone_x.id = BI_NONE;
 	bone_y.id = BI_NONE;

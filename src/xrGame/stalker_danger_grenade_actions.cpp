@@ -23,6 +23,7 @@
 #include "agent_member_manager.h"
 #include "Inventory.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace StalkerDecisionSpace;
 

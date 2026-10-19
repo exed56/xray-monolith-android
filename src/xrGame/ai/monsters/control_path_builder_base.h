@@ -3,6 +3,7 @@
 #include "ai_monster_defs.h"
 #include "control_combase.h"
 #include "../../movement_manager_space.h"
+#include "../../detail_path_manager.h"
 
 class CMotionStats;
 class CCoverEvaluatorCloseToEnemy;

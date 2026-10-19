@@ -2,6 +2,7 @@
 
 #include "ik_calculate_data.h"
 #include "ik_foot_collider.h"
+#include "../Include/xrRender/Kinematics.h"
 
 struct local_vector
 {

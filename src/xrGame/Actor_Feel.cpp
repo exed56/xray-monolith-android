@@ -3,7 +3,7 @@
 #include "Weapon.h"
 #include "MercuryBall.h"
 #include "Inventory.h"
-#include "character_info.h"
+#include "../xrServerEntities/character_info.h"
 #include "xr_level_controller.h"
 #include "UsableScriptObject.h"
 #include "CustomZone.h"
@@ -15,9 +15,13 @@
 #include "ExplosiveRocket.h"
 #include "game_cl_base.h"
 #include "Level.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "HUDManager.h"
 #include "ui"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrEngine/GameFont.h"
 
 #define PICKUP_INFO_COLOR 0xFFDDDDDD
 

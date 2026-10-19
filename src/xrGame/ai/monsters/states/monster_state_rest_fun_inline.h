@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../../../../xrPhysics/PhysicsShell.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
 //#include "../../../PHInterpolation.h"
 //#include "../../../PHElement.h"
 

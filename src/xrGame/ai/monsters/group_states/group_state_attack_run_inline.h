@@ -2,6 +2,8 @@
 
 #include "../ai_monster_squad.h"
 #include "../ai_monster_squad_manager.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

@@ -2,6 +2,7 @@
 #include "bone_groups.h"
 #include "Actor.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace award_system
 {

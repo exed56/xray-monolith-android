@@ -3,8 +3,8 @@
 #include "../../xrEngine/xr_ioc_cmd.h"
 #include "UIOptConCom.h"
 #include "../../xrCore/xrCore.h"
-//#include "game_base_space.h"
-#include "gametype_chooser.h"
+//#include "../../xrServerEntities/game_base_space.h"
+#include "../../xrServerEntities/gametype_chooser.h"
 #include "../RegistryFuncs.h"
 
 #include "UICDkey.h"

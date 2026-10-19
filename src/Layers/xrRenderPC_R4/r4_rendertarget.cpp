@@ -33,6 +33,8 @@
 #include "../xrRender/xrRender_console.h"
 
 #include <D3DX10Tex.h>
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 D3D_VIEWPORT custom_viewport[1] = { 0, 0, 0, 0, 0.f, 1.f };
 

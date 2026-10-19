@@ -17,12 +17,13 @@
 #include "HUDManager.h"
 
 #include "step_manager.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 #include "player_hud_legs.h"
 
 #ifdef STATIONARYMGUN_NEW
 #include "WeaponStatMgun.h"
+#include "../xrEngine/device.h"
 #endif
 
 using namespace ACTOR_DEFS;

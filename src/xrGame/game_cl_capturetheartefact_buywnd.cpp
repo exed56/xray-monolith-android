@@ -4,11 +4,12 @@
 #include "Level.h"
 #include "Actor.h"
 #include "Inventory.h"
-#include "xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "Weapon.h"
 #include "xr_level_controller.h"
 #include "eatable_item_object.h"
 #include "Missile.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 void game_cl_CaptureTheArtefact::OnBuyMenu_Ok()

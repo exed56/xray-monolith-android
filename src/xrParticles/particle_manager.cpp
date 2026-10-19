@@ -5,6 +5,7 @@
 #include "particle_manager.h"
 #include "particle_effect.h"
 #include "particle_actions_collection.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace PAPI;
 

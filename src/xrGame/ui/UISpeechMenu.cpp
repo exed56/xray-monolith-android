@@ -8,6 +8,7 @@
 #include <dinput.h>
 #include "../Level.h"
 #include "../string_table.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUISpeechMenu::CUISpeechMenu(LPCSTR section_name)
 {

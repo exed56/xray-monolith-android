@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "magic_minimize_1d.h"
+#include "../xrCore/_std_extensions.h"
 
 //----------------------------------------------------------------------------
 Minimize1D::Minimize1D(Function oF, int iMaxLevel, int iMaxBracket,

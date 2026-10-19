@@ -4,6 +4,7 @@
 #include "UIListBoxItem.h"
 #include "UIXmlInit.h"
 #include "../UICursor.h"
+#include "../../xrEngine/device.h"
 
 #define OFFSET_X (5.0f)
 #define OFFSET_Y (5.0f)

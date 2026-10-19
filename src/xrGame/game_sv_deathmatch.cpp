@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_deathmatch.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Level.h"
 #include "xrServer.h"
 #include "Inventory.h"
@@ -14,11 +14,15 @@
 #include "eatable_item_object.h"
 #include "Missile.h"
 #include "game_cl_base_weapon_usage_statistic.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 
 //#define DELAYED_ROUND_TIME	7000
 #include "ui/UIBuyWndShared.h"
 #include "../xrEngine/XR_IOConsole.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 #define UNBUYABLESLOT		20
 

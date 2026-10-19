@@ -4,19 +4,23 @@
 #include "Actor.h"
 #include "../xrEngine/LightAnimLibrary.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "xrserver_objects_alife_items.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/ai_sounds.h"
 
 #include "Level.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/CameraBase.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "Inventory.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 
 #include "UIGameCustom.h"
 #include "CustomOutfit.h"
 #include "ActorHelmet.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 static const float TORCH_INERTION_CLAMP = PI_DIV_6;
 static const float TORCH_INERTION_SPEED_MAX = 7.5f;
@@ -31,15 +35,15 @@ extern ENGINE_API int g_current_renderer;
 
 CTorch::CTorch(void)
 {
-	light_render = ::Render->light_create();
+	light_render = ::GEnv.Render->light_create();
 	light_render->set_type(IRender_Light::SPOT);
 	light_render->set_shadow(true);
-	light_omni = ::Render->light_create();
+	light_omni = ::GEnv.Render->light_create();
 	light_omni->set_type(IRender_Light::POINT);
 	light_omni->set_shadow(false);
 
 	m_switched_on = false;
-	glow_render = ::Render->glow_create();
+	glow_render = ::GEnv.Render->glow_create();
 	lanim = 0;
 	fBrightness = 1.f;
 

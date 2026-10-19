@@ -31,3 +31,4 @@ public:
 
 
 #include "group_state_eat_drag_inline.h"
+#include "../../../detail_path_manager.h"

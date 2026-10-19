@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../Common/object_interfaces.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 
 class CALifeSimulatorHeader
 {

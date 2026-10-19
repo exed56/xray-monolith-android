@@ -9,7 +9,7 @@
 #include "../xrCore/stdafx.h"
 #include "script_sound_action.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 
 CScriptSoundAction::~CScriptSoundAction()
 {

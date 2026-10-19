@@ -4,7 +4,7 @@
 #include "../xrPhysics/PhysicsShell.h"
 #include "Actor.h"
 #include "../xrEngine/CameraBase.h"
-#include "xrserver_objects_alife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "ActorEffector.h"
 #include "Level.h"
 #include "xr_level_controller.h"
@@ -27,6 +27,9 @@
 #include "ui/UIProgressShape.h"
 #include "ui/UIXmlInit.h"
 #include "PhysicsShellHolder.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 CUIProgressShape* g_MissileForceShape = NULL;
 
@@ -861,7 +864,7 @@ void CMissile::g_fireParams(SPickParam& pp)
 	pp.defs.start = matrix.c;
 	pp.defs.dir = matrix.k;
 }
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 
 using namespace luabind;
 

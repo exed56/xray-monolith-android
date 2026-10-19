@@ -11,6 +11,9 @@
 #include "GameObject.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "animation_movement_controller.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 using aimers::base;
 

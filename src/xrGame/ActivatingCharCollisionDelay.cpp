@@ -5,6 +5,8 @@
 #include "PHMovementControl.h"
 #ifdef	DEBUG
 #include "PHDebug.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 #endif
 activating_character_delay::activating_character_delay(CCharacterPhysicsSupport* char_support_):
 	char_support(*char_support_),

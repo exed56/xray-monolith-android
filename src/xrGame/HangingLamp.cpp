@@ -1,17 +1,19 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "HangingLamp.h"
 #include "../xrEngine/LightAnimLibrary.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "../xrPhysics/MathUtils.h"
-//#include "Physics.h"
-#include "xrserver_objects_alife.h"
-//#include "PHElement.h"
+//#include "../xrPhysics/Physics.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
+//#include "../xrPhysics/PHElement.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "game_object_space.h"
 #include "script_callback_ex.h"
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -117,7 +119,7 @@ BOOL CHangingLamp::net_Spawn(CSE_Abstract* DC)
 	clr.mul_rgb(fBrightness);
 	def_clr = clr;
 
-	light_render = ::Render->light_create();
+	light_render = ::GEnv.Render->light_create();
 	light_render->set_shadow(READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "shadow", !!lamp->flags.is(CSE_ALifeObjectHangingLamp::flCastShadow)));
 	light_render->set_volumetric(READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "volumetric", !!lamp->flags.is(CSE_ALifeObjectHangingLamp::flVolumetric)));
 	light_render->set_type(lamp->flags.is(CSE_ALifeObjectHangingLamp::flTypeSpot)
@@ -134,7 +136,7 @@ BOOL CHangingLamp::net_Spawn(CSE_Abstract* DC)
 
 	if (lamp->glow_texture.size())
 	{
-		glow_render = ::Render->glow_create();
+		glow_render = ::GEnv.Render->glow_create();
 		glow_render->set_texture(*lamp->glow_texture);
 		glow_render->set_color(clr);
 		glow_render->set_radius(lamp->glow_radius);
@@ -143,7 +145,7 @@ BOOL CHangingLamp::net_Spawn(CSE_Abstract* DC)
 	if (lamp->flags.is(CSE_ALifeObjectHangingLamp::flPointAmbient))
 	{
 		ambient_power = lamp->m_ambient_power;
-		light_ambient = ::Render->light_create();
+		light_ambient = ::GEnv.Render->light_create();
 		light_ambient->set_type(IRender_Light::POINT);
         light_ambient->set_shadow(READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "ambient_shadow", false));
         light_ambient->set_volumetric(READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "ambient_volumetric", false));

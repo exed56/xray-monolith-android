@@ -9,6 +9,7 @@
 #include "ui/UIDragDropReferenceList.h"
 #include "UIGameCustom.h"
 #include "eatable_item.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //if we are not current control entity we use this value
 const float CActorMP::cam_inert_value = 0.7f;

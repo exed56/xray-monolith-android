@@ -3,6 +3,7 @@
 #include "UIFrameWindow.h"
 #include "UIStatic.h"
 #include "UIXmlInit.h"
+#include "../../xrEngine/device.h"
 
 CUIButtonHint* g_btnHint = NULL;
 CUIButtonHint* g_statHint = NULL;

@@ -4,7 +4,8 @@
 #include "HudSound.h"
 #include "CustomZone.h"
 #include "Artefact.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
+#include "../xrServerEntities/smart_cast.h"
 //#include "ui/ArtefactDetectorUI.h"
 
 class CCustomZone;

@@ -5,7 +5,7 @@
 //	Description : UI ActorMenu script implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIActorMenu.h"
 #include "../UIGameCustom.h"
 
@@ -31,6 +31,7 @@
 #include "UIMotionIcon.h"
 #include "UIHudStatesWnd.h"
 #include "UIMessagesWindow.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

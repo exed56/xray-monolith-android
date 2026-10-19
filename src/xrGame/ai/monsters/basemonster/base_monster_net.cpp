@@ -7,6 +7,7 @@
 #include "../../../Hit.h"
 #include "../../../PHDestroyable.h"
 #include "../../../CharacterPhysicsSupport.h"
+#include "../../../../xrCore/xr_ini.h"
 
 void CBaseMonster::net_Save(NET_Packet& P)
 {

@@ -8,6 +8,8 @@
 #include "UIXmlInit.h"
 #include "UIHelper.h"
 #include "../string_table.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrCore/xr_ini.h"
 
 CUIBoosterInfo::CUIBoosterInfo()
 {

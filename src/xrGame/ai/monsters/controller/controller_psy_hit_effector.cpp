@@ -1,5 +1,6 @@
 #include "../../../../xrCore/stdafx.h"
 #include "controller_psy_hit_effector.h"
+#include "../../../../xrCore/xr_ini.h"
 
 
 //void CPsyHitEffectorPP::load(LPCSTR section)

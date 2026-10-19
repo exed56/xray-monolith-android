@@ -5,6 +5,8 @@
 #include "player_hud.h"
 #include "Weapon.h"
 #include "Missile.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 CCustomDevice::CCustomDevice()
 {

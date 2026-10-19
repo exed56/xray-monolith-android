@@ -9,13 +9,13 @@ extern BOOL g_launcher_dynamic_range_zoom;
 #include "Actor.h"
 #include "GrenadeLauncher.h"
 #include "WeaponMagazined.h"
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ParticlesObject.h"
 #include "Scope.h"
 #include "Silencer.h"
 #include "Inventory.h"
 #include "InventoryOwner.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "ActorEffector.h"
 #include "EffectorZoomInertion.h"
 #include "xr_level_controller.h"
@@ -33,6 +33,8 @@ extern BOOL g_launcher_dynamic_range_zoom;
 #include "WeaponSSRS.h"
 
 #include "ai/stalker/ai_stalker.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 #ifdef DEBUG
 #	include "phdebug.h"

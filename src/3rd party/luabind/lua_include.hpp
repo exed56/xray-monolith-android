@@ -23,4 +23,4 @@
 #pragma once
 
 //AVO: use luajit 2 headers (switch to Release_LuaJit_One to use old headers)
-#include "lua.hpp"
+#include "../luajit-2/src/lua.hpp"

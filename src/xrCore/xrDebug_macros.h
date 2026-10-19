@@ -123,3 +123,15 @@ template<> struct CompileTimeError<true> {};
  (void)ERROR_##msg; \
 }
 #endif // xrDebug_macrosH
+// XR_MONOLITH_PORT: проверка ошибок GL-вызовов. В openxray этот макрос есть
+// в xrDebug_macros.h; слой рендера GL (src/Layers/xrRenderGL) его
+// использует. Без проверки вызовы просто выполняются.
+#ifndef CHK_GL
+#define CHK_GL(expr) expr
+#endif
+
+// XR_MONOLITH_PORT: проверка состояния framebuffer'а. В openxray макрос есть
+// в xrDebug_macros.h, его использует слой рендера GL.
+#ifndef XR_GL_CHECK_FBO
+#define XR_GL_CHECK_FBO() do {} while (false)
+#endif

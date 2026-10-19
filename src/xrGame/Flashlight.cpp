@@ -4,23 +4,26 @@
 #include "player_hud.h"
 #include "Weapon.h"
 #include "HudSound.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "../xrEngine/LightAnimLibrary.h"
 #include "../xrEngine/CameraBase.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "Level.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 CFlashlight::CFlashlight()
 {
-	light_render = ::Render->light_create();
+	light_render = ::GEnv.Render->light_create();
 	light_render->set_type(IRender_Light::SPOT);
 	light_render->set_shadow(true);
-	light_omni = ::Render->light_create();
+	light_omni = ::GEnv.Render->light_create();
 	light_omni->set_type(IRender_Light::POINT);
 	light_omni->set_shadow(false);
 
-	glow_render = ::Render->glow_create();
+	glow_render = ::GEnv.Render->glow_create();
 	lanim = 0;
 	fBrightness = 1.f;
 

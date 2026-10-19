@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "helicopter.h"
 #include "Level.h"
 #include "patrol_path.h"
@@ -6,6 +6,7 @@
 #include "script_game_object.h"
 #include "game_object_space.h"
 #include "script_callback_ex.h"
+#include "../xrCore/xr_ini.h"
 
 
 SHeliMovementState::~SHeliMovementState()

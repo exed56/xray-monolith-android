@@ -4,6 +4,7 @@ class IKinematics;
 
 //#include "../Include/xrRender/KinematicsAnimated.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
+#include "../Include/xrRender/Kinematics.h"
 
 class character_hit_animation_controller
 {

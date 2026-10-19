@@ -14,6 +14,7 @@
 #include "../ai_monster_squad_manager.h"
 
 #include "../../../Actor.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

@@ -10,8 +10,10 @@
 #include "cta_game_artefact.h"
 #include "cta_game_artefact_activation.h"
 #include "game_cl_capture_the_artefact.h"
-#include "xrServer_Objects_Alife_Items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "xr_level_controller.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../Include/xrRender/Kinematics.h"
 
 CtaGameArtefact::CtaGameArtefact()
 {

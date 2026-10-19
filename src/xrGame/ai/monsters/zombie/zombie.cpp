@@ -11,6 +11,10 @@
 
 #ifdef _DEBUG
 #include <dinput.h>
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 #endif
 
 

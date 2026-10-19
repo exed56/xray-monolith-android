@@ -18,10 +18,10 @@
 #else
 //2.如果lua源码是C++形式，注释掉下面extern "C"
 extern "C" {
-#include "lua.h"
-#include "lualib.h"
-#include "lauxlib.h"
-#include "luaconf.h"
+#include "../luajit-2/src/lua.h"
+#include "../luajit-2/src/lualib.h"
+#include "../luajit-2/src/lauxlib.h"
+#include "../luajit-2/src/luaconf.h"
 }
 #endif
 

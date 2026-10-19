@@ -11,6 +11,11 @@
 #include "Weapon.h"
 #include "script_attachment_manager.h"
 #include "../xrEngine/CameraBase.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 
 extern int g_nearwall;
 
@@ -328,8 +333,8 @@ bool attachable_hud_item::need_renderable()
 
 void attachable_hud_item::render()
 {
-	::Render->set_Transform(&m_item_transform);
-	::Render->add_Visual(m_model->dcast_RenderVisual());
+	::GEnv.Render->set_Transform(&m_item_transform);
+	::GEnv.Render->add_Visual(m_model->dcast_RenderVisual());
 
 	m_parent_hud_item->render_hud_mode();
 
@@ -580,7 +585,7 @@ void hud_item_measures::load(const shared_str& sect_name, IKinematics* K)
 attachable_hud_item::~attachable_hud_item()
 {
 	IRenderVisual* v = m_model->dcast_RenderVisual();
-	::Render->model_Delete(v);
+	::GEnv.Render->model_Delete(v);
 	m_model = nullptr;
 }
 
@@ -590,9 +595,9 @@ void attachable_hud_item::load(const shared_str& sect_name)
 
 	// Visual
 	LPCSTR visual_name = pSettings->r_string(sect_name, "item_visual");
-	::Render->hud_loading = true;
-	IKinematicsAnimated* visual = ::Render->model_Create(visual_name)->dcast_PKinematicsAnimated();
-	::Render->hud_loading = false;
+	::GEnv.Render->hud_loading = true;
+	IKinematicsAnimated* visual = ::GEnv.Render->model_Create(visual_name)->dcast_PKinematicsAnimated();
+	::GEnv.Render->hud_loading = false;
 	R_ASSERT2(visual, make_string("could not create model %s, section %s", visual_name, sect_name.c_str()));
 	m_model = smart_cast<IKinematics*>(visual);
 
@@ -768,11 +773,11 @@ player_hud::player_hud()
 player_hud::~player_hud()
 {
 	IRenderVisual* v = m_model->dcast_RenderVisual();
-	::Render->model_Delete(v);
+	::GEnv.Render->model_Delete(v);
 	m_model = nullptr;
 
 	v = m_model_2->dcast_RenderVisual();
-	::Render->model_Delete(v);
+	::GEnv.Render->model_Delete(v);
 	m_model_2 = nullptr;
 
 	delete_script_anim_item_model();
@@ -828,21 +833,21 @@ void player_hud::load(const shared_str& player_hud_sect, bool force)
 	if (m_model)
 	{
 		IRenderVisual* v = m_model->dcast_RenderVisual();
-		::Render->model_Delete(v);
+		::GEnv.Render->model_Delete(v);
 	}
 	if (m_model_2)
 	{
 		IRenderVisual* v = m_model_2->dcast_RenderVisual();
-		::Render->model_Delete(v);
+		::GEnv.Render->model_Delete(v);
 	}
 
 	const shared_str& model_name = pSettings->r_string(player_hud_sect, "visual");
-	::Render->hud_loading = true;
-	m_model = smart_cast<IKinematicsAnimated*>(::Render->model_Create(model_name.c_str()));
-	m_model_2 = smart_cast<IKinematicsAnimated*>(::Render->model_Create(pSettings->line_exist(player_hud_sect, "visual_2") ? pSettings->r_string(player_hud_sect, "visual_2") : model_name.c_str()));
+	::GEnv.Render->hud_loading = true;
+	m_model = smart_cast<IKinematicsAnimated*>(::GEnv.Render->model_Create(model_name.c_str()));
+	m_model_2 = smart_cast<IKinematicsAnimated*>(::GEnv.Render->model_Create(pSettings->line_exist(player_hud_sect, "visual_2") ? pSettings->r_string(player_hud_sect, "visual_2") : model_name.c_str()));
 	bool b_reload = (m_attached_items[0] != nullptr || m_attached_items[1] != nullptr);
 
-	::Render->hud_loading = false;
+	::GEnv.Render->hud_loading = false;
 	u16 l_arm = m_model->dcast_PKinematics()->LL_BoneID("l_clavicle");
 	u16 r_arm = m_model_2->dcast_PKinematics()->LL_BoneID("r_clavicle");
 
@@ -929,7 +934,7 @@ void player_hud::render_item_ui()
 {
 	IUIRender::ePointType bk = UI().m_currentPointType;
 	UI().m_currentPointType = IUIRender::pttLIT;
-	UIRender->CacheSetCullMode(IUIRender::cmNONE);
+	GEnv.UIRender->CacheSetCullMode(IUIRender::cmNONE);
 
 	if (m_attached_items[0])
 		m_attached_items[0]->render_item_ui();
@@ -940,7 +945,7 @@ void player_hud::render_item_ui()
 	if (m_attached_items[SCOPE_ATTACH_IDX])
 		m_attached_items[SCOPE_ATTACH_IDX]->render_item_ui();
 
-	UIRender->CacheSetCullMode(IUIRender::cmCCW);
+	GEnv.UIRender->CacheSetCullMode(IUIRender::cmCCW);
 	UI().m_currentPointType = bk;
 
 	if (g_actor->GetAttachments()->size())
@@ -958,10 +963,10 @@ void player_hud::render_hud()
 
 	if (!b_r0 && !b_r1) return;
 
-	::Render->set_Transform(&m_transform);
-	::Render->add_Visual(m_model->dcast_RenderVisual());
-	::Render->set_Transform(&m_transform_2);
-	::Render->add_Visual(m_model_2->dcast_RenderVisual());
+	::GEnv.Render->set_Transform(&m_transform);
+	::GEnv.Render->add_Visual(m_model->dcast_RenderVisual());
+	::GEnv.Render->set_Transform(&m_transform_2);
+	::GEnv.Render->add_Visual(m_model_2->dcast_RenderVisual());
 
 	if (m_attached_items[0])
 		m_attached_items[0]->render();
@@ -974,8 +979,8 @@ void player_hud::render_hud()
 
 	if (script_anim_item_model)
 	{
-		::Render->set_Transform(&m_item_pos);
-		::Render->add_Visual(script_anim_item_model->dcast_RenderVisual());
+		::GEnv.Render->set_Transform(&m_item_pos);
+		::GEnv.Render->add_Visual(script_anim_item_model->dcast_RenderVisual());
 	}
 
 	if (g_actor->GetAttachments()->size())
@@ -1511,9 +1516,9 @@ void play_blend(player_hud* hud, u8 pid, const MotionID& M, BOOL bMixIn, float s
 
 void player_hud::create_script_anim_item_model(LPCSTR section)
 {
-	::Render->hud_loading = true;
-	script_anim_item_model = ::Render->model_Create(pSettings->r_string(section, "item_visual"))->dcast_PKinematicsAnimated();
-	::Render->hud_loading = false;
+	::GEnv.Render->hud_loading = true;
+	script_anim_item_model = ::GEnv.Render->model_Create(pSettings->r_string(section, "item_visual"))->dcast_PKinematicsAnimated();
+	::GEnv.Render->hud_loading = false;
 
 	::luabind::functor<void> funct;
 	if (ai().script_engine().functor("_G.player_hud__OnCreateHudMotionItem", funct))
@@ -1526,7 +1531,7 @@ void player_hud::delete_script_anim_item_model()
 		return;
 
 	IRenderVisual* v = script_anim_item_model->dcast_RenderVisual();
-	::Render->model_Delete(v);
+	::GEnv.Render->model_Delete(v);
 	script_anim_item_model = nullptr;
 }
 

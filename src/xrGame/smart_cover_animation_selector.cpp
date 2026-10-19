@@ -5,7 +5,7 @@
 //	Description : Animation selector for smart covers
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_animation_selector.h"
 #include "ai/stalker/ai_stalker.h"
 #include "smart_cover_animation_planner.h"
@@ -18,6 +18,8 @@
 #include "Inventory.h"
 #include "smart_cover.h"
 #include "HudItem.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 float g_smart_cover_animation_speed_factor = 1.f;
 

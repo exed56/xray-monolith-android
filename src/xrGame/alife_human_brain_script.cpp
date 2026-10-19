@@ -6,8 +6,8 @@
 //	Description : ALife human brain class script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/pch_script.h"
+#include "../xrServerEntities/alife_human_brain.h"
 
 using namespace luabind;
 

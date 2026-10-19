@@ -9,6 +9,8 @@
 #include "monster_cover_manager.h"
 #include "../../ai_object_location.h"
 #include "../../restricted_object.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrCore/xr_ini.h"
 #	include "../../game_graph.h"
 
 #ifdef _DEBUG

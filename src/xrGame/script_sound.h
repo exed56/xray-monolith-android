@@ -8,8 +8,8 @@
 
 #pragma once
 
-#include "script_export_space.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/script_export_space.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "../xrSound/Sound.h"
 
 class CScriptGameObject;

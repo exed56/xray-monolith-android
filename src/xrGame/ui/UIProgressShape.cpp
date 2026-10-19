@@ -74,12 +74,12 @@ void CUIProgressShape::Draw()
 	if (m_bText)
 		DrawText();
 
-	UIRender->SetShader(*GetShader());
+	GEnv.UIRender->SetShader(*GetShader());
 	Fvector2 tsize;
-	UIRender->GetActiveTextureResolution(tsize);
+	GEnv.UIRender->GetActiveTextureResolution(tsize);
 
 
-	UIRender->StartPrimitive(m_sectorCount * 3, IUIRender::ptTriList, UI().m_currentPointType);
+	GEnv.UIRender->StartPrimitive(m_sectorCount * 3, IUIRender::ptTriList, UI().m_currentPointType);
 
 	Frect pos_rect;
 	GetAbsoluteRect(pos_rect);
@@ -133,7 +133,7 @@ void CUIProgressShape::Draw()
 		float ffff = calc_color(i + 1, m_sectorCount, m_stage, 1.0f, m_blend);
 		u32 color = color_argb_f(ffff, 1.0f, 1.0f, 1.0f);
 
-		UIRender->PushPoint(center_pos.x, center_pos.y, 0, color, center_tex.x, center_tex.y);
+		GEnv.UIRender->PushPoint(center_pos.x, center_pos.y, 0, color, center_tex.x, center_tex.y);
 
 		Fvector2 tp;
 		tp.set(prev_pos_pt);
@@ -164,16 +164,16 @@ void CUIProgressShape::Draw()
 
 		if (m_bClockwise)
 		{
-			UIRender->PushPoint(tp1.x, tp1.y, 0, color, tx1.x, tx1.y);
-			UIRender->PushPoint(tp.x, tp.y, 0, color, tx.x, tx.y);
+			GEnv.UIRender->PushPoint(tp1.x, tp1.y, 0, color, tx1.x, tx1.y);
+			GEnv.UIRender->PushPoint(tp.x, tp.y, 0, color, tx.x, tx.y);
 		}
 		else
 		{
-			UIRender->PushPoint(tp.x, tp.y, 0, color, tx.x, tx.y);
-			UIRender->PushPoint(tp1.x, tp1.y, 0, color, tx1.x, tx1.y);
+			GEnv.UIRender->PushPoint(tp.x, tp.y, 0, color, tx.x, tx.y);
+			GEnv.UIRender->PushPoint(tp1.x, tp1.y, 0, color, tx1.x, tx1.y);
 		}
 	}
 
 
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->FlushPrimitive();
 }

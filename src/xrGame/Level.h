@@ -4,10 +4,10 @@
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrNetServer/NET_Client.h"
 #include "NET_Queue.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "../xrEngine/StatGraph.h"
-#include "xrMessages.h"
-#include "alife_space.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/alife_space.h"
 #include "../xrCore/xrDebug.h"
 #include "xrServer.h"
 #include "GlobalFeelTouch.hpp"
@@ -15,6 +15,7 @@
 #include "secure_messaging.h"
 #include "traffic_optimization.h"
 #include "../xrSound/Sound.h"
+#include "../xrEngine/device.h"
 
 class CHUDManager;
 class CParticlesObject;

@@ -5,8 +5,9 @@
 #include "GamePersistent.h"
 #include "game_cl_base.h"
 #include "../xrEngine/CameraBase.h"
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "../xrPhysics/phvalide.h"
+#include "../xrEngine/device.h"
 
 void CActorMP::net_Import(NET_Packet& P)
 {

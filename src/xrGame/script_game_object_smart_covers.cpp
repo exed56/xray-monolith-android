@@ -6,13 +6,14 @@
 //	Description : script game object class smart covers stuff
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 #include "ai/stalker/ai_stalker.h"
 #include "stalker_movement_manager_smart_cover.h"
 #include "script_callback_ex.h"
 #include "smart_cover.h"
+#include "../xrServerEntities/smart_cast.h"
 
 bool CScriptGameObject::use_smart_covers_only() const
 {

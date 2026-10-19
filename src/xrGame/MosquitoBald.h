@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CustomZone.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CMosquitoBald : public CCustomZone
 {

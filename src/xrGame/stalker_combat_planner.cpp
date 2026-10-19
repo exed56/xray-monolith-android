@@ -6,7 +6,7 @@
 //	Description : Stalker combat planner
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_combat_planner.h"
 #include "stalker_combat_actions.h"
 #include "stalker_danger_property_evaluators.h"
@@ -38,6 +38,8 @@
 #include "stalker_search_planner.h"
 #include "smart_cover_evaluators.h"
 #include "Inventory.h"
+#include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "WeaponMagazined.h"
 
 using namespace StalkerSpace;

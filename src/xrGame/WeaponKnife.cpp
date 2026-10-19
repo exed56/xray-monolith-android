@@ -9,11 +9,15 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/GameMtlLib.h"
 #include "Level_Bullet_Manager.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "game_cl_single.h"
 #include "../xrEngine/SkeletonMotions.h"
 #include "player_hud.h"
 #include "ActorEffector.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define KNIFE_MATERIAL_NAME "objects\\knife"
 

@@ -32,11 +32,11 @@
 #include <numeric>
 #include <utility>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/alext.h"
-#include "AL/efx-presets.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
+#include "../../../../sdk/include/AL/efx-presets.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "albit.h"
 #include "alc/context.h"
@@ -49,7 +49,7 @@
 #include "core/except.h"
 #include "core/logging.h"
 #include "opthelpers.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 #ifdef ALSOFT_EAX
 #include <cassert>

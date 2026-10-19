@@ -1,14 +1,16 @@
 #include "../xrCore/stdafx.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Mincer.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "CustomZone.h"
 #include "entity_alive.h"
 #include "PHDestroyableNotificate.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 CMincer::CMincer(void)
 {

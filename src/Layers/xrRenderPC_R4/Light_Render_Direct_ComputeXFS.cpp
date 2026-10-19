@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "Light_Render_Direct.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 void CLight_Compute_XFORM_and_VIS::compute_xf_spot(light* L)
 {

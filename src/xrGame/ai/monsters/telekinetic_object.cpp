@@ -7,6 +7,7 @@
 //#include "../../PHElement.h"
 #include "../../Level.h"
 #include "../../GameObject.h"
+#include "../../../xrEngine/device.h"
 
 
 #define KEEP_IMPULSE_UPDATE 200

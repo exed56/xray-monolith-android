@@ -38,6 +38,8 @@
 #include "UIBtnHint.h"
 #include "UIMessageBoxEx.h"
 #include "UIPropertiesBox.h"
+#include "../../xrEngine/device.h"
+#include "../../xrServerEntities/smart_cast.h"
 #include "UIMainIngameWnd.h"
 #include "../trade.h"
 

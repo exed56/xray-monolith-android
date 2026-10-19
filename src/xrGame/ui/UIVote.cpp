@@ -9,6 +9,7 @@
 #include "../game_cl_base.h"
 #include "../game_cl_teamdeathmatch.h"
 #include "../../xrEngine/XR_IOConsole.h"
+#include "../../xrEngine/device.h"
 
 CUIVote::CUIVote()
 {

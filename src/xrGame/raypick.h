@@ -1,8 +1,9 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "GameObject.h"
 #include "script_game_object.h"
 #include "../xrCDB/xr_collide_defs.h"
 #include "material_manager.h"
+#include "../xrServerEntities/smart_cast.h"
 
 struct script_rq_result
 {

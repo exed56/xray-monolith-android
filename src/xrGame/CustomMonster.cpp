@@ -2,12 +2,12 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ai_debug.h"
 #include "CustomMonster.h"
 #include "ai_space.h"
 #include "ai/monsters/basemonster/base_monster.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "xrServer.h"
 #include "seniority_hierarchy_holder.h"
 #include "team_hierarchy_holder.h"
@@ -38,6 +38,9 @@
 #include "date_time.h"
 #include "CharacterPhysicsSupport.h"
 #include "ai/monsters/snork/snork.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "ai/monsters/burer/burer.h"
 #include "GamePersistent.h"
 #include "Actor.h"
@@ -1163,7 +1166,7 @@ void draw_visiblity_rays	(CCustomMonster *self, const CObject *object, collide::
 
 void CCustomMonster::OnRender()
 {
-	DRender->OnFrameEnd();
+	GEnv.DRender->OnFrameEnd();
 	//RCache.OnFrameEnd				();
 
 	{

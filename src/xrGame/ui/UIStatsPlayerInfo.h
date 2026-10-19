@@ -1,6 +1,7 @@
 #pragma once
 
 #include "UIWindow.h"
+#include "../../xrEngine/GameFont.h"
 
 struct game_PlayerState;
 class CUIStatic;

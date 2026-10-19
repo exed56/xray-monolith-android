@@ -10,6 +10,7 @@
 #include "IPhysicsShellHolder.h"
 #include "PHCharacter.h"
 #include "../xrEngine/GameMtlLib.h"
+#include "../xrCore/_std_extensions.h"
 
 ObjectContactCallbackFun* saved_callback = 0;
 static float max_depth = 0.f;

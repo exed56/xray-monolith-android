@@ -15,6 +15,7 @@
 #include	"../../3rd party/luabind/return_reference_to_policy.hpp"
 
 #include	"../xrRender/dxRenderDeviceRender.h"
+#include "../../xrEngine/IGame_Level.h"
 
 using namespace luabind;
 

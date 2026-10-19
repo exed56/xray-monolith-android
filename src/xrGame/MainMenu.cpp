@@ -32,6 +32,8 @@
 #include "profile_store.h"
 #include "stats_submitter.h"
 #include "atlas_submit_queue.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 //#define DEMO_BUILD
 
@@ -367,7 +369,7 @@ void CMainMenu::IR_OnKeyboardPress(int dik)
 		return;
 
 	case kSCREENSHOT:
-		Render->Screenshot();
+		GEnv.Render->Screenshot();
 		return;
 
 	case kEDITOR:
@@ -428,12 +430,12 @@ void CMainMenu::OnRender()
 		return;
 
 	if (g_pGameLevel)
-		Render->Calculate();
+		GEnv.Render->Calculate();
 
 	if (use_reshade)
 		render_reshade_effects();
 
-	Render->Render();
+	GEnv.Render->Render();
 
 	if (!OnRenderPPUI_query())
 	{
@@ -503,7 +505,7 @@ void CMainMenu::OnFrame()
 	if (m_Flags.test(flGameSaveScreenshot) && Device.dwFrame > m_screenshotFrame)
 	{
 		m_Flags.set(flGameSaveScreenshot,FALSE);
-		::Render->Screenshot(IRender_interface::SM_FOR_GAMESAVE, m_screenshot_name);
+		::GEnv.Render->Screenshot(IRender_interface::SM_FOR_GAMESAVE, m_screenshot_name);
 
 		if (g_pGameLevel && m_Flags.test(flActive))
 		{
@@ -548,7 +550,7 @@ void CMainMenu::Screenshot(IRender_interface::ScreenshotMode mode, LPCSTR name)
 {
 	if (mode != IRender_interface::SM_FOR_GAMESAVE)
 	{
-		::Render->Screenshot(mode, name);
+		::GEnv.Render->Screenshot(mode, name);
 	}
 	else
 	{

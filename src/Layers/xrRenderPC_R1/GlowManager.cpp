@@ -9,6 +9,8 @@
 #include "../../xrEngine/GameFont.h"
 #include "GlowManager.h"
 #include "../../xrEngine/xr_object.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 #define FADE_SCALE_UP		4096.f
 #define FADE_SCALE_DOWN		1024.f

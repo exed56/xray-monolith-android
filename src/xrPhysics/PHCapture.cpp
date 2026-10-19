@@ -14,6 +14,7 @@
 #include "../xrEngine/device.h"
 #include "MathUtilsOde.h"
 #include "PHElement.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //#include "../xrGame/CharacterPhysicsSupport.h"
 ///////////////////////////////////////////////////////////////////////////////////

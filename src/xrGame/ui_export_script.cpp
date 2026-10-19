@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 
 #include "script_ui_registrator.h"
 #include "MainMenu.h"
@@ -20,6 +20,7 @@
 #include "login_manager.h"
 #include "account_manager.h"
 #include "profile_store.h"
+#include "../xrEngine/GameFont.h"
 
 using namespace luabind;
 

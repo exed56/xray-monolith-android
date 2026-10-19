@@ -10,6 +10,7 @@
 
 #ifndef _EDITOR
 #include "../../xrCPU_Pipe/ttapi.h"
+#include "../../xrEngine/device.h"
 #endif
 
 

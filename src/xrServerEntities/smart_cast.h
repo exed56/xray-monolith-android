@@ -1,6 +1,8 @@
 #pragma once
 
 #include <fast_dynamic_cast/fast_dynamic_cast.hpp>
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 
 #define smart_cast fast_dynamic_cast
 

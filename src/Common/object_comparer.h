@@ -13,6 +13,9 @@
 #include "../xrCore/FixedVector.h"
 #include "../xrCore/xrstring.h"
 #include "../xrCommon/xr_stack.h"
+// XR_MONOLITH_PORT: ISerializable объявлен в object_interfaces.h.
+#include "object_interfaces.h"
+#include "object_type_traits.h"
 
 template <typename P>
 struct CComparer

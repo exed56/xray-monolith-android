@@ -21,6 +21,9 @@
 
 #include "../../xrEngine/IRenderable.h"
 #include "../../xrEngine/Fmesh.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
+#include "../../xrEngine/GameFont.h"
 
 
 class dxRender_Visual;

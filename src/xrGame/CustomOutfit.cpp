@@ -7,7 +7,7 @@
 
 #include "CustomOutfit.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "inventory_space.h"
+#include "../xrServerEntities/inventory_space.h"
 #include "Inventory.h"
 #include "Actor.h"
 #include "game_cl_base.h"
@@ -16,6 +16,8 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "player_hud.h"
 #include "ActorHelmet.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 
 CCustomOutfit::CCustomOutfit()

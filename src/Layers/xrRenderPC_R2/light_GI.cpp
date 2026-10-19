@@ -1,5 +1,6 @@
 #include "../../xrGame/StdAfx.h"
 #include "../xrRender/light.h"
+#include "../../xrEngine/IGame_Level.h"
 
 IC bool pred_LI(const light_indirect& A, const light_indirect& B)
 {

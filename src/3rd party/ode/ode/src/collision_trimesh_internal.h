@@ -40,7 +40,7 @@ int dCollideCCTL(dxGeom *o1, dxGeom *o2, int flags, dContactGeom *contact, int s
 #include <ode/collision_trimesh.h>
 
 #define BAN_OPCODE_AUTOLINK
-#include "Opcode.h"
+#include "../../../../xrCDB/Opcode.h"
 using namespace Opcode;
 
 struct dxTriMeshData{

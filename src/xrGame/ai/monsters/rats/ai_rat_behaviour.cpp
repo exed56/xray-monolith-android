@@ -13,6 +13,8 @@
 #include "../../../game_level_cross_table.h"
 #include "../../../ai_object_location.h"
 #include "../../../game_graph.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
 
 void CAI_Rat::update_home_position()
 {

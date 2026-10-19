@@ -7,6 +7,8 @@
 #include "../xrCore/stdafx.h"
 #include "MercuryBall.h"
 #include "../xrPhysics/PhysicsShell.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 CMercuryBall::CMercuryBall(void)

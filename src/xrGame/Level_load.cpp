@@ -2,9 +2,9 @@
 #include "../Common/LevelGameDef.h"
 #include "ai_space.h"
 #include "ParticlesObject.h"
-#include "script_process.h"
-#include "script_engine.h"
-#include "script_engine_space.h"
+#include "../xrServerEntities/script_process.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/script_engine_space.h"
 #include "Level.h"
 #include "game_cl_base.h"
 #include "../xrEngine/x_ray.h"
@@ -18,6 +18,8 @@
 #include "character_reputation.h"
 #include "monster_community.h"
 #include "HUDManager.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 extern ENGINE_API bool g_dedicated_server;
 

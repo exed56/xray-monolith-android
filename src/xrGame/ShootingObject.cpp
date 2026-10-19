@@ -16,6 +16,9 @@
 #include "Level.h"
 #include "Level_Bullet_Manager.h"
 #include "game_cl_single.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define HIT_POWER_EPSILON 0.05f
 #define WALLMARK_SIZE 0.04f
@@ -98,8 +101,8 @@ void CShootingObject::Load(LPCSTR section)
 void CShootingObject::Light_Create()
 {
 	//lights
-	light_render = ::Render->light_create();
-	if (::Render->get_generation() == IRender_interface::GENERATION_R2) light_render->set_shadow(true);
+	light_render = ::GEnv.Render->light_create();
+	if (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R2) light_render->set_shadow(true);
 	else light_render->set_shadow(false);
 }
 

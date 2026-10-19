@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Grenade.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CF1 :
 	public CGrenade

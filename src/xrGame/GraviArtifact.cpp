@@ -8,10 +8,13 @@
 #include "GraviArtifact.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "Level.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "game_cl_base.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 //extern CPHWorld*	ph_world;
 #define CHOOSE_MAX(x,inst_x,y,inst_y,z,inst_z)\
 	if(x>y)\

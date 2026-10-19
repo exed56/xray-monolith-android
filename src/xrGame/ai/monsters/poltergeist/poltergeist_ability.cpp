@@ -5,6 +5,9 @@
 #include "../../../material_manager.h"
 #include "../../../level_debug.h"
 #include "../../../inventory_item.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 
 CPolterSpecialAbility::CPolterSpecialAbility(CPoltergeist* polter)

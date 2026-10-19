@@ -8,6 +8,7 @@
 #include "CharacterPhysicsSupport.h"
 #include "PHMovementControl.h"
 #include "../xrEngine/CameraBase.h"
+#include "../xrCore/_std_extensions.h"
 
 namespace award_system
 {

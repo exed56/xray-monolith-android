@@ -2,6 +2,8 @@
 #include "ActorBackpack.h"
 #include "Actor.h"
 #include "Inventory.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 CBackpack::CBackpack()
 {

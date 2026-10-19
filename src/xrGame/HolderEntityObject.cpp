@@ -9,6 +9,9 @@
 #include "xr_level_controller.h"
 #include "game_object_space.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 void CHolderEntityObject::BoneCallbackX(CBoneInstance* B)
 {

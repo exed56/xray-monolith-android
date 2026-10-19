@@ -1,5 +1,6 @@
 #pragma once
 #include "UIDialogWnd.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUIScrollView;
 

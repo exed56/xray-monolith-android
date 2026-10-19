@@ -4,7 +4,7 @@
 #include "Actor.h"
 #include "ActorEffector.h"
 #include "Missile.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "Inventory.h"
 #include "../xrEngine/CameraBase.h"
@@ -18,9 +18,13 @@
 #include "script_callback_ex.h"
 #include "script_game_object.h"
 #include "Flashlight.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "WeaponPistol.h"
 #include "HUDManager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/Kinematics.h"
 
 ENGINE_API extern float psHUD_FOV_def;
 int g_nearwall = NW_FOV;
@@ -119,7 +123,7 @@ void CHudItem::PlaySound(LPCSTR alias, const Fvector& position, u8 index)
 void CHudItem::renderable_Render()
 {
 	UpdateXForm();
-	BOOL _hud_render = ::Render->get_HUD() && GetHUDmode();
+	BOOL _hud_render = ::GEnv.Render->get_HUD() && GetHUDmode();
 
 	if (_hud_render && !IsHidden())
 	{
@@ -705,7 +709,7 @@ void CHudItem::render_item_3d_ui()
 		else
 			LM.mulB_43(script_ui_matrix);
 
-		UIRender->CacheSetXformWorld(LM);
+		GEnv.UIRender->CacheSetXformWorld(LM);
 		script_ui->Draw();
 	}
 }

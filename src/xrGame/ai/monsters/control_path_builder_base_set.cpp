@@ -3,6 +3,7 @@
 #include "basemonster/base_monster.h"
 #include "../../level_graph.h"
 #include "../../ai_space.h"
+#include "../../detail_path_manager.h"
 
 //////////////////////////////////////////////////////////////////////////
 // Method: prepare_builder

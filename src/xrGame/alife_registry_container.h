@@ -9,11 +9,11 @@
 #pragma once
 #include "alife_abstract_registry.h"
 
-#include "InfoPortionDefs.h"
+#include "../xrServerEntities/InfoPortionDefs.h"
 #include "PdaMsg.h"
 #include "encyclopedia_article_defs.h"
 #include "alife_abstract_registry.h"
-#include "character_info_defs.h"
+#include "../xrServerEntities/character_info_defs.h"
 #include "relation_registry_defs.h"
 
 

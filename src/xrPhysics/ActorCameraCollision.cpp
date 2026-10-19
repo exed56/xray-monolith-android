@@ -14,6 +14,8 @@
 
 //#include "../xrGame/ai/stalker/ai_stalker.h"
 #include "GeometryBits.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 //#include "../xrGame/CharacterPhysicsSupport.h"
 #ifdef DEBUG
 #	include	"debug_output.h"

@@ -1,26 +1,56 @@
 # src/Layers/xrRenderGL/CMakeLists.txt
-# OpenGL ES бэкенд рендера для Android
-#
-# XR_MONOLITH_PORT: OBJECT-библиотека — объекты сшиваются в общую
-# shared-библиотеку xrEngine (см. src/CMakeLists.txt). Отдельная .so на
-# Android не нужна: GL-бэкенд обращается к внутренностям xrRender, а тот
-# живёт в том же бинарнике.
+# XR_MONOLITH_PORT: GL-замены D3D-файлов рендера (gl*.cpp). Перенесены
+# из openxray-android без изменений.
 
-file(GLOB XRRENDERGL_SOURCES CONFIGURE_DEPENDS "*.cpp")
-file(GLOB XRRENDERGL_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
-add_library(xrRender_GL_obj OBJECT ${XRRENDERGL_SOURCES} ${XRRENDERGL_HEADERS})
-
-target_include_directories(xrRender_GL_obj PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Common
-    ${CMAKE_CURRENT_SOURCE_DIR}/../xrRender
+set(xrRenderGL_obj_FILES
+    Blender_Recorder_GL.cpp
+    CommonTypes.h
+    glBufferUtils.cpp
+    glDetailManager_VS.cpp
+    glHW.cpp
+    glHW.h
+    glHWCaps.cpp
+    glR_Backend_Runtime.h
+    glResourceManager_Resources.cpp
+    glResourceManager_Scripting.cpp
+    glSH_RT.cpp
+    glSH_Texture.cpp
+    glState.cpp
+    glState.h
+    glStateUtils.cpp
+    glStateUtils.h
+    glTexture.cpp
+    glTextureUtils.cpp
+    glTextureUtils.h
+    glr_constants.cpp
+    glr_constants_cache.h
+    glr_screenshot.cpp
 )
 
-target_link_libraries(xrRender_GL_obj PUBLIC
-    xrCore
-    xrRender_obj
-    GLESv3
-    EGL
+add_library(xrRenderGL_obj OBJECT ${xrRenderGL_obj_FILES})
+
+target_include_directories(xrRenderGL_obj PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_SOURCE_DIR}/src"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrRender"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrRenderGL"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrRender_R2"
+    "${CMAKE_SOURCE_DIR}/src/Include/xrRender"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrAPI"
+    "${CMAKE_SOURCE_DIR}/src/Include/xrAPI"
+    "${CMAKE_SOURCE_DIR}/sdk/include"
+    "${CMAKE_SOURCE_DIR}/sdk/include/DirectXMesh"
+    "${CMAKE_SOURCE_DIR}/Externals"
+    "${CMAKE_SOURCE_DIR}/Externals/gli"
+    "${CMAKE_SOURCE_DIR}/Externals/gli/external"
 )
+
+# PCH общего слоя рендера: в openxray это stdafx.h из xrRenderPC_GL,
+# он подключается принудительно ко всем TU слоя xrRender.
+target_compile_definitions(xrRenderGL_obj PUBLIC USE_OGL)
+target_compile_options(xrRenderGL_obj PUBLIC -include "${CMAKE_SOURCE_DIR}/src/Layers/xrRenderPC_GL/stdafx.h")
+
+# XR_MONOLITH_PORT: SDL2 нужен для SDL_opengl.h / SDL_opengl_glext.h в PCH
+# слоя рендера, glad — для загрузчика GLES.
+target_link_libraries(xrRenderGL_obj PUBLIC SDL2::SDL2)

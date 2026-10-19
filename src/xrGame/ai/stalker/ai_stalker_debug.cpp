@@ -6,7 +6,7 @@
 //	Description : Debug functions for monster "Stalker"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../xrServerEntities/pch_script.h"
 
 #ifdef DEBUG
 #include "ai_stalker.h"
@@ -38,6 +38,10 @@
 #include "../../agent_manager.h"
 #include "../../agent_member_manager.h"
 #include "../../agent_enemy_manager.h"
+#include "../../../Include/xrRender/Kinematics.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/_std_extensions.h"
+#include "../../../xrServerEntities/smart_cast.h"
 #include "../../agent_corpse_manager.h"
 #include "../../agent_location_manager.h"
 #include "../../cover_point.h"

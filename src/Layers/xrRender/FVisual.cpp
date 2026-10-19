@@ -1,256 +1,216 @@
-// FVisual.cpp: implementation of the FVisual class.
-//
-//////////////////////////////////////////////////////////////////////
-
 #include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
-#pragma warning(disable:4995)
-#include <d3dx9.h>
-#pragma warning(default:4995)
-
-#include "../../xrEngine/Fmesh.h"
+#include "xrCore/FMesh.hpp"
 #include "FVisual.h"
+#include "BufferUtils.h"
+#include "../../xrCore/xr_ini.h"
 
-#include "../xrRenderDX10/dx10BufferUtils.h"
-
+namespace xray::render::RENDER_NAMESPACE
+{
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
 
-Fvisual::Fvisual() : dxRender_Visual()
-{
-	m_fast = 0;
-}
-
+Fvisual::Fvisual() : dxRender_Visual() { m_fast = nullptr; }
 Fvisual::~Fvisual()
 {
-	HW.stats_manager.decrement_stats_vb(p_rm_Vertices);
-	HW.stats_manager.decrement_stats_ib(p_rm_Indices);
-	xr_delete(m_fast);
+    xr_delete(m_fast);
 }
 
-void Fvisual::Release()
-{
-	dxRender_Visual::Release();
-}
-
+void Fvisual::Release() { dxRender_Visual::Release(); }
 void Fvisual::Load(const char* N, IReader* data, u32 dwFlags)
 {
-	dxRender_Visual::Load(N, data, dwFlags);
+    dxRender_Visual::Load(N, data, dwFlags);
 
-	D3DVERTEXELEMENT9 dcl [MAX_FVF_DECL_SIZE];
-	D3DVERTEXELEMENT9* vFormat = 0;
-	dwPrimitives = 0;
-	BOOL loaded_v = false;
+    u32 fvf = 0;
+    VertexElement* vFormat = nullptr;
+    dwPrimitives = 0;
+    BOOL loaded_v = false;
 
-	if (data->find_chunk(OGF_GCONTAINER))
-	{
+    if (data->find_chunk(OGF_GCONTAINER))
+    {
 #ifndef _EDITOR
-		// verts
-		u32 ID = data->r_u32();
-		vBase = data->r_u32();
-		vCount = data->r_u32();
+        // verts
+        u32 ID = data->r_u32();
+        vBase = data->r_u32();
+        vCount = data->r_u32();
 
-		VERIFY(NULL==p_rm_Vertices);
+        VERIFY(nullptr == p_rm_Vertices);
+        p_rm_Vertices = RImplementation.getVB(ID);
+        p_rm_Vertices->AddRef();
 
-		p_rm_Vertices = RImplementation.getVB(ID);
-		p_rm_Vertices->AddRef();
-		vFormat = RImplementation.getVB_Format(ID);
-		loaded_v = true;
+        vFormat = RImplementation.getVB_Format(ID);
+        loaded_v = true;
 
-		// indices
-		ID = data->r_u32();
-		iBase = data->r_u32();
-		iCount = data->r_u32();
-		dwPrimitives = iCount / 3;
+        // indices
+        ID = data->r_u32();
+        iBase = data->r_u32();
+        iCount = data->r_u32();
+        dwPrimitives = iCount / 3;
 
-		VERIFY(NULL==p_rm_Indices);
-		p_rm_Indices = RImplementation.getIB(ID);
-		p_rm_Indices->AddRef();
+        VERIFY(nullptr == p_rm_Indices);
+        p_rm_Indices = RImplementation.getIB(ID);
+        p_rm_Indices->AddRef();
 #endif
-#if (RENDER==R_R2) || (RENDER==R_R3) || (RENDER==R_R4)
-		// check for fast-vertices
-		if (data->find_chunk(OGF_FASTPATH))
-		{
-			destructor<IReader> geomdef(data->open_chunk(OGF_FASTPATH));
-			destructor<IReader> def(geomdef().open_chunk(OGF_GCONTAINER));
+        // check for fast-vertices
+#if RENDER == R_R1
+        if (RImplementation.IsFastGeomSupported() && data->find_chunk(OGF_FASTPATH) && ps_r1_force_geomx)
+#else
+        if (RImplementation.IsFastGeomSupported() && data->find_chunk(OGF_FASTPATH))
+#endif
+        {
+            destructor<IReader> geomdef(data->open_chunk(OGF_FASTPATH));
+            destructor<IReader> def(geomdef().open_chunk(OGF_GCONTAINER));
 
-			// we have fast-mesh
-			m_fast = xr_new<IRender_Mesh>();
+            // we have fast-mesh
+            m_fast = xr_new<IRender_Mesh>();
 
-			// verts
-			D3DVERTEXELEMENT9* fmt = 0;
-			ID = def().r_u32();
-			m_fast->vBase = def().r_u32();
-			m_fast->vCount = def().r_u32();
+            // verts
+            VertexElement* fmt = nullptr;
+            ID = def().r_u32();
+            m_fast->vBase = def().r_u32();
+            m_fast->vCount = def().r_u32();
 
-			VERIFY(NULL==m_fast->p_rm_Vertices);
-			m_fast->p_rm_Vertices = RImplementation.getVB(ID, true);
-			m_fast->p_rm_Vertices->AddRef();
-			fmt = RImplementation.getVB_Format(ID, true);
+            VERIFY(nullptr == m_fast->p_rm_Vertices);
+            m_fast->p_rm_Vertices = RImplementation.getVB(ID, true);
+            m_fast->p_rm_Vertices->AddRef();
 
-			// indices
-			ID = def().r_u32();
-			m_fast->iBase = def().r_u32();
-			m_fast->iCount = def().r_u32();
-			m_fast->dwPrimitives = m_fast->iCount / 3;
+            fmt = RImplementation.getVB_Format(ID, true);
 
-			VERIFY(NULL==m_fast->p_rm_Indices);
-			m_fast->p_rm_Indices = RImplementation.getIB(ID, true);
-			m_fast->p_rm_Indices->AddRef();
+            // indices
+            ID = def().r_u32();
+            m_fast->iBase = def().r_u32();
+            m_fast->iCount = def().r_u32();
+            m_fast->dwPrimitives = m_fast->iCount / 3;
 
-			// geom
-			m_fast->rm_geom.create(fmt, m_fast->p_rm_Vertices, m_fast->p_rm_Indices);
-		}
-#endif // (RENDER==R_R2) || (RENDER==R_R3) || (RENDER==R_R4)
-	}
+            VERIFY(nullptr == m_fast->p_rm_Indices);
+            m_fast->p_rm_Indices = RImplementation.getIB(ID, true);
+            m_fast->p_rm_Indices->AddRef();
 
-	// read vertices
-	if (!loaded_v && (dwFlags & VLOAD_NOVERTICES) == 0)
-	{
-		if (data->find_chunk(OGF_VCONTAINER))
-		{
-			R_ASSERT2(0, "pls notify andy about this.");
+            // geom
+            m_fast->rm_geom.create(fmt, *m_fast->p_rm_Vertices, *m_fast->p_rm_Indices);
+        }
+    }
+
+    // read vertices
+    if (!loaded_v && (dwFlags & VLOAD_NOVERTICES) == 0)
+    {
+        if (data->find_chunk(OGF_VCONTAINER))
+        {
+            R_ASSERT2(0, "pls notify andy about this.");
 #ifndef _EDITOR
-			u32 ID = data->r_u32();
-			vBase = data->r_u32();
-			vCount = data->r_u32();
-			VERIFY(NULL==p_rm_Vertices);
-			p_rm_Vertices = RImplementation.getVB(ID);
-			p_rm_Vertices->AddRef();
-			vFormat = RImplementation.getVB_Format(ID);
-#endif
-		}
-		else
-		{
-			R_ASSERT(data->find_chunk(OGF_VERTICES));
-			vBase = 0;
-			u32 fvf = data->r_u32();
-			CHK_DX(D3DXDeclaratorFromFVF(fvf,dcl));
-			vFormat = dcl;
-			vCount = data->r_u32();
-			u32 vStride = D3DXGetFVFVertexSize(fvf);
+            u32 ID = data->r_u32();
+            vBase = data->r_u32();
+            vCount = data->r_u32();
 
-#if defined(USE_DX10) || defined(USE_DX11)
-			VERIFY(NULL==p_rm_Vertices);
-			R_CHK(dx10BufferUtils::CreateVertexBuffer(&p_rm_Vertices, data->pointer(), vCount*vStride));
-			HW.stats_manager.increment_stats_vb(p_rm_Vertices);
-#else	//	USE_DX10
-			BOOL bSoft = HW.Caps.geometry.bSoftware;
-			u32 dwUsage = D3DUSAGE_WRITEONLY | (bSoft ? D3DUSAGE_SOFTWAREPROCESSING : 0);
-			BYTE* bytes = 0;
-			VERIFY(NULL==p_rm_Vertices);
-			R_CHK(HW.pDevice->CreateVertexBuffer (vCount*vStride,dwUsage,0,D3DPOOL_MANAGED,&p_rm_Vertices,0));
-			HW.stats_manager.increment_stats_vb(p_rm_Vertices);
-			R_CHK(p_rm_Vertices->Lock(0,0,(void**)&bytes,0));
-			CopyMemory(bytes, data->pointer(), vCount*vStride);
-			p_rm_Vertices->Unlock();
-#endif	//	USE_DX10
-		}
-	}
+            VERIFY(nullptr == p_rm_Vertices);
+            p_rm_Vertices = RImplementation.getVB(ID);
+            p_rm_Vertices->AddRef();
 
-	// indices
-	if (!loaded_v)
-	{
-		dwPrimitives = 0;
-		if (data->find_chunk(OGF_ICONTAINER))
-		{
-			R_ASSERT2(0, "pls notify andy about this.");
+            vFormat = RImplementation.getVB_Format(ID);
+#endif // !_EDITOR
+        }
+        else
+        {
+            R_ASSERT(data->find_chunk(OGF_VERTICES));
+            vBase = 0;
+            fvf = data->r_u32();
+            vCount = data->r_u32();
+
+            VERIFY(nullptr == p_rm_Vertices);
+            vStride = GetFVFVertexSize(fvf);
+            p_rm_Vertices = xr_new<VertexStagingBuffer>();
+            p_rm_Vertices->Create(vCount * vStride);
+            u8* bytes = static_cast<u8*>(p_rm_Vertices->Map());
+            CopyMemory(bytes, data->pointer(), vCount * vStride);
+            p_rm_Vertices->Unmap(true); // upload vertex data
+        }
+    }
+
+    // indices
+    if (!loaded_v)
+    {
+        dwPrimitives = 0;
+        if (data->find_chunk(OGF_ICONTAINER))
+        {
+            R_ASSERT2(0, "pls notify andy about this.");
 #ifndef _EDITOR
-			u32 ID = data->r_u32();
-			iBase = data->r_u32();
-			iCount = data->r_u32();
-			dwPrimitives = iCount / 3;
-			VERIFY(NULL==p_rm_Indices);
-			p_rm_Indices = RImplementation.getIB(ID);
-			p_rm_Indices->AddRef();
-#endif
-		}
-		else
-		{
-			R_ASSERT(data->find_chunk(OGF_INDICES));
-			iBase = 0;
-			iCount = data->r_u32();
-			dwPrimitives = iCount / 3;
+            u32 ID = data->r_u32();
+            iBase = data->r_u32();
+            iCount = data->r_u32();
+            dwPrimitives = iCount / 3;
+            VERIFY(nullptr == p_rm_Indices);
+            p_rm_Indices = RImplementation.getIB(ID);
+            p_rm_Indices->AddRef();
+#endif // !_EDITOR
+        }
+        else
+        {
+            R_ASSERT(data->find_chunk(OGF_INDICES));
+            iBase = 0;
+            iCount = data->r_u32();
+            dwPrimitives = iCount / 3;
 
-#if defined(USE_DX10) || defined(USE_DX11)
-			//BOOL	bSoft		= HW.Caps.geometry.bSoftware || (dwFlags&VLOAD_FORCESOFTWARE);
-			//u32		dwUsage		= /*D3DUSAGE_WRITEONLY |*/ (bSoft?D3DUSAGE_SOFTWAREPROCESSING:0);	// indices are read in model-wallmarks code
-			//BYTE*	bytes		= 0;
+            VERIFY(nullptr == p_rm_Indices);
+            p_rm_Indices = xr_new<IndexStagingBuffer>();
+            p_rm_Indices->Create(iCount * 2, true); // indices are read in model-wallmarks code
+            u8* bytes = static_cast<u8*>(p_rm_Indices->Map());
+            CopyMemory(bytes, data->pointer(), iCount * 2);
+            p_rm_Indices->Unmap(true); // upload index data
+        }
+    }
 
-			//VERIFY				(NULL==p_rm_Indices);
-			//R_CHK				(HW.pDevice->CreateIndexBuffer(iCount*2,dwUsage,D3DFMT_INDEX16,D3DPOOL_MANAGED,&p_rm_Indices,0));
-			//R_CHK				(p_rm_Indices->Lock(0,0,(void**)&bytes,0));
-			//CopyMemory		(bytes, data->pointer(), iCount*2);
-
-			VERIFY(NULL==p_rm_Indices);
-			R_CHK(dx10BufferUtils::CreateIndexBuffer(&p_rm_Indices, data->pointer(), iCount*2));
-			HW.stats_manager.increment_stats_ib(p_rm_Indices);
-#else	//	USE_DX10
-			BOOL bSoft = HW.Caps.geometry.bSoftware;
-			u32 dwUsage = /*D3DUSAGE_WRITEONLY |*/ (bSoft ? D3DUSAGE_SOFTWAREPROCESSING : 0);
-			// indices are read in model-wallmarks code
-			BYTE* bytes = 0;
-
-			VERIFY(NULL==p_rm_Indices);
-			R_CHK(HW.pDevice->CreateIndexBuffer(iCount*2,dwUsage,D3DFMT_INDEX16,D3DPOOL_MANAGED,&p_rm_Indices,0));
-			HW.stats_manager.increment_stats_ib(p_rm_Indices);
-			R_CHK(p_rm_Indices->Lock(0,0,(void**)&bytes,0));
-			CopyMemory(bytes, data->pointer(), iCount*2);
-			p_rm_Indices->Unlock();
-#endif	//	USE_DX10
-		}
-	}
-
-	if (dwFlags & VLOAD_NOVERTICES)
-		return;
-	else
-		rm_geom.create(vFormat, p_rm_Vertices, p_rm_Indices);
+    if (dwFlags & VLOAD_NOVERTICES)
+        return;
+    else if (fvf)
+        rm_geom.create(fvf, *p_rm_Vertices, *p_rm_Indices);
+    else
+        rm_geom.create(vFormat, *p_rm_Vertices, *p_rm_Indices);
 }
 
-void Fvisual::Render(float)
+void Fvisual::Render(CBackend& cmd_list, float, bool use_fast_geo)
 {
-#if (RENDER==R_R2) || (RENDER==R_R3) || (RENDER==R_R4)
-	if (m_fast && RImplementation.phase == CRender::PHASE_SMAP && !RCache.is_TessEnabled())
-	{
-		RCache.set_Geometry(m_fast->rm_geom);
-		RCache.Render(D3DPT_TRIANGLELIST, m_fast->vBase, 0, m_fast->vCount, m_fast->iBase, m_fast->dwPrimitives);
-		RCache.stat.r.s_static.add(m_fast->vCount);
-	}
-	else
-	{
-		RCache.set_Geometry(rm_geom);
-		RCache.Render(D3DPT_TRIANGLELIST, vBase, 0, vCount, iBase, dwPrimitives);
-		RCache.stat.r.s_static.add(vCount);
-	}
-#else // (RENDER==R_R2) || (RENDER==R_R3) || (RENDER==R_R4)
-	RCache.set_Geometry(rm_geom);
-	RCache.Render(D3DPT_TRIANGLELIST, vBase, 0, vCount, iBase, dwPrimitives);
-	RCache.stat.r.s_static.add(vCount);
-#endif // (RENDER==R_R2) || (RENDER==R_R3) || (RENDER==R_R4)
+#if RENDER == R_R1
+    if (m_fast && ps_r1_force_geomx)
+#else
+    if (m_fast &&
+        (ps_r1_force_geomx || use_fast_geo && !cmd_list.is_TessEnabled()))
+#endif
+    {
+        cmd_list.set_Geometry(m_fast->rm_geom);
+        cmd_list.Render(D3DPT_TRIANGLELIST, m_fast->vBase, 0, m_fast->vCount, m_fast->iBase, m_fast->dwPrimitives);
+        cmd_list.stat.r.s_static.add(m_fast->vCount);
+    }
+    else
+    {
+        cmd_list.set_Geometry(rm_geom);
+        cmd_list.Render(D3DPT_TRIANGLELIST, vBase, 0, vCount, iBase, dwPrimitives);
+        cmd_list.stat.r.s_static.add(vCount);
+    }
 }
 
-#define PCOPY(a)	a = pFrom->a
-
+#define PCOPY(a) a = pFrom->a
 void Fvisual::Copy(dxRender_Visual* pSrc)
 {
-	dxRender_Visual::Copy(pSrc);
+    dxRender_Visual::Copy(pSrc);
 
-	Fvisual* pFrom = fast_dynamic_cast<Fvisual*>(pSrc);
+    Fvisual* pFrom = dynamic_cast<Fvisual*>(pSrc);
 
-	PCOPY(rm_geom);
+    PCOPY(rm_geom);
+    PCOPY(p_rm_Vertices);
+    if (p_rm_Vertices)
+        p_rm_Vertices->AddRef();
+    PCOPY(vBase);
+    PCOPY(vCount);
+    PCOPY(vStride);
+    PCOPY(p_rm_Indices);
+    if (p_rm_Indices)
+        p_rm_Indices->AddRef();
+    PCOPY(iBase);
+    PCOPY(iCount);
+    PCOPY(dwPrimitives);
 
-	PCOPY(p_rm_Vertices);
-	if (p_rm_Vertices) p_rm_Vertices->AddRef();
-	PCOPY(vBase);
-	PCOPY(vCount);
-
-	PCOPY(p_rm_Indices);
-	if (p_rm_Indices) p_rm_Indices->AddRef();
-	PCOPY(iBase);
-	PCOPY(iCount);
-	PCOPY(dwPrimitives);
-
-	PCOPY(m_fast);
+    PCOPY(m_fast);
 }
+} // namespace xray::render::RENDER_NAMESPACE

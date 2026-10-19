@@ -2,7 +2,7 @@
 #define EAX_X_RAM_INCLUDED
 
 
-#include "AL/al.h"
+#include "../../../../../sdk/include/AL/al.h"
 
 
 constexpr auto eax_x_ram_min_size = ALsizei{};

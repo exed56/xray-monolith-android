@@ -2,11 +2,18 @@
 #define _RENDER_H_
 
 #include "../xrCDB/Frustum.h"
+// XR_MONOLITH_PORT: IRender_Portal / IRender_Sector.
+#include "../xrCDB/ISpatial.h"
+// XR_MONOLITH_PORT: CStatTimer — из xrCore/FTimer.h; используется в
+// RenderStatistics.
+#include "../xrCore/FTimer.h"
 #include "vis_common.h"
 //#include "../Layers/xrRender/IRenderDetailModel.h"
 
 #include "../Include/xrAPI/xrAPI.h"
 #include "../Include/xrRender/FactoryPtr.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 class IUIShader;
 typedef FactoryPtr<IUIShader> wm_shader;
 //#include "../Include/xrRender/WallMarkArray.h"
@@ -129,25 +136,8 @@ public:
 	};
 };
 
-//////////////////////////////////////////////////////////////////////////
-// definition (Portal)
-class ENGINE_API IRender_Portal
-{
-public:
-	virtual ~IRender_Portal()
-	{
-	};
-};
-
-//////////////////////////////////////////////////////////////////////////
-// definition (Sector)
-class ENGINE_API IRender_Sector
-{
-public:
-	virtual ~IRender_Sector()
-	{
-	};
-};
+// XR_MONOLITH_PORT: IRender_Portal и IRender_Sector определены в
+// src/xrCDB/ISpatial.h (как в openxray) — оттуда же их берёт слой рендера.
 
 //////////////////////////////////////////////////////////////////////////
 // definition (Target)
@@ -176,11 +166,135 @@ public:
 	};
 };
 
+// XR_MONOLITH_PORT: предварительные объявления, добавленные в openxray при
+// модернизации слоя рендера.
+struct SDL_Window;
+struct SPPInfo;
+class IGameFont;
+class IPerformanceAlert;
+
 //////////////////////////////////////////////////////////////////////////
 // definition (Renderer)
-class ENGINE_API IRender_interface
+// XR_MONOLITH_PORT: типы, добавленные в openxray при модернизации слоя рендера
+// (см. openxray-android/src/xrEngine/Render.h).
+// ImTextureID приходит из imgui; здесь нужен только как тип поля.
+#include <imgui.h>
+
+struct xrImTextureData
+{
+	ImTextureID texture{};
+	Fvector2 size{};
+};
+
+enum class DeviceState
+{
+	Normal = 0,
+	Lost,
+	NeedReset
+};
+
+class ENGINE_API IRender
 {
 public:
+    struct RenderStatistics
+    {
+        CStatTimer Culling; // portal traversal, frustum culling, entities "renderable_Render"
+        CStatTimer Animation; // skeleton calculation
+        CStatTimer Primitives; // actual primitive rendering
+        CStatTimer Wait; // ...waiting something back (queries results, etc.)
+        CStatTimer WaitS; // ...frame-limit sync
+        CStatTimer RenderTargets; // ...render-targets
+        CStatTimer Skinning; // ...skinning
+        CStatTimer DetailVisibility; // ...details visibility detection
+        CStatTimer DetailRender; // ...details rendering
+        CStatTimer DetailCache; // ...details slot cache access
+        u32 DetailCount; // ...number of DT-elements
+        CStatTimer Wallmarks; // ...wallmark sorting, rendering
+        u32 StaticWMCount; // ...number of static wallmark
+        u32 DynamicWMCount; // ...number of dynamic wallmark
+        u32 WMTriCount; // ...number of wallmark tri
+        CStatTimer HUD; // ...hud rendering
+        CStatTimer Glows; // ...glows vis-testing,sorting,render
+        CStatTimer Lights; // ...d-lights building/rendering
+        CStatTimer Projectors; // ...projectors building
+        CStatTimer ShadowsCalc; // ...shadows building
+        CStatTimer ShadowsRender; // ...shadows render
+        u32 OcclusionQueries;
+        u32 OcclusionCulled;
+
+        void FrameStart()
+        {
+            Culling.FrameStart();
+            Animation.FrameStart();
+            Primitives.FrameStart();
+            Wait.FrameStart();
+            WaitS.FrameStart();
+            RenderTargets.FrameStart();
+            Skinning.FrameStart();
+            DetailVisibility.FrameStart();
+            DetailRender.FrameStart();
+            DetailCache.FrameStart();
+            DetailCount = 0;
+            Wallmarks.FrameStart();
+            StaticWMCount = 0;
+            DynamicWMCount = 0;
+            WMTriCount = 0;
+            HUD.FrameStart();
+            Glows.FrameStart();
+            Lights.FrameStart();
+            Projectors.FrameStart();
+            ShadowsCalc.FrameStart();
+            ShadowsRender.FrameStart();
+            OcclusionQueries = 0;
+            OcclusionCulled = 0;
+        }
+
+        void FrameEnd()
+        {
+            Culling.FrameEnd();
+            Animation.FrameEnd();
+            Primitives.FrameEnd();
+            Wait.FrameEnd();
+            WaitS.FrameEnd();
+            RenderTargets.FrameEnd();
+            Skinning.FrameEnd();
+            DetailVisibility.FrameEnd();
+            DetailRender.FrameEnd();
+            DetailCache.FrameEnd();
+            Wallmarks.FrameEnd();
+            HUD.FrameEnd();
+            Glows.FrameEnd();
+            Lights.FrameEnd();
+            Projectors.FrameEnd();
+            ShadowsCalc.FrameEnd();
+            ShadowsRender.FrameEnd();
+        }
+    };
+
+	enum class BackendAPI : u32
+	{
+		D3D9,
+		D3D10,
+		D3D11,
+		OpenGL
+	};
+
+	enum RenderContext
+	{
+		NoContext = -1,
+		PrimaryContext,
+		HelperContext
+	};
+
+	class ENGINE_API ScopedContext
+	{
+		RenderContext previousContext;
+
+	public:
+		ScopedContext(RenderContext context);
+		~ScopedContext();
+	};
+
 	enum GenerationLevel
 	{
 		GENERATION_R1 = 81,
@@ -233,7 +347,6 @@ public:
 	CFrustum* View;
 public:
 	// feature level
-	virtual GenerationLevel get_generation() = 0;
 
 	virtual bool is_sun_static() = 0;
 	virtual DWORD get_dx_level() = 0;
@@ -263,16 +376,11 @@ public:
 	) = 0;
 
 	// Information
-	virtual void Statistics(CGameFont* F)
-	{
-	};
 
 	virtual LPCSTR getShaderPath() = 0;
 	// virtual ref_shader getShader (int id) = 0;
 	virtual IRender_Sector* getSector(int id) = 0;
 	virtual IRenderVisual* getVisual(int id) = 0;
-	virtual IRender_Sector* detectSector(const Fvector& P) = 0;
-	virtual IRender_Target* getTarget() = 0;
 
 	// Main
 	IC void set_Frustum(CFrustum* O)
@@ -281,14 +389,8 @@ public:
 		View = O;
 	}
 
-	virtual void set_Transform(Fmatrix* M) = 0;
-	virtual void set_HUD(BOOL V) = 0;
-	virtual BOOL get_HUD() = 0;
-	virtual void set_CamAttached(BOOL V) = 0;
 	virtual BOOL get_CamAttached() = 0;
-	virtual void set_Invisible(BOOL V) = 0;
 	virtual void flush() = 0;
-	virtual void set_Object(IRenderable* O) = 0;
 	virtual void add_Occluder(Fbox2& bb_screenspace) = 0; // mask screen region as oclluded (-1..1, -1..1)
 	virtual void add_Visual(IRenderVisual* V) = 0; // add visual leaf (no culling performed at all)
 	virtual void add_Geometry(IRenderVisual* V) = 0; // add visual(s) (all culling performed)
@@ -315,14 +417,8 @@ public:
 	// Lighting/glowing
 	virtual IRender_Light* light_create() = 0;
 
-	virtual void light_destroy(IRender_Light* p_)
-	{
-	};
 	virtual IRender_Glow* glow_create() = 0;
 
-	virtual void glow_destroy(IRender_Glow* p_)
-	{
-	};
 
 	// Models
 	virtual IRenderVisual* model_CreateParticles(LPCSTR name) = 0;
@@ -337,21 +433,9 @@ public:
 	// virtual void model_Delete (IRender_DetailModel* & F) = 0;
 	virtual void model_Logging(BOOL bEnable) = 0;
 	virtual void models_Prefetch() = 0;
-	virtual void models_PrefetchOne(LPCSTR name, bool assert = true) = 0;
 	virtual void models_Clear(BOOL b_complete) = 0; 
-	virtual bool models_Exists(LPCSTR name) = 0;
 	
 	//  antglobes: Sun Values
-	virtual Fvector GetSunPosition() { static Fvector default_pos; return default_pos; };
-	virtual Fcolor GetSunColor() { static Fcolor default_color; return default_color; };
-	virtual float GetSunIntensity() { static float default_intensity; return default_intensity; };
-	virtual bool IsSun() { static bool is_sun_visible; return is_sun_visible; }
-
-	//antglobes: Selective DDS Screenshot
-	virtual void TakeScreenshot(LPCSTR path, Fvector2 dimensions, DxEncoding encoding = eDXE_A8R8G8B8) = 0;
-
-	// Occlusion culling
-	virtual BOOL occ_visible(vis_data& V) = 0;
 	virtual BOOL occ_visible(Fbox& B) = 0;
 	virtual BOOL occ_visible(sPoly& P) = 0;
 
@@ -361,31 +445,99 @@ public:
 
 	virtual void Screenshot(ScreenshotMode mode = SM_NORMAL, LPCSTR name = 0) = 0;
 	virtual void Screenshot(ScreenshotMode mode, CMemoryWriter& memory_writer) = 0;
-	virtual void ScreenshotAsyncBegin() = 0;
-	virtual void ScreenshotAsyncEnd(CMemoryWriter& memory_writer) = 0;
 
 	// Particles
-	virtual void ExportParticles()
-	{
-	}
-
-	virtual void ImportParticles()
-	{
-	}
-
-	// Render mode
-	virtual void rmNear() = 0;
-	virtual void rmFar() = 0;
-	virtual void rmNormal() = 0;
-	virtual u32 memory_usage() = 0;
-	virtual u32 active_phase() = 0; //Swartz: actor shadow
 	virtual void RenderToTarget(RRT target) = 0;
 	// Constructor/destructor
-	virtual ~IRender_interface();
+	virtual ~IRender();
 protected:
 	virtual void ScreenshotImpl(ScreenshotMode mode, LPCSTR name, CMemoryWriter* memory_writer) = 0;
+
+public:
+	// ---------------------------------------------------------------------
+	// XR_MONOLITH_PORT: методы openxray-интерфейса рендера.
+	// ---------------------------------------------------------------------
+	bool GenerationIsR1() const { return GetGeneration() == GENERATION_R1; }
+	bool GenerationIsR2() const { return GetGeneration() == GENERATION_R2; }
+	bool GenerationIsR2OrHigher() const { return GetGeneration() >= GENERATION_R2; }
+	virtual BackendAPI GetBackendAPI() const = 0;
+	virtual void DumpStatistics(IGameFont& font, IPerformanceAlert* alert) = 0;
+	virtual xrImTextureData GetImGuiTextureId(pcstr texture_name) = 0;
+	virtual void RenderMenu() = 0;
+	virtual void BeforeWorldRender() = 0;
+	virtual void AfterWorldRender() = 0;
+	virtual void SetPostProcessParams(const SPPInfo& ppi) = 0;
+	virtual void setGamma(float fGamma) = 0;
+	virtual void setBrightness(float fGamma) = 0;
+	virtual void setContrast(float fGamma) = 0;
+	virtual void updateGamma() = 0;
+	virtual void OnDeviceDestroy(bool bKeepTextures) = 0;
+	virtual void Destroy() = 0;
+	virtual void Reset(SDL_Window* hWnd, u32& dwWidth, u32& dwHeight, float& fWidth_2, float& fHeight_2) = 0;
+	virtual void ObtainRequiredWindowFlags(u32& windowFlags) = 0;
+	virtual void SetupStates() = 0;
+	virtual void OnDeviceCreate(pcstr shName) = 0;
+	virtual void Create(SDL_Window* hWnd, u32& dwWidth, u32& dwHeight, float& fWidth_2, float& fHeight_2) = 0;
+	virtual void overdrawBegin() = 0;
+	virtual void overdrawEnd() = 0;
+	virtual void DeferredLoad(bool E) = 0;
+	virtual void ResourcesDeferredUpload() = 0;
+	virtual void ResourcesDeferredUnload() = 0;
+	virtual void ResourcesGetMemoryUsage(u32& m_base, u32& c_base, u32& m_lmaps, u32& c_lmaps) = 0;
+	virtual void ResourcesDestroyNecessaryTextures() = 0;
+	virtual void ResourcesStoreNecessaryTextures() = 0;
+	virtual void ResourcesDumpMemoryUsage() = 0;
+	virtual bool HWSupportsShaderYUV2RGB() = 0;
+	virtual DeviceState GetDeviceState() = 0;
+	virtual bool GetForceGPU_REF() = 0;
+	virtual u32 GetCacheStatPolys() = 0;
+	virtual void OnCameraUpdated() = 0;
+	virtual void Begin() = 0;
+	virtual void Clear() = 0;
+	virtual void End() = 0;
+	virtual void ClearTarget() = 0;
+	virtual void SetCacheXform(Fmatrix& mView, Fmatrix& mProject) = 0;
+	virtual void OnAssetsChanged() = 0;
+	virtual RenderContext GetCurrentContext() const = 0;
+	virtual void MakeContextCurrent(RenderContext context) = 0;
+	virtual GenerationLevel GetGeneration() const = 0;
+	// ---------------------------------------------------------------------
+	// XR_MONOLITH_PORT: методы, добавленные в Anomaly-движке. В GL-реализации
+	// (openxray) часть из них не имеет аналога — реализованы заглушками.
+	// ---------------------------------------------------------------------
+	virtual void Statistics(CGameFont* F) {}
+	virtual void glow_destroy(IRender_Glow* p_) {}
+	virtual void light_destroy(IRender_Light* p_) {}
+	virtual void ExportParticles() {}
+	virtual void ImportParticles() {}
+	virtual Fvector GetSunPosition() { static Fvector default_pos; return default_pos; }
+	virtual Fcolor GetSunColor() { static Fcolor default_color; return default_color; }
+	virtual float GetSunIntensity() { static float default_intensity; return default_intensity; }
+	virtual bool IsSun() { static bool is_sun_visible; return is_sun_visible; }
+	virtual void TakeScreenshot(LPCSTR path, Fvector2 dimensions, DxEncoding encoding = eDXE_A8R8G8B8) {}
+	virtual void ScreenshotAsyncBegin() {}
+	virtual void ScreenshotAsyncEnd(CMemoryWriter& memory_writer) {}
+	virtual u32 active_phase() { return 0; }
+	virtual IRender_Sector* detectSector(const Fvector& P) { return nullptr; }
+	virtual IRender_Target* getTarget() { return nullptr; }
+	virtual BOOL get_HUD() { return FALSE; }
+	virtual GenerationLevel get_generation() const { return GetGeneration(); }
+	virtual u32 memory_usage() { u32 a = 0, b = 0, c = 0, d = 0; ResourcesGetMemoryUsage(a, b, c, d); return a + b + c + d; }
+	virtual bool models_Exists(LPCSTR name) { return true; }
+	virtual void models_PrefetchOne(LPCSTR name, bool assert = true) {}
+	virtual void rmFar() {}
+	virtual void rmNormal() {}
+	virtual void set_CamAttached(BOOL V) {}
+	virtual void set_HUD(BOOL V) {}
+	virtual void set_Invisible(BOOL V) {}
+	virtual void set_Object(IRenderable* O) {}
+	virtual void set_Transform(Fmatrix* M) {}
+
 };
 
-//extern ENGINE_API IRender_interface* Render;
+//extern ENGINE_API IRender* Render;
+// XR_MONOLITH_PORT: старое имя интерфейса оставлено как псевдоним,
+// его использует код движка Anomaly.
+typedef IRender IRender_interface;
 
 #endif

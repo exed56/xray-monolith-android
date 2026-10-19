@@ -16,7 +16,8 @@
 // - Introduction, links and more at the top of imgui.cpp
 
 #pragma once
-#include "imgui.h"      // IMGUI_IMPL_API
+#include "../../../../Externals/imgui/imgui.h"      // IMGUI_IMPL_API
+#include "../../../xrEngine/device.h"
 #ifndef IMGUI_DISABLE
 
 struct ID3D11Device;

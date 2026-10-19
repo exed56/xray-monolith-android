@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../xrEngine/IGame_Level.h"
 
 int CRender::translateSector(IRender_Sector* pSector)
 {

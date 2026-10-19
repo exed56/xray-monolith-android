@@ -18,6 +18,8 @@
 #include "Weapon.h"
 #include "Missile.h"
 #include "stalker_animation_manager_impl.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerSpace;
 

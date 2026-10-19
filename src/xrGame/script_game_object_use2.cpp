@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 #include "ai/monsters/bloodsucker/bloodsucker.h"
@@ -12,6 +12,7 @@
 #include "ai/monsters/monster_home.h"
 #include "ai/monsters/control_animation_base.h"
 #include "ai/monsters/control_manager_custom.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //////////////////////////////////////////////////////////////////////////
 // Burer

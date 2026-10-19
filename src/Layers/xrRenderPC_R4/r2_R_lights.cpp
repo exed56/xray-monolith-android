@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 IC bool pred_area(light* _1, light* _2)
 {

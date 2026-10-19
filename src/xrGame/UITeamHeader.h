@@ -8,7 +8,7 @@
 #include "game_cl_base.h"
 #include "string_table.h"
 #include "Level.h"
-#include "associative_vector.h"
+#include "../xrServerEntities/associative_vector.h"
 
 class CUIStatic;
 

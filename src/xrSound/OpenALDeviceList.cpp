@@ -31,6 +31,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <objbase.h>
+#include "../xrEngine/device.h"
 #pragma warning(pop)
 #endif
 

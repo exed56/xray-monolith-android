@@ -7,6 +7,7 @@
 // Copyright 2005 GSC Game World
 
 #pragma once
+#include "../../xrEngine/GameFont.h"
 
 // Attention! Destructor is not virtual.
 // if you want to inherite this class then make _coresponding_ changes

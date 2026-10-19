@@ -6,7 +6,7 @@
 //	Description : Fire and enemy parameters for monster "Rat"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../../xrServerEntities/pch_script.h"
 #include "ai_rat.h"
 #include "ai_rat_impl.h"
 #include "ai_rat_space.h"
@@ -14,6 +14,8 @@
 #include "../../../enemy_manager.h"
 #include "../../../item_manager.h"
 #include "../../../sound_player.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
 
 using namespace RatSpace;
 

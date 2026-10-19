@@ -6,6 +6,8 @@
 #include "../../../Include/xrRender/RenderVisual.h"
 #include "../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
 
 CPhantom::CPhantom()
 {

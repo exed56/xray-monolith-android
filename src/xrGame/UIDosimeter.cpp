@@ -11,6 +11,7 @@
 #include "Dosimeter.h"
 #include "ui/UIStatic.h"
 #include "Actor.h"
+#include "../xrEngine/device.h"
 
 #define MAX_RAD 5000.f
 
@@ -105,7 +106,7 @@ void CUIDosimeter::Draw()
 {
 	Fmatrix LM;
 	GetUILocatorMatrix(LM);
-	UIRender->CacheSetXformWorld(LM);
+	GEnv.UIRender->CacheSetXformWorld(LM);
 	CUIWindow::Draw();
 	UI().ScreenFrustumLIT().Clear();
 }

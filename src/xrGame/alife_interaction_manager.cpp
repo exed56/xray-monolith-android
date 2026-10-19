@@ -10,9 +10,11 @@
 #include "alife_interaction_manager.h"
 
 /**
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "alife_graph_registry.h"
 #include "alife_time_manager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace ALife;
 

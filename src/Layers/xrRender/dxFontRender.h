@@ -1,21 +1,25 @@
-#ifndef dxFontRender_included
-#define dxFontRender_included
 #pragma once
 
 #include "../../Include/xrRender/FontRender.h"
 
+#include "../../xrEngine/GameFont.h"
+
+namespace xray::render::RENDER_NAMESPACE
+{
 class dxFontRender : public IFontRender
 {
 public:
-	dxFontRender();
-	virtual ~dxFontRender();
+    dxFontRender() = default;
+    ~dxFontRender() override;
 
-	virtual void Initialize(LPCSTR cShader, LPCSTR cTexture);
-	virtual void OnRender(CGameFont& owner);
+    void Initialize(cpcstr cShader, cpcstr cTexture) override;
+    void OnRender(CGameFont& owner) override;
 
 private:
-	ref_shader pShader;
-	ref_geom pGeom;
-};
+    inline void ImprintChar(Fvector l, const CGameFont& owner, FVF::TL*& v, float& X, float Y2, u32 clr2, float Y, u32 clr, xr_wide_char* wsStr, int j);
 
-#endif	//	FontRender_included
+private:
+    ref_shader pShader;
+    ref_geom pGeom;
+};
+} // namespace xray::render::RENDER_NAMESPACE

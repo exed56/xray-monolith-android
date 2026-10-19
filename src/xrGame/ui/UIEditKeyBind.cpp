@@ -5,6 +5,7 @@
 #include "../xr_level_controller.h"
 #include "../../Common/object_broker.h"
 #include "../../xrEngine/XR_IOConsole.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIEditKeyBind::CUIEditKeyBind(bool bPrim)
 {

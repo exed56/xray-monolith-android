@@ -7,7 +7,7 @@
 #pragma once
 
 #include "eatable_item_object.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CMedkit : public CEatableItemObject
 {

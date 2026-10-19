@@ -17,7 +17,7 @@ namespace RestrictionSpace
 {
 	// XR_MONOLITH_PORT: без базового типа предварительное объявление enum
 	// недопустимо в C++.
-	enum ERestrictorTypes : int;
+	enum ERestrictorTypes : u8;
 }
 
 class CALifeUpdateManager :

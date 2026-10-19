@@ -8,7 +8,7 @@
 #include "ai_space.h"
 #include "game_graph.h"
 #include "xrServer.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "ui/UIXmlInit.h"
 #include "ui/UIMap.h"
 #include "alife_simulator.h"
@@ -29,6 +29,9 @@
 #include "ActorHelmet.h"
 #include "Inventory.h"
 #include "HUDManager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 //#include "CustomMonster.h"
 
 CMapLocation::CMapLocation(LPCSTR type, u16 object_id)

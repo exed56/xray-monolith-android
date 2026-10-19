@@ -10,6 +10,8 @@
 #include "../Actor.h"
 #include "../ActorCondition.h"
 #include "../player_hud.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../Include/xrRender/Kinematics.h"
 
 /*
 eHitTypeBurn = u32(0),

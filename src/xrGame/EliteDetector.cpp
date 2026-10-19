@@ -6,6 +6,7 @@
 #include "ui/xrUIXmlParser.h"
 #include "ui/UIStatic.h"
 #include "ui/ArtefactDetectorUI.h"
+#include "../xrEngine/device.h"
 
 
 CEliteDetector::CEliteDetector()
@@ -145,7 +146,7 @@ void CUIArtefactDetectorElite::Draw()
 	Fmatrix LM;
 	GetUILocatorMatrix(LM);
 
-	UIRender->CacheSetXformWorld(LM);
+	GEnv.UIRender->CacheSetXformWorld(LM);
 
 	CUIWindow::Draw();
 

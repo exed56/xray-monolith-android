@@ -2,6 +2,8 @@
 #include "control_direction_base.h"
 #include "basemonster/base_monster.h"
 #include "../../detail_path_manager.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrEngine/device.h"
 
 void CControlDirectionBase::reinit()
 {

@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "holder_custom.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
 
 bool CHolderCustom::attach_Actor(CGameObject* actor)
 {

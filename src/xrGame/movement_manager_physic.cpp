@@ -18,6 +18,8 @@
 
 // Lain: added 
 #include "steering_behaviour.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 #ifdef DEBUG
 #	include "PHDebug.h"

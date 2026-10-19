@@ -9,6 +9,8 @@
 #include "../xrCore/stdafx.h"
 #include "alife_time_manager.h"
 #include "date_time.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 CALifeTimeManager::CALifeTimeManager(LPCSTR section)
 {

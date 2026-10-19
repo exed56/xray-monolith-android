@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/device.h"
 #pragma hdrstop
 
 const float S_distance = 48;

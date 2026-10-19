@@ -14,12 +14,14 @@
 #include "EffectorShot.h"
 #include "WeaponMagazined.h"
 #include "Grenade.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "Artefact.h"
 #include "../xrEngine/CameraBase.h"
 #include "player_hud.h"
 #include "HUDManager.h"
 #include "WeaponKnife.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 static const float VEL_MAX = 10.f;
 static const float VEL_A_MAX = 10.f;

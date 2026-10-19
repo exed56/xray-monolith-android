@@ -8,8 +8,9 @@
 
 #include "../xrCore/stdafx.h"
 #include "alife_spawn_registry_header.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "../xrEngine/xrLevel.h"
+#include "../xrCore/xr_ini.h"
 
 CALifeSpawnHeader::~CALifeSpawnHeader()
 {

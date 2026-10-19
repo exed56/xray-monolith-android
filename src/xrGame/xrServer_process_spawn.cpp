@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrserver_objects.h"
+#include "../xrServerEntities/xrServer_Objects.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #ifdef DEBUG
 #	include "xrserver_objects_alife_items.h"

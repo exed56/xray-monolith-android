@@ -6,7 +6,7 @@
 //	Description : actor script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Actor.h"
 #include "level_changer.h"
 #include "ActorCondition.h"

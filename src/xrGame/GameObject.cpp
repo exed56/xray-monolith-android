@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "GameObject.h"
 //#include "../Include/xrRender/RenderVisual.h"
 #include "../Include/xrRender/RenderVisual.h"
@@ -12,10 +12,10 @@
 #include "level_graph.h"
 #include "ph_shell_interface.h"
 #include "script_game_object.h"
-#include "xrserver_objects_alife.h"
-#include "xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "game_cl_base.h"
-#include "object_factory.h"
+#include "../xrServerEntities/object_factory.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "ai_object_location_impl.h"
 #include "game_graph.h"
@@ -34,6 +34,9 @@
 #include "../xrEngine/xr_collide_form.h"
 #include "script_attachment_manager.h"
 #include "player_hud.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 extern MagicBox3 MagicMinBox(int iQuantity, const Fvector* akPoint);
 
 #pragma warning(push)
@@ -280,7 +283,7 @@ BOOL CGameObject::net_Spawn(CSE_Abstract* DC)
 		auto visualName = visual_name(E);
 
 		// If model doesn't exist, and object config has "visual" field, try to update the model
-		if(!Render->models_Exists(visualName) && pSettings->line_exist(cNameSect(), "visual")) {
+		if(!GEnv.Render->models_Exists(visualName) && pSettings->line_exist(cNameSect(), "visual")) {
 			auto visualFromSec = pSettings->r_string(cNameSect(), "visual");
 			Msg("~WARNING : Failed to load '%s', falling back to '%s'", visualName, visualFromSec);
 			cNameVisual_set(visualFromSec);
@@ -748,8 +751,8 @@ void			CGameObject::dbg_DrawSkeleton	()
 void CGameObject::renderable_Render()
 {
 	inherited::renderable_Render();
-	::Render->set_Transform(&XFORM());
-	::Render->add_Visual(Visual());
+	::GEnv.Render->set_Transform(&XFORM());
+	::GEnv.Render->add_Visual(Visual());
 	Visual()->getVisData().hom_frame = Device.dwFrame;
 	RenderAttachments();
 }
@@ -765,7 +768,7 @@ void CGameObject::RenderAttachments()
 			{
 				att->Render(Visual()->dcast_PKinematics(), &XFORM());
 
-				if (::Render->get_generation() == ::Render->GENERATION_R1)
+				if (::GEnv.Render->get_generation() == ::GEnv.Render->GENERATION_R1)
 					g_pGamePersistent->AttachmentUIsToRender.push_back(att);
 				else
 					att->RenderUI();

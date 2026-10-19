@@ -24,6 +24,10 @@
 #include "../../../debug_renderer.h"
 #include "../ai_monster_squad_manager.h"
 #include "../ai_monster_squad.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/_std_extensions.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
 
 IC bool CAI_Rat::bfCheckIfOutsideAIMap(Fvector& tTemp1)
 {

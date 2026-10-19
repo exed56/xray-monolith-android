@@ -4,7 +4,7 @@
 #include "Inventory.h"
 #include "Weapon.h"
 #include "../xrEngine/CameraBase.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 
 #include "Level.h"
 #include "UIGameCustom.h"
@@ -19,6 +19,11 @@
 
 #ifdef DEBUG
 #include "PHDebug.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/vector.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 #endif
 BOOL disableActorBodyRotationDelay = TRUE;
 

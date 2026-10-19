@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIWndCallback.h"
 #include "UIWindow.h"
 #include "../../Common/object_broker.h"

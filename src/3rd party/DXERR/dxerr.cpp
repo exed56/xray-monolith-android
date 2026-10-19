@@ -35,6 +35,7 @@
 #include <wincodec.h>
 #include <d2derr.h>
 #include <dwrite.h>
+#include "../../xrEngine/device.h"
 #endif
 
 #define XAUDIO2_E_INVALID_CALL          0x88960001

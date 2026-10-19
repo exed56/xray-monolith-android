@@ -1,12 +1,12 @@
 #include "../xrCore/stdafx.h"
 #ifdef DEBUG
-//#include "physics.h"
-//#include "MathUtils.h"
+//#include "../xrPhysics/Physics.h"
+//#include "../xrPhysics/MathUtils.h"
 #include "../xrEngine/StatGraph.h"
 #include "PHDebug.h"
-//#include "physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "../xrPhysics/MathUtils.h"
-//#include "PHObject.h"
+//#include "../xrPhysics/PHObject.h"
 #include "../xrPhysics/ExtendedGeom.h"
 #include "../xrPhysics/IPHWorld.h"
 #include "../xrPhysics/PhysicsShell.h"
@@ -21,8 +21,12 @@
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "../xrEngine/bone.h"
 #include "../xrEngine/IPHdebug.h"
-//#include "phelement.h"
+//#include "../xrPhysics/PHElement.h"
 #include "ui_base.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 Flags32		ph_dbg_draw_mask						;
 Flags32		ph_dbg_draw_mask1						;
@@ -155,8 +159,8 @@ struct SPHDBGDrawTri :public SPHDBGDrawAbsract
 	{
 		if(solid)
 		{
-			DRender->dbg_DrawTRI	(Fidentity, v[0], v[1], v[2], c );
-			DRender->dbg_DrawTRI	(Fidentity, v[2], v[1], v[0], c );
+			GEnv.DRender->dbg_DrawTRI	(Fidentity, v[0], v[1], v[2], c );
+			GEnv.DRender->dbg_DrawTRI	(Fidentity, v[2], v[1], v[0], c );
 		} else {
 			Level().debug_renderer().draw_line(Fidentity,v[0],v[1],c);
 			Level().debug_renderer().draw_line(Fidentity,v[1],v[2],c);
@@ -567,13 +571,13 @@ void PH_DBG_Clear()
 void PH_DBG_Render()
 {
 	if(ph_dbg_draw_mask.test(phDbgDrawZDisable))
-		DRender->ZEnable(false);
+		GEnv.DRender->ZEnable(false);
 		//CHK_DX(HW.pDevice->SetRenderState(D3DRS_ZENABLE,0));
 	UI().Font().pFontStat->OutSet	(550,250);
 	DBG_PHAbstructRender();
 
 	if(ph_dbg_draw_mask.test(phDbgDrawZDisable))
-		DRender->ZEnable(true);
+		GEnv.DRender->ZEnable(true);
 		//CHK_DX(HW.pDevice->SetRenderState(D3DRS_ZENABLE,1));
 
 	//draw_frame=!draw_frame;

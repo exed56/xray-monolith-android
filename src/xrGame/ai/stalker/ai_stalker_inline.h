@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../../../xrEngine/device.h"
 
 IC BOOL CAI_Stalker::UsedAI_Locations()
 {

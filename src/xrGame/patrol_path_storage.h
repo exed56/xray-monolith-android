@@ -14,8 +14,8 @@ class CGameLevelCrossTable;
 class CGameGraph;
 
 #include "../Common/object_interfaces.h"
-#include "associative_vector.h"
-#include "game_graph_space.h"
+#include "../xrServerEntities/associative_vector.h"
+#include "../xrServerEntities/game_graph_space.h"
 
 class CPatrolPathStorage : public IPureSerializeObject<IReader, IWriter>
 {

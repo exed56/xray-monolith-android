@@ -5,7 +5,7 @@
 #include "../xrCore/stdafx.h"
 #include "Entity.h"
 #include "Actor.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Entity.h"
 #include "Level.h"
 #include "seniority_hierarchy_holder.h"
@@ -21,6 +21,10 @@
 #include "InventoryOwner.h"
 #include "Inventory.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 #define BODY_REMOVE_TIME		600000
 

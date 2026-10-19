@@ -16,6 +16,7 @@
 #include "agent_memory_manager.h"
 #include "agent_manager_planner.h"
 #include "../xrCore/profiler.h"
+#include "../xrEngine/device.h"
 
 CAgentManager::CAgentManager()
 {

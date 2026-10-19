@@ -1,6 +1,7 @@
 #ifndef	StatsRender_included
 #define	StatsRender_included
 #pragma once
+#include "../../xrEngine/GameFont.h"
 
 class CGameFont;
 class IRenderDeviceRender;

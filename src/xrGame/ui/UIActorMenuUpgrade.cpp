@@ -1,5 +1,5 @@
 //#include "../../xrCore/stdafx.h"
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIActorMenu.h"
 #include "UIInventoryUpgradeWnd.h"
 #include "UIInvUpgradeInfo.h"
@@ -19,6 +19,7 @@
 
 #include "../inventory_upgrade.h"
 #include "UITalkWnd.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 void CUIActorMenu::InitUpgradeMode()
 {

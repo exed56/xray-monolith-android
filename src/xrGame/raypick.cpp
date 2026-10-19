@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "raypick.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CRayPick::CRayPick()
 {

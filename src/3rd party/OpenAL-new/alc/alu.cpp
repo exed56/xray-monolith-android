@@ -72,13 +72,13 @@
 #include "core/uhjfilter.h"
 #include "core/voice.h"
 #include "core/voice_change.h"
-#include "intrusive_ptr.h"
+#include "../../../xrCore/intrusive_ptr.h"
 #include "opthelpers.h"
 #include "ringbuffer.h"
 #include "strutils.h"
 #include "threads.h"
 #include "vecmat.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 struct CTag;
 #ifdef HAVE_SSE

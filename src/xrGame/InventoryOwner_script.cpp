@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "InventoryOwner.h"
 #include "GameObject.h"
 

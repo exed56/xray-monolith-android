@@ -1,11 +1,11 @@
 #include "../xrCore/stdafx.h"
 #include "Entity.h"
-#include "xrserver_objects.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "Level.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "game_cl_base.h"
 #include "NET_Queue.h"
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "xrServer.h"
 #include "Actor.h"
 #include "Artefact.h"
@@ -16,6 +16,9 @@
 #include "file_transfer.h"
 #include "Message_Filter.h"
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 extern LPCSTR map_ver_string;
 

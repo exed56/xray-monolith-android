@@ -10,11 +10,13 @@
 #include "entity_alive.h"
 #include "ParticlesObject.h"
 #include "PHMovementControl.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "PhysicsShellHolder.h"
 #include "Explosive.h"
 #include "../xrPhysics/IPHWorld.h"
 #include "CharacterPhysicsSupport.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 //extern CPHWorld*	ph_world;
 CBlackGraviArtefact::CBlackGraviArtefact(void)
 {

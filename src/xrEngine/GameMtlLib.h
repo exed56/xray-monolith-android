@@ -218,7 +218,7 @@ public:
 	SGameMtlPair(CGameMtlLibrary* owner)
 	{
 #ifndef GM_NON_GAME
-		//m_pCollideMarks = RenderFactory->CreateGameMtlPair();
+		//m_pCollideMarks = GEnv.RenderFactory->CreateGameMtlPair();
 #endif // GM_NON_GAME
 		mtl0 = -1;
 		mtl1 = -1;

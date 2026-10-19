@@ -3,7 +3,7 @@
 //#include "WeaponPistol.h"
 #include "WeaponCustomPistol.h"
 #include "RocketLauncher.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CWeaponRPG7 : public CWeaponCustomPistol,
                     public CRocketLauncher

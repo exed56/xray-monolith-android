@@ -11,6 +11,7 @@
 
 #include "../state.h"
 #include "../basemonster/base_monster.h"
+#include "../../../../xrEngine/device.h"
 
 class CBaseMonster;
 

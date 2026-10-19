@@ -24,7 +24,7 @@
 #include "DamageSource.h"
 #include "PHCollideValidator.h"
 #include "CalculateTriangle.h"
-//#include "game_base_space.h"
+//#include "../xrServerEntities/game_base_space.h"
 #include "Geometry.h"
 
 //#include "phvalide.h"
@@ -32,6 +32,9 @@
 #include "../xrEngine/bone.h"
 #include "../xrEngine/xr_object.h"
 #include "ph_valid_ode.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 BOOL fun_allowed = FALSE;
 

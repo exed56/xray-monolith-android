@@ -6,7 +6,7 @@
 //	Description : stalker movement manager class with smart covers
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_movement_manager_smart_cover.h"
 #include "movement_manager_space.h"
 #include "smart_cover_animation_selector.h"
@@ -25,6 +25,7 @@
 #include "CharacterPhysicsSupport.h"
 #include "Inventory.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace smart_cover
 {

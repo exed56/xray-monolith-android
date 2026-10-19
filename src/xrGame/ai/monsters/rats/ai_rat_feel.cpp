@@ -6,11 +6,13 @@
 //	Description : Visibility and look for monster "Rat"
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../../../xrServerEntities/pch_script.h"
 #include "ai_rat.h"
 #include "../../../memory_manager.h"
 #include "../../../enemy_manager.h"
 #include "../../../../xrServerEntities/ai_sounds.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
 
 bool CAI_Rat::feel_vision_isRelevant(CObject* O)
 {

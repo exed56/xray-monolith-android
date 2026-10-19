@@ -10,6 +10,8 @@
 #include "Torch.h"
 #include "BoneProtections.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 //#include "CustomOutfit.h"
 
 CHelmet::CHelmet()

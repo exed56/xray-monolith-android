@@ -2,6 +2,7 @@
 #include "weaponBM16.h"
 #include "Entity.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CWeaponBM16::~CWeaponBM16()
 {

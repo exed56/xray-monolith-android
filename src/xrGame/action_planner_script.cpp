@@ -6,10 +6,11 @@
 //	Description : Action planner script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_action_planner_wrapper.h"
 #include "script_game_object.h"
 #include "action_base.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

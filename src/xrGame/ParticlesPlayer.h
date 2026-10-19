@@ -7,6 +7,7 @@
 
 #include "ParticlesObject.h"
 #include "../xrEngine/bone.h"
+#include "../Include/xrRender/Kinematics.h"
 
 
 DEFINE_VECTOR(CParticlesObject*, PARTICLES_PTR_VECTOR, PARTICLES_PTR_VECTOR_IT);

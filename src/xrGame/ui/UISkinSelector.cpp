@@ -12,6 +12,7 @@
 #include "../Level.h"
 
 #include "../../Common/object_broker.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUISkinSelectorWnd::CUISkinSelectorWnd(const char* strSectionName, s16 team)
 {

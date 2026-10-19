@@ -8,4 +8,4 @@
 // На x86 настоящие заголовки из Clang не перекрываются: этот каталог
 // добавляется в -I только на Android.
 
-#include "sse2neon/sse2neon.h"
+#include "../../../Externals/sse2neon/sse2neon.h"

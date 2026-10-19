@@ -4,6 +4,7 @@
 
 #ifdef _LW_EXPORT
 #include <lwsdk/lwrender.h>
+#include "../xrCore/xr_ini.h"
 #endif
 
 // refs

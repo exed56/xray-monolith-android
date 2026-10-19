@@ -9,6 +9,7 @@
 #include "IGame_Level.h"
 #include "../xrServerEntities/object_broker.h"
 #include "../xrServerEntities/LevelGameDef.h"
+#include "../xrCore/xr_ini.h"
 
 //#include "securom_api.h"
 

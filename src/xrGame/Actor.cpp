@@ -1,15 +1,15 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Actor_Flags.h"
 #include "HUDManager.h"
 #ifdef DEBUG
 
 #	include "PHDebug.h"
 #endif // DEBUG
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "cameralook.h"
 #include "CameraFirstEye.h"
 #include "EffectorFall.h"
@@ -17,12 +17,12 @@
 #include "ActorEffector.h"
 #include "EffectorZoomInertion.h"
 //#include "SleepEffector.h"
-#include "character_info.h"
+#include "../xrServerEntities/character_info.h"
 #include "CustomOutfit.h"
 #include "ActorCondition.h"
 #include "UIGameCustom.h"
 #include "../xrPhysics/matrix_utils.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "Grenade.h"
 #include "Torch.h"
@@ -34,20 +34,27 @@
 #include "ActorAnimation.h"
 #include "actor_anim_defs.h"
 #include "HudItem.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "ai_space.h"
 #include "trade.h"
 #include "Inventory.h"
-//#include "Physics.h"
+#include "../xrEngine/GameFont.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrServerEntities/smart_cast.h"
+//#include "../xrPhysics/Physics.h"
 #include "Level.h"
 #include "GamePersistent.h"
 #include "game_cl_base.h"
 #include "game_cl_single.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "string_table.h"
 #include "UsableScriptObject.h"
 #include "../xrEngine/cl_intersect.h"
-//#include "ExtendedGeom.h"
+//#include "../xrPhysics/ExtendedGeom.h"
 #include "alife_registry_wrappers.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "Artefact.h"
@@ -86,7 +93,7 @@
 //-Alundaio
 
 //Rezy
-#include "xrEngine"
+#include "../xrEngine"
 #include "ui/UIHudStatesWnd.h"
 #include "script_attachment_manager.h"
 
@@ -1123,7 +1130,7 @@ float CActor::currentFOV()
 	}
 }
 
-#include "UI"
+#include "ui"
 
 void CActor::UpdateCL()
 {
@@ -2183,13 +2190,13 @@ void CActor::SetVisibilityFromObject(u16 who_id, float value)
 
 void CActor::RenderCamAttached()
 {
-	if (cam_active == eacFirstEye && ::Render->active_phase() == 0)
+	if (cam_active == eacFirstEye && ::GEnv.Render->active_phase() == 0)
 	{
 		if (GetAttachments()->size())
 		{
-			::Render->set_HUD(TRUE);
-			::Render->set_CamAttached(TRUE);
-			::Render->set_Object(this);
+			::GEnv.Render->set_HUD(TRUE);
+			::GEnv.Render->set_CamAttached(TRUE);
+			::GEnv.Render->set_Object(this);
 
 			Fmatrix cam = Fidentity;
 			Cameras().camera_Matrix(cam);
@@ -2202,8 +2209,8 @@ void CActor::RenderCamAttached()
 					att->Render(nullptr, &cam);
 			}
 
-			::Render->set_CamAttached(FALSE);
-			::Render->set_HUD(FALSE);
+			::GEnv.Render->set_CamAttached(FALSE);
+			::GEnv.Render->set_HUD(FALSE);
 		}
 	}
 }
@@ -2217,7 +2224,7 @@ bool CActor::AllowActorShadow()
     if (!r__actor_shadow_in_demo_record && !pDemoRecords.empty()) return false;
     if (!r__actor_shadow_in_demo_record && m_FPCam) return false;
 	if (!ps_actor_shadow_flags.test(1)) return false;
-	if (::Render->get_generation() != ::Render->GENERATION_R2) return false;
+	if (::GEnv.Render->get_generation() != ::GEnv.Render->GENERATION_R2) return false;
 
 	CFlashlight* flashlight = smart_cast<CFlashlight*>(inventory().ItemFromSlot(DETECTOR_SLOT));
 	if (flashlight && flashlight->torch_active())
@@ -2248,11 +2255,11 @@ void CActor::renderable_Render()
 	VERIFY(_valid(XFORM()));
 
     // leg shadows are disabled for DX8 and DX9
-    bool validRendererForShadow = (::Render->get_generation() == ::Render->GENERATION_R2) && (::Render->get_dx_level() != 0x00090000);
+    bool validRendererForShadow = (::GEnv.Render->get_generation() == ::GEnv.Render->GENERATION_R2) && (::GEnv.Render->get_dx_level() != 0x00090000);
 
 	if (cam_active == eacFirstEye)
 	{
-		if (::Render->active_phase() == 0) // can render first person body here
+		if (::GEnv.Render->active_phase() == 0) // can render first person body here
 		{
 			if (canRenderLegs(this, m_holder))
 			{
@@ -2358,7 +2365,7 @@ BOOL CActor::renderable_ShadowGenerate()
 	if (m_holder)
 		return FALSE;
 
-    if (::Render->get_generation() == ::Render->GENERATION_R1 && cam_active == eacFirstEye && canRenderLegs(this, m_holder))
+    if (::GEnv.Render->get_generation() == ::GEnv.Render->GENERATION_R1 && cam_active == eacFirstEye && canRenderLegs(this, m_holder))
         return FALSE;
 
 	return inherited::renderable_ShadowGenerate();
@@ -2442,7 +2449,7 @@ void CActor::RenderIndicator(Fvector dpos, float r1, float r2, const ui_shader& 
 	if (!g_Alive()) return;
 
 
-	UIRender->StartPrimitive(4, IUIRender::ptTriStrip, IUIRender::pttLIT);
+	GEnv.UIRender->StartPrimitive(4, IUIRender::ptTriStrip, IUIRender::pttLIT);
 
 	Fmatrix M;
 	Visual()->dcast_PKinematics()->CalculateBones();
@@ -2466,10 +2473,10 @@ void CActor::RenderIndicator(Fvector dpos, float r1, float r2, const ui_shader& 
 	c.invert(a);
 	d.invert(b);
 
-	UIRender->PushPoint(d.x + pos.x, d.y + pos.y, d.z + pos.z, 0xffffffff, 0.f, 1.f);
-	UIRender->PushPoint(a.x + pos.x, a.y + pos.y, a.z + pos.z, 0xffffffff, 0.f, 0.f);
-	UIRender->PushPoint(c.x + pos.x, c.y + pos.y, c.z + pos.z, 0xffffffff, 1.f, 1.f);
-	UIRender->PushPoint(b.x + pos.x, b.y + pos.y, b.z + pos.z, 0xffffffff, 1.f, 0.f);
+	GEnv.UIRender->PushPoint(d.x + pos.x, d.y + pos.y, d.z + pos.z, 0xffffffff, 0.f, 1.f);
+	GEnv.UIRender->PushPoint(a.x + pos.x, a.y + pos.y, a.z + pos.z, 0xffffffff, 0.f, 0.f);
+	GEnv.UIRender->PushPoint(c.x + pos.x, c.y + pos.y, c.z + pos.z, 0xffffffff, 1.f, 1.f);
+	GEnv.UIRender->PushPoint(b.x + pos.x, b.y + pos.y, b.z + pos.z, 0xffffffff, 1.f, 0.f);
 	//pv->set         (d.x+pos.x,d.y+pos.y,d.z+pos.z, 0xffffffff, 0.f,1.f);        pv++;
 	//pv->set         (a.x+pos.x,a.y+pos.y,a.z+pos.z, 0xffffffff, 0.f,0.f);        pv++;
 	//pv->set         (c.x+pos.x,c.y+pos.y,c.z+pos.z, 0xffffffff, 1.f,1.f);        pv++;
@@ -2478,13 +2485,13 @@ void CActor::RenderIndicator(Fvector dpos, float r1, float r2, const ui_shader& 
 	//dwCount 				= u32(pv-pv_start);
 	//RCache.Vertex.Unlock	(dwCount,hFriendlyIndicator->vb_stride);
 
-	UIRender->CacheSetXformWorld(Fidentity);
+	GEnv.UIRender->CacheSetXformWorld(Fidentity);
 	//RCache.set_xform_world		(Fidentity);
-	UIRender->SetShader(*IndShader);
+	GEnv.UIRender->SetShader(*IndShader);
 	//RCache.set_Shader			(IndShader);
 	//RCache.set_Geometry			(hFriendlyIndicator);
 	//RCache.Render	   			(D3DPT_TRIANGLESTRIP,dwOffset,0, dwCount, 0, 2);
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->FlushPrimitive();
 };
 
 static float mid_size = 0.097f;

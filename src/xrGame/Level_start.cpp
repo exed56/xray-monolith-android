@@ -3,7 +3,7 @@
 #include "Level_Bullet_Manager.h"
 #include "xrServer.h"
 #include "game_cl_base.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "xrGameSpyServer.h"
 #include "../xrEngine/x_ray.h"
 #include "../xrEngine/device.h"
@@ -13,6 +13,8 @@
 #include "string_table.h"
 #include "UIGameCustom.h"
 #include "ui/UICDkey.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/IGame_Level.h"
 
 int g_cl_save_demo = 0;
 extern XRCORE_API bool g_allow_heap_min;

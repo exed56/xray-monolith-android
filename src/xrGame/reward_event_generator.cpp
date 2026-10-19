@@ -12,6 +12,7 @@
 #include "login_manager.h"
 #include "stats_submitter.h"
 #include "atlas_submit_queue.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace award_system
 {

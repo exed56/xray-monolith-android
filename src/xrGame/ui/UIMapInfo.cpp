@@ -4,6 +4,7 @@
 #include "UIXmlInit.h"
 #include "UIStatic.h"
 #include "../string_table.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIMapInfo::CUIMapInfo()
 {

@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/_std_extensions.h"
 
 #define TEMPLATE_SPECIALIZATION \
 	template <\

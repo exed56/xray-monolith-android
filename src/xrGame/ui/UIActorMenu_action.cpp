@@ -28,6 +28,8 @@
 #include "UIMessageBoxEx.h"
 #include "UIPropertiesBox.h"
 #include "UIMainIngameWnd.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
  //Alundaio
 

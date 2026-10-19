@@ -5,7 +5,7 @@
 #include "GamePersistent.h"
 #include "../xrPhysics/ExtendedGeom.h"
 #include "PhysicsGamePars.h"
-//#include "PhysicsCommon.h"
+//#include "../xrPhysics/PhysicsCommon.h"
 #include "../xrPhysics/PhysicsExternalCommon.h"
 #include "PHSoundPlayer.h"
 #include "PhysicsShellHolder.h"
@@ -18,6 +18,8 @@
 
 #include "../Include/xrRender/FactoryPtr.h"
 #include "../Include/xrRender/WallMarkArray.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 //#ifdef	DEBUG
 //#include "PHDebug.h"
 //#endif
@@ -162,7 +164,7 @@ public:
 	virtual void run()
 	{
 		//добавить отметку на материале
-		::Render->add_StaticWallmark(pWallmarkShader, pos,
+		::GEnv.Render->add_StaticWallmark(pWallmarkShader, pos,
 		                             0.09f, T,
 		                             Level().ObjectSpace.GetStaticVerts());
 	};

@@ -14,6 +14,7 @@
 #include "IGame_Level.h"
 #include "../xrCDB/xr_area.h"
 #include "xr_object.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 SThunderboltDesc::SThunderboltDesc() :
@@ -25,7 +26,7 @@ SThunderboltDesc::SThunderboltDesc() :
 SThunderboltDesc::~SThunderboltDesc()
 {
 	m_pRender->DestroyModel();
-	//::Render->model_Delete (l_model);
+	//::GEnv.Render->model_Delete (l_model);
 	m_GradientTop->m_pFlare->DestroyShader();
 	m_GradientCenter->m_pFlare->DestroyShader();
 	//m_GradientTop.hShader.destroy ();
@@ -74,7 +75,7 @@ void SThunderboltDesc::load(CInifile& pIni, shared_str const& sect)
 	/*
 	IReader* F = 0;
 	F = FS.r_open("$game_meshes$",m_name); R_ASSERT2(F,"Empty 'lightning_model'.");
-	l_model = ::Render->model_CreateDM(F);
+	l_model = ::GEnv.Render->model_CreateDM(F);
 	FS.r_close (F);
 	*/
 
@@ -318,7 +319,7 @@ void CEffect_Thunderbolt::OnFrame(shared_str id, float period, float duration)
 		environment.CurrentEnv->sun_color.mad(fClr, environment.p_sun_color);
 		environment.CurrentEnv->fog_color.mad(fClr, environment.p_fog_color);
 
-		if (::Render->get_generation() == IRender_interface::GENERATION_R2)
+		if (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R2)
 		{
 			R_ASSERT(_valid(current_direction));
 			g_pGamePersistent->Environment().CurrentEnv->sun_dir = current_direction;

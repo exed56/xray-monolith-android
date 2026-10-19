@@ -6,6 +6,7 @@
 #include "../xrCore/_noncopyable.h"
 #include "physics_scripted.h"
 #include "../xrEngine/pure.h"
+#include "../xrEngine/device.h"
 // refs
 struct SGameMtlPair;
 //class	CPHCommander;

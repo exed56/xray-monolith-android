@@ -5,7 +5,7 @@
 //	Description : Smart cover class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover.h"
 #include "smart_cover_storage.h"
 #include "smart_cover_object.h"
@@ -14,6 +14,7 @@
 #include "ai_space.h"
 #include "level_graph.h"
 #include "graph_engine.h"
+#include "../xrCore/_std_extensions.h"
 
 namespace hash_fixed_vertex_manager
 {

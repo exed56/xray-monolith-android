@@ -6,7 +6,7 @@
 #include <memory>
 
 #include "alnumeric.h"
-#include "AL/al.h"
+#include "../../../../../sdk/include/AL/al.h"
 #include "core/effects/base.h"
 #include "call.h"
 

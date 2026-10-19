@@ -5,6 +5,7 @@
 //#include "../Layers/xrRender/SkeletonCustom.h"
 #include "bone.h"
 #include "SkeletonMotionDefs.h"
+#include "../Include/xrRender/Kinematics.h"
 // refs
 class CKinematicsAnimated;
 class CBlend;

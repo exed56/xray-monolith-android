@@ -10,7 +10,7 @@
 #include "space_restriction_composition.h"
 #include "space_restriction_holder.h"
 #include "space_restriction_bridge.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "ai_space.h"
 #include "level_graph.h"
 #include "graph_engine.h"
@@ -18,6 +18,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrServerEntities/smart_cast.h"
 #pragma warning(pop)
 
 #ifdef DEBUG

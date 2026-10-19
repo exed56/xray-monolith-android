@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "awards_store.h"
+#include "../xrCore/xr_ini.h"
 
 namespace gamespy_profile
 {

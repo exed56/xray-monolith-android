@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "particle_actions_collection.h"
+#include "../xrCore/xr_ini.h"
 using namespace PAPI;
 
 void ParticleAction::Load(IReader& F)

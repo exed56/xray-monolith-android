@@ -3,12 +3,15 @@
 
 #include "PHDebug.h"
 #endif
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrPhysics/ExtendedGeom.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/xr_ini.h"
 
 CCar::SWheel::SWheelCollisionParams::SWheelCollisionParams()
 {

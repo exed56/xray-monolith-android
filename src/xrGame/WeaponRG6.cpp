@@ -7,6 +7,8 @@ extern BOOL g_launcher_dynamic_range_zoom;
 #include "Level.h"
 #include "../xrPhysics/MathUtils.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 #ifdef DEBUG
 #	include "phdebug.h"

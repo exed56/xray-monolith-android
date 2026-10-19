@@ -1,5 +1,7 @@
 #include "stdafx.h"
 #include "r4_rendertarget.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 void CRenderTarget::u_calc_tc_noise(Fvector2& p0, Fvector2& p1)
 {

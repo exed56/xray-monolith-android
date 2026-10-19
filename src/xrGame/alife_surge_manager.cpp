@@ -19,7 +19,8 @@
 #include "ef_pattern.h"
 #include "graph_engine.h"
 #include "xrServer.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/alife_human_brain.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace ALife;
 

@@ -16,6 +16,7 @@
 #include "../states/state_custom_action.h"
 
 #include "burer_state_attack.h"
+#include "../../../../xrEngine/device.h"
 
 
 CStateManagerBurer::CStateManagerBurer(CBurer* monster) : inherited(monster)

@@ -13,6 +13,7 @@
 #include "../Level.h"
 #include "../DemoInfo.h"
 #include "../DemoPlay_Control.h"
+#include "../../xrEngine/device.h"
 
 CUIDemoPlayControl::CUIDemoPlayControl()
 {

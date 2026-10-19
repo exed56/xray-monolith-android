@@ -2,6 +2,7 @@
 
 #include "KillMessageStruct.h"
 #include "UIStatic.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUIPdaKillMessage : public CUIColorAnimConrollerContainer
 {

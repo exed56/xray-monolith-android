@@ -8,6 +8,7 @@
 #ifdef DEBUG
 #include "../xrEngine/StatGraph.h"
 #include "debug_output.h"
+#include "../xrCore/_std_extensions.h"
 #endif
 
 static const float getting_on_dist = 0.3f;

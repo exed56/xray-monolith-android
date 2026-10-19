@@ -6,7 +6,7 @@
 //	Description : Inventory item upgrades class impl
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "inventory_item.h"
 #include "inventory_item_impl.h"
 
@@ -20,6 +20,8 @@
 #include "Level.h"
 #include "WeaponMagazinedWGrenade.h"
 #include "string_table.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 bool CInventoryItem::has_upgrade_group(const shared_str& upgrade_group_id)
 {

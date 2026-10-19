@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "../xrEngine/device.h"
 
 typedef class_exporter<CRenderDevice> CScriptRenderDevice;

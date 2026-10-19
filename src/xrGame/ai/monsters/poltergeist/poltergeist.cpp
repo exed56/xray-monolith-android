@@ -19,6 +19,8 @@
 #include "../../../visual_memory_manager.h"
 #include "../../../ActorEffector.h"
 #include "../../../ActorCondition.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../xrCore/xr_ini.h"
 
 void SetActorVisibility(u16 who, float value);
 

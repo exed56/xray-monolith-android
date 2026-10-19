@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdexcept>
 
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "al/auxeffectslot.h"
 #include "al/source.h"

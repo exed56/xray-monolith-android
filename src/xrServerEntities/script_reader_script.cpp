@@ -8,6 +8,7 @@
 
 #include "pch_script.h"
 #include "script_reader.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace luabind;
 
@@ -34,6 +35,7 @@ void r_fvector3(IReader* self, Fvector* arg0)
 }
 
 #pragma optimize("s",on)
+template <>
 void CScriptReader::script_register(lua_State* L)
 {
 	module(L)

@@ -7,6 +7,7 @@
 #include "../../xrRender/dxRenderDeviceRender.h"
 
 #include "dx103DFluidData.h"
+#include "../../../xrEngine/device.h"
 
 struct VsInput
 {

@@ -9,6 +9,8 @@
 #include "spawn_templates.h"
 #include "game_graph_builder.h"
 #include "patrol_path_storage.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace spawn_overlays;
 

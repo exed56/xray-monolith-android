@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_capture_the_artefact.h"
 #include "xrServer.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 
 void game_sv_CaptureTheArtefact::OnEvent(NET_Packet& tNetPacket, u16 type, u32 time, ClientID sender)
 {

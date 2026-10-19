@@ -35,6 +35,8 @@
 #include "PHShell.h"
 #include "PHElement.h"
 #include "PHElementInline.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 extern CPHWorld* ph_world;
 
 

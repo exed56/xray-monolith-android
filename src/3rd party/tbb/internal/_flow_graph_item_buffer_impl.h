@@ -21,7 +21,7 @@
 #error Do not #include this internal file directly; use public TBB headers instead.
 #endif
 
-#include "tbb/internal/_flow_graph_types_impl.h"  // for aligned_pair
+#include "_flow_graph_types_impl.h"  // for aligned_pair
 
 // in namespace tbb::flow::interfaceX (included in _flow_graph_node_impl.h)
 

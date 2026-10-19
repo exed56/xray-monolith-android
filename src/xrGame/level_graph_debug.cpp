@@ -13,17 +13,21 @@
 
 #include "level_graph.h"
 #include "Level.h"
-#include "game_base_space.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/game_base_space.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "alife_simulator.h"
 #include "alife_graph_registry.h"
 #include "alife_object_registry.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/alife_human_brain.h"
 #include "alife_monster_movement_manager.h"
 #include "alife_monster_detail_path_manager.h"
 #include "ui_base.h"
 
 #include "debug_renderer.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/GameFont.h"
 
 void CLevelGraph::setup_current_level	(const int &level_id)
 {

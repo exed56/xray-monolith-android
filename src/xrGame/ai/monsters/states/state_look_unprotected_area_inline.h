@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../../sound_player.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

@@ -1,6 +1,6 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "ActorEffector.h"
 #include "../xrEngine/ObjectAnimator.h"
 

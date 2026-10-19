@@ -3,9 +3,10 @@
 #include "Actor.h"
 #include "Level.h"
 #include "ActorEffector.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 
 #include "ActorNightVision.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CNightVisionEffector::CNightVisionEffector(const shared_str& section)
 {

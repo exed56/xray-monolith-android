@@ -38,6 +38,11 @@
 #include "../ai_monster_squad.h"
 #include "../../../Actor.h"
 #include "../../../ai_object_location.h"
+#include "../../../../Include/xrRender/Kinematics.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../xrCore/_std_extensions.h"
+#include "../../../../xrServerEntities/smart_cast.h"
 #include "../../../ai_space.h"
 #include "../../../../xrServerEntities/script_engine.h"
 

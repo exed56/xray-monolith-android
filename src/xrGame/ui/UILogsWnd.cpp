@@ -27,6 +27,8 @@
 #include "../string_table.h"
 #include "UINewsItemWnd.h"
 #include "../../xrEngine/xr_input.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 
 #define  PDA_LOGS_XML		"pda_logs.xml"

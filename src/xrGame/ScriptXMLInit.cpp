@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ScriptXMLInit.h"
 #include "ui"
 #include "ui"
@@ -22,6 +22,7 @@
 #include "ui"
 #include "ui"
 #include "ui"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

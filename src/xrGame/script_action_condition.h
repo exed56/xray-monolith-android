@@ -8,8 +8,8 @@
 
 #pragma once
 
-#include "script_export_space.h"
-#include "alife_space.h"
+#include "../xrServerEntities/script_export_space.h"
+#include "../xrServerEntities/alife_space.h"
 
 class CScriptActionCondition
 {

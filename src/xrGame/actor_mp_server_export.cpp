@@ -1,8 +1,9 @@
 #include "../xrCore/stdafx.h"
 #include "actor_mp_server.h"
-//#include "Physics.h"
-//#include "mathutils.h"
+//#include "../xrPhysics/Physics.h"
+//#include "../xrPhysics/MathUtils.h"
 #include "../xrPhysics/phvalide.h"
+#include "../xrCore/vector.h"
 
 
 void CSE_ActorMP::fill_state(actor_mp_state& state)

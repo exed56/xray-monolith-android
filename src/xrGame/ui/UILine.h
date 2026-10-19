@@ -9,6 +9,7 @@
 #pragma once
 
 #include "UISubLine.h"
+#include "../../xrEngine/GameFont.h"
 
 class Word
 {

@@ -4,64 +4,68 @@
 #pragma once
 
 #include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrCDB/xrCDB.h"
+#include "../../xrEngine/Render.h"
 
+namespace xray::render::RENDER_NAMESPACE
+{
 class occTri;
 
 class CHOM
 #ifdef DEBUG
-	: public pureRender
+    : public pureRender
 #endif
 {
 private:
-	xrXRC xrc;
-	CDB::MODEL* m_pModel;
-	occTri* m_pTris;
-	BOOL bEnabled;
-	Fmatrix m_xform;
-	Fmatrix m_xform_01;
-#ifdef DEBUG
-	u32						tris_in_frame_visible	;
-	u32						tris_in_frame			;
-#endif
+    struct HOMStatistics
+    {
+        CStatTimer Total;
+        Lock TotalTimerLock;
+        u32 FrustumTriangleCount;
+        u32 VisibleTriangleCount;
 
-	xrCriticalSection MT;
-	volatile u32 MT_frame_rendered;
+        HOMStatistics() { FrameStart(); }
+        void FrameStart()
+        {
+            Total.FrameStart();
+            FrustumTriangleCount = 0;
+            VisibleTriangleCount = 0;
+        }
 
-	void Render_DB(CFrustum& base);
+        void FrameEnd() { Total.FrameEnd(); }
+    };
+
+    xrXRC xrc;
+    CDB::MODEL* m_pModel;
+    occTri* m_pTris;
+    BOOL bEnabled;
+    Fmatrix m_xform;
+    Fmatrix m_xform_01;
+
+    mutable HOMStatistics stats;
+
+    void Render(CFrustum& base);
+    void Render_DB(CFrustum& base);
+
 public:
-	void Load();
-	void Unload();
-	void Render(CFrustum& base);
-	void Render_ZB();
-	//	void					Debug		();
+    void Load();
+    void Unload();
 
-	void occlude(Fbox2& space)
-	{
-	}
+    void Disable();
+    void Enable();
 
-	void Disable();
-	void Enable();
+    Task& DispatchMTRender();
 
-	void __stdcall MT_RENDER();
-	ICF void MT_SYNC()
-	{
-		if (g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive())
-			return;
+    BOOL visible(vis_data& vis) const;
+    BOOL visible(const Fbox3& B) const;
+    BOOL visible(const sPoly& P) const;
+    BOOL visible(const Fbox2& B, float depth) const; // viewport-space (0..1)
 
-		MT_RENDER();
-	}
+    CHOM();
+    ~CHOM();
 
-	BOOL visible(vis_data& vis);
-	BOOL visible(Fbox3& B);
-	BOOL visible(sPoly& P);
-	BOOL visible(Fbox2& B, float depth); // viewport-space (0..1)
-
-	CHOM();
-	~CHOM();
-
+    void DumpStatistics(class IGameFont& font, class IPerformanceAlert* alert);
 #ifdef DEBUG
-	virtual void			OnRender	();
-			void			stats		();
+    virtual void OnRender();
 #endif
 };
+} // namespace xray::render::RENDER_NAMESPACE

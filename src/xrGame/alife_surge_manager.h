@@ -9,7 +9,7 @@
 #pragma once
 
 #include "alife_simulator_base.h"
-#include "xrServer_Space.h"
+#include "../xrServerEntities/xrServer_Space.h"
 
 class CSE_ALifeTrader;
 

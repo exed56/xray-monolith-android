@@ -6,13 +6,13 @@
 //	Description : XRay Script game object script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "game_object_space.h"
-#include "script_ini_file.h"
+#include "../xrServerEntities/script_ini_file.h"
 #include "sight_manager_space.h"
 #include "ai/monsters/state_defs.h"
-#include "inventory_space.h"
+#include "../xrServerEntities/inventory_space.h"
 
 using namespace luabind;
 

@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "actor_mp_state.h"
+#include "../xrCore/xr_ini.h"
 
 #define USE_LOGIC_ACCELERATION
 

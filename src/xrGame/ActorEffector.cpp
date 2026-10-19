@@ -6,6 +6,8 @@
 #include "../xrEngine/ObjectAnimator.h"
 #include "../Common/object_broker.h"
 #include "Actor.h"
+#include "../xrCore/vector.h"
+#include "../xrEngine/device.h"
 
 void AddEffector(CActor* A, int type, const shared_str& sect_name)
 {

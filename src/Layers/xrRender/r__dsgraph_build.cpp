@@ -1,16 +1,26 @@
-﻿#include "../../xrCore/stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "FHierrarhyVisual.h"
 #include "SkeletonCustom.h"
-#include "../../xrEngine/Fmesh.h"
+#include "../../xrCore/Threading/ParallelFor.hpp"
+#include "../../xrEngine/CustomHUD.h"
 #include "../../xrEngine/IRenderable.h"
+#include "../../xrEngine/xr_object.h"
 
 #include "FLOD.h"
+#include "LightTrack.h"
 #include "ParticleGroup.h"
 #include "FTreeVisual.h"
-#include "xrRender_console.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
+namespace xray::render::RENDER_NAMESPACE
+{
 using namespace R_dsgraph;
+
+// Texture/level streaming console variables (defined in xrRender_console.cpp)
+extern int ps_rs_level_streaming;
+extern int ps_rs_streaming_radius;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Scene graph actual insertion and sorting ////////////////////////////////////////////////////////
@@ -23,1251 +33,956 @@ float r_ssaHZBvsTEX;
 
 ICF float CalcSSA(float& distSQ, Fvector& C, dxRender_Visual* V)
 {
-	float R = V->vis.sphere.R + 0;
-	distSQ = Device.vCameraPosition.distance_to_sqr(C) + EPS;
-	return R / distSQ;
+    float R = V->vis.sphere.R + 0;
+    distSQ = Device.vCameraPosition.distance_to_sqr(C) + EPS;
+    return R / distSQ;
 }
-
 ICF float CalcSSA(float& distSQ, Fvector& C, float R)
 {
-	distSQ = Device.vCameraPosition.distance_to_sqr(C) + EPS;
-	return R / distSQ;
+    distSQ = Device.vCameraPosition.distance_to_sqr(C) + EPS;
+    return R / distSQ;
 }
 
-void R_dsgraph_structure::r_dsgraph_insert_dynamic(dxRender_Visual* pVisual, Fvector& Center)
+void R_dsgraph_structure::insert_dynamic(IRenderable* root, dxRender_Visual* pVisual, Fmatrix& xform, Fvector& Center)
 {
-	CRender& RI = RImplementation;
+    ZoneScoped;
 
-	if (pVisual->vis.marker == RI.marker) return;
-	pVisual->vis.marker = RI.marker;
+    CRender& RI = RImplementation;
 
-#if RENDER==R_R1
-	if (RI.o.vis_intersect && (pVisual->vis.accept_frame != Device.dwFrame)) return;
-	pVisual->vis.accept_frame = Device.dwFrame;
+    if (pVisual->vis.marker[context_id] == marker)
+        return;
+    pVisual->vis.marker[context_id] = marker;
+
+#if RENDER == R_R1
+    if (RI.o.vis_intersect && (pVisual->vis.accept_frame != Device.dwFrame))
+        return;
+    pVisual->vis.accept_frame = Device.dwFrame;
 #endif
 
-	float distSQ;
-	float SSA = CalcSSA(distSQ, Center, pVisual);
-	if (SSA <= r_ssaDISCARD) return;
+    float distSQ;
+    float SSA = CalcSSA(distSQ, Center, pVisual);
+    if (SSA <= r_ssaDISCARD)
+        return;
 
-	// Distortive geometry should be marked and R2 special-cases it
-	// a) Allow to optimize RT order
-	// b) Should be rendered to special distort buffer in another pass
-	VERIFY(pVisual->shader._get());
-	ShaderElement* sh_d = &*pVisual->shader->E[4];
-	if (RImplementation.o.distortion && sh_d && sh_d->flags.bDistort && pmask[sh_d->flags.iPriority / 2])
-	{
-		mapSorted_T& test = RI.val_bHUD ? mapHUDDistort : mapDistort;
-		mapSorted_Node* N = test.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = RI.val_pObject;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = *RI.val_pTransform;
-		N->val.se = sh_d; // 4=L_special
-	}
+    // Distortive geometry should be marked and R2 special-cases it
+    // a) Allow to optimize RT order
+    // b) Should be rendered to special distort buffer in another pass
+    VERIFY(pVisual->shader._get());
+    const Shader* vis_sh = pVisual->shader._get();
+    ShaderElement* sh_d = vis_sh ? vis_sh->E[4]._get() : nullptr; // 4=L_special
+    if (sh_d)
+    {
+        if (RImplementation.o.distortion && sh_d && sh_d->flags.bDistort && o.pmask[sh_d->flags.iPriority / 2])
+        {
+            mapDistort.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh_d })); // sh_d -> L_special
+        }
+    }
 
-	// Select shader
-	ShaderElement* sh = RImplementation.rimp_select_sh_dynamic(pVisual, distSQ);
-	if (0 == sh) return;
-	if (!pmask[sh->flags.iPriority / 2]) return;
+    // Select shader
+    ShaderElement* sh = RImplementation.rimp_select_sh_dynamic(pVisual, distSQ, o.phase);
+    if (nullptr == sh)
+        return;
+    if (!o.pmask[sh->flags.iPriority / 2])
+        return;
 
-	// Create common node
-	// NOTE: Invisible elements exist only in R1
-	_MatrixItem item = {SSA, RI.val_pObject, pVisual, *RI.val_pTransform};
+    // HUD rendering
+    if (root && root->renderable_HUD())
+    {
+        if (sh->flags.bStrictB2F)
+        {
+            mapHUDSorted.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh }));
+            return;
+        }
+        mapHUD.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh }));
 
-#if defined(USE_DX11) //  Redotix99: for 3D Shader Based Scopes 		
-	switch (sh->flags.iScopeLense) {	
-		case 0:
-			break;
+#if RENDER != R_R1
+        if (sh->flags.bEmissive && sh_d)
+            mapHUDEmissive.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh_d })); // sh_d -> L_special
+#endif
+        return;
+    }
 
-		case 1: {
-			mapHUD_Node* N = mapHUD.insertInAnyWay(EPS);
-			N->val.ssa = SSA;
-			N->val.pObject = RI.val_pObject;
-			N->val.pVisual = pVisual;
-			N->val.Matrix = *RI.val_pTransform;
-			N->val.se = sh;
+// Shadows registering
+#if RENDER == R_R1
+    RI.L_Shadows->add_element(_MatrixItem{ SSA, root, pVisual, xform });
+#endif
+    if (root && root->renderable_Invisible())
+        return;
 
-			// SSS: Deprecated
-			/*if (!sh->passes[0]->ps->hud_disabled)
-			{
-				HUDMask_Node* N2 = HUDMask.insertInAnyWay(EPS);
-				N2->val.ssa = SSA;
-				N2->val.pObject = RI.val_pObject;
-				N2->val.pVisual = pVisual;
-				N2->val.Matrix = *RI.val_pTransform;
-				N2->val.se = sh;
-			}*/
-			return;
-		}
+    // strict-sorting selection
+    if (sh->flags.bStrictB2F)
+    {
+        mapSorted.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh }));
+        return;
+    }
 
-		case 2: {
-			mapHUD_Node * N = mapScopeHUD.insertInAnyWay(distSQ);
-			N->val.ssa = SSA;
-			N->val.pObject = RI.val_pObject;
-			N->val.pVisual = pVisual;
-			N->val.Matrix = *RI.val_pTransform;
-			N->val.se = sh;
-			return;
-		}
-
-		case 3: {
-			mapSorted_Node * N = mapScopeHUDSorted.insertInAnyWay(distSQ);
-			N->val.ssa = SSA;
-			N->val.pObject = RI.val_pObject;
-			N->val.pVisual = pVisual;
-			N->val.Matrix = *RI.val_pTransform;
-			N->val.se = sh;
-			return;
-		}
-	}
+#if RENDER != R_R1
+    // Emissive geometry should be marked and R2 special-cases it
+    // a) Allow to skeep already lit pixels
+    // b) Allow to make them 100% lit and really bright
+    // c) Should not cast shadows
+    // d) Should be rendered to accumulation buffer in the second pass
+    if (sh->flags.bEmissive)
+    {
+        mapEmissive.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh_d })); // sh_d -> L_special
+    }
+    if (sh->flags.bWmark && o.pmask_wmark)
+    {
+        mapWmark.insert_anyway(distSQ, _MatrixItemS({ SSA, root, pVisual, xform, sh }));
+        return;
+    }
 #endif
 
-	// HUD rendering
-	if (RI.val_bHUD)
-	{
-		if (sh->flags.bStrictB2F)
-		{
-#if RENDER!=R_R1
-			if (sh->flags.bEmissive)
-			{
-				mapSorted_Node* N = RI.val_bCamAttached ? mapCamAttachedEmissive.insertInAnyWay(distSQ) : mapHUDEmissive.insertInAnyWay(distSQ);
-				N->val.ssa = SSA;
-				N->val.pObject = RI.val_pObject;
-				N->val.pVisual = pVisual;
-				N->val.Matrix = *RI.val_pTransform;
-				N->val.se = &*pVisual->shader->E[4]; // 4=L_special
-			}
-#endif // RENDER!=R_R1
-			mapSorted_Node* N = RI.val_bCamAttached ? mapCamAttachedSorted.insertInAnyWay(distSQ) : mapHUDSorted.insertInAnyWay(distSQ);
-			N->val.ssa = SSA;
-			N->val.pObject = RI.val_pObject;
-			N->val.pVisual = pVisual;
-			N->val.Matrix = *RI.val_pTransform;
-			N->val.se = sh;
-			return;
-		}
-		else
-		{
-			mapHUD_Node* N = RI.val_bCamAttached ? mapCamAttached.insertInAnyWay(distSQ) : mapHUD.insertInAnyWay(distSQ);
-			N->val.ssa = SSA;
-			N->val.pObject = RI.val_pObject;
-			N->val.pVisual = pVisual;
-			N->val.Matrix = *RI.val_pTransform;
-			N->val.se = sh;
-			/*
-#if RENDER==R_R4
-			if (RImplementation.o.ssfx_core && !sh->passes[0]->ps->hud_disabled)
-			{
-				HUDMask_Node* N2 = val_bCamAttached ? HUDMaskCamAttached.insertInAnyWay(distSQ) : HUDMask.insertInAnyWay(distSQ);
-				N2->val.ssa = SSA;
-				N2->val.pObject = RI.val_pObject;
-				N2->val.pVisual = pVisual;
-				N2->val.Matrix = *RI.val_pTransform;
-				N2->val.se = sh;
-			}
-#endif*/
+    for (u32 iPass = 0; iPass < sh->passes.size(); ++iPass)
+    {
+        SPass* pass = sh->passes[iPass]._get();
+        mapMatrix_T& map = mapMatrixPasses[sh->flags.iPriority / 2][iPass];
+        mapMatrixItems& matrixItems = map[pass];
 
-#if RENDER!=R_R1
-			if (sh->flags.bEmissive)
-			{
-				mapSorted_Node* N = RI.val_bCamAttached ? mapCamAttachedEmissive.insertInAnyWay(distSQ) : mapHUDEmissive.insertInAnyWay(distSQ);
-				N->val.ssa = SSA;
-				N->val.pObject = RI.val_pObject;
-				N->val.pVisual = pVisual;
-				N->val.Matrix = *RI.val_pTransform;
-				N->val.se = &*pVisual->shader->E[4]; // 4=L_special
-			}
-#endif	//	RENDER!=R_R1
-			return;
-		}
-	}
+        // Create common node
+        // NOTE: Invisible elements exist only in R1
+        matrixItems.emplace_back(_MatrixItem{ SSA, root, pVisual, xform });
 
-	// Shadows registering
-#if RENDER==R_R1
-	RI.L_Shadows->add_element(item);
-#endif
-	if (RI.val_bInvisible) return;
+        // Need to sort for HZB efficient use
+        if (SSA > matrixItems.ssa)
+        {
+            matrixItems.ssa = SSA;
+        }
+    }
 
-	// strict-sorting selection
-	if (sh->flags.bStrictB2F)
-	{
-		mapSorted_Node* N = mapSorted.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = RI.val_pObject;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = *RI.val_pTransform;
-		N->val.se = sh;
-		return;
-	}
-
-#if RENDER!=R_R1
-	// Emissive geometry should be marked and R2 special-cases it
-	// a) Allow to skeep already lit pixels
-	// b) Allow to make them 100% lit and really bright
-	// c) Should not cast shadows
-	// d) Should be rendered to accumulation buffer in the second pass
-	if (sh->flags.bEmissive)
-	{
-		mapSorted_Node* N = mapEmissive.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = RI.val_pObject;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = *RI.val_pTransform;
-		N->val.se = &*pVisual->shader->E[4]; // 4=L_special
-	}
-	if (sh->flags.bWmark && pmask_wmark)
-	{
-		mapSorted_Node* N = mapWmark.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = RI.val_pObject;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = *RI.val_pTransform;
-		N->val.se = sh;
-		return;
-	}
-#endif
-
-	for (u32 iPass = 0; iPass < sh->passes.size(); ++iPass)
-	{
-		// the most common node
-		//SPass&						pass	= *sh->passes.front	();
-		//mapMatrix_T&				map		= mapMatrix			[sh->flags.iPriority/2];
-		SPass& pass = *sh->passes[iPass];
-		mapMatrix_T& map = mapMatrixPasses[sh->flags.iPriority / 2][iPass];
-
-
-#ifdef USE_RESOURCE_DEBUGGER
-#if defined(USE_DX10) || defined(USE_DX11)
-		mapMatrixVS::TNode*			Nvs		= map.insert		(pass.vs);
-		mapMatrixGS::TNode*			Ngs		= Nvs->val.insert	(pass.gs);
-		mapMatrixPS::TNode*			Nps		= Ngs->val.insert	(pass.ps);
-#else	//	USE_DX10
-		mapMatrixVS::TNode*			Nvs		= map.insert		(pass.vs);
-		mapMatrixPS::TNode*			Nps		= Nvs->val.insert	(pass.ps);
-#endif	//	USE_DX10
-#else
-#if defined(USE_DX10) || defined(USE_DX11)
-		mapMatrixVS::TNode* Nvs = map.insert(&*pass.vs);
-		mapMatrixGS::TNode* Ngs = Nvs->val.insert(pass.gs->gs);
-		mapMatrixPS::TNode* Nps = Ngs->val.insert(pass.ps->ps);
-#else	//	USE_DX10
-		mapMatrixVS::TNode* Nvs = map.insert(pass.vs->vs);
-		mapMatrixPS::TNode* Nps = Nvs->val.insert(pass.ps->ps);
-#endif	//	USE_DX10
-#endif
-
-#ifdef USE_DX11
-#	ifdef USE_RESOURCE_DEBUGGER
-		Nps->val.hs = pass.hs;
-		Nps->val.ds = pass.ds;
-		mapMatrixCS::TNode*			Ncs		= Nps->val.mapCS.insert	(pass.constants._get());
-#	else
-		Nps->val.hs = pass.hs->sh;
-		Nps->val.ds = pass.ds->sh;
-		mapMatrixCS::TNode* Ncs = Nps->val.mapCS.insert(pass.constants._get());
-#	endif
-#else
-		mapMatrixCS::TNode* Ncs = Nps->val.insert(pass.constants._get());
-#endif
-		mapMatrixStates::TNode* Nstate = Ncs->val.insert(pass.state->state);
-		mapMatrixTextures::TNode* Ntex = Nstate->val.insert(pass.T._get());
-		mapMatrixItems& items = Ntex->val;
-		items.push_back(item);
-
-		// Need to sort for HZB efficient use
-		if (SSA > Ntex->val.ssa)
-		{
-			Ntex->val.ssa = SSA;
-			if (SSA > Nstate->val.ssa)
-			{
-				Nstate->val.ssa = SSA;
-				if (SSA > Ncs->val.ssa)
-				{
-					Ncs->val.ssa = SSA;
-#ifdef USE_DX11
-					if (SSA > Nps->val.mapCS.ssa)
-					{
-						Nps->val.mapCS.ssa = SSA;
-#else
-					if (SSA > Nps->val.ssa)
-					{
-						Nps->val.ssa = SSA;
-#endif
-#if defined(USE_DX10) || defined(USE_DX11)
-						if (SSA > Ngs->val.ssa)
-						{
-							Ngs->val.ssa = SSA;
-#endif	//	USE_DX10
-						if (SSA > Nvs->val.ssa)
-						{
-							Nvs->val.ssa = SSA;
-#if defined(USE_DX10) || defined(USE_DX11)
-							}
-						}
-					}
-				}
-			}
-		}
-#else	//	USE_DX10
-						}
-					}
-				}
-			}
-		}
-#endif	//	USE_DX10
-	}
-
-#if RENDER!=R_R1
-	if (val_recorder)
-	{
-		Fbox3 temp;
-		Fmatrix& xf = *RI.val_pTransform;
-		temp.xform(pVisual->vis.box, xf);
-		val_recorder->push_back(temp);
-	}
+#if RENDER != R_R1
+    if (val_recorder)
+    {
+        Fbox3 temp;
+        temp.xform(pVisual->vis.box, xform);
+        val_recorder->push_back(temp);
+    }
 #endif
 }
 
-void R_dsgraph_structure::r_dsgraph_insert_static(dxRender_Visual* pVisual)
+void R_dsgraph_structure::insert_static(dxRender_Visual* pVisual)
 {
-	CRender& RI = RImplementation;
+    ZoneScoped;
 
-	if (pVisual->vis.marker == RI.marker) return;
-	pVisual->vis.marker = RI.marker;
+    CRender& RI = RImplementation;
 
-#if RENDER==R_R1
-	if (RI.o.vis_intersect && (pVisual->vis.accept_frame != Device.dwFrame)) return;
-	pVisual->vis.accept_frame = Device.dwFrame;
+    if (pVisual->vis.marker[context_id] == marker)
+        return;
+    pVisual->vis.marker[context_id] = marker;
+
+#if RENDER == R_R1
+    if (RI.o.vis_intersect && (pVisual->vis.accept_frame != Device.dwFrame))
+        return;
+    pVisual->vis.accept_frame = Device.dwFrame;
 #endif
 
-	float distSQ;
-	float SSA = CalcSSA(distSQ, pVisual->vis.sphere.P, pVisual);
-	if (SSA <= r_ssaDISCARD) return;
+    float distSQ;
+    float SSA = CalcSSA(distSQ, pVisual->vis.sphere.P, pVisual);
+    if (SSA <= r_ssaDISCARD)
+        return;
 
-	// Distortive geometry should be marked and R2 special-cases it
-	// a) Allow to optimize RT order
-	// b) Should be rendered to special distort buffer in another pass
-	VERIFY(pVisual->shader._get());
-	ShaderElement* sh_d = &*pVisual->shader->E[4];
-	if (RImplementation.o.distortion && sh_d && sh_d->flags.bDistort && pmask[sh_d->flags.iPriority / 2])
-	{
-		mapSorted_Node* N = mapDistort.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = NULL;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = Fidentity;
-		N->val.se = &*pVisual->shader->E[4]; // 4=L_special
-	}
+    // Distortive geometry should be marked and R2 special-cases it
+    // a) Allow to optimize RT order
+    // b) Should be rendered to special distort buffer in another pass
+    VERIFY(pVisual->shader._get());
+    const Shader* vis_sh = pVisual->shader._get();
+    ShaderElement* sh_d = vis_sh ? vis_sh->E[4]._get() : nullptr; // 4=L_special
+    if (sh_d)
+    {
+        if (RImplementation.o.distortion && sh_d && sh_d->flags.bDistort && o.pmask[sh_d->flags.iPriority / 2])
+        {
+            mapDistort.insert_anyway(distSQ, _MatrixItemS({ SSA, nullptr, pVisual, Fidentity, sh_d })); // sh_d -> L_special
+        }
+    }
 
-	// Select shader
-	ShaderElement* sh = RImplementation.rimp_select_sh_static(pVisual, distSQ);
-	if (0 == sh) return;
-	if (!pmask[sh->flags.iPriority / 2]) return;
+    // Select shader
+    ShaderElement* sh = RImplementation.rimp_select_sh_static(pVisual, distSQ, o.phase);
+    if (nullptr == sh)
+        return;
+    if (!o.pmask[sh->flags.iPriority / 2])
+        return;
 
-	// Water rendering
-#if RENDER==R_R4
-	if (sh->flags.isWater && RImplementation.o.ssfx_water)
-	{
-		mapWater_Node* N = mapWater.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = NULL;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = Fidentity;
-		N->val.se = sh;
-		return;
-	}
+    // strict-sorting selection
+    if (sh->flags.bStrictB2F)
+    {
+        // TODO: Выяснить, почему в единственном месте параметр ssa не используется
+        // Визуально различий не замечено
+        mapSorted.insert_anyway(distSQ, _MatrixItemS({ /*0*/SSA, nullptr, pVisual, Fidentity, sh }));
+        return;
+    }
+
+#if RENDER != R_R1
+    // Emissive geometry should be marked and R2 special-cases it
+    // a) Allow to skeep already lit pixels
+    // b) Allow to make them 100% lit and really bright
+    // c) Should not cast shadows
+    // d) Should be rendered to accumulation buffer in the second pass
+    if (sh->flags.bEmissive && sh_d)
+    {
+        mapEmissive.insert_anyway(distSQ, _MatrixItemS({ SSA, nullptr, pVisual, Fidentity, sh_d })); // sh_d -> L_special
+    }
+    if (sh->flags.bWmark && o.pmask_wmark)
+    {
+        mapWmark.insert_anyway(distSQ, _MatrixItemS({ SSA, nullptr, pVisual, Fidentity, sh }));
+        return;
+    }
 #endif
 
-	// strict-sorting selection
-	if (sh->flags.bStrictB2F)
-	{
-		mapSorted_Node* N = mapSorted.insertInAnyWay(distSQ);
-		N->val.pObject = NULL;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = Fidentity;
-		N->val.se = sh;
-		return;
-	}
+    if (val_feedback && counter_S == val_feedback_breakp)
+        val_feedback->rfeedback_static(pVisual);
 
-#if RENDER!=R_R1
-	// Emissive geometry should be marked and R2 special-cases it
-	// a) Allow to skeep already lit pixels
-	// b) Allow to make them 100% lit and really bright
-	// c) Should not cast shadows
-	// d) Should be rendered to accumulation buffer in the second pass
-	if (sh->flags.bEmissive)
-	{
-		mapSorted_Node* N = mapEmissive.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = NULL;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = Fidentity;
-		N->val.se = &*pVisual->shader->E[4]; // 4=L_special
-	}
-	if (sh->flags.bWmark && pmask_wmark)
-	{
-		mapSorted_Node* N = mapWmark.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = NULL;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = Fidentity;
-		N->val.se = sh;
-		return;
-	}
+    counter_S++;
+
+    for (u32 iPass = 0; iPass < sh->passes.size(); ++iPass)
+    {
+        SPass* pass = sh->passes[iPass]._get();
+        mapNormal_T& map = mapNormalPasses[sh->flags.iPriority / 2][iPass];
+        mapNormalItems& normalItems = map[pass];
+
+        normalItems.emplace_back(_NormalItem{ SSA, pVisual });
+
+        // Need to sort for HZB efficient use
+        if (SSA > normalItems.ssa)
+        {
+            normalItems.ssa = SSA;
+        }
+    }
+
+#if RENDER != R_R1
+    if (val_recorder)
+    {
+        val_recorder->push_back(pVisual->vis.box);
+    }
 #endif
-
-	if (val_feedback && counter_S == val_feedback_breakp) val_feedback->rfeedback_static(pVisual);
-
-	counter_S ++;
-
-	if (sh->flags.bLandscape && RI.phase == CRender::PHASE_NORMAL)
-	{
-		mapLandscape_Node* N = mapLandscape.insertInAnyWay(distSQ);
-		N->val.ssa = SSA;
-		N->val.pObject = NULL;
-		N->val.pVisual = pVisual;
-		N->val.Matrix = Fidentity;
-		N->val.se = sh;
-		return;
-	}
-
-	for (u32 iPass = 0; iPass < sh->passes.size(); ++iPass)
-	{
-		//SPass&						pass	= *sh->passes.front	();
-		//mapNormal_T&				map		= mapNormal			[sh->flags.iPriority/2];
-		SPass& pass = *sh->passes[iPass];
-		mapNormal_T& map = mapNormalPasses[sh->flags.iPriority / 2][iPass];
-
-		//#ifdef USE_RESOURCE_DEBUGGER
-		//	mapNormalVS::TNode*			Nvs		= map.insert		(pass.vs);
-		//	mapNormalPS::TNode*			Nps		= Nvs->val.insert	(pass.ps);
-		//#else
-		//#if defined(USE_DX10) || defined(USE_DX11)
-		//	mapNormalVS::TNode*			Nvs		= map.insert		(&*pass.vs);
-		//#else	//	USE_DX10
-		//	mapNormalVS::TNode*			Nvs		= map.insert		(pass.vs->vs);
-		//#endif	//	USE_DX10
-		//	mapNormalPS::TNode*			Nps		= Nvs->val.insert	(pass.ps->ps);
-		//#endif
-
-#ifdef USE_RESOURCE_DEBUGGER
-#	if defined(USE_DX10) || defined(USE_DX11)
-		mapNormalVS::TNode*			Nvs		= map.insert		(pass.vs);
-		mapNormalGS::TNode*			Ngs		= Nvs->val.insert	(pass.gs);
-		mapNormalPS::TNode*			Nps		= Ngs->val.insert	(pass.ps);
-#	else	//	USE_DX10
-		mapNormalVS::TNode*			Nvs		= map.insert		(pass.vs);
-		mapNormalPS::TNode*			Nps		= Nvs->val.insert	(pass.ps);
-#	endif	//	USE_DX10
-#else // USE_RESOURCE_DEBUGGER
-#	if defined(USE_DX10) || defined(USE_DX11)
-		mapNormalVS::TNode* Nvs = map.insert(&*pass.vs);
-		mapNormalGS::TNode* Ngs = Nvs->val.insert(pass.gs->gs);
-		mapNormalPS::TNode* Nps = Ngs->val.insert(pass.ps->ps);
-#	else	//	USE_DX10
-		mapNormalVS::TNode* Nvs = map.insert(pass.vs->vs);
-		mapNormalPS::TNode* Nps = Nvs->val.insert(pass.ps->ps);
-#	endif	//	USE_DX10
-#endif // USE_RESOURCE_DEBUGGER
-
-#ifdef USE_DX11
-#	ifdef USE_RESOURCE_DEBUGGER
-		Nps->val.hs = pass.hs;
-		Nps->val.ds = pass.ds;
-		mapNormalCS::TNode*			Ncs		= Nps->val.mapCS.insert	(pass.constants._get());
-#	else
-		Nps->val.hs = pass.hs->sh;
-		Nps->val.ds = pass.ds->sh;
-		mapNormalCS::TNode* Ncs = Nps->val.mapCS.insert(pass.constants._get());
-#	endif
-#else
-		mapNormalCS::TNode* Ncs = Nps->val.insert(pass.constants._get());
-#endif
-		mapNormalStates::TNode* Nstate = Ncs->val.insert(pass.state->state);
-		mapNormalTextures::TNode* Ntex = Nstate->val.insert(pass.T._get());
-		mapNormalItems& items = Ntex->val;
-		_NormalItem item = {SSA, pVisual};
-		items.push_back(item);
-
-		// Need to sort for HZB efficient use
-		if (SSA > Ntex->val.ssa)
-		{
-			Ntex->val.ssa = SSA;
-			if (SSA > Nstate->val.ssa)
-			{
-				Nstate->val.ssa = SSA;
-				if (SSA > Ncs->val.ssa)
-				{
-					Ncs->val.ssa = SSA;
-#ifdef USE_DX11
-					if (SSA > Nps->val.mapCS.ssa)
-					{
-						Nps->val.mapCS.ssa = SSA;
-#else
-					if (SSA > Nps->val.ssa)
-					{
-						Nps->val.ssa = SSA;
-#endif
-						//	if (SSA>Nvs->val.ssa)		{ Nvs->val.ssa = SSA;
-						//	} } } } }
-#if defined(USE_DX10) || defined(USE_DX11)
-						if (SSA > Ngs->val.ssa)
-						{
-							Ngs->val.ssa = SSA;
-#endif	//	USE_DX10
-						if (SSA > Nvs->val.ssa)
-						{
-							Nvs->val.ssa = SSA;
-#if defined(USE_DX10) || defined(USE_DX11)
-							}
-						}
-					}
-				}
-			}
-		}
-#else	//	USE_DX10
-						}
-					}
-				}
-			}
-		}
-#endif	//	USE_DX10
-	}
-
-#if RENDER!=R_R1
-	if (val_recorder)
-	{
-		val_recorder->push_back(pVisual->vis.box);
-	}
-#endif
-}
-
-// Static geometry optimization
-#define O_S_L1_S_LOW    10.f // geometry 3d volume size
-#define O_S_L1_D_LOW    150.f // distance, after which it is not rendered
-#define O_S_L2_S_LOW    100.f
-#define O_S_L2_D_LOW    200.f
-#define O_S_L3_S_LOW    500.f
-#define O_S_L3_D_LOW    250.f
-#define O_S_L4_S_LOW    2500.f
-#define O_S_L4_D_LOW    350.f
-#define O_S_L5_S_LOW    7000.f
-#define O_S_L5_D_LOW    400.f
-
-#define O_S_L1_S_MED    25.f
-#define O_S_L1_D_MED    50.f
-#define O_S_L2_S_MED    200.f
-#define O_S_L2_D_MED    150.f
-#define O_S_L3_S_MED    1000.f
-#define O_S_L3_D_MED    200.f
-#define O_S_L4_S_MED    2500.f
-#define O_S_L4_D_MED    300.f
-#define O_S_L5_S_MED    7000.f
-#define O_S_L5_D_MED    400.f
-
-#define O_S_L1_S_HII    50.f
-#define O_S_L1_D_HII    50.f
-#define O_S_L2_S_HII    400.f
-#define O_S_L2_D_HII    150.f
-#define O_S_L3_S_HII    1500.f
-#define O_S_L3_D_HII    200.f
-#define O_S_L4_S_HII    5000.f
-#define O_S_L4_D_HII    300.f
-#define O_S_L5_S_HII    20000.f
-#define O_S_L5_D_HII    350.f
-
-#define O_S_L1_S_ULT    50.f
-#define O_S_L1_D_ULT    35.f
-#define O_S_L2_S_ULT    500.f
-#define O_S_L2_D_ULT    125.f
-#define O_S_L3_S_ULT    1750.f
-#define O_S_L3_D_ULT    175.f
-#define O_S_L4_S_ULT    5250.f
-#define O_S_L4_D_ULT    250.f
-#define O_S_L5_S_ULT    25000.f
-#define O_S_L5_D_ULT    300.f
-
-// Dyn geometry optimization
-
-#define O_D_L1_S_LOW    1.f // geometry 3d volume size
-#define O_D_L1_D_LOW    80.f // distance, after which it is not rendered
-#define O_D_L2_S_LOW    3.f
-#define O_D_L2_D_LOW    150.f
-#define O_D_L3_S_LOW    4000.f
-#define O_D_L3_D_LOW    250.f
-
-#define O_D_L1_S_MED    1.f
-#define O_D_L1_D_MED    40.f
-#define O_D_L2_S_MED    4.f
-#define O_D_L2_D_MED    100.f
-#define O_D_L3_S_MED    4000.f
-#define O_D_L3_D_MED    200.f
-
-#define O_D_L1_S_HII    1.4f
-#define O_D_L1_D_HII    30.f
-#define O_D_L2_S_HII    4.f
-#define O_D_L2_D_HII    80.f
-#define O_D_L3_S_HII    4000.f
-#define O_D_L3_D_HII    150.f
-
-#define O_D_L1_S_ULT    2.0f
-#define O_D_L1_D_ULT    30.f
-#define O_D_L2_S_ULT    8.f
-#define O_D_L2_D_ULT    50.f
-#define O_D_L3_S_ULT    4000.f
-#define O_D_L3_D_ULT    110.f
-
-Fvector4 o_optimize_static_l1_dist = {O_S_L1_D_LOW, O_S_L1_D_MED, O_S_L1_D_HII, O_S_L1_D_ULT};
-Fvector4 o_optimize_static_l1_size = {O_S_L1_S_LOW, O_S_L1_S_MED, O_S_L1_S_HII, O_S_L1_S_ULT};
-Fvector4 o_optimize_static_l2_dist = {O_S_L2_D_LOW, O_S_L2_D_MED, O_S_L2_D_HII, O_S_L2_D_ULT};
-Fvector4 o_optimize_static_l2_size = {O_S_L2_S_LOW, O_S_L2_S_MED, O_S_L2_S_HII, O_S_L2_S_ULT};
-Fvector4 o_optimize_static_l3_dist = {O_S_L3_D_LOW, O_S_L3_D_MED, O_S_L3_D_HII, O_S_L3_D_ULT};
-Fvector4 o_optimize_static_l3_size = {O_S_L3_S_LOW, O_S_L3_S_MED, O_S_L3_S_HII, O_S_L3_S_ULT};
-Fvector4 o_optimize_static_l4_dist = {O_S_L4_D_LOW, O_S_L4_D_MED, O_S_L4_D_HII, O_S_L4_D_ULT};
-Fvector4 o_optimize_static_l4_size = {O_S_L4_S_LOW, O_S_L4_S_MED, O_S_L4_S_HII, O_S_L4_S_ULT};
-Fvector4 o_optimize_static_l5_dist = {O_S_L5_D_LOW, O_S_L5_D_MED, O_S_L5_D_HII, O_S_L5_D_ULT};
-Fvector4 o_optimize_static_l5_size = {O_S_L5_S_LOW, O_S_L5_S_MED, O_S_L5_S_HII, O_S_L5_S_ULT};
-
-Fvector4 o_optimize_dynamic_l1_dist = {O_D_L1_D_LOW, O_D_L1_D_MED, O_D_L1_D_HII, O_D_L1_D_ULT};
-Fvector4 o_optimize_dynamic_l1_size = {O_D_L1_S_LOW, O_D_L1_S_MED, O_D_L1_S_HII, O_D_L1_S_ULT};
-Fvector4 o_optimize_dynamic_l2_dist = {O_D_L2_D_LOW, O_D_L2_D_MED, O_D_L2_D_HII, O_D_L2_D_ULT};
-Fvector4 o_optimize_dynamic_l2_size = {O_D_L2_S_LOW, O_D_L2_S_MED, O_D_L2_S_HII, O_D_L2_S_ULT};
-Fvector4 o_optimize_dynamic_l3_dist = {O_D_L3_D_LOW, O_D_L3_D_MED, O_D_L3_D_HII, O_D_L3_D_ULT};
-Fvector4 o_optimize_dynamic_l3_size = {O_D_L3_S_LOW, O_D_L3_S_MED, O_D_L3_S_HII, O_D_L3_S_ULT};
-
-#define BASE_FOV 67.f
-
-IC float GetDistFromCamera(const Fvector& from_position)
-// Aproximate, adjusted by fov, distance from camera to position (For right work when looking though binoculars and scopes)
-{
-	float distance = Device.vCameraPosition.distance_to(from_position);
-	float fov_K = BASE_FOV / Device.fFOV;
-	float adjusted_distane = distance / fov_K;
-
-	return adjusted_distane;
-}
-
-IC bool IsValuableToRender(dxRender_Visual* pVisual, bool isStatic, bool sm, Fmatrix& transform_matrix)
-{
-	if ((isStatic && opt_static >= 1) || (!isStatic && opt_dynamic >= 1))
-	{
-		float sphere_volume = pVisual->getVisData().sphere.volume();
-
-		float adjusted_distane = 0;
-
-		if (isStatic)
-			adjusted_distane = GetDistFromCamera(pVisual->vis.sphere.P);
-		else
-			// dynamic geometry position needs to be transformed by transform matrix, to get world coordinates, dont forget ;)
-		{
-			Fvector pos;
-			transform_matrix.transform_tiny(pos, pVisual->vis.sphere.P);
-
-			adjusted_distane = GetDistFromCamera(pos);
-		}
-
-		if (sm && !!psDeviceFlags2.test(rsOptShadowGeom)) // Highest cut off for shadow map
-		{
-			if (sphere_volume < 50000.f && adjusted_distane > ps_ssfx_shadow_cascades.z)
-				// don't need geometry behind the farest sun shadow cascade
-				return false;
-
-			if ((sphere_volume < o_optimize_static_l1_size.z) && (adjusted_distane > o_optimize_static_l1_dist.z))
-				return false;
-			else if ((sphere_volume < o_optimize_static_l2_size.z) && (adjusted_distane > o_optimize_static_l2_dist.z))
-				return false;
-			else if ((sphere_volume < o_optimize_static_l3_size.z) && (adjusted_distane > o_optimize_static_l3_dist.z))
-				return false;
-			else if ((sphere_volume < o_optimize_static_l4_size.z) && (adjusted_distane > o_optimize_static_l4_dist.z))
-				return false;
-			else if ((sphere_volume < o_optimize_static_l5_size.z) && (adjusted_distane > o_optimize_static_l5_dist.z))
-				return false;
-
-			return true;
-		}
-
-		if (isStatic)
-		{
-
-			if (pVisual->Type == MT_LOD || pVisual->Type == MT_TREE_PM || pVisual->Type == MT_TREE_ST)
-				return true;
-
-			if (opt_static == 2)
-			{
-				if ((sphere_volume < o_optimize_static_l1_size.y) && (adjusted_distane > o_optimize_static_l1_dist.y))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l2_size.y) && (adjusted_distane > o_optimize_static_l2_dist.
-					y))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l3_size.y) && (adjusted_distane > o_optimize_static_l3_dist.
-					y))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l4_size.y) && (adjusted_distane > o_optimize_static_l4_dist.
-					y))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l5_size.y) && (adjusted_distane > o_optimize_static_l5_dist.
-					y))
-					return false;
-			}
-			else if (opt_static == 3)
-			{
-				if ((sphere_volume < o_optimize_static_l1_size.z) && (adjusted_distane > o_optimize_static_l1_dist.z))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l2_size.z) && (adjusted_distane > o_optimize_static_l2_dist.
-					z))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l3_size.z) && (adjusted_distane > o_optimize_static_l3_dist.
-					z))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l4_size.z) && (adjusted_distane > o_optimize_static_l4_dist.
-					z))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l5_size.z) && (adjusted_distane > o_optimize_static_l5_dist.
-					z))
-					return false;
-			}
-			else if (opt_static == 4)
-			{
-				if ((sphere_volume < o_optimize_static_l1_size.w) && (adjusted_distane > o_optimize_static_l1_dist.w))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l2_size.w) && (adjusted_distane > o_optimize_static_l2_dist.
-					w))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l3_size.w) && (adjusted_distane > o_optimize_static_l3_dist.
-					w))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l4_size.w) && (adjusted_distane > o_optimize_static_l4_dist.
-					w))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l5_size.w) && (adjusted_distane > o_optimize_static_l5_dist.
-					w))
-					return false;
-			}
-			else
-			{
-				if ((sphere_volume < o_optimize_static_l1_size.x) && (adjusted_distane > o_optimize_static_l1_dist.x))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l2_size.x) && (adjusted_distane > o_optimize_static_l2_dist.
-					x))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l3_size.x) && (adjusted_distane > o_optimize_static_l3_dist.
-					x))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l4_size.x) && (adjusted_distane > o_optimize_static_l4_dist.
-					x))
-					return false;
-				else if ((sphere_volume < o_optimize_static_l5_size.x) && (adjusted_distane > o_optimize_static_l5_dist.
-					x))
-					return false;
-			}
-		}
-		else
-		{
-			if (opt_dynamic == 2)
-			{
-				if ((sphere_volume < o_optimize_dynamic_l1_size.y) && (adjusted_distane > o_optimize_dynamic_l1_dist.y))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l2_size.y) && (adjusted_distane >
-					o_optimize_dynamic_l2_dist.y))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l3_size.y) && (adjusted_distane >
-					o_optimize_dynamic_l3_dist.y))
-					return false;
-			}
-			else if (opt_dynamic == 3)
-			{
-				if ((sphere_volume < o_optimize_dynamic_l1_size.z) && (adjusted_distane > o_optimize_dynamic_l1_dist.z))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l2_size.z) && (adjusted_distane >
-					o_optimize_dynamic_l2_dist.z))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l3_size.z) && (adjusted_distane >
-					o_optimize_dynamic_l3_dist.z))
-					return false;
-			}
-			else if (opt_dynamic == 4)
-			{
-				if ((sphere_volume < o_optimize_dynamic_l1_size.w) && (adjusted_distane > o_optimize_dynamic_l1_dist.w))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l2_size.w) && (adjusted_distane >
-					o_optimize_dynamic_l2_dist.w))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l3_size.w) && (adjusted_distane >
-					o_optimize_dynamic_l3_dist.w))
-					return false;
-			}
-			else
-			{
-				if ((sphere_volume < o_optimize_dynamic_l1_size.x) && (adjusted_distane > o_optimize_dynamic_l1_dist.x))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l2_size.x) && (adjusted_distane >
-					o_optimize_dynamic_l2_dist.x))
-					return false;
-				else if ((sphere_volume < o_optimize_dynamic_l3_size.x) && (adjusted_distane >
-					o_optimize_dynamic_l3_dist.x))
-					return false;
-			}
-		}
-	}
-
-	return true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-void CRender::add_leafs_Dynamic(dxRender_Visual* pVisual)
+void R_dsgraph_structure::add_leafs_dynamic(IRenderable* root, dxRender_Visual* pVisual, Fmatrix& xform)
 {
-	if (!pVisual)
-		return;
+    ZoneScoped;
 
-	Flags16& flags = pVisual->flags;
+    if (nullptr == pVisual)
+        return;
 
-	if (phase != PHASE_NORMAL && !!flags.test(IRenderVisualFlags::eNoShadow))
-		return;
+    // Visual is 100% visible - simply add it
+    switch (pVisual->Type)
+    {
+    case MT_PARTICLE_GROUP:
+    {
+        // Add all children, doesn't perform any tests
+        PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
+        for (auto& it : pG->items)
+        {
+            PS::CParticleGroup::SItem& I = it;
+            if (I._effect)
+                add_leafs_dynamic(root, I._effect, xform);
+            for (auto& pit : I._children_related)
+                add_leafs_dynamic(root, pit, xform);
+            for (auto& pit : I._children_free)
+                add_leafs_dynamic(root, pit, xform);
+        }
+    }
+        return;
+    case MT_HIERRARHY:
+    {
+        // Add all children, doesn't perform any tests
+        FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
+        for (auto& i : pV->children)
+        {
+            //i->vis.obj_data = pV->getVisData().obj_data; // Наследники используют шейдерные данные от родительского визуала
+                                                         // [use shader data from parent model, rather than it childrens]
 
-	if (!!!flags.test(IRenderVisualFlags::eIgnoreOptimization) && !IsValuableToRender(pVisual, false, phase == 1, *val_pTransform))
-		return;
-
-	// Visual is 100% visible - simply add it
-	xr_vector<IRenderVisual*>::iterator I, E; // it may be useful for 'hierrarhy' visual
-
-	switch (pVisual->Type)
-	{
-	case MT_PARTICLE_GROUP:
-		{
-			// Add all children, doesn't perform any tests
-			PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
-			for (PS::CParticleGroup::SItemVecIt i_it = pG->items.begin(); i_it != pG->items.end(); ++i_it)
-			{
-				PS::CParticleGroup::SItem& I = *i_it;
-				if (I._effect) add_leafs_Dynamic(I._effect);
-				for (auto pit = I._children_related.begin(); pit != I
-				                                                                                     ._children_related.
-				                                                                                     end(); ++pit)
-					add_leafs_Dynamic(*pit);
-				for (auto pit = I._children_free.begin(); pit != I._children_free.end()
-				     ; ++pit)
-					add_leafs_Dynamic(*pit);
-			}
-		}
-		return;
-	case MT_HIERRARHY:
-		{
-			// Add all children, doesn't perform any tests
-			FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
-			I = pV->children.begin();
-			E = pV->children.end();
-			for (; I != E; ++I) add_leafs_Dynamic((dxRender_Visual*)*I);
-		}
-		return;
-	case MT_SKELETON_ANIM:
-	case MT_SKELETON_RIGID:
-		{
-			// Add all children, doesn't perform any tests
-			CKinematics* pV = (CKinematics*)pVisual;
-			BOOL _use_lod = FALSE;
-			if (pV->m_lod)
-			{
-				Fvector Tpos;
-				float D;
-				val_pTransform->transform_tiny(Tpos, pV->vis.sphere.P);
-				float ssa = CalcSSA(D, Tpos, pV->vis.sphere.R / 2.f); // assume dynamics never consume full sphere
-				if (ssa < r_ssaLOD_A) _use_lod = TRUE;
-			}
-			if (_use_lod)
-			{
-				add_leafs_Dynamic(pV->m_lod);
-			}
-			else
-			{
-				pV->CalculateBones(TRUE);
-				pV->CalculateWallmarks(); //. bug?
-				I = pV->children.begin();
-				E = pV->children.end();
-				for (; I != E; ++I) add_leafs_Dynamic((dxRender_Visual*)*I);
-			}
-		}
-		return;
-	default:
-		{
-			// General type of visual
-			// Calculate distance to it's center
-			Fvector Tpos;
-			val_pTransform->transform_tiny(Tpos, pVisual->vis.sphere.P);
-			r_dsgraph_insert_dynamic(pVisual, Tpos);
-		}
-		return;
-	}
+            add_leafs_dynamic(root, i, xform);
+        }
+    }
+        return;
+    case MT_SKELETON_ANIM:
+    case MT_SKELETON_RIGID:
+    {
+        // Add all children, doesn't perform any tests
+        CKinematics* pV = (CKinematics*)pVisual;
+        BOOL _use_lod = FALSE;
+        if (pV->m_lod)
+        {
+            Fvector Tpos;
+            float D;
+            xform.transform_tiny(Tpos, pV->vis.sphere.P);
+            float ssa = CalcSSA(D, Tpos, pV->vis.sphere.R / 2.f); // assume dynamics never consume full sphere
+            if (ssa < r_ssaLOD_A)
+                _use_lod = TRUE;
+        }
+        if (_use_lod)
+        {
+            add_leafs_dynamic(root, pV->m_lod, xform);
+        }
+        else
+        {
+            pV->CalculateBones(TRUE);
+            if (o.phase == CRender::PHASE_NORMAL)
+            {
+                pV->CalculateWallmarks(root ? root->renderable_HUD() : false); //. bug?
+            }
+            for (auto& i : pV->children)
+            {
+                //i->vis.obj_data = pV->getVisData().obj_data; // Наследники используют шейдерные данные от родительского визуала
+                                                             // [use shader data from parent model, rather than it childrens]
+                add_leafs_dynamic(root, i, xform);
+            }
+        }
+    }
+        return;
+    default:
+    {
+        // General type of visual
+        // Calculate distance to it's center
+        Fvector Tpos;
+        xform.transform_tiny(Tpos, pVisual->vis.sphere.P);
+        insert_dynamic(root, pVisual, xform, Tpos);
+    }
+        return;
+    }
 }
 
-void CRender::add_leafs_Static(dxRender_Visual* pVisual)
+void R_dsgraph_structure::add_leafs_static(dxRender_Visual* pVisual)
 {
-	if (!HOM.visible(pVisual->vis))
-		return;
+    ZoneScoped;
 
-	Flags16& flags = pVisual->dcast_RenderVisual()->flags;
+    if (o.use_hom && !RImplementation.HOM.visible(pVisual->vis))
+        return;
 
-	if (phase != PHASE_NORMAL && !!flags.test(IRenderVisualFlags::eNoShadow))
-		return;
+    // Visual is 100% visible - simply add it
+    switch (pVisual->Type)
+    {
+    case MT_PARTICLE_GROUP:
+    {
+        // Xottab_DUTY: for dynamic objects we need matrixб
+        // which is nullptr, when we use add_leafs_Static
+        Log("Dynamic particles added via static procedure. Please, contact Xottab_DUTY and tell him about the issue.");
+        NODEFAULT;
 
-	if (!!!flags.test(IRenderVisualFlags::eIgnoreOptimization) && !IsValuableToRender(pVisual, true, phase == 1, *val_pTransform))
-		return;
-
-	// Visual is 100% visible - simply add it
-	xr_vector<IRenderVisual*>::iterator I, E; // it may be usefull for 'hierrarhy' visuals
-
-	switch (pVisual->Type)
-	{
-	case MT_PARTICLE_GROUP:
-		{
-			// Add all children, doesn't perform any tests
-			PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
-			for (PS::CParticleGroup::SItemVecIt i_it = pG->items.begin(); i_it != pG->items.end(); ++i_it)
-			{
-				PS::CParticleGroup::SItem& I = *i_it;
-				if (I._effect) add_leafs_Dynamic(I._effect);
-				for (auto pit = I._children_related.begin(); pit != I
-				                                                                                     ._children_related.
-				                                                                                     end(); ++pit)
-					add_leafs_Dynamic(*pit);
-				for (auto pit = I._children_free.begin(); pit != I._children_free.end()
-				     ; ++pit)
-					add_leafs_Dynamic(*pit);
-			}
-		}
-		return;
-	case MT_HIERRARHY:
-		{
-			// Add all children, doesn't perform any tests
-			FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
-			I = pV->children.begin();
-			E = pV->children.end();
-			for (; I != E; ++I) add_leafs_Static((dxRender_Visual*)*I);
-		}
-		return;
-	case MT_SKELETON_ANIM:
-	case MT_SKELETON_RIGID:
-		{
-			// Add all children, doesn't perform any tests
-			CKinematics* pV = (CKinematics*)pVisual;
-			pV->CalculateBones(TRUE);
-			I = pV->children.begin();
-			E = pV->children.end();
-			for (; I != E; ++I) add_leafs_Static((dxRender_Visual*)*I);
-		}
-		return;
-	case MT_LOD:
-		{
-			FLOD* pV = (FLOD*)pVisual;
-			float D;
-			float ssa = CalcSSA(D, pV->vis.sphere.P, pV);
-			ssa *= pV->lod_factor;
-			if (ssa < r_ssaLOD_A)
-			{
-				if (ssa < r_ssaDISCARD) return;
-				mapLOD_Node* N = mapLOD.insertInAnyWay(D);
-				N->val.ssa = ssa;
-				N->val.pVisual = pVisual;
-			}
-#if RENDER!=R_R1
-			if (ssa > r_ssaLOD_B || phase == PHASE_SMAP)
+        // Add all children, doesn't perform any tests
+        /*PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
+        for (auto& it : pG->items)
+        {
+            PS::CParticleGroup::SItem& I = it;
+            if (I._effect)
+                add_leafs_Dynamic(I._effect);
+            for (auto& pit : I._children_related)
+                add_leafs_Dynamic(pit);
+            for (auto& pit : I._children_free)
+                add_leafs_Dynamic(pit);
+        }*/
+    }
+    return;
+    case MT_HIERRARHY:
+    {
+        // Add all children, doesn't perform any tests
+        FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
+        for (auto& i : pV->children)
+        {
+            //i->vis.obj_data = pV->getVisData().obj_data; // Наследники используют шейдерные данные от родительского визуала
+                                                         // [use shader data from parent model, rather than it childrens]
+            add_leafs_static(i);
+        }
+    }
+    return;
+    case MT_SKELETON_ANIM:
+    case MT_SKELETON_RIGID:
+    {
+        // Add all children, doesn't perform any tests
+        CKinematics* pV = (CKinematics*)pVisual;
+        pV->CalculateBones(TRUE);
+        for (auto& i : pV->children)
+        {
+            //i->vis.obj_data = pV->getVisData().obj_data; // Наследники используют шейдерные данные от родительского визуала
+                                                         // [use shader data from parent model, rather than it childrens]
+            add_leafs_static(i);
+        }
+    }
+    return;
+    case MT_LOD:
+    {
+        FLOD* pV = (FLOD*)pVisual;
+        float D;
+        float ssa = CalcSSA(D, pV->vis.sphere.P, pV);
+        ssa *= pV->lod_factor;
+        if (ssa < r_ssaLOD_A)
+        {
+            if (ssa < r_ssaDISCARD)
+                return;
+            mapLOD.insert_anyway(D, _LodItem({ ssa, pVisual }));
+        }
+#if RENDER != R_R1
+        if (ssa > r_ssaLOD_B || o.phase == CRender::PHASE_SMAP)
 #else
-			if (ssa > r_ssaLOD_B)
+        if (ssa > r_ssaLOD_B)
 #endif
-			{
-				// Add all children, doesn't perform any tests
-				I = pV->children.begin();
-				E = pV->children.end();
-				for (; I != E; ++I) add_leafs_Static((dxRender_Visual*)*I);
-			}
-		}
-		return;
-	case MT_TREE_PM:
-	case MT_TREE_ST:
-		{
-			// General type of visual
-			r_dsgraph_insert_static(pVisual);
-		}
-		return;
-	default:
-		{
-			// General type of visual
-			r_dsgraph_insert_static(pVisual);
-		}
-		return;
-	}
+        {
+            // Add all children, doesn't perform any tests
+            for (auto& i : pV->children)
+            {
+                //i->vis.obj_data = pV->getVisData().obj_data; // Наследники используют шейдерные данные от родительского визуала
+                                                             // [use shader data from parent model, rather than it childrens]
+                add_leafs_static(i);
+            }
+        }
+    }
+    return;
+    case MT_TREE_PM:
+    case MT_TREE_ST:
+    {
+        // General type of visual
+        insert_static(pVisual);
+    }
+    return;
+    default:
+    {
+        // General type of visual
+        insert_static(pVisual);
+    }
+    return;
+    }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////
-BOOL CRender::add_Dynamic(dxRender_Visual* pVisual, u32 planes)
+
+/* Xottab_DUTY: this function is only called from add_Static,
+ * but we need a matrix, which is nullptr at this point
+BOOL R_dsgraph_structure::add_Dynamic(dxRender_Visual* pVisual, u32 planes) // normal processing
 {
-	Flags16& flags = pVisual->dcast_RenderVisual()->flags;
+    // Check frustum visibility and calculate distance to visual's center
+    Fvector Tpos; // transformed position
+    EFC_Visible VIS;
 
-	if (phase != PHASE_NORMAL && !!flags.test(IRenderVisualFlags::eNoShadow))
-		return FALSE;
+    val_pTransform->transform_tiny(Tpos, pVisual->vis.sphere.P);
+    VIS = View->testSphere(Tpos, pVisual->vis.sphere.R, planes);
+    if (fcvNone == VIS)
+        return FALSE;
 
-	if (!!!flags.test(IRenderVisualFlags::eIgnoreOptimization) && !IsValuableToRender(pVisual, false, phase == 1, *val_pTransform))
-		return FALSE;
+    // If we get here visual is visible or partially visible
+    switch (pVisual->Type)
+    {
+    case MT_PARTICLE_GROUP:
+    {
+        // Add all children, doesn't perform any tests
+        PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
+        for (auto& it : pG->items)
+        {
+            PS::CParticleGroup::SItem& I = it;
+            if (fcvPartial == VIS)
+            {
+                if (I._effect)
+                    add_Dynamic(I._effect, planes);
+                for (auto& pit : I._children_related)
+                    add_Dynamic(pit, planes);
+                for (auto& pit : I._children_free)
+                    add_Dynamic(pit, planes);
+            }
+            else
+            {
+                if (I._effect)
+                    add_leafs_Dynamic(I._effect);
+                for (auto& pit : I._children_related)
+                    add_leafs_Dynamic(pit);
+                for (auto& pit : I._children_free)
+                    add_leafs_Dynamic(pit);
+            }
+        }
+    }
+    break;
+    case MT_HIERRARHY:
+    {
+        // Add all children
+        FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
+        if (fcvPartial == VIS)
+        {
+            for (auto& i : pV->children)
+                add_Dynamic(i, planes);
+        }
+        else
+        {
+            for (auto& i : pV->children)
+                add_leafs_Dynamic(i);
+        }
+    }
+    break;
+    case MT_SKELETON_ANIM:
+    case MT_SKELETON_RIGID:
+    {
+        // Add all children, doesn't perform any tests
+        CKinematics* pV = (CKinematics*)pVisual;
+        BOOL _use_lod = FALSE;
+        if (pV->m_lod)
+        {
+            Fvector Tpos2;
+            float D;
+            val_pTransform->transform_tiny(Tpos2, pV->vis.sphere.P);
+            float ssa = CalcSSA(D, Tpos2, pV->vis.sphere.R / 2.f); // assume dynamics never consume full sphere
+            if (ssa < r_ssaLOD_A)
+                _use_lod = TRUE;
+        }
+        if (_use_lod)
+        {
+            add_leafs_Dynamic(pV->m_lod);
+        }
+        else
+        {
+            pV->CalculateBones(TRUE);
+            pV->CalculateWallmarks(val_pObject ? val_pObject->renderable_HUD() : false); //. bug?
+            for (auto& i : pV->children)
+                add_leafs_Dynamic(i);
+        }
+    }
+    break;
+    default:
+    {
+        // General type of visual
+        r_dsgraph_insert_dynamic(pVisual, Tpos);
+    }
+    break;
+    }
+    return TRUE;
+}*/
 
-	// Check frustum visibility and calculate distance to visual's center
-	Fvector Tpos; // transformed position
-	EFC_Visible VIS;
-
-	val_pTransform->transform_tiny(Tpos, pVisual->vis.sphere.P);
-	VIS = View->testSphere(Tpos, pVisual->vis.sphere.R, planes);
-	if (fcvNone == VIS) return FALSE;
-
-	// If we get here visual is visible or partially visible
-	xr_vector<IRenderVisual*>::iterator I, E; // it may be usefull for 'hierrarhy' visuals
-
-	switch (pVisual->Type)
-	{
-	case MT_PARTICLE_GROUP:
-		{
-			// Add all children, doesn't perform any tests
-			PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
-			for (PS::CParticleGroup::SItemVecIt i_it = pG->items.begin(); i_it != pG->items.end(); i_it++)
-			{
-				PS::CParticleGroup::SItem& I = *i_it;
-				if (fcvPartial == VIS)
-				{
-					if (I._effect) add_Dynamic(I._effect, planes);
-					for (auto pit = I._children_related.begin(); pit != I
-					                                                                                     .
-					                                                                                     _children_related
-					                                                                                     .end(); ++pit)
-						add_Dynamic(*pit, planes);
-					for (auto pit = I._children_free.begin(); pit != I
-					                                                                                  ._children_free.
-					                                                                                  end(); ++pit)
-						add_Dynamic(*pit, planes);
-				}
-				else
-				{
-					if (I._effect) add_leafs_Dynamic(I._effect);
-					for (auto pit = I._children_related.begin(); pit != I
-					                                                                                     .
-					                                                                                     _children_related
-					                                                                                     .end(); ++pit)
-						add_leafs_Dynamic(*pit);
-					for (auto pit = I._children_free.begin(); pit != I
-					                                                                                  ._children_free.
-					                                                                                  end(); ++pit)
-						add_leafs_Dynamic(*pit);
-				}
-			}
-		}
-		break;
-	case MT_HIERRARHY:
-		{
-			// Add all children
-			FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
-			I = pV->children.begin();
-			E = pV->children.end();
-			if (fcvPartial == VIS)
-			{
-				for (; I != E; ++I) add_Dynamic((dxRender_Visual*)*I, planes);
-			}
-			else
-			{
-				for (; I != E; ++I) add_leafs_Dynamic((dxRender_Visual*)*I);
-			}
-		}
-		break;
-	case MT_SKELETON_ANIM:
-	case MT_SKELETON_RIGID:
-		{
-			// Add all children, doesn't perform any tests
-			CKinematics* pV = (CKinematics*)pVisual;
-			BOOL _use_lod = FALSE;
-			if (pV->m_lod)
-			{
-				Fvector Tpos;
-				float D;
-				val_pTransform->transform_tiny(Tpos, pV->vis.sphere.P);
-				float ssa = CalcSSA(D, Tpos, pV->vis.sphere.R / 2.f); // assume dynamics never consume full sphere
-				if (ssa < r_ssaLOD_A) _use_lod = TRUE;
-			}
-			if (_use_lod)
-			{
-				add_leafs_Dynamic(pV->m_lod);
-			}
-			else
-			{
-				pV->CalculateBones(TRUE);
-				pV->CalculateWallmarks(); //. bug?
-				I = pV->children.begin();
-				E = pV->children.end();
-				for (; I != E; ++I) add_leafs_Dynamic((dxRender_Visual*)*I);
-			}
-			/*
-			I = pV->children.begin		();
-			E = pV->children.end		();
-			if (fcvPartial==VIS) {
-				for (; I!=E; I++)	add_Dynamic			(*I,planes);
-			} else {
-				for (; I!=E; I++)	add_leafs_Dynamic	(*I);
-			}
-			*/
-		}
-		break;
-	default:
-		{
-			// General type of visual
-			r_dsgraph_insert_dynamic(pVisual, Tpos);
-		}
-		break;
-	}
-	return TRUE;
-}
-
-void CRender::add_Static(dxRender_Visual* pVisual, u32 planes)
+void R_dsgraph_structure::add_static(dxRender_Visual* pVisual, const CFrustum& view, u32 planes)
 {
-	Flags16& flags = pVisual->dcast_RenderVisual()->flags;
+    ZoneScoped;
 
-	if (phase != PHASE_NORMAL && !!flags.test(IRenderVisualFlags::eNoShadow))
-		return;
+    vis_data& vis = pVisual->vis;
 
-	if (!!!flags.test(IRenderVisualFlags::eIgnoreOptimization) && !IsValuableToRender(pVisual, true, phase == 1, *val_pTransform))
-		return;
+    // Check frustum visibility and calculate distance to visual's center
+    const EFC_Visible VIS = view.testSAABB(vis.sphere.P, vis.sphere.R, vis.box.data(), planes);
+    if (fcvNone == VIS)
+        return;
 
-	// Check frustum visibility and calculate distance to visual's center
-	EFC_Visible VIS;
-	vis_data& vis = pVisual->vis;
-	VIS = View->testSAABB(vis.sphere.P, vis.sphere.R, vis.box.data(), planes);
-	if (VIS == fcvNone)
-		return;
+    if (o.use_hom && !RImplementation.HOM.visible(vis))
+        return;
 
-	if (!HOM.visible(vis))
-		return;
+    // If we get here visual is visible or partially visible
+    switch (pVisual->Type)
+    {
+    case MT_PARTICLE_GROUP:
+    {
+        // Xottab_DUTY: for dynamic objects we need matrix,
+        // which is nullptr, when we use add_Static
+        Log("Dynamic particles added via static procedure. Please, contact Xottab_DUTY and tell him about the issue.");
+        NODEFAULT;
 
-	// If we get here visual is visible or partially visible
-	xr_vector<IRenderVisual*>::iterator I, E; // it may be usefull for 'hierrarhy' visuals
-
-	switch (pVisual->Type)
-	{
-	case MT_PARTICLE_GROUP:
-		{
-			// Add all children, doesn't perform any tests
-			PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
-			for (PS::CParticleGroup::SItem& I : pG->items)
-			{
-				if (fcvPartial == VIS)
-				{
-					if (I._effect) add_Dynamic(I._effect, planes);
-
-					for (dxRender_Visual* childRelated : I._children_related)
-					{
-						add_Dynamic(childRelated, planes);
-					}
-
-					for (dxRender_Visual* childFree : I._children_free)
-					{
-						add_Dynamic(childFree, planes);
-					}
-				}
-				else
-				{
-					if (I._effect) add_leafs_Dynamic(I._effect);
-
-					for (dxRender_Visual* childRelated : I._children_related)
-					{
-						add_leafs_Dynamic(childRelated);
-					}
-
-					for (dxRender_Visual* childFree : I._children_free)
-					{
-						add_leafs_Dynamic(childFree);
-					}
-				}
-			}
-		}
-		break;
-	case MT_HIERRARHY:
-		{
-			// Add all children
-			FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
-			if (VIS == fcvPartial)
-			{
-				for (IRenderVisual* childRenderable : pV->children)
-				{
-					add_Static((dxRender_Visual*)childRenderable, planes);
-				}
-			}
-			else
-			{
-				for (IRenderVisual* childRenderable : pV->children)
-				{
-					add_leafs_Static((dxRender_Visual*)childRenderable);
-				}
-			}
-		}
-		break;
-	case MT_SKELETON_ANIM:
-	case MT_SKELETON_RIGID:
-		{
-			// Add all children, doesn't perform any tests
-			CKinematics* pV = (CKinematics*)pVisual;
-			pV->CalculateBones(TRUE);
-			if (VIS == fcvPartial)
-			{
-				for (IRenderVisual* childRenderable : pV->children)
-				{
-					add_Static((dxRender_Visual*)childRenderable, planes);
-				}
-			}
-			else
-			{
-				for (IRenderVisual* childRenderable : pV->children)
-				{
-					add_leafs_Static((dxRender_Visual*)childRenderable);
-				}
-			}
-		}
-		break;
-	case MT_LOD:
-		{
-			FLOD* pV = (FLOD*)pVisual;
-			float D;
-			float ssa = CalcSSA(D, pV->vis.sphere.P, pV);
-			ssa *= pV->lod_factor;
-			if (ssa < r_ssaLOD_A)
-			{
-				if (ssa < r_ssaDISCARD) return;
-				mapLOD_Node* N = mapLOD.insertInAnyWay(D);
-				N->val.ssa = ssa;
-				N->val.pVisual = pVisual;
-			}
-#if RENDER!=R_R1
-			if (ssa > r_ssaLOD_B || phase == PHASE_SMAP)
+        // Add all children, doesn't perform any tests
+        /*PS::CParticleGroup* pG = (PS::CParticleGroup*)pVisual;
+        for (auto& it : pG->items)
+        {
+            PS::CParticleGroup::SItem& I = it;
+            if (fcvPartial == VIS)
+            {
+                if (I._effect)
+                    add_Dynamic(I._effect, planes);
+                for (auto& pit : I._children_related)
+                    add_Dynamic(pit, planes);
+                for (auto& pit : I._children_free)
+                    add_Dynamic(pit, planes);
+            }
+            else
+            {
+                if (I._effect)
+                    add_leafs_Dynamic(I._effect);
+                for (auto& pit : I._children_related)
+                    add_leafs_Dynamic(pit);
+                for (auto& pit : I._children_free)
+                    add_leafs_Dynamic(pit);
+            }
+        }*/
+    }
+    break;
+    case MT_HIERRARHY:
+    {
+        // Add all children
+        FHierrarhyVisual* pV = (FHierrarhyVisual*)pVisual;
+        if (fcvPartial == VIS)
+        {
+            for (auto& i : pV->children)
+                add_static(i, view, planes);
+        }
+        else
+        {
+            for (auto& i : pV->children)
+                add_leafs_static(i);
+        }
+    }
+    break;
+    case MT_SKELETON_ANIM:
+    case MT_SKELETON_RIGID:
+    {
+        // Add all children, doesn't perform any tests
+        CKinematics* pV = (CKinematics*)pVisual;
+        pV->CalculateBones(TRUE);
+        if (fcvPartial == VIS)
+        {
+            for (auto& i : pV->children)
+                add_static(i, view, planes);
+        }
+        else
+        {
+            for (auto& i : pV->children)
+                add_leafs_static(i);
+        }
+    }
+    break;
+    case MT_LOD:
+    {
+        FLOD* pV = (FLOD*)pVisual;
+        float D;
+        float ssa = CalcSSA(D, pV->vis.sphere.P, pV);
+        ssa *= pV->lod_factor;
+        if (ssa < r_ssaLOD_A)
+        {
+            if (ssa < r_ssaDISCARD)
+                return;
+            mapLOD.insert_anyway(D, _LodItem({ ssa, pVisual }));
+        }
+#if RENDER != R_R1
+        if (ssa > r_ssaLOD_B || o.phase == CRender::PHASE_SMAP)
 #else
-			if (ssa > r_ssaLOD_B)
+        if (ssa > r_ssaLOD_B)
 #endif
-			{
-				// Add all children, perform tests
-				for (IRenderVisual* childRenderable : pV->children)
-				{
-					add_leafs_Static((dxRender_Visual*)childRenderable);
-				}
-			}
-		}
-		break;
-	case MT_TREE_ST:
-	case MT_TREE_PM:
-		{
-			// General type of visual
-			r_dsgraph_insert_static(pVisual);
-		}
-		return;
-	default:
-		{
-			// General type of visual
-			r_dsgraph_insert_static(pVisual);
-		}
-		break;
-	}
+        {
+            // Add all children, perform tests
+            for (auto& i : pV->children)
+                add_leafs_static(i);
+        }
+    }
+    break;
+    case MT_TREE_ST:
+    case MT_TREE_PM:
+    {
+        // General type of visual
+        insert_static(pVisual);
+    }
+        return;
+    default:
+    {
+        // General type of visual
+        insert_static(pVisual);
+    }
+    break;
+    }
 }
+
+void R_dsgraph_structure::load(const xr_vector<CSector::level_sector_data_t>& sectors_data,
+    const xr_vector<CPortal::level_portal_data_t>& portals_data)
+{
+    ZoneScoped;
+
+    const auto portals_count = portals_data.size();
+    const auto sectors_count = sectors_data.size();
+
+    Sectors.resize(sectors_count);
+    Portals.resize(portals_count);
+
+    for (u32 idx = 0; idx < portals_count; ++idx)
+    {
+        auto* portal = xr_new<CPortal>();
+        Portals[idx] = portal;
+    }
+
+    for (u32 idx = 0; idx < sectors_count; ++idx)
+    {
+        auto* sector = xr_new<CSector>();
+
+        sector->unique_id = static_cast<IRender_Sector::sector_id_t>(idx);
+        sector->setup(sectors_data[idx], Portals);
+        Sectors[idx] = sector;
+    }
+
+    for (u32 idx = 0; idx < portals_count; ++idx)
+    {
+        auto* portal = static_cast<CPortal*>(Portals[idx]);
+
+        portal->setup(portals_data[idx], Sectors);
+    }
+}
+
+void R_dsgraph_structure::unload()
+{
+    for (auto* sector : Sectors)
+        xr_delete(sector);
+    Sectors.clear();
+
+    for (auto* portal : Portals)
+        xr_delete(portal);
+    Portals.clear();
+}
+
+
+// sub-space rendering - main procedure
+void R_dsgraph_structure::build_subspace()
+{
+    ZoneScoped;
+
+    marker++; // !!! critical here
+
+    if (o.precise_portals && RImplementation.rmPortals)
+    {
+        // Check if camera is too near to some portal - if so force DualRender
+        Fvector box_radius;
+        box_radius.set(o.query_box_side, o.query_box_side, o.query_box_side);
+        Sectors_xrc.box_query(CDB::OPT_FULL_TEST, RImplementation.rmPortals, o.view_pos, box_radius);
+        for (size_t K = 0; K < Sectors_xrc.r_count(); K++)
+        {
+            CPortal* pPortal = Portals[RImplementation.rmPortals->get_tris()[Sectors_xrc.r_begin()[K].id].dummy];
+            pPortal->bDualRender = TRUE;
+        }
+    }
+
+    if (o.is_main_pass && (o.sector_id == IRender_Sector::INVALID_SECTOR_ID))
+    {
+        if (g_pGameLevel)
+            g_pGameLevel->pHUD->Render_Last(context_id);
+        return;
+    }
+
+    // Traverse sector/portal structure
+    PortalTraverser.traverse(Sectors[o.sector_id], o.view_frustum, o.view_pos, o.xform, o.portal_traverse_flags);
+
+    // Determine visibility for static geometry hierarchy
+#if 0
+    static xr_vector<Task*> static_geo_tasks;
+    static_geo_tasks.resize(PortalTraverser.r_sectors.size());
+#endif
+
+    if (psDeviceFlags.test(rsDrawStatic))
+    {
+        for (u32 s_it = 0; s_it < PortalTraverser.r_sectors.size(); s_it++)
+        {
+            CSector* sector = PortalTraverser.r_sectors[s_it];
+            dxRender_Visual* root = sector->root();
+
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+            // Level streaming: skip static geometry of sectors far away from the
+            // camera. Their textures stop being marked as visible, so the texture
+            // streamer can reclaim their GPU memory until the player comes back.
+            // Only the main colour pass is culled: shadow passes traverse the
+            // same sectors from the sun position and must see everything.
+            if (ps_rs_level_streaming && o.phase == CRender::PHASE_NORMAL)
+            {
+                const bool is_start_sector =
+                    (o.sector_id < Sectors.size()) && (sector == Sectors[o.sector_id]);
+
+                if (!is_start_sector && sector->DistanceTo(o.view_pos) > float(ps_rs_streaming_radius))
+                {
+                    sector->SetStreamedIn(false);
+                    continue;
+                }
+            }
+            sector->SetStreamedIn(true);
+#endif
+
+            //VERIFY(root->getType() == MT_HIERRARHY);
+
+            const auto &children = static_cast<FHierrarhyVisual*>(root)->children;
+
+            for (u32 v_it = 0; v_it < sector->r_frustums.size(); v_it++)
+            {
+#if 0
+                const auto traverse_children = [&, this](const TaskRange<size_t>& range)
+                {
+                    for (size_t id = range.cbegin(); id != range.cend(); ++id)
+                    {
+                        const auto& view = sector->r_frustums[v_it];
+                        add_static(children[id], view, view.getMask());
+                    }
+                };
+
+                if (o.mt_calculate) // NOTE: this code doesn't work until visuals maps are separated by worker ID.
+                {
+                    static_geo_tasks[s_it] = &xr_parallel_for(TaskRange<size_t>(0, children.size()), false, traverse_children);
+                }
+                else
+                {
+                    traverse_children(TaskRange<size_t>(0, children.size()));
+                }
+#else
+                const auto& view = sector->r_frustums[v_it];
+                add_static(root, view, view.getMask());
+#endif
+            }
+        }
+    }
+
+    const bool collect_dynamic_any = (o.spatial_types != 0) && psDeviceFlags.test(rsDrawDynamic);
+
+    if (collect_dynamic_any)
+    {
+        // Traverse object database
+        g_pGamePersistent->SpatialSpace.q_frustum(lstRenderables, o.spatial_traverse_flags, o.spatial_types, o.view_frustum);
+
+        if (o.spatial_traverse_flags & ISpatial_DB::O_ORDERED) // this should be inside of query functions
+        {
+            // Exact sorting order (front-to-back)
+            std::sort(lstRenderables.begin(), lstRenderables.end(), [&](ISpatial* s1, ISpatial* s2)
+                {
+                    const float d1 = s1->GetSpatialData().sphere.P.distance_to_sqr(o.view_pos);
+                    const float d2 = s2->GetSpatialData().sphere.P.distance_to_sqr(o.view_pos);
+                    return d1 < d2;
+                });
+        }
+
+        u32 uID_LTRACK = 0xffffffff;
+        if (o.is_main_pass) // temporary
+        {
+            if (o.phase == CRender::PHASE_NORMAL)
+            {
+                RImplementation.uLastLTRACK++;
+                if (!lstRenderables.empty())
+                    uID_LTRACK = RImplementation.uLastLTRACK % lstRenderables.size();
+
+                // update light-vis for current entity / actor
+                IGameObject* O = g_pGameLevel->CurrentViewEntity();
+                if (O)
+                {
+                    CROS_impl* R = (CROS_impl*)O->ROS();
+                    if (R)
+                        R->update(O);
+                }
+            }
+        }
+
+        const bool collect_lights = o.spatial_types & STYPE_LIGHTSOURCE;
+
+        // Determine visibility for dynamic part of scene
+        for (u32 o_it = 0; o_it < lstRenderables.size(); o_it++)
+        {
+            ISpatial* spatial = lstRenderables[o_it];
+            if (o.is_main_pass)
+            {
+                const auto& entity_pos = spatial->spatial_sector_point();
+                const auto sector_id = detect_sector(entity_pos);
+                spatial->spatial_updatesector(sector_id);
+            }
+            const auto& data = spatial->GetSpatialData();
+            const auto& [type, sphere, sector_id] = std::tuple(data.type, data.sphere, data.sector_id);
+            if (sector_id == IRender_Sector::INVALID_SECTOR_ID)
+                continue; // disassociated from S/P structure
+            auto* sector = Sectors[sector_id];
+
+            if (collect_lights && (type & STYPE_LIGHTSOURCE))
+            {
+                // lightsource
+                light* L = (light*)spatial->dcast_Light();
+                VERIFY(L);
+                float lod = L->get_LOD();
+                if (lod > EPS_L)
+                {
+                    // TODO: check for HOM flag
+                    vis_data& vis = L->get_homdata();
+                    if (RImplementation.HOM.visible(vis))
+                        RImplementation.Lights.add_light(L);
+                }
+                continue;
+            }
+
+            if (PortalTraverser.i_marker != sector->r_marker)
+                continue; // inactive (untouched) sector
+            for (u32 v_it = 0; v_it < sector->r_frustums.size(); v_it++)
+            {
+                const CFrustum& view = sector->r_frustums[v_it];
+                if (!view.testSphere_dirty(spatial->GetSpatialData().sphere.P, spatial->GetSpatialData().sphere.R))
+                    continue;
+
+                if (o.is_main_pass)
+                {
+                    if (type & STYPE_RENDERABLE)
+                    {
+                        // renderable
+                        IRenderable* renderable = spatial->dcast_Renderable();
+                        VERIFY(renderable);
+
+                        // Occlusion
+                        //	casting is faster then using getVis method
+                        vis_data& v_orig = ((dxRender_Visual*)renderable->GetRenderData().visual)->vis;
+                        vis_data v_copy = v_orig;
+                        v_copy.box.xform(renderable->GetRenderData().xform);
+                        BOOL bVisible = RImplementation.HOM.visible(v_copy);
+                        memcpy(v_orig.marker, v_copy.marker, sizeof(v_copy.marker));
+                        v_orig.accept_frame = v_copy.accept_frame;
+                        v_orig.hom_frame = v_copy.hom_frame;
+                        v_orig.hom_tested = v_copy.hom_tested;
+                        if (!bVisible)
+                            break; // exit loop on frustums
+
+                        // update light-vis for selected entity
+                        if (o_it == uID_LTRACK && renderable->renderable_ROS())
+                        {
+                            // track lighting environment
+                            CROS_impl* T = (CROS_impl*)renderable->renderable_ROS();
+                            T->update(renderable);
+                        }
+
+                        // Rendering
+                        renderable->renderable_Render(context_id, renderable);
+                    }
+                    break; // exit loop on frustums
+                }
+                else
+                {
+                    // renderable
+                    IRenderable* renderable = spatial->dcast_Renderable();
+                    if (nullptr == renderable)
+                        continue; // unknown, but renderable object (r1_glow???)
+
+                    renderable->renderable_Render(context_id, nullptr);
+                }
+            }
+        }
+
+        if (g_pGameLevel)
+        {
+#if RENDER != R_R1
+            // Actor Shadow (Sun + Light)
+            if (o.phase == CRender::PHASE_SMAP && ps_r__common_flags.test(RFLAG_ACTOR_SHADOW))
+            {
+                do
+                {
+                    IGameObject* viewEntity = g_pGameLevel->CurrentViewEntity();
+                    if (viewEntity == nullptr)
+                        break;
+                    const auto& entity_pos = viewEntity->spatial_sector_point();
+                    viewEntity->spatial_updatesector(detect_sector(entity_pos));
+                    const auto sector_id = viewEntity->GetSpatialData().sector_id;
+                    if (sector_id == IRender_Sector::INVALID_SECTOR_ID)
+                        break; // disassociated from S/P structure
+                    CSector* sector = Sectors[sector_id];
+                    if (PortalTraverser.i_marker != sector->r_marker)
+                        break; // inactive (untouched) sector
+                    for (const CFrustum& view : sector->r_frustums)
+                    {
+                        if (!view.testSphere_dirty(
+                            viewEntity->GetSpatialData().sphere.P, viewEntity->GetSpatialData().sphere.R))
+                            continue;
+
+                        // renderable
+                        g_pGameLevel->pHUD->Render_First(context_id);
+                    }
+                } while (0);
+            }
+#endif
+
+            if (o.is_main_pass)
+                g_pGameLevel->pHUD->Render_Last(context_id);
+        }
+    }
+
+#if 0
+    // wait for static geo collecting to be done.
+    for (auto* task : static_geo_tasks)
+    {
+        if (task)
+            TaskScheduler->Wait(*task);
+    }
+#endif
+}
+} // namespace xray::render::RENDER_NAMESPACE

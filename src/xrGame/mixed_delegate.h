@@ -2,8 +2,8 @@
 #define MIXED_DELEGATE_INCLUDED
 
 #include <fastdelegate/fastdelegate.h>
-#include "pch_script.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/pch_script.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "script_callback_ex.h"
 #include "mixed_delegate_unique_tags.h"
 

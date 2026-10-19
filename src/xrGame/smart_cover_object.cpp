@@ -6,7 +6,7 @@
 //	Description : smart cover object class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_object.h"
 #include "../xrServerEntities/xrServer_Objects_Alife_Smartcovers.h"
 #include "Level.h"
@@ -18,6 +18,7 @@
 #include "smart_cover_description.h"
 #include "smart_cover_loophole.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "../xrServerEntities/smart_cast.h"
 using smart_cover::object;
 
 BOOL object::net_Spawn(CSE_Abstract* server_entity)
@@ -102,7 +103,7 @@ void dbg_draw_frustum		(float FOV, float _FAR, float A, Fvector &P, Fvector &D, 
 
 void object::OnRender		()
 {
-	DRender->OnFrameEnd				();
+	GEnv.DRender->OnFrameEnd				();
 	Fvector							l_half; l_half.set(.5f, .5f, .5f);
 	Fmatrix							l_ball, l_box;
 	u32								Color = D3DCOLOR_XRGB(0,255,0);

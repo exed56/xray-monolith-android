@@ -1,9 +1,9 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "console_registrator.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "../xrSound/Sound.h"
 #include "../xrServerEntities/smart_cast.h"
 

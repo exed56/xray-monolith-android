@@ -22,6 +22,9 @@
 #include "map_manager.h"
 #include "player_hud.h"
 #include "script_attachment_manager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/GameFont.h"
 
 extern CUIGameCustom* CurrentGameUI()
 {
@@ -153,10 +156,10 @@ void CHUDManager::Render_First()
 	if (A && !A->HUDview()) return;
 
 	// only shadow
-	::Render->set_Invisible(TRUE);
-	::Render->set_Object(O->H_Root());
+	::GEnv.Render->set_Invisible(TRUE);
+	::GEnv.Render->set_Object(O->H_Root());
 	O->renderable_Render();
-	::Render->set_Invisible(FALSE);
+	::GEnv.Render->set_Invisible(FALSE);
 }
 
 bool need_render_hud()
@@ -184,10 +187,10 @@ void CHUDManager::Render_Last()
 
 	CObject* O = g_pGameLevel->CurrentViewEntity();
 	// hud itself
-	::Render->set_HUD(TRUE);
-	::Render->set_Object(O->H_Root());
+	::GEnv.Render->set_HUD(TRUE);
+	::GEnv.Render->set_Object(O->H_Root());
 	O->OnHUDDraw(this);
-	::Render->set_HUD(FALSE);
+	::GEnv.Render->set_HUD(FALSE);
 }
 
 void CHUDManager::Render_R1_Attachment_UI()

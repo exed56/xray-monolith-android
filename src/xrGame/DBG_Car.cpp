@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #ifdef DEBUG
 #include "PHDebug.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"

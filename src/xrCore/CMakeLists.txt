@@ -33,6 +33,7 @@ endif()
 add_library(xrCore SHARED ${XRCORE_SOURCES} ${XRCORE_HEADERS})
 
 target_include_directories(xrCore PUBLIC
+    "${CMAKE_SOURCE_DIR}/src/3rd party/giflib"
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include
@@ -45,6 +46,7 @@ target_include_directories(xrCore PUBLIC
 # На x86 этот путь не добавляется, чтобы Windows-сборка его не видела.
 if (ANDROID)
     target_include_directories(xrCore PUBLIC
+    "${CMAKE_SOURCE_DIR}/src/3rd party/giflib"
         ${CMAKE_SOURCE_DIR}/Externals
     )
     # rt_lzo1x_*.ch — это C-код LZO, который monolith включает в .cpp.

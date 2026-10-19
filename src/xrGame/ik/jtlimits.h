@@ -34,6 +34,8 @@
 #define _JTLIMITS
 
 #include "eqn.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrCore/vector.h"
 
 //
 // Inverse trig routines defined for various quadrants

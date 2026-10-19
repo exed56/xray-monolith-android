@@ -4,6 +4,8 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrPhysics/PhysicsShell.h"
 #include "CustomRocket.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 void CWeaponStatMgun::OnEvent(NET_Packet &P, u16 type)
 {

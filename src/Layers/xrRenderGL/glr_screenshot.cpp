@@ -5,6 +5,8 @@
 #include "../../xrEngine/xrImage_Resampler.h"
 
 #include <gli/gli.hpp>
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

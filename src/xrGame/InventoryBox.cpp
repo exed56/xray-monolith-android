@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "InventoryBox.h"
 #include "Level.h"
 #include "Actor.h"
@@ -9,6 +9,7 @@
 #include "ui/UIActorMenu.h"
 #include "UIGameCustom.h"
 #include "inventory_item.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CInventoryBox::CInventoryBox()
 {

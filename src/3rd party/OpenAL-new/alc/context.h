@@ -7,17 +7,17 @@
 #include <stdint.h>
 #include <utility>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/alext.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
 
 #include "al/listener.h"
 #include "almalloc.h"
 #include "alnumeric.h"
 #include "atomic.h"
 #include "core/context.h"
-#include "intrusive_ptr.h"
-#include "vector.h"
+#include "../../../xrCore/intrusive_ptr.h"
+#include "../../../xrCore/vector.h"
 
 #ifdef ALSOFT_EAX
 #include "al/eax/call.h"

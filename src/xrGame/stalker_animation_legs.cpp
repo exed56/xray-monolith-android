@@ -17,6 +17,7 @@
 #include "Missile.h"
 #include "Inventory.h"
 #include "stalker_animation_manager_impl.h"
+#include "../xrEngine/device.h"
 
 const float right_forward_angle = PI_DIV_4;
 const float left_forward_angle = PI_DIV_4;

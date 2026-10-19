@@ -8,7 +8,7 @@
 #include "ini_id_loader.h"
 #include "ini_table_loader.h"
 
-#include "character_info_defs.h"
+#include "../xrServerEntities/character_info_defs.h"
 
 
 struct RANK_DATA

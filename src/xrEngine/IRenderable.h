@@ -2,6 +2,7 @@
 #define IRENDERABLE_H_INCLUDED
 
 #include "Render.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 namespace ShaderBus
 {

@@ -13,6 +13,9 @@
 #include "IPhysicsShellHolder.h"
 #include "../xrEngine/bone.h"
 #include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/RenderVisual.h"
 extern class CPHWorld* ph_world;
 
 ///////////////////////////////////////////////////////////////////////////////////

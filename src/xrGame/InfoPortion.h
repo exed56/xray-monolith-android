@@ -1,9 +1,9 @@
 #pragma once
 /*
-#include "shared_data.h"
+#include "../xrServerEntities/shared_data.h"
 #include "PhraseScript.h"
 
-#include "xml_str_id_loader.h"
+#include "../xrServerEntities/xml_str_id_loader.h"
 #include "encyclopedia_article_defs.h"
 
 #include "PhraseDialogDefs.h"

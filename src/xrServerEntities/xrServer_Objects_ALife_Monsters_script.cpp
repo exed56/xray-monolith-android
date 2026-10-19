@@ -11,6 +11,7 @@
 #include "xrServer_script_macroses.h"
 #include "specific_character.h"
 #include "../xrGame/InventoryOwner.h"
+#include "../xrEngine/IGame_Level.h"
 
 using namespace luabind;
 

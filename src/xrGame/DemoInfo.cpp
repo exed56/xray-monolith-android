@@ -5,6 +5,8 @@
 #include "DemoInfo.h"
 #include "../xrCore/stream_reader.h"
 #include "../Common/object_broker.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 LPCSTR GameTypeToString(EGameIDs gt, bool bShort);
 

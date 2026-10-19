@@ -5,6 +5,7 @@
 
 #ifndef _EDITOR
 #include <xmmintrin.h>
+#include "../xrCore/_std_extensions.h"
 
 __forceinline int iFloor_SSE(float const x)
 {

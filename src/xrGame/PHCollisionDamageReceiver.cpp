@@ -6,8 +6,8 @@
 #include "../xrPhysics/Geometry.h"
 #include "../xrPhysics/PhysicsShell.h"
 //#include "../xrEngine/GameMtlLib.h"
-//#include "Physics.h"
-#include "xrMessages.h"
+//#include "../xrPhysics/Physics.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "CharacterPhysicsSupport.h"
 #include "../xrServerEntities/smart_cast.h"
 

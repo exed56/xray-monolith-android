@@ -19,11 +19,11 @@
 // client entities includes
 #ifndef NO_XR_GAME
 #	include "../xrEngine/std_classes.h"
-#	include "level.h"
-#	include "gamepersistent.h"
-#	include "hudmanager.h"
-#	include "actor.h"
-#	include "spectator.h"
+#	include "../xrGame/level.h"
+#	include "../xrGame/gamepersistent.h"
+#	include "../xrGame/hudmanager.h"
+#	include "../xrGame/actor.h"
+#	include "../xrGame/spectator.h"
 
 #	include "ai/monsters/flesh/flesh.h"
 #	include "ai/monsters/chimera/chimera.h"
@@ -172,7 +172,7 @@
 #	include "UIGameAHunt.h"
 #	include "UIGameCTA.h"
 #	include	"climableobject.h"
-#	include "space_restrictor.h"
+#	include "../xrGame/space_restrictor.h"
 #	include "smart_zone.h"
 #	include "InventoryBox.h"
 

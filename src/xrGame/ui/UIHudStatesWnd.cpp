@@ -20,6 +20,11 @@
 #include "../ai/monsters/basemonster/base_monster.h"
 #include "../PDA.h"
 #include "../WeaponMagazinedWGrenade.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrCore/xr_ini.h"
 
 CUIHudStatesWnd::CUIHudStatesWnd()
 	: m_b_force_update(true),

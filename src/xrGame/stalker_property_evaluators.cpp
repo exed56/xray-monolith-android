@@ -6,7 +6,7 @@
 //	Description : Stalker property evaluators classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_property_evaluators.h"
 #include "ai/stalker/ai_stalker.h"
 #include "stalker_decision_space.h"
@@ -22,8 +22,8 @@
 #include "danger_manager.h"
 #include "ai_space.h"
 #include "ai/stalker/ai_stalker.h"
-#include "xrServer_Objects_ALife_Monsters.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/alife_human_brain.h"
 #include "Actor.h"
 #include "actor_memory.h"
 #include "stalker_movement_manager_smart_cover.h"
@@ -36,6 +36,8 @@
 #include "level_graph.h"
 #include "stalker_animation_manager.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerDecisionSpace;
 

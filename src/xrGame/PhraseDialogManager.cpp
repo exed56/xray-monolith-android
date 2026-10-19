@@ -9,9 +9,10 @@
 #include "PhraseDialog.h"
 
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "GameObject.h"
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CPhraseDialogManager::CPhraseDialogManager(void)
 {

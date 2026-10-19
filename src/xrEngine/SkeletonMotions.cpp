@@ -7,6 +7,8 @@
 #include "Fmesh.h"
 #include "motion.h"
 #include ".."
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/Kinematics.h"
 
 motions_container* g_pMotionsContainer = 0;
 

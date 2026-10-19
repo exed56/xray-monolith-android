@@ -5,6 +5,8 @@
 #include "../../xrEngine/xr_object.h"
 
 #include "../xrRender/QueryHelper.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 IC bool pred_sp_sort(ISpatial* _1, ISpatial* _2)
 {

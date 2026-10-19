@@ -34,6 +34,9 @@
 #include "../../xrEngine/XR_IOConsole.h"
 #include "UIProgressBar.h"
 #include "../player_hud.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 u32 g_pda_info_state = 0;
 

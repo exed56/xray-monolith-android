@@ -1,9 +1,10 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrmessages.h"
-#include "xrserver_objects.h"
-#include "xrServer_Objects_Alife_Monsters.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/xrServer_Objects.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 void xrServer::Perform_connect_spawn(CSE_Abstract* E, xrClientData* CL, NET_Packet& P)

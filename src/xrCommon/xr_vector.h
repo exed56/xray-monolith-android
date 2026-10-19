@@ -1,14 +1,6 @@
 #pragma once
-#include <vector>
-#include "xr_allocator.h"
 
-template <typename T, typename allocator = xr_allocator<T>>
-using xr_vector = std::vector<T, allocator>;
-
-#define DEF_VECTOR(N, T)\
-    using N = xr_vector<T>;\
-    using N##_it = N::iterator;
-
-#define DEFINE_VECTOR(T, N, I)\
-    using N = xr_vector<T>;\
-    using I = N::iterator;
+// XR_MONOLITH_PORT: xr_vector определён в src/xrCore/_stl_extensions.h.
+// Здесь была вторая копия — clang ругался «redefinition of xr_vector
+// as different kind of symbol».
+#include "../xrCore/_stl_extensions.h"

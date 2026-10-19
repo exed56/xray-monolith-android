@@ -9,6 +9,7 @@
 #pragma once
 
 #include "UIScrollView.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUIXml;
 class CUIPdaKillMessage;

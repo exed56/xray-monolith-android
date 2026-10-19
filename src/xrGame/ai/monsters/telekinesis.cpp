@@ -2,6 +2,7 @@
 #include "telekinesis.h"
 #include "../../entity_alive.h"
 #include "../../../xrPhysics/PhysicsShell.h"
+#include "../../../xrServerEntities/smart_cast.h"
 
 CTelekinesis::CTelekinesis()
 {

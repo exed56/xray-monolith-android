@@ -1,11 +1,12 @@
 #include "../xrCore/stdafx.h"
 #include "screenshot_server.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "xrServer.h"
 #include "game_sv_base.h"
 #include "game_cl_mp.h"
 #include <fastdelegate/fastdelegate.h>
+#include "../xrServerEntities/smart_cast.h"
 
 extern BOOL g_sv_mp_save_proxy_screenshots;
 extern BOOL g_sv_mp_save_proxy_configs;

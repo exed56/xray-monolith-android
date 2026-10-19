@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "Frustum.h"
+#include "../xrCore/_std_extensions.h"
 
 //////////////////////////////////////////////////////////////////////
 void CFrustum::fplane::cache()

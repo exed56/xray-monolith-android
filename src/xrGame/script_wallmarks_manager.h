@@ -1,5 +1,5 @@
 #pragma once
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "script_game_object.h"
 
 struct ScriptWallmarksArray

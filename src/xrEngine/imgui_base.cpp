@@ -4,6 +4,7 @@
 #include <imgui/IconsFontAwesome6.h>
 #include "device.h"
 #include "IGame_Persistent.h"
+#include "../xrCore/xr_ini.h"
 
 static const char* GetCustomCompressedFontDataTTF(int* out_size);
 static const char* GetIconCompressedFontDataTTF(int* out_size);
@@ -51,14 +52,14 @@ namespace xr_imgui
 
     void ide::OnDeviceCreate()
     {
-        m_render = RenderFactory->CreateImGuiRender();
+        m_render = GEnv.RenderFactory->CreateImGuiRender();
         m_render->OnDeviceCreate(m_context);
     }
 
     void ide::OnDeviceDestroy()
     {
         m_render->OnDeviceDestroy();
-        RenderFactory->DestroyImGuiRender(m_render);
+        GEnv.RenderFactory->DestroyImGuiRender(m_render);
         m_render = nullptr;
     }
 

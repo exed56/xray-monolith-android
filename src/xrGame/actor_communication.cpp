@@ -1,11 +1,11 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Actor.h"
 #include "UIGameSP.h"
 #include "PDA.h"
 #include "Level.h"
 #include "string_table.h"
 #include "PhraseDialog.h"
-#include "character_info.h"
+#include "../xrServerEntities/character_info.h"
 #include "relation_registry.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
@@ -13,7 +13,7 @@
 #include "script_game_object.h"
 #include "game_cl_base.h"
 #include "xrServer.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "alife_registry_wrappers.h"
 #include "map_manager.h"
 #include "ui/UIMainIngameWnd.h"
@@ -30,6 +30,8 @@
 #include "ai/monsters/basemonster/base_monster.h"
 #include "ai/trader/ai_trader.h"
 #include "Flashlight.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 void CActor::AddGameNews(GAME_NEWS_DATA& news_data)
 {

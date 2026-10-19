@@ -22,6 +22,8 @@
 #include "player_hud.h"
 #include "WeaponKnife.h"
 #include "PDA.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 static const float y_spin0_factor = 0.0f;
 static const float y_spin1_factor = 0.4f;

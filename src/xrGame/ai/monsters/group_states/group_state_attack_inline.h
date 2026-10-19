@@ -12,6 +12,8 @@
 #include "group_state_attack_run.h"
 #include "../../../entity_alive.h"
 #include "../../../Actor.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

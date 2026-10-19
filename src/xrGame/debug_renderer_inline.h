@@ -10,7 +10,7 @@
 
 IC void CDebugRenderer::render()
 {
-	DRender->Render();
+	GEnv.DRender->Render();
 }
 
 IC void CDebugRenderer::draw_line(const Fmatrix& matrix, const Fvector& vertex0, const Fvector& vertex1,

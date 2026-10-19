@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 
 class CSE_ALifeDynamicObject;
 

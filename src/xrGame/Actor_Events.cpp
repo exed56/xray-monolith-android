@@ -17,12 +17,14 @@
 #include "CameraFirstEye.h"
 #include "holder_custom.h"
 //.#include "ui/uiinventoryWnd.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #ifdef DEBUG
 #include "PHDebug.h"
 #endif
 #include <luabind/luabind.hpp>
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 void CActor::OnEvent(NET_Packet& P, u16 type)
 {

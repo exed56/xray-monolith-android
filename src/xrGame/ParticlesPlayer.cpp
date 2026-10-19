@@ -7,6 +7,7 @@
 #include "../xrEngine/xr_object.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 //-------------------------------------------------------------------------------------
 static void generate_orthonormal_basis(const Fvector& dir, Fmatrix& result)
 {

@@ -1,13 +1,13 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"
 #include "../xrEngine/CustomHUD.h"
 #include "../xrEngine/FDemoRecord.h"
 #include "../xrEngine/FDemoPlay.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "xrServer.h"
 #include "Level.h"
-#include "script_debugger.h"
+#include "../xrServerEntities/script_debugger.h"
 #include "ai_debug.h"
 #include "alife_simulator.h"
 #include "alife_spawn_registry.h"
@@ -19,10 +19,10 @@
 #include "Actor.h"
 #include "Actor_Flags.h"
 #include "CustomZone.h"
-#include "script_engine.h"
-#include "script_engine_space.h"
-#include "script_process.h"
-#include "xrServer_Objects.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/script_engine_space.h"
+#include "../xrServerEntities/script_process.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "ui/UIMainIngameWnd.h"
 //#include "../xrPhysics/PhysicsGamePars.h"
 #include "../xrPhysics/IPHWorld.h"
@@ -38,6 +38,11 @@
 #include "../xrSound/Sound.h"
 #include "ui/UIStatic.h"
 #include "zone_effector.h"
+#include "../Include/xrRender/Kinematics.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "GameTask.h"
 #include "MainMenu.h"
 #include "saved_game_wrapper.h"
@@ -368,7 +373,7 @@ static void full_memory_stats()
 	size_t _process_heap = ::Memory.mem_usage();
 #ifdef SEVERAL_ALLOCATORS
 	u32		_game_lua = game_lua_memory_usage();
-	u32		_render = ::Render->memory_usage();
+	u32		_render = ::GEnv.Render->memory_usage();
 #endif // SEVERAL_ALLOCATORS
     u32 _eco_strings_count = 0;
 	int _eco_strings = (int)g_pStringContainer->stat_economy(_eco_strings_count);
@@ -2273,11 +2278,11 @@ public:
 			return;
 		}
 
-		IRenderVisual			*visual = Render->model_Create(arguments);
+		IRenderVisual			*visual = GEnv.Render->model_Create(arguments);
 		IKinematics				*kinematics = smart_cast<IKinematics*>(visual);
 		if (!kinematics)
 		{
-			Render->model_Delete(visual);
+			GEnv.Render->model_Delete(visual);
 			Msg("! Invalid visual type \"%s\" (not a IKinematics)", arguments);
 			return;
 		}
@@ -2286,7 +2291,7 @@ public:
 		for (u16 i = 0, n = kinematics->LL_BoneCount(); i < n; ++i)
 			Msg("%s", *kinematics->LL_GetData(i).name);
 
-		Render->model_Delete(visual);
+		GEnv.Render->model_Delete(visual);
 	}
 };
 

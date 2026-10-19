@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 
 void xrServer::Perform_game_export()
 {

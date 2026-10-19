@@ -6,11 +6,11 @@
 //	Description : Script game object class script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "Explosive.h"
 #include "script_zone.h"
 #include "object_handler.h"
@@ -20,7 +20,7 @@
 #include "InfoPortion.h"
 #include "memory_manager.h"
 #include "AI_PhraseDialogManager.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "CustomMonster.h"
 #include "memory_manager.h"
 #include "visual_memory_manager.h"
@@ -38,6 +38,7 @@
 #include "movement_manager.h"
 #include "detail_path_manager.h"
 #include "Inventory.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "InventoryOwner.h"
 #include "CharacterPhysicsSupport.h"
 

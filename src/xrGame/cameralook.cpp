@@ -12,6 +12,9 @@
 #include "CustomRocket.h"
 #include "Missile.h"
 #include "Car.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 
 CCameraLook::CCameraLook(CObject* p, u32 flags)
 	: CCameraBase(p, flags)

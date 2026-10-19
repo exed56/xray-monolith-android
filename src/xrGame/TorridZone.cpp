@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "TorridZone.h"
 #include "../xrEngine/ObjectAnimator.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "../xrServerEntities/smart_cast.h"
 
 CTorridZone::CTorridZone()

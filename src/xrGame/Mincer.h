@@ -12,7 +12,7 @@
 #include "GraviZone.h"
 #include "TeleWhirlwind.h"
 #include "PhysicsShellHolder.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "PHDestroyable.h"
 
 class CMincer :

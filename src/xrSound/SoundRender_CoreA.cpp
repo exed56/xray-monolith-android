@@ -9,6 +9,7 @@
 #include "../xrEngine/XR_IOConsole.h"
 
 #include <AL/efx.h>
+#include "../xrEngine/device.h"
 
 BOOL reverb_overwrite = FALSE;
 

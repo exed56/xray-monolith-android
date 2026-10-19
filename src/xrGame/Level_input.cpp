@@ -28,8 +28,10 @@
 #include "../build_config_defines.h"
 
 //Alundaio
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 //-Alundaio
 
@@ -151,7 +153,7 @@ extern bool g_block_all_except_movement;
 #endif
 
 #include <luabind/functor.hpp>
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "ai_space.h"
 #include "ui"
 
@@ -255,7 +257,7 @@ void CLevel::IR_OnKeyboardPress(int key)
 	switch (_curr)
 	{
 	case kSCREENSHOT:
-		Render->Screenshot();
+		GEnv.Render->Screenshot();
 		return;
 		break;
 
@@ -418,7 +420,7 @@ void CLevel::IR_OnKeyboardPress(int key)
     }
     case DIK_BACK:
         if (GameID() == eGameIDSingle)
-            DRender->NextSceneMode();
+            GEnv.DRender->NextSceneMode();
         //HW.Caps.SceneMode			= (HW.Caps.SceneMode+1)%3;
         return;
 

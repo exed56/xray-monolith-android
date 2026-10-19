@@ -8,6 +8,8 @@
 
 #if 1
 #include "../xrPhysics/ExtendedGeom.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../Include/xrRender/Kinematics.h"
 #endif
 
 class CPHDestroyable;

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "CharacterPhysicsSupport.h"
+#include "../xrServerEntities/smart_cast.h"
 
 IC CStalkerAnimationManager::EBodyState CStalkerAnimationManager::body_state() const
 {

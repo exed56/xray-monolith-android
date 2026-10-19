@@ -9,6 +9,8 @@
 #include "../xrEngine/CustomHUD.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "ui_base.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 string32 crosshair_shader = "hud\\cursor";
 string32 crosshair_texture = "ui\\cursor";
@@ -109,8 +111,8 @@ bool CHUDCrosshair::InitShaderCrosshair()
 void CHUDCrosshair::PushVerts(Fvector* verts, Fvector* uvs, int count, Fmatrix mat, Fvector4 pos) const
 {
 	Fvector2 scr_size = {
-		float(::Render->getTarget()->get_width()),
-		float(::Render->getTarget()->get_height())
+		float(::GEnv.Render->getTarget()->get_width()),
+		float(::GEnv.Render->getTarget()->get_height())
 	};
 
 	for (int i = 0; i < count; i++)
@@ -126,7 +128,7 @@ void CHUDCrosshair::PushVerts(Fvector* verts, Fvector* uvs, int count, Fmatrix m
 		vert.y *= -1;
 		vert.x += pos.x;
 		vert.y += pos.y;
-		UIRender->PushPoint(vert.x, vert.y, 0, crossColor, uv.x, uv.y);
+		GEnv.UIRender->PushPoint(vert.x, vert.y, 0, crossColor, uv.x, uv.y);
 	}
 }
 
@@ -134,8 +136,8 @@ void CHUDCrosshair::RenderShaderCrosshair()
 {
 	// Fetch the render target size
 	Fvector2 scr_size = {
-		float(::Render->getTarget()->get_width()),
-		float(::Render->getTarget()->get_height())
+		float(::GEnv.Render->getTarget()->get_width()),
+		float(::GEnv.Render->getTarget()->get_height())
 	};
 
 	float max = maxRadius;
@@ -161,20 +163,20 @@ void CHUDCrosshair::RenderShaderCrosshair()
 	pos.x = ((pos.x / pos.w) + 1.f) * 0.5f * scr_size.x;
 	pos.y = (-(pos.y / pos.w) + 1.f) * 0.5f * scr_size.y;
 
-	UIRender->StartPrimitive(4, IUIRender::ptTriStrip, UI().m_currentPointType);
+	GEnv.UIRender->StartPrimitive(4, IUIRender::ptTriStrip, UI().m_currentPointType);
 	PushVerts(verts, uvs, 4, mat, pos);
 
 	// Draw
-	UIRender->SetShader(*shaderCrosshair);
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->SetShader(*shaderCrosshair);
+	GEnv.UIRender->FlushPrimitive();
 }
 
 void CHUDCrosshair::RenderWireCrosshair()
 {
 	// Fetch the render target size
 	Fvector2 scr_size = {
-		float(::Render->getTarget()->get_width()),
-		float(::Render->getTarget()->get_height())
+		float(::GEnv.Render->getTarget()->get_width()),
+		float(::GEnv.Render->getTarget()->get_height())
 	};
 
 	float min = minRadius;
@@ -200,15 +202,15 @@ void CHUDCrosshair::RenderWireCrosshair()
 	pos.y = (-(pos.y / pos.w) + 1.f) * 0.5f * scr_size.y;
 
 	// Project vertices for accurate scaling
-	UIRender->StartPrimitive(8, IUIRender::ptLineList, UI().m_currentPointType);
+	GEnv.UIRender->StartPrimitive(8, IUIRender::ptLineList, UI().m_currentPointType);
 	PushVerts(verts, NULL, 8, mat, pos);
 
 	// Render a 1px wide line  for the center dot
-	UIRender->PushPoint(pos.x - 0.5f, pos.y, 0, crossColor, 0, 0);
-	UIRender->PushPoint(pos.x + 0.5f, pos.y, 0, crossColor, 0, 0);
+	GEnv.UIRender->PushPoint(pos.x - 0.5f, pos.y, 0, crossColor, 0, 0);
+	GEnv.UIRender->PushPoint(pos.x + 0.5f, pos.y, 0, crossColor, 0, 0);
 
-	UIRender->SetShader(*shaderWire);
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->SetShader(*shaderWire);
+	GEnv.UIRender->FlushPrimitive();
 }
 
 void CHUDCrosshair::OnRender(bool use_shader)

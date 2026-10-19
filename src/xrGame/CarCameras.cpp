@@ -5,7 +5,7 @@
 #include "PHDebug.h"
 #include "../xrPhysics/IPHWorld.h"
 #endif
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"

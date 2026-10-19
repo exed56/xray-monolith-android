@@ -3,6 +3,7 @@
 //#include "UIListItem.h"
 #include "UIStatic.h"
 #include "UIListBoxItem.h"
+#include "../../xrEngine/GameFont.h"
 
 
 struct LIST_SRV_SIZES

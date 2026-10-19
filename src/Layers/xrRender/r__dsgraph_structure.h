@@ -1,245 +1,198 @@
 #pragma once
 
-#include "../../xrEngine/Render.h"
-#include "../../xrCDB/ISpatial.h"
-#include "r__dsgraph_types.h"
 #include "r__sector.h"
+// XR_MONOLITH_PORT: типы проходов и контекстов рендера.
+#include "r__dsgraph_types.h"
 
-//////////////////////////////////////////////////////////////////////////
-// feedback	for receiving visuals										//
-//////////////////////////////////////////////////////////////////////////
+namespace xray::render::RENDER_NAMESPACE
+{
+// feedback	for receiving visuals
 class R_feedback
 {
 public:
-	virtual void rfeedback_static(dxRender_Visual* V) = 0;
+    virtual void rfeedback_static(dxRender_Visual* V) = 0;
 };
 
-//////////////////////////////////////////////////////////////////////////
-// common part of interface implementation for all D3D renderers		//
-//////////////////////////////////////////////////////////////////////////
-class R_dsgraph_structure : public IRender_interface, public pureFrame
+struct R_dsgraph_structure
 {
-public:
-	IRenderable* val_pObject;
-	Fmatrix* val_pTransform;
-	BOOL val_bHUD;
-	BOOL val_bCamAttached;
-	BOOL val_bInvisible;
-	BOOL val_bRecordMP; // record nearest for multi-pass
-	R_feedback* val_feedback; // feedback for geometry being rendered
-	u32 val_feedback_breakp; // breakpoint
-	xr_vector<Fbox3,render_alloc<Fbox3>>* val_recorder; // coarse structure recorder
-	u32 phase;
-	u32 marker;
-	bool pmask [2];
-	bool pmask_wmark;
-public:
-	// Dynamic scene graph
-	//R_dsgraph::mapNormal_T										mapNormal	[2]		;	// 2==(priority/2)
-	R_dsgraph::mapNormalPasses_T mapNormalPasses [2]; // 2==(priority/2)
-	//R_dsgraph::mapMatrix_T										mapMatrix	[2]		;
-	R_dsgraph::mapMatrixPasses_T mapMatrixPasses [2];
-	R_dsgraph::mapSorted_T mapSorted;
-	R_dsgraph::mapHUD_T mapHUD;
-	R_dsgraph::mapHUD_T mapCamAttached;
-	R_dsgraph::mapLOD_T mapLOD;
-	R_dsgraph::mapSorted_T mapDistort;
-	R_dsgraph::mapHUD_T mapHUDSorted;
-	R_dsgraph::mapHUD_T mapCamAttachedSorted;
-#if defined(USE_DX11)
-	R_dsgraph::mapScopeHUD_T mapScopeHUD;	//  Redotix99: for 3D Shader Based Scopes
-	R_dsgraph::mapScopeHUD_T mapScopeHUDSorted;
+    static constexpr auto INVALID_CONTEXT_ID = static_cast<u32>(-1);
+#if RENDER == R_R1
+    static constexpr auto IMM_CTX_ID = 0; // TODO: to remove this ugly #ifdef we need to introduce per-render configuration
+#else
+    static constexpr auto IMM_CTX_ID = R__NUM_PARALLEL_CONTEXTS; // the next after pooled
 #endif
-	R_dsgraph::mapLandscape_T mapLandscape;
-	//R_dsgraph::HUDMask_T HUDMask; // SSS 23: Deprecated
-	R_dsgraph::HUDMask_T HUDMaskCamAttached;
-	R_dsgraph::mapWater_T mapWater;
 
-#if RENDER!=R_R1
-	R_dsgraph::mapSorted_T										mapWmark;			// sorted
-	R_dsgraph::mapSorted_T										mapEmissive;
-	R_dsgraph::mapSorted_T										mapHUDEmissive;
-	R_dsgraph::mapSorted_T										mapCamAttachedEmissive;
+    R_feedback* val_feedback{}; // feedback for geometry being rendered
+    u32 val_feedback_breakp{}; // breakpoint
+    xr_vector<Fbox3>* val_recorder; // coarse structure recorder
+    u32 marker{};
+    u32 context_id{ INVALID_CONTEXT_ID };
+
+    struct options_t
+    {
+        u32 phase{};
+        u32 portal_traverse_flags{};
+        u32 spatial_traverse_flags{};
+        u32 spatial_types{ STYPE_RENDERABLE };
+        float query_box_side{ EPS_L * 20.0f };
+        Fvector view_pos{};
+        Fmatrix xform{};
+        CFrustum view_frustum{};
+        IRender_Sector::sector_id_t sector_id;
+        bool pmask[2];
+        bool pmask_wmark;
+        bool use_hom{ false };
+        bool precise_portals{ false };
+        bool is_main_pass{ false };
+        bool mt_calculate{ false };
+    } o;
+
+    // Dynamic scene graph
+    // R_dsgraph::mapNormal_T										mapNormal	[2]		;	// 2==(priority/2)
+    R_dsgraph::mapNormalPasses_T mapNormalPasses[2]; // 2==(priority/2)
+    // R_dsgraph::mapMatrix_T										mapMatrix	[2]		;
+    R_dsgraph::mapMatrixPasses_T mapMatrixPasses[2];
+    R_dsgraph::mapSorted_T mapSorted;
+    R_dsgraph::mapHUD_T mapHUD;
+    R_dsgraph::mapLOD_T mapLOD;
+    R_dsgraph::mapSorted_T mapDistort;
+    R_dsgraph::mapHUD_T    mapHUDSorted;
+
+#if RENDER != R_R1
+    R_dsgraph::mapSorted_T mapWmark; // sorted
+    R_dsgraph::mapSorted_T mapEmissive;
+    R_dsgraph::mapSorted_T mapHUDEmissive;
 #endif
-	R_dsgraph::mapSorted_T										mapHUDDistort;
 
-	// Runtime structures 
-	xr_vector<R_dsgraph::mapNormalVS::TNode*,render_alloc<R_dsgraph::mapNormalVS::TNode*>> nrmVS;
-#if defined(USE_DX10) || defined(USE_DX11)
-	xr_vector<R_dsgraph::mapNormalGS::TNode*,render_alloc<R_dsgraph::mapNormalGS::TNode*> >				nrmGS;
-#endif	//	USE_DX10
-	xr_vector<R_dsgraph::mapNormalPS::TNode*,render_alloc<R_dsgraph::mapNormalPS::TNode*>> nrmPS;
-	xr_vector<R_dsgraph::mapNormalCS::TNode*,render_alloc<R_dsgraph::mapNormalCS::TNode*>> nrmCS;
-	xr_vector<R_dsgraph::mapNormalStates::TNode*,render_alloc<R_dsgraph::mapNormalStates::TNode*>> nrmStates;
-	xr_vector<R_dsgraph::mapNormalTextures::TNode*,render_alloc<R_dsgraph::mapNormalTextures::TNode*>> nrmTextures;
-	xr_vector<R_dsgraph::mapNormalTextures::TNode*,render_alloc<R_dsgraph::mapNormalTextures::TNode*>> nrmTexturesTemp;
+    xr_vector<CSector*> Sectors;
+    xr_vector<CPortal*> Portals;
+    CPortalTraverser PortalTraverser;
+    xrXRC Sectors_xrc;
 
-	xr_vector<R_dsgraph::mapMatrixVS::TNode*,render_alloc<R_dsgraph::mapMatrixVS::TNode*>> matVS;
-#if defined(USE_DX10) || defined(USE_DX11)
-	xr_vector<R_dsgraph::mapMatrixGS::TNode*,render_alloc<R_dsgraph::mapMatrixGS::TNode*> >				matGS;
-#endif	//	USE_DX10
-	xr_vector<R_dsgraph::mapMatrixPS::TNode*,render_alloc<R_dsgraph::mapMatrixPS::TNode*>> matPS;
-	xr_vector<R_dsgraph::mapMatrixCS::TNode*,render_alloc<R_dsgraph::mapMatrixCS::TNode*>> matCS;
-	xr_vector<R_dsgraph::mapMatrixStates::TNode*,render_alloc<R_dsgraph::mapMatrixStates::TNode*>> matStates;
-	xr_vector<R_dsgraph::mapMatrixTextures::TNode*,render_alloc<R_dsgraph::mapMatrixTextures::TNode*>> matTextures;
-	xr_vector<R_dsgraph::mapMatrixTextures::TNode*,render_alloc<R_dsgraph::mapMatrixTextures::TNode*>> matTexturesTemp;
+    // Runtime structures
+    xr_vector<R_dsgraph::mapNormal_T::value_type*> nrmPasses;
+    xr_vector<R_dsgraph::mapMatrix_T::value_type*> matPasses;
+    xr_vector<R_dsgraph::_LodItem> lstLODs;
+    xr_vector<int> lstLODgroups;
+    xr_vector<ISpatial*> lstRenderables;
+    xr_vector<ISpatial*> lstSpatial;
+    xr_vector<dxRender_Visual*> lstVisuals;
 
-	xr_vector<R_dsgraph::_LodItem,render_alloc<R_dsgraph::_LodItem>> lstLODs;
-	xr_vector<int,render_alloc<int>> lstLODgroups;
-	xr_vector<ISpatial* /**,render_alloc<ISpatial*>/**/> lstRenderables;
-	xr_vector<ISpatial* /**,render_alloc<ISpatial*>/**/> lstSpatial;
-	xr_vector<dxRender_Visual*,render_alloc<dxRender_Visual*>> lstVisuals;
+    CBackend cmd_list{};
 
-	xr_vector<dxRender_Visual*,render_alloc<dxRender_Visual*>> lstRecorded;
+    u32 counter_S{};
+    u32 counter_D{};
 
-	u32 counter_S;
-	u32 counter_D;
-	BOOL b_loaded;
-public:
-	virtual void set_Transform(Fmatrix* M)
-	{
-		VERIFY(M);
-		val_pTransform = M;
-	}
+    void set_Feedback(R_feedback* V, u32 id)
+    {
+        val_feedback_breakp = id;
+        val_feedback = V;
+    }
+    void set_Recorder(xr_vector<Fbox3>* dest)
+    {
+        val_recorder = dest;
+        if (dest)
+            dest->clear();
+    }
+    void get_Counters(u32& s, u32& d)
+    {
+        s = counter_S;
+        d = counter_D;
+    }
+    void clear_Counters() { counter_S = counter_D = 0; }
 
-	virtual void set_HUD(BOOL V) { val_bHUD = V; }
-	virtual BOOL get_HUD() { return val_bHUD; }
-	virtual void set_CamAttached(BOOL V) { val_bCamAttached = V; }
-	virtual BOOL get_CamAttached() { return val_bCamAttached; }
-	virtual void set_Invisible(BOOL V) { val_bInvisible = V; }
+    R_dsgraph_structure() : Sectors_xrc("dsgraph")
+    {
+        r_pmask(true, true);
+    };
 
-	void set_Feedback(R_feedback* V, u32 id)
-	{
-		val_feedback_breakp = id;
-		val_feedback = V;
-	}
+    void reset()
+    {
+        //marker = 0;
+        context_id = INVALID_CONTEXT_ID;
 
-	void set_Recorder(xr_vector<Fbox3,render_alloc<Fbox3>>* dest)
-	{
-		val_recorder = dest;
-		if (dest) dest->clear();
-	}
+        o.query_box_side = EPS_L * 20;
+        o.use_hom = false;
+        o.precise_portals = false;
+        o.is_main_pass = false;
+        o.spatial_traverse_flags = 0;
+        o.portal_traverse_flags = 0;
+        o.spatial_types = STYPE_RENDERABLE;
 
-	void get_Counters(u32& s, u32& d)
-	{
-		s = counter_S;
-		d = counter_D;
-	}
+        val_recorder = nullptr;
+        val_feedback = nullptr;
 
-	void clear_Counters() { counter_S = counter_D = 0; }
-public:
-	R_dsgraph_structure()
-	{
-		val_pObject = NULL;
-		val_pTransform = NULL;
-		val_bHUD = FALSE;
-		val_bCamAttached = FALSE;
-		val_bInvisible = FALSE;
-		val_bRecordMP = FALSE;
-		val_feedback = 0;
-		val_feedback_breakp = 0;
-		val_recorder = 0;
-		marker = 0;
-		r_pmask(true, true);
-		b_loaded = FALSE;
-	};
+        nrmPasses.clear();
+        matPasses.clear();
 
-	void r_dsgraph_destroy()
-	{
-		nrmVS.clear();
-		nrmPS.clear();
-		nrmCS.clear();
-		nrmStates.clear();
-		nrmTextures.clear();
-		nrmTexturesTemp.clear();
+        lstLODs.clear();
+        lstLODgroups.clear();
+        lstRenderables.clear();
+        lstSpatial.clear();
+        lstVisuals.clear();
 
-		matVS.clear();
-		matPS.clear();
-		matCS.clear();
-		matStates.clear();
-		matTextures.clear();
-		matTexturesTemp.clear();
+        for (int i = 0; i < SHADER_PASSES_MAX; ++i)
+        {
+            mapNormalPasses[0][i].destroy();
+            mapNormalPasses[1][i].destroy();
+            mapMatrixPasses[0][i].destroy();
+            mapMatrixPasses[1][i].destroy();
+        }
+        mapSorted.destroy();
+        mapHUD.destroy();
+        mapLOD.destroy();
+        mapDistort.destroy();
+        mapHUDSorted.destroy();
 
-		lstLODs.clear();
-		lstLODgroups.clear();
-		lstRenderables.clear();
-		lstSpatial.clear();
-		lstVisuals.clear();
-
-		lstRecorded.clear();
-
-		//mapNormal[0].destroy	();
-		//mapNormal[1].destroy	();
-		//mapMatrix[0].destroy	();
-		//mapMatrix[1].destroy	();
-		for (int i = 0; i < SHADER_PASSES_MAX; ++i)
-		{
-			mapNormalPasses[0][i].destroy();
-			mapNormalPasses[1][i].destroy();
-			mapMatrixPasses[0][i].destroy();
-			mapMatrixPasses[1][i].destroy();
-		}
-		mapSorted.destroy();
-		mapHUD.destroy();
-		mapCamAttached.destroy();
-		mapLOD.destroy();
-		mapDistort.destroy();
-		mapHUDSorted.destroy();
-		mapHUDDistort.destroy();
-		mapCamAttachedSorted.destroy();
-		mapLandscape.destroy();
-		//HUDMask.destroy(); // SSS 23: Deprecated
-		HUDMaskCamAttached.destroy();
-		mapWater.destroy();
-
-#if RENDER!=R_R1
-		mapWmark.destroy();
-		mapEmissive.destroy();
-		mapHUDEmissive.destroy();
-		mapCamAttachedEmissive.destroy();
+#if RENDER != R_R1
+        mapWmark.destroy();
+        mapEmissive.destroy();
+        mapHUDEmissive.destroy();
 #endif
-	}
+        cmd_list.Invalidate();
+    }
 
-	void r_pmask(bool _1, bool _2, bool _wm = false)
-	{
-		pmask[0] = _1;
-		pmask[1] = _2;
-		pmask_wmark = _wm;
-	}
+    void r_pmask(bool _1, bool _2, bool _wm = false)
+    {
+        o.pmask[0] = _1;
+        o.pmask[1] = _2;
+        o.pmask_wmark = _wm;
+    }
 
-	void r_dsgraph_insert_dynamic(dxRender_Visual* pVisual, Fvector& Center);
-	void r_dsgraph_insert_static(dxRender_Visual* pVisual);
+    void load(const xr_vector<CSector::level_sector_data_t> &sectors, const xr_vector<CPortal::level_portal_data_t> &portals);
+    void unload();
 
-	void r_dsgraph_render_graph(u32 _priority, bool _clear = true);
-	void r_dsgraph_render_hud(bool NoPS = false);
-	void r_dsgraph_render_hud_ui();
-	void r_dsgraph_render_cam_ui();
-	void r_dsgraph_render_lods(bool _setup_zb, bool _clear);
-	void r_dsgraph_render_sorted();
-#if defined(USE_DX11)
-	void r_dsgraph_render_ScopeSorted(); // Redotix99: for 3D Shader Based Scopes
-#endif
-	void r_dsgraph_render_emissive(bool clear = true, bool renderHUD = false);
-	void r_dsgraph_render_wmarks();
-	void r_dsgraph_render_distort();
-	void r_dsgraph_render_subspace(IRender_Sector* _sector, CFrustum* _frustum, Fmatrix& mCombined, Fvector& _cop,
-	                               BOOL _dynamic, BOOL _precise_portals = FALSE);
-	void r_dsgraph_render_subspace(IRender_Sector* _sector, Fmatrix& mCombined, Fvector& _cop, BOOL _dynamic,
-	                               BOOL _precise_portals = FALSE);
-	void r_dsgraph_render_R1_box(IRender_Sector* _sector, Fbox& _bb, int _element);
+    ICF IRender_Portal* get_portal(size_t id) const
+    {
+        VERIFY(id < Portals.size());
+        return Portals[id];
+    }
+    ICF IRender_Sector* get_sector(size_t id) const
+    {
+        VERIFY(id < Sectors.size());
+        return Sectors[id];
+    }
+    IRender_Sector::sector_id_t detect_sector(const Fvector& P);
+    IRender_Sector::sector_id_t detect_sector(const Fvector& P, Fvector& D);
 
-	void r_dsgraph_render_landscape(u32 pass, bool _clear);
-	void r_dsgraph_render_water_ssr();
-	void r_dsgraph_render_water();
+    void add_static(dxRender_Visual* pVisual, const CFrustum& view, u32 planes);
+    void add_leafs_dynamic(IRenderable* root, dxRender_Visual* pVisual, Fmatrix& xform); // if detected node's full visibility
+    void add_leafs_static(dxRender_Visual* pVisual); // if detected node's full visibility
 
+    void insert_dynamic(IRenderable* root, dxRender_Visual* pVisual, Fmatrix& xform, Fvector& Center);
+    void insert_static(dxRender_Visual* pVisual);
 
-public:
-	virtual u32 memory_usage()
-	{
-#ifdef USE_DOUG_LEA_ALLOCATOR_FOR_RENDER
-		return	(g_render_lua_allocator.get_allocated_size());
-#else // USE_DOUG_LEA_ALLOCATOR_FOR_RENDER
-		return (0);
-#endif // USE_DOUG_LEA_ALLOCATOR_FOR_RENDER
-	}
+    // render primitives
+    void render_graph(u32 _priority);
+    void render_hud();
+    void render_hud_ui();
+    void render_lods(bool _setup_zb, bool _clear);
+    void render_sorted();
+    void render_emissive();
+    void render_wmarks();
+    void render_distort();
+    void render_R1_box(IRender_Sector::sector_id_t sector_id, Fbox& _bb, int _element);
+
+    void build_subspace();
 };
+} // namespace xray::render::RENDER_NAMESPACE

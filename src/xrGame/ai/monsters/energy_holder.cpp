@@ -1,6 +1,8 @@
 #include "../../../xrCore/stdafx.h"
 #include "energy_holder.h"
 #include "../../GameObject.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
 
 CEnergyHolder::CEnergyHolder()
 {

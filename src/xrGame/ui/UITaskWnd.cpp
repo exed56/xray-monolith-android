@@ -21,6 +21,7 @@
 #include "../GametaskManager.h"
 #include "../Actor.h"
 #include "UICheckButton.h"
+#include "../../xrEngine/device.h"
 
 CUITaskWnd::CUITaskWnd()
 {

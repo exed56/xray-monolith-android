@@ -1,4 +1,5 @@
 #pragma once
+#include "../xrCore/xr_ini.h"
 
 #if XRGAME_EXPORTS | XRSE_FACTORY_EXPORTS
 #	define	_memcpy CopyMemory

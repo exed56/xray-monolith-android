@@ -1,6 +1,6 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "PhraseScript.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "ai_space.h"
 #include "GameObject.h"
 #include "script_game_object.h"
@@ -9,6 +9,7 @@
 #include "ai_debug.h"
 #include "ui/xrUIXmlParser.h"
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 //загрузка из XML файла

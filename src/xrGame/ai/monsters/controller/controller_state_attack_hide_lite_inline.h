@@ -5,6 +5,7 @@
 #include "../../../cover_point.h"
 #include "../../../Level.h"
 #include "../../../level_debug.h"
+#include "../../../../xrEngine/device.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

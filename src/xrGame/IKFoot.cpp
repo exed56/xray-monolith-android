@@ -6,7 +6,7 @@
 #include "GameObject.h"
 
 
-//#include "ode_include.h"
+//#include "../xrPhysics/ode_include.h"
 #include "../xrPhysics/MathUtils.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/bone.h"
@@ -16,6 +16,7 @@
 
 #ifdef DEBUG
 #include "PHDebug.h"
+#include "../xrCore/_std_extensions.h"
 #endif
 
 

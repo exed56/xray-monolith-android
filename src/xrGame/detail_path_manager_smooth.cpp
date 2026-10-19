@@ -11,6 +11,8 @@
 #include "ai_space.h"
 #include "../xrCore/profiler.h"
 #include "level_graph.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
 
 #ifdef DEBUG
 #	include "custommonster.h"

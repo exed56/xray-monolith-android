@@ -6,6 +6,7 @@
 #include "HudItem.h"
 #include "Actor.h"
 #include "Weapon.h"
+#include "../xrEngine/device.h"
 
 Flags32 psCrosshair_Flags = {};
 
@@ -268,8 +269,8 @@ void CrosshairPair::RenderAimLine(
 ) const
 {
 	Fvector2 scr_size = {
-		float(::Render->getTarget()->get_width()),
-		float(::Render->getTarget()->get_height())
+		float(::GEnv.Render->getTarget()->get_width()),
+		float(::GEnv.Render->getTarget()->get_height())
 	};
 
 	int verts = 2;
@@ -278,7 +279,7 @@ void CrosshairPair::RenderAimLine(
 	if (crosshair_far.Is(CROSSHAIR_LINE))
 		verts++;
 
-	UIRender->StartPrimitive(verts, IUIRender::ptLineStrip, UI().m_currentPointType);
+	GEnv.UIRender->StartPrimitive(verts, IUIRender::ptLineStrip, UI().m_currentPointType);
 
 	CActor* actor = Actor();
 	if (actor && actor->HUDview())
@@ -308,17 +309,17 @@ void CrosshairPair::RenderAimLine(
 	u32 near_color = crosshair_near.crosshair.GetColor();
 	u32 far_color = crosshair_far.crosshair.GetColor();
 
-	UIRender->PushPoint(va.x, va.y, 0, subst_alpha(near_color, 0), 0, 0);
-	UIRender->PushPoint(vb.x, vb.y, 0, near_color, 0, 0);
+	GEnv.UIRender->PushPoint(va.x, va.y, 0, subst_alpha(near_color, 0), 0, 0);
+	GEnv.UIRender->PushPoint(vb.x, vb.y, 0, near_color, 0, 0);
 
 	if (crosshair_near.Is(CROSSHAIR_LINE))
-		UIRender->PushPoint(vc.x, vc.y, 0, near_color, 0, 0);
+		GEnv.UIRender->PushPoint(vc.x, vc.y, 0, near_color, 0, 0);
 
 	if (crosshair_far.Is(CROSSHAIR_LINE))
-		UIRender->PushPoint(vd.x, vd.y, 0, far_color, 0, 0);
+		GEnv.UIRender->PushPoint(vd.x, vd.y, 0, far_color, 0, 0);
 
-	UIRender->SetShader(*shaderWire);
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->SetShader(*shaderWire);
+	GEnv.UIRender->FlushPrimitive();
 }
 
 void CrosshairPair::Render(const SPickParam& pp)

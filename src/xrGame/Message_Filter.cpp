@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "Message_Filter.h"
 #include "NET_Queue.h"
+#include "../xrCore/xr_ini.h"
 
 message_filter::message_filter()
 {

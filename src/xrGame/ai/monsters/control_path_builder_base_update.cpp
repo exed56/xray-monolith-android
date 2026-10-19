@@ -3,6 +3,7 @@
 #include "basemonster/base_monster.h"
 #include "../../detail_path_manager.h"
 #include "../../../xrCore/profiler.h"
+#include "../../../xrEngine/device.h"
 
 void CControlPathBuilderBase::update_frame()
 {

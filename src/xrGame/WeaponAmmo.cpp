@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "WeaponAmmo.h"
 #include "../xrPhysics/PhysicsShell.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "Actor_Flags.h"
 #include "Inventory.h"
 #include "Weapon.h"
@@ -10,6 +10,8 @@
 #include "../xrEngine/GameMtlLib.h"
 #include "Level.h"
 #include "string_table.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 #define BULLET_MANAGER_SECTION "bullet_manager"
 

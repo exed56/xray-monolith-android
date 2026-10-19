@@ -14,7 +14,7 @@
 #include "game_base_menu_events.h"
 #include "string_table.h"
 #include "game_cl_capture_the_artefact.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "Actor.h"
 #include "Weapon.h"
 #include "game_cl_base_weapon_usage_statistic.h"
@@ -29,6 +29,8 @@
 #include "game_cl_deathmatch_snd_messages.h"
 
 #include "reward_event_generator.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 
 //#define TEAM0_MENU		"artefacthunt_team0"

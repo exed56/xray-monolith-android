@@ -44,6 +44,13 @@ endif()
 # задаём путь на уровне корня.
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/3rd party")
 
+# XR_MONOLITH_PORT: imgui и tracy нужны заголовками, которые подключаются
+# из разных модулей (xrEngine/Render.h -> imgui.h, xrCore/xrCore.h ->
+# tracy/Tracy.hpp). В openxray пути заданы на уровне отдельных модулей,
+# но там Render.h не включается из xrCore/xrCDB.
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Externals/imgui")
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Externals/tracy/public")
+
 add_subdirectory(Externals)
 add_subdirectory(src)
 

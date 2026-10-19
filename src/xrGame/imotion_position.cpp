@@ -16,6 +16,7 @@
 #ifdef	DEBUG
 #include "PHDebug.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 #endif
 
 #ifdef	DEBUG

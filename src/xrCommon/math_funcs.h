@@ -1,4 +1,5 @@
 #pragma once
+#include "../xrCore/vector.h"
 
 // normalize angle (0..2PI)
 float angle_normalize_always(float a);

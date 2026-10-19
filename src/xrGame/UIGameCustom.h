@@ -1,9 +1,9 @@
 #pragma once
 
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "../Common/object_interfaces.h"
-#include "inventory_space.h"
-#include "gametype_chooser.h"
+#include "../xrServerEntities/inventory_space.h"
+#include "../xrServerEntities/gametype_chooser.h"
 #include "UIDialogHolder.h"
 #include "../xrEngine/CustomHUD.h"
 #include "script_game_object.h"

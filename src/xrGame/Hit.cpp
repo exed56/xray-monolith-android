@@ -1,14 +1,16 @@
 #include "../xrCore/stdafx.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
-//#include "ode_include.h"
+//#include "../xrPhysics/ode_include.h"
 #include "../xrEngine/bone.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "../xrPhysics/MathUtils.h"
 #include "script_hit.h"
 #include "script_game_object.h"
 #include "GameObject.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 SHit::SHit(float powerA, Fvector& dirA, CObject* whoA, u16 elementA, Fvector p_in_bone_spaceA,
            float impulseA, ALife::EHitType hit_typeA, float armor_piercingA, bool AimBullet)

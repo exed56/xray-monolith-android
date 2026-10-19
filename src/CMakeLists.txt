@@ -70,7 +70,8 @@ if (ANDROID)
         xrEngine_obj
         xrGame_obj
         xrRender_obj
-        xrRender_GL_obj
+        xrRenderGL_obj
+        xrRenderPC_GL_obj
         xrCore
         xrODE
         xrImGui

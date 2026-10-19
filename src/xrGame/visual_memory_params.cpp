@@ -9,6 +9,7 @@
 #include "../xrCore/stdafx.h"
 #include "visual_memory_params.h"
 #include "memory_space.h"
+#include "../xrCore/xr_ini.h"
 
 void CVisionParameters::Load(LPCSTR section, bool not_a_stalker)
 {

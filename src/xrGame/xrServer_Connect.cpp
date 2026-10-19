@@ -4,7 +4,7 @@
 #include "game_sv_deathmatch.h"
 #include "game_sv_teamdeathmatch.h"
 #include "game_sv_artefacthunt.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "game_cl_artefacthunt.h"
 #include "game_cl_single.h"
 #include "MainMenu.h"
@@ -15,6 +15,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrServerEntities/smart_cast.h"
 #pragma warning(pop)
 
 LPCSTR xrServer::get_map_download_url(LPCSTR level_name, LPCSTR level_version)

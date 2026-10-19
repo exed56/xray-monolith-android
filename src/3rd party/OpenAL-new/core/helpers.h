@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 struct PathNamePair { std::string path, fname; };

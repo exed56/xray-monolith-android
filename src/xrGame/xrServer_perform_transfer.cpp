@@ -1,7 +1,8 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrmessages.h"
-#include "xrserver_objects.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/xrServer_Objects.h"
+#include "../xrEngine/device.h"
 
 void xrServer::Perform_transfer(NET_Packet& PR, NET_Packet& PT, CSE_Abstract* what, CSE_Abstract* from,
                                 CSE_Abstract* to)

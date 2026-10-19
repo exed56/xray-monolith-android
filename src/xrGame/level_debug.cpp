@@ -2,6 +2,9 @@
 #include "level_debug.h"
 #include "../xrEngine/xr_object.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/GameFont.h"
 
 #ifdef DEBUG
 #	include "debug_renderer.h"

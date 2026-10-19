@@ -29,7 +29,7 @@
 #include "../xrEngine/xr_input.h"
 #include "flare.h"
 #include "CustomDetector.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "HUDManager.h"
 #include "Weapon.h"
 #include "Flashlight.h"
@@ -37,6 +37,9 @@
 #include "holder_custom.h"
 #include "Weapon.h"
 #include "CustomOutfit.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
 
 extern u32 hud_adj_mode;
 

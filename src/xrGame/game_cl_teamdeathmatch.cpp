@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_cl_teamdeathmatch.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
 #include "UIGameTDM.h"
 #include "xr_level_controller.h"
@@ -14,13 +14,14 @@
 #include "game_base_menu_events.h"
 #include "ui/TeamInfo.h"
 #include "string_table.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "ui/UIActorMenu.h"
 
 #define MESSAGE_MENUS	"tdm_messages_menu"
 
 #include "game_cl_teamdeathmatch_snd_messages.h"
 #include "reward_event_generator.h"
+#include "../xrServerEntities/smart_cast.h"
 
 const shared_str game_cl_TeamDeathmatch::GetTeamMenu(s16 team)
 {

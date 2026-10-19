@@ -18,6 +18,7 @@
 #include "EntityCondition.h"
 #include "stalker_animation_data.h"
 #include "stalker_animation_manager_impl.h"
+#include "../xrEngine/device.h"
 
 const u32 need_look_back_time_interval = 2000;
 

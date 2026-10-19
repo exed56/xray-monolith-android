@@ -3,6 +3,7 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/bone.h"
 #include "Level.h"
+#include "../xrCore/xr_ini.h"
 
 float SBoneProtections::getBoneProtection(s16 bone_id)
 {

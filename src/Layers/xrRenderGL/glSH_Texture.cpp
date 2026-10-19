@@ -2,11 +2,13 @@
 #pragma hdrstop
 
 #include "../xrRender/ResourceManager.h"
+#include "../../xrEngine/TextureStreamer.h"
 
 #ifdef XR_PLATFORM_WINDOWS // TODO
 #include "../../xrEngine/tntQAVI.h"
 #endif
 #include "../../xrEngine/xrTheora_Surface.h"
+#include "../../xrEngine/device.h"
 
 #define PRIORITY_HIGH   12
 #define PRIORITY_NORMAL 8
@@ -51,6 +53,12 @@ CTexture::CTexture()
 
 CTexture::~CTexture()
 {
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+    // Drop the streaming entry before the object dies: its release callback
+    // captures 'this' and must never fire for a destroyed texture.
+    if (g_texture_streamer)
+        g_texture_streamer->UnregisterTexture(cName.c_str());
+#endif
     Unload();
     // release external reference
     RImplementation.Resources->_DeleteTexture(this);
@@ -164,6 +172,17 @@ void CTexture::apply_seq(CBackend& cmd_list, u32 dwStage)
 
 void CTexture::apply_normal(CBackend& cmd_list, u32 dwStage) const
 {
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+    // Texture streaming: remember that this texture is actually used this
+    // frame. One lookup per texture per frame is enough; the last bound stage
+    // wins, which is what we want.
+    if (g_texture_streamer && g_texture_streamer->IsEnabled() && pSurface &&
+        stream_last_visible_frame != Device.dwFrame)
+    {
+        stream_last_visible_frame = Device.dwFrame;
+        g_texture_streamer->RegisterVisible(cName.c_str());
+    }
+#endif
     CHK_GL(glActiveTexture(GL_TEXTURE0 + dwStage));
     CHK_GL(glBindTexture(desc, pSurface));
 };
@@ -341,6 +360,21 @@ void CTexture::Load()
         {
             // pSurface->SetPriority	(PRIORITY_NORMAL);
             flags.MemoryUsage = mem;
+
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+            // Texture streaming: let the streamer reclaim this texture's GPU
+            // memory once it stays off-screen for a while. Unload() resets the
+            // texture to the "not loaded" state and drops the cached binds, so
+            // the next use transparently re-runs Load().
+            if (g_texture_streamer && g_texture_streamer->IsEnabled())
+            {
+                g_texture_streamer->RegisterTexture(cName.c_str(), mem, [this]()
+                {
+                    Unload();
+                    RCache.InvalidateTexture(this);
+                });
+            }
+#endif
         }
     }
 
@@ -366,6 +400,9 @@ void CTexture::Unload()
     }
 
     CHK_GL(glDeleteTextures(1, &pSurface));
+    // The texture must look "never loaded" so that Load() (which returns early
+    // when pSurface is set) can re-upload it after a streaming eviction.
+    pSurface = 0;
     if (pBuffer)
     {
         CHK_GL(glDeleteBuffers(1, &pBuffer));

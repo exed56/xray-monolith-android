@@ -236,7 +236,8 @@ public:
 	STextureList sky_r_textures_env;
 	STextureList clouds_r_textures;
 	*/
-	FactoryPtr<IEnvDescriptorMixerRender> m_pDescriptorMixer;
+	// XR_MONOLITH_PORT: см. CEnvDescriptorMixerStub выше.
+	CEnvDescriptorMixerStub m_pDescriptorMixer;
 	float weight;
 
 	float fog_near;

@@ -3,6 +3,7 @@
 #pragma hdrstop
 
 #include "GameMtlLib.h"
+#include "../xrCore/xr_ini.h"
 
 void DestroySounds(SoundVec& lst)
 {
@@ -100,7 +101,7 @@ SGameMtlPair::~SGameMtlPair()
 	DestroySounds(CollideSounds);
 	DestroyPSs(CollideParticles);
 	// DestroyMarks (CollideMarks);
-	//RenderFactory->DestroyGameMtlPair(m_pCollideMarks);
+	//GEnv.RenderFactory->DestroyGameMtlPair(m_pCollideMarks);
 	//m_pCollideMarks->
 }
 

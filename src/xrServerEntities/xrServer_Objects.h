@@ -214,8 +214,8 @@ public:
 SERVER_ENTITY_DECLARE_END
 
 SERVER_ENTITY_DECLARE_BEGIN2(CSE_AbstractVisual, CSE_Abstract, CSE_Visual)
-	typedef CSE_Abstract inherited1;
-	typedef CSE_Visual inherited2;
+	// XR_MONOLITH_PORT: inherited1/inherited2 уже объявлены
+	// макросом SERVER_ENTITY_DECLARE_BEGIN2.
 
 	CSE_AbstractVisual(LPCSTR caSection);
 	virtual ~CSE_AbstractVisual();

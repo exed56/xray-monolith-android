@@ -7,6 +7,8 @@
 #include "../../../Inventory.h"
 #include "../../../HudItem.h"
 #include "../../../../xrEngine/CustomHUD.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
 
 #define EFFECTOR_ID_GEN(type) (type( u32(u64(this) & u32(-1)) ))
 

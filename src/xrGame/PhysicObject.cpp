@@ -1,14 +1,14 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "PhysicObject.h"
 #include "../xrPhysics/PhysicsShell.h"
-//#include "Physics.h"
-#include "xrserver_objects_alife.h"
+//#include "../xrPhysics/Physics.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "Level.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "../xrEngine/xr_collide_form.h"
 #include "../xrEngine/cf_dynamic_mesh.h"
-#include "PHSynchronize.h"
+#include "../xrServerEntities/PHSynchronize.h"
 #include "game_object_space.h"
 //#include "../xrPhysics/PhysicsShellAnimator.h"
 #include "moving_bones_snd_player.h"
@@ -16,6 +16,9 @@
 #ifdef	DEBUG
 #include "PHDebug.h"
 #include "../xrEngine/ObjectDump.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 #endif
 BOOL dbg_draw_doors = false;
 

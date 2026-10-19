@@ -1,85 +1,317 @@
 # src/Layers/xrRender/CMakeLists.txt
-# Общий рендер (DS-graph, сектора, менеджеры шейдеров)
+# XR_MONOLITH_PORT: общий слой рендера. Список файлов взят из GL-таргета
+# openxray-android (src/Layers/xrRenderPC_GL/CMakeLists.txt) — это ровно
+# те файлы, которые умеют собираться с GLES-бэкендом.
 
-file(GLOB XRRENDER_SOURCES CONFIGURE_DEPENDS "*.cpp")
-file(GLOB XRRENDER_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
-# XR_MONOLITH_PORT: на Android в эту же библиотеку добавляются исходники
-# xrAPI — см. Layers/CMakeLists.txt. Модули ссылаются друг на друга
-# (Render <-> RenderFactoryImpl), и на ELF с --no-undefined такая циклическая
-# ссылка не линкуется.
-if (ANDROID)
-    file(GLOB XRAPI_SOURCES CONFIGURE_DEPENDS "../xrAPI/*.cpp")
-    list(APPEND XRRENDER_SOURCES ${XRAPI_SOURCES})
-endif()
-
-if (ANDROID)
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
-    # D3D-специфика не нужна под GLES
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*D3D.*\\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*DX10.*\\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dx11.*\\.cpp$")
-
-    # XR_MONOLITH_PORT: файлы, привязанные к D3D. На Android их заменяет
-    # GLES-бэкенд (xrRenderGL/gl*.cpp). В списке openxray-android этих файлов
-    # нет — там ровно те же замены.
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*HW\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*HWCaps\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*SH_RT\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dxApplicationRender\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dxConsoleRender\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dxRenderDeviceRender\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*gifPlayer\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*r__screenshot\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*uber_deffer\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_BmmD\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Selection\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Wire\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_detail_still\.cpp$")
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Example_of_ok_renderphase\.cpp$")
-    # XR_MONOLITH_PORT: Blender_BmmD.cpp использует константу B_BmmD, которой
-    # нет ни в одном заголовке движка (мёртвый код из старой ветки блендеров).
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_BmmD\\.cpp$")
-    # Blender_detail_still.cpp использует константу B_DETAIL, которой нет
-    # ни в одном заголовке движка (мёртвый код из старой ветки блендеров).
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_detail_still\\.cpp$")
-    # Blender_Editor_Selection.cpp использует константы, которых нет в движке (мёртвый код).
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Selection\\.cpp$")
-    # Blender_Editor_Wire.cpp использует константы, которых нет в движке (мёртвый код).
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Wire\\.cpp$")
-    # Blender_Screen_SET.cpp использует константы, которых нет в движке (мёртвый код).
-    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Screen_SET\\.cpp$")
-
-endif()
-
-add_library(xrRender SHARED ${XRRENDER_SOURCES} ${XRRENDER_HEADERS})
-
-target_include_directories(xrRender PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/..
-    ${CMAKE_CURRENT_SOURCE_DIR}/../..
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Include/xrAPI
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Common
-    ${CMAKE_CURRENT_SOURCE_DIR}/../xrAPI
+set(xrRender_obj_FILES
+    Animation.cpp
+    Animation.h
+    AnimationKeyCalculate.h
+    Blender.cpp
+    Blender.h
+    Blender_CLSID.h
+    Blender_Recorder.cpp
+    Blender_Recorder.h
+    Blender_Recorder_R2.cpp
+    Blender_Recorder_StandartBinding.cpp
+    BufferUtils.h
+    ColorMapManager.cpp
+    ColorMapManager.h
+    D3DUtils.cpp
+    D3DUtils.h
+    D3DXRenderBase.cpp
+    D3DXRenderBase.h
+    DetailFormat.h
+    DetailManager.cpp
+    DetailManager.h
+    DetailManager_CACHE.cpp
+    DetailManager_Decompress.cpp
+    DetailManager_VS.cpp
+    DetailManager_soft.cpp
+    DetailModel.cpp
+    DetailModel.h
+    ETextureParams.cpp
+    ETextureParams.h
+    FBasicVisual.cpp
+    FBasicVisual.h
+    FHierrarhyVisual.cpp
+    FHierrarhyVisual.h
+    FLOD.cpp
+    FLOD.h
+    FProgressive.cpp
+    FProgressive.h
+    FSkinned.cpp
+    FSkinned.h
+    FSkinnedTypes.h
+    FTreeVisual.cpp
+    FTreeVisual.h
+    FVF.h
+    FVisual.cpp
+    FVisual.h
+    HOM.cpp
+    HOM.h
+    HWCaps.h
+    IRenderDetailModel.h
+    KinematicAnimatedDefs.h
+    KinematicsAddBoneTransform.hpp
+    LightTrack.cpp
+    LightTrack.h
+    Light_DB.cpp
+    Light_DB.h
+    Light_Package.cpp
+    Light_Package.h
+    Light_Render_Direct.cpp
+    Light_Render_Direct.h
+    Light_Render_Direct_ComputeXFS.cpp
+    ModelPool.cpp
+    ModelPool.h
+    NvTriStrip.cpp
+    NvTriStrip.h
+    NvTriStripObjects.cpp
+    NvTriStripObjects.h
+    PSLibrary.cpp
+    PSLibrary.h
+    ParticleEffect.cpp
+    ParticleEffect.h
+    ParticleEffectDef.cpp
+    ParticleEffectDef.h
+    ParticleGroup.cpp
+    ParticleGroup.h
+    QueryHelper.h
+    R_Backend.cpp
+    R_Backend.h
+    R_Backend_DBG.cpp
+    R_Backend_Runtime.cpp
+    R_Backend_Runtime.h
+    R_Backend_hemi.cpp
+    R_Backend_hemi.h
+    R_Backend_tree.cpp
+    R_Backend_tree.h
+    R_Backend_xform.cpp
+    R_Backend_xform.h
+    R_DStreams.cpp
+    R_DStreams.h
+    ResourceManager.cpp
+    ResourceManager.h
+    ResourceManager_Loader.cpp
+    ResourceManager_Reset.cpp
+    ResourceManager_Resources.cpp
+    ResourceManager_Scripting.cpp
+    SH_Atomic.cpp
+    SH_Atomic.h
+    SH_Constant.cpp
+    SH_Constant.h
+    SH_Matrix.cpp
+    SH_Matrix.h
+    SH_RT.h
+    SH_Texture.cpp
+    SH_Texture.h
+    Shader.cpp
+    Shader.h
+    ShaderResourceTraits.h
+    SkeletonAnimated.cpp
+    SkeletonAnimated.h
+    SkeletonCustom.cpp
+    SkeletonCustom.h
+    SkeletonRigid.cpp
+    SkeletonX.cpp
+    SkeletonX.h
+    SkeletonXSkinXW.h
+    SkeletonXSkinXW_CPP.cpp
+    SkeletonXSkinXW_SSE.cpp
+    SkeletonXVertRender.h
+    Texture.cpp
+    TextureDescrManager.cpp
+    TextureDescrManager.h
+    VertexCache.cpp
+    VertexCache.h
+    WallmarksEngine.cpp
+    WallmarksEngine.h
+    blenders/BlenderDefault.cpp
+    blenders/BlenderDefault.h
+    blenders/Blender_Blur.cpp
+    blenders/Blender_Blur.h
+    blenders/Blender_BmmD.cpp
+    blenders/Blender_BmmD.h
+    blenders/Blender_BmmD_deferred.cpp
+    blenders/Blender_Editor_Selection.cpp
+    blenders/Blender_Editor_Selection.h
+    blenders/Blender_Editor_Wire.cpp
+    blenders/Blender_Editor_Wire.h
+    blenders/Blender_LaEmB.cpp
+    blenders/Blender_LaEmB.h
+    "blenders/Blender_Lm(EbB).cpp"
+    "blenders/Blender_Lm(EbB).h"
+    blenders/Blender_Model.cpp
+    blenders/Blender_Model.h
+    blenders/Blender_Model_EbB.cpp
+    blenders/Blender_Model_EbB.h
+    blenders/Blender_Model_EbB_deferred.cpp
+    blenders/Blender_Particle.cpp
+    blenders/Blender_Particle.h
+    blenders/Blender_Particle_deferred.cpp
+    blenders/Blender_Screen_GRAY.cpp
+    blenders/Blender_Screen_GRAY.h
+    blenders/Blender_Screen_SET.cpp
+    blenders/Blender_Screen_SET.h
+    blenders/Blender_Shadow_World.cpp
+    blenders/Blender_Shadow_World.h
+    blenders/Blender_Vertex.cpp
+    blenders/Blender_Vertex.h
+    blenders/Blender_Vertex_aref.cpp
+    blenders/Blender_Vertex_aref.h
+    blenders/Blender_default_aref.cpp
+    blenders/Blender_default_aref.h
+    blenders/Blender_detail_still.cpp
+    blenders/Blender_detail_still.h
+    blenders/Blender_detail_still_deferred.cpp
+    blenders/Blender_tree.cpp
+    blenders/Blender_tree.h
+    blenders/Blender_tree_deferred.cpp
+    blenders/blender_bloom_build.cpp
+    blenders/blender_bloom_build.h
+    blenders/blender_combine.cpp
+    blenders/blender_combine.h
+    blenders/blender_deffer_aref.cpp
+    blenders/blender_deffer_aref.h
+    blenders/blender_deffer_flat.cpp
+    blenders/blender_deffer_flat.h
+    blenders/blender_deffer_model.cpp
+    blenders/blender_deffer_model.h
+    blenders/blender_light_direct.cpp
+    blenders/blender_light_direct.h
+    blenders/blender_light_direct_cascade.cpp
+    blenders/blender_light_direct_cascade.h
+    blenders/blender_light_mask.cpp
+    blenders/blender_light_mask.h
+    blenders/blender_light_occq.cpp
+    blenders/blender_light_occq.h
+    blenders/blender_light_point.cpp
+    blenders/blender_light_point.h
+    blenders/blender_light_reflected.cpp
+    blenders/blender_light_reflected.h
+    blenders/blender_light_spot.cpp
+    blenders/blender_light_spot.h
+    blenders/blender_luminance.cpp
+    blenders/blender_luminance.h
+    blenders/blender_ssao.cpp
+    blenders/blender_ssao.h
+    blenders/dx11HDAOCSBlender.cpp
+    blenders/dx11HDAOCSBlender.h
+    blenders/dx11MSAABlender.cpp
+    blenders/dx11MSAABlender.h
+    blenders/dx11MinMaxSMBlender.cpp
+    blenders/dx11MinMaxSMBlender.h
+    blenders/dx11RainBlender.cpp
+    blenders/dx11RainBlender.h
+    blenders/glMSAABlender.cpp
+    blenders/glMinMaxSMBlender.cpp
+    blenders/glRainBlender.cpp
+    blenders/uber_deffer.cpp
+    blenders/uber_deffer.h
+    du_box.cpp
+    du_box.h
+    du_cone.cpp
+    du_cone.h
+    du_cylinder.cpp
+    du_cylinder.h
+    du_sphere.cpp
+    du_sphere.h
+    du_sphere_part.cpp
+    du_sphere_part.h
+    dxDebugRender.cpp
+    dxDebugRender.h
+    dxEnvironmentRender.cpp
+    dxEnvironmentRender.h
+    dxFontRender.cpp
+    dxFontRender.h
+    dxImGuiRender.cpp
+    dxImGuiRender.h
+    dxLensFlareRender.cpp
+    dxLensFlareRender.h
+    dxObjectSpaceRender.cpp
+    dxObjectSpaceRender.h
+    dxParticleCustom.cpp
+    dxParticleCustom.h
+    dxRainRender.cpp
+    dxRainRender.h
+    dxRenderFactory.cpp
+    dxRenderFactory.h
+    dxStatGraphRender.cpp
+    dxStatGraphRender.h
+    dxThunderboltDescRender.cpp
+    dxThunderboltDescRender.h
+    dxThunderboltRender.cpp
+    dxThunderboltRender.h
+    dxUIRender.cpp
+    dxUIRender.h
+    dxUISequenceVideoItem.cpp
+    dxUISequenceVideoItem.h
+    dxUIShader.cpp
+    dxUIShader.h
+    dxWallMarkArray.cpp
+    dxWallMarkArray.h
+    light.cpp
+    light.h
+    light_gi.cpp
+    light_gi.h
+    light_smapvis.cpp
+    light_smapvis.h
+    light_vis.cpp
+    occRasterizer.cpp
+    occRasterizer.h
+    occRasterizer_core.cpp
+    r__dsgraph_build.cpp
+    r__dsgraph_render.cpp
+    r__dsgraph_render_lods.cpp
+    r__dsgraph_types.h
+    r__occlusion.cpp
+    r__occlusion.h
+    r__pixel_calculator.cpp
+    r__pixel_calculator.h
+    r__sector.cpp
+    r__sector.h
+    r__sector_detect.cpp
+    r__sector_traversal.cpp
+    r__sync_point.cpp
+    r__sync_point.h
+    r_constants.cpp
+    r_constants.h
+    r_constants_cache.h
+    r_sun_cascades.h
+    stats_manager.cpp
+    stats_manager.h
+    tss.h
+    tss_def.cpp
+    tss_def.h
+    xrRender_console.cpp
+    xrRender_console.h
+    xrStripify.cpp
+    xrStripify.h
+    xr_effgamma.cpp
+    xr_effgamma.h
 )
 
-target_link_libraries(xrRender PUBLIC
-    xrCore
-    xrCDB
-    xrImGui
+add_library(xrRender_obj OBJECT ${xrRender_obj_FILES})
+
+target_include_directories(xrRender_obj PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_SOURCE_DIR}/src"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrRender"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrRenderGL"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrRender_R2"
+    "${CMAKE_SOURCE_DIR}/src/Include/xrRender"
+    "${CMAKE_SOURCE_DIR}/src/Layers/xrAPI"
+    "${CMAKE_SOURCE_DIR}/src/Include/xrAPI"
+    "${CMAKE_SOURCE_DIR}/sdk/include"
+    "${CMAKE_SOURCE_DIR}/sdk/include/DirectXMesh"
+    "${CMAKE_SOURCE_DIR}/Externals"
+    "${CMAKE_SOURCE_DIR}/Externals/gli"
+    "${CMAKE_SOURCE_DIR}/Externals/gli/external"
 )
 
-if (NOT ANDROID)
-    target_link_libraries(xrRender PUBLIC xrAPI)
-endif()
-
-target_compile_definitions(xrRender PRIVATE
-    XRRENDER_EXPORTS
-)
-
-set_target_properties(xrRender PROPERTIES
-    PREFIX "lib"
-    OUTPUT_NAME "xrRender"
-)
+# PCH общего слоя рендера: в openxray это stdafx.h из xrRenderPC_GL,
+# он подключается принудительно ко всем TU слоя xrRender.
+target_compile_definitions(xrRender_obj PUBLIC USE_OGL)
+target_compile_options(xrRender_obj PUBLIC -include "${CMAKE_SOURCE_DIR}/src/Layers/xrRenderPC_GL/stdafx.h")

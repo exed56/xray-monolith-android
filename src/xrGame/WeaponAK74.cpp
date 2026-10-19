@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "WeaponAK74.h"
 #include "Weapon.h"
 #include "WeaponMagazined.h"

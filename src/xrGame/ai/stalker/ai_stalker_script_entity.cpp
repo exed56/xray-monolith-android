@@ -19,6 +19,8 @@
 #include "../../sight_manager.h"
 #include "../../stalker_movement_manager_smart_cover.h"
 #include "../../ai_space.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
 
 CWeapon* CAI_Stalker::GetCurrentWeapon() const
 {

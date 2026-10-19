@@ -2,6 +2,10 @@
 #include "controller_direction.h"
 #include "controller.h"
 #include "../../../game_object_space.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/_std_extensions.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 const float _pmt_head_bone_limit = PI_DIV_6;
 const float _pmt_torso_bone_limit = PI_DIV_3;

@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrServerEntities/smart_cast.h"
 
 #define _DECLARE_FUNCTION10(A,D)		D A () const
 #define _DECLARE_FUNCTION11(A,D,F)		D A (F f)

@@ -4,7 +4,7 @@
 #include "../xrPhysics/PhysicsShell.h"
 #include "WeaponAmmo.h"
 #include "../Common/object_broker.h"
-#include "ai_sounds.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "Actor.h"
 #include "ActorEffector.h"
 #include "CameraFirstEye.h"
@@ -13,7 +13,7 @@
 #include "Level.h"
 
 #ifdef STATIONARYMGUN_NEW
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
@@ -26,6 +26,10 @@
 #include "../xrEngine/GameMtlLib.h"
 #include "cameralook.h"
 #include "HUDManager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 void CWeaponStatMgun::BoneCallbackX(CBoneInstance* B)

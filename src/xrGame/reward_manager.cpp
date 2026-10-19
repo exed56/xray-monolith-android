@@ -5,6 +5,9 @@
 #include "reward_snd_messages.h"
 #include "HUDManager.h"
 #include "../xrServerEntities/object_broker.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 namespace award_system
 {

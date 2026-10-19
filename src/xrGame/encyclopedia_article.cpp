@@ -10,6 +10,7 @@
 #include "ui/UIInventoryUtilities.h"
 #include "../Common/object_broker.h"
 #include "../Include/xrRender/UIShader.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace InventoryUtilities;
 

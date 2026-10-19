@@ -3,6 +3,7 @@
 #include "ParticlesObject.h"
 #include "GamePersistent.h"
 #include "../xrEngine/LightAnimLibrary.h"
+#include "../xrEngine/device.h"
 
 /*
 CZoneCampfire* g_zone = NULL;

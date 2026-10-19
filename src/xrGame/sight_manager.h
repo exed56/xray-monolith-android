@@ -10,7 +10,7 @@
 
 #include "setup_manager.h"
 #include "sight_control_action.h"
-#include "xrServer_Space.h"
+#include "../xrServerEntities/xrServer_Space.h"
 
 namespace LevelGraph
 {

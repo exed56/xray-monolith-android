@@ -8,16 +8,16 @@
 #include <string>
 #include <utility>
 
-#include "AL/alc.h"
-#include "AL/alext.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
 
 #include "alconfig.h"
 #include "almalloc.h"
 #include "alnumeric.h"
 #include "core/device.h"
 #include "inprogext.h"
-#include "intrusive_ptr.h"
-#include "vector.h"
+#include "../../../xrCore/intrusive_ptr.h"
+#include "../../../xrCore/vector.h"
 
 #ifdef ALSOFT_EAX
 #include "al/eax/x_ram.h"

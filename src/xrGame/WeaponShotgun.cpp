@@ -7,6 +7,7 @@
 #include "Level.h"
 #include "Actor.h"
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CWeaponShotgun::CWeaponShotgun()
 {

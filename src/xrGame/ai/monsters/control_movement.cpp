@@ -4,6 +4,7 @@
 #include "control_manager.h"
 #include "../../PHMovementControl.h"
 #include "../../CharacterPhysicsSupport.h"
+#include "../../../xrCore/_std_extensions.h"
 
 void CControlMovement::reinit()
 {

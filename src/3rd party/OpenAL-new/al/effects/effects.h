@@ -1,7 +1,7 @@
 #ifndef AL_EFFECTS_EFFECTS_H
 #define AL_EFFECTS_EFFECTS_H
 
-#include "AL/al.h"
+#include "../../../../../sdk/include/AL/al.h"
 
 #include "core/except.h"
 

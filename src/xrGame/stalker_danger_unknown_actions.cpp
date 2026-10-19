@@ -23,6 +23,7 @@
 #include "agent_location_manager.h"
 #include "cover_point.h"
 #include "danger_cover_location.h"
+#include "../xrEngine/device.h"
 
 using namespace StalkerDecisionSpace;
 

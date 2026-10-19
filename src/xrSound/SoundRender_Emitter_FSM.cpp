@@ -4,6 +4,7 @@
 #include "SoundRender_Emitter.h"
 #include "SoundRender_Core.h"
 #include "SoundRender_Source.h"
+#include "../xrCore/_std_extensions.h"
 
 //#define MEASURE_PROCESSING_TIME
 

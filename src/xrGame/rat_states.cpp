@@ -13,6 +13,7 @@
 #include "ai/monsters/ai_monster_squad_manager.h"
 #include "ai/monsters/ai_monster_squad.h"
 #include "entity_alive.h"
+#include "../xrEngine/device.h"
 
 ////////////////////////////////////////////////////////////////////////////
 // rat_state_death

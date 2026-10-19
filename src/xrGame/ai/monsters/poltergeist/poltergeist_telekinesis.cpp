@@ -5,6 +5,8 @@
 #include "../../../Actor.h"
 #include "../../../../xrPhysics/IColisiondamageInfo.h"
 #include "../../../inventory_item.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/xr_ini.h"
 
 CPolterTele::CPolterTele(CPoltergeist* polter) : inherited(polter), m_pmt_object_collision_damage(0.5f)
 {

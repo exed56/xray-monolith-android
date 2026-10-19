@@ -9,6 +9,7 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "PHCollideValidator.h"
 #include "ph_valid_ode.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CPHShellSplitterHolder::CPHShellSplitterHolder(CPHShell* shell)
 {

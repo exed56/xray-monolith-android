@@ -21,6 +21,9 @@
 #include "agent_member_manager.h"
 #include "member_order.h"
 #include "stalker_movement_manager_smart_cover.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/vector.h"
+#include "../xrEngine/device.h"
 
 float g_smart_cover_factor = 1.f;
 

@@ -8,6 +8,7 @@
 #include <dinput.h>
 #include "../game_cl_deathmatch.h"
 #include "../game_cl_capture_the_artefact.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 bool CUIMpTradeWnd::TryToSellItem(SBuyItemInfo* sell_itm, bool do_destroy, SBuyItemInfo*& itm_res)
 {

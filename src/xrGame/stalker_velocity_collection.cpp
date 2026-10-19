@@ -8,6 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "stalker_velocity_collection.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace MonsterSpace;
 

@@ -1,9 +1,9 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Actor.h"
 #include "HUDManager.h"
 #include "Actor_Flags.h"
 #include "Inventory.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "xrServer.h"
 #include "../xrEngine/CustomHUD.h"
 #include "cameralook.h"
@@ -38,6 +38,10 @@
 #include "ui/UIMainIngameWnd.h"
 #include "GamePersistent.h"
 #include "game_object_space.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/vector.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "GametaskManager.h"
 #include "game_base_kill_type.h"
 #include "holder_custom.h"
@@ -1443,10 +1447,10 @@ void dbg_draw_piramid (Fvector pos, Fvector dir, float size, float xdir, u32 col
 	
 	if (!Double)
 	{
-		DRender->dbg_DrawTRI(t, p0, p1, p4, color);
-		DRender->dbg_DrawTRI(t, p1, p2, p4, color);
-		DRender->dbg_DrawTRI(t, p2, p3, p4, color);
-		DRender->dbg_DrawTRI(t, p3, p0, p4, color);
+		GEnv.DRender->dbg_DrawTRI(t, p0, p1, p4, color);
+		GEnv.DRender->dbg_DrawTRI(t, p1, p2, p4, color);
+		GEnv.DRender->dbg_DrawTRI(t, p2, p3, p4, color);
+		GEnv.DRender->dbg_DrawTRI(t, p3, p0, p4, color);
 		//RCache.dbg_DrawTRI(t, p0, p1, p4, color);
 //RCache.dbg_DrawTRI(t, p1, p2, p4, color);
 //RCache.dbg_DrawTRI(t, p2, p3, p4, color);
@@ -1474,7 +1478,7 @@ void dbg_draw_piramid (Fvector pos, Fvector dir, float size, float xdir, u32 col
 void	CActor::OnRender_Network()
 {
 	//RCache.OnFrameEnd();
-	DRender->OnFrameEnd();
+	GEnv.DRender->OnFrameEnd();
 
 	//-----------------------------------------------------------------------------------------------------
 	float size = 0.2f;

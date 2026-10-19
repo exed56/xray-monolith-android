@@ -8,15 +8,20 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: у CEdgeBase три параметра шаблона (тип идентификатора
+// вершины вынесен в параметр), здесь должен быть полный список.
+// XR_MONOLITH_PORT: имена параметров шаблона переименованы в T_* (см.
+// graph_edge.h) — здесь они должны совпадать.
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _edge_weight_type,\
-	typename _vertex_type\
+	typename T_edge_weight_type,\
+	typename T_vertex_type,\
+	typename T_vertex_id_type\
 >
 
-#define CSGraphEdge CEdgeBase<_edge_weight_type,_vertex_type>
+#define CSGraphEdge CEdgeBase<T_edge_weight_type,T_vertex_type,T_vertex_id_type>
 
 TEMPLATE_SPECIALIZATION
-IC CSGraphEdge::CEdgeBase(const _edge_weight_type& weight, _vertex_type* vertex)
+IC CSGraphEdge::CEdgeBase(const T_edge_weight_type& weight, T_vertex_type* vertex)
 {
 	m_weight = weight;
 	VERIFY(vertex);
@@ -49,21 +54,22 @@ IC const typename CSGraphEdge::_vertex_id_type&CSGraphEdge::vertex_id() const
 ////////////////////////////////////////////////////////////////////////////
 
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _edge_weight_type,\
-	typename _vertex_type,\
-	typename _edge_data_type\
+	typename T_edge_weight_type,\
+	typename T_vertex_type,\
+	typename T_edge_data_type,\
+	typename T_vertex_id_type\
 >
 
-#define CSGraphEdge CEdge<_edge_weight_type, _vertex_type, _edge_data_type>
+#define CSGraphEdge CEdge<T_edge_weight_type, T_vertex_type, T_edge_data_type, T_vertex_id_type>
 
 TEMPLATE_SPECIALIZATION
-IC CSGraphEdge::CEdge(const _edge_weight_type& weight, _vertex_type* vertex) :
+IC CSGraphEdge::CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex) :
 	inherited(weight, vertex)
 {
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const _vertex_id_type& vertex_id) const
+IC bool CSGraphEdge::operator==(const typename CSGraphEdge::_vertex_id_type& vertex_id) const
 {
 	return (vertex()->vertex_id() == vertex_id);
 }
@@ -78,13 +84,13 @@ IC bool CSGraphEdge::operator==(const CEdge& obj) const
 }
 
 TEMPLATE_SPECIALIZATION
-IC const _edge_data_type&CSGraphEdge::data() const
+IC const T_edge_data_type&CSGraphEdge::data() const
 {
 	return (m_data);
 }
 
 TEMPLATE_SPECIALIZATION
-IC _edge_data_type&CSGraphEdge::data()
+IC T_edge_data_type&CSGraphEdge::data()
 {
 	return (m_data);
 }
@@ -97,20 +103,21 @@ IC _edge_data_type&CSGraphEdge::data()
 ////////////////////////////////////////////////////////////////////////////
 
 #define TEMPLATE_SPECIALIZATION template <\
-	typename _edge_weight_type,\
-	typename _vertex_type\
+	typename T_edge_weight_type,\
+	typename T_vertex_type,\
+	typename T_vertex_id_type\
 >
 
-#define CSGraphEdge CEdge<_edge_weight_type, _vertex_type, xr_empty>
+#define CSGraphEdge CEdge<T_edge_weight_type, T_vertex_type, xr_empty, T_vertex_id_type>
 
 TEMPLATE_SPECIALIZATION
-IC CSGraphEdge::CEdge(const _edge_weight_type& weight, _vertex_type* vertex) :
+IC CSGraphEdge::CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex) :
 	inherited(weight, vertex)
 {
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const _vertex_id_type& vertex_id) const
+IC bool CSGraphEdge::operator==(const typename CSGraphEdge::_vertex_id_type& vertex_id) const
 {
 	return (vertex()->vertex_id() == vertex_id);
 }

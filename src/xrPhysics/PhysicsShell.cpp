@@ -18,6 +18,8 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/xr_object.h"
 #include "../xrEngine/bone.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../Include/xrRender/RenderVisual.h"
 
 extern CPHWorld* ph_world;
 

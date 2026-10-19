@@ -2,6 +2,7 @@
 #include "EffectorFall.h"
 #include "CameraEffector.h"
 #include "GamePersistent.h"
+#include "../xrEngine/device.h"
 
 #define FALL_SPEED 3.5f
 #define FALL_MAXDIST 0.15f

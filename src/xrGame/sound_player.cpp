@@ -8,7 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "sound_player.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "script_game_object.h"
 //#include "GameObject.h"
 #include "script_callback_ex.h"
@@ -20,6 +20,8 @@
 #include "../xrCore/profiler.h"
 #include "sound_collection_storage.h"
 #include "../Common/object_broker.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 
 CSoundPlayer::CSoundPlayer(CObject* object)

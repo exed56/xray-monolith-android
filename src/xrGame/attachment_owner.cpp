@@ -12,6 +12,7 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "inventory_item.h"
 #include "PhysicsShellHolder.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CAttachmentOwner::~CAttachmentOwner()
 {

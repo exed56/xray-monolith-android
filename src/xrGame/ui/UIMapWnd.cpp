@@ -24,6 +24,9 @@
 #include "UIListBoxItem.h"
 
 #include "../../xrEngine/xr_input.h"		//remove me !!!
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 CUIMapWnd* g_map_wnd = NULL; // quick temporary solution -(
 CUIMapWnd* GetMapWnd()

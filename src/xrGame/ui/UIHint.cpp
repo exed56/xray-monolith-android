@@ -13,6 +13,7 @@
 #include "UIXmlInit.h"
 #include "UIHelper.h"
 #include "../string_table.h"
+#include "../../xrEngine/device.h"
 
 UIHint::UIHint()
 {

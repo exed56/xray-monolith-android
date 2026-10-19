@@ -10,7 +10,7 @@
 #include "ai/stalker/ai_stalker.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Inventory.h"
 #include "PDA.h"
 #include "eatable_item.h"
@@ -22,7 +22,8 @@
 #include "ef_primary.h"
 #include "ef_pattern.h"
 #include "trade_parameters.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
+#include "../xrServerEntities/smart_cast.h"
 
 extern u32 get_rank(const shared_str& section);
 

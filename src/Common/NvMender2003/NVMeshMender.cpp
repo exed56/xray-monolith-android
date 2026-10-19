@@ -30,6 +30,7 @@ Comments:
 #include "../../xrCore/stdafx.h"
 #include "NVMeshMender.h"
 #include "assert.h"
+#include "../../xrCore/_std_extensions.h"
 
 namespace
 {

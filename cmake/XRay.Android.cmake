@@ -140,6 +140,10 @@ if (TARGET SDL2 AND NOT TARGET SDL2::SDL2)
     add_library(SDL2::SDL2 ALIAS SDL2)
 endif()
 
+# XR_MONOLITH_PORT: заголовки SDL2 (SDL_opengl.h, SDL_opengl_glext.h) нужны
+# PCH слоя рендера, но target SDL2 не экспортирует include-пути в эту сборку.
+include_directories("${SDL2_SOURCE_DIR}/include")
+
 # Include directories needed across engine modules on Android
 include_directories(
     SYSTEM

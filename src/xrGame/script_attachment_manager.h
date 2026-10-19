@@ -1,10 +1,11 @@
 #pragma once
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "script_game_object.h"
 #include "script_light_inline.h"
 
 #include "../xrCDB/ISpatial.h"
 #include "../xrEngine/IRenderable.h"
+#include "../Include/xrRender/Kinematics.h"
 
 enum script_attachment_type
 {
@@ -89,7 +90,7 @@ public:
 	~script_attachment()
 	{
 		spatial_unregister();
-		::Render->model_Delete(renderable.visual);
+		::GEnv.Render->model_Delete(renderable.visual);
 		renderable.visual = nullptr;
 		delete_data(m_children);
 		delete_data(m_bone_callbacks);

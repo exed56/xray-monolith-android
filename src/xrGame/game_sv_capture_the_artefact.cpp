@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_capture_the_artefact.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Level.h"
 #include "xrServer.h"
 #include "Inventory.h"
@@ -17,11 +17,14 @@
 #include "Missile.h"
 #include "game_cl_base_weapon_usage_statistic.h"
 #include "../Common/LevelGameDef.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "ui/UIBuyWndShared.h"
 #include "UIGameCTA.h"
 #include "string_table.h"
 #include "../xrEngine/XR_IOConsole.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 //-------------------------------------------------------------
 u32 g_sv_cta_dwInvincibleTime = 5; //5 seconds

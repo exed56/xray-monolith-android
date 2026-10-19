@@ -9,6 +9,7 @@
 #include "GameObject.h"
 #include "doors_door.h"
 #include "doors_actor.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using doors::actor;
 using doors::manager;

@@ -5,12 +5,12 @@
 
 void CreateUIGeom()
 {
-	UIRender->CreateUIGeom();
+	GEnv.UIRender->CreateUIGeom();
 }
 
 void DestroyUIGeom()
 {
-	UIRender->DestroyUIGeom();
+	GEnv.UIRender->DestroyUIGeom();
 }
 
 CUIStaticItem::CUIStaticItem()
@@ -74,7 +74,7 @@ void CUIStaticItem::RenderInternal(const Fvector2& in_pos)
 	UI().AlignPixel(pos.y);
 
 	Fvector2 ts;
-	UIRender->GetActiveTextureResolution(ts);
+	GEnv.UIRender->GetActiveTextureResolution(ts);
 
 	if (!uFlags.test(flValidSize))
 		SetSize(ts);
@@ -131,9 +131,9 @@ void CUIStaticItem::RenderInternal(const Fvector2& in_pos)
 	{
 		for (u32 k = 0; k < R->size() - 2; ++k)
 		{
-			UIRender->PushPoint((*R)[0 + 0].pt.x, (*R)[0 + 0].pt.y, 0, dwColor, (*R)[0 + 0].uv.x, (*R)[0 + 0].uv.y);
-			UIRender->PushPoint((*R)[k + 1].pt.x, (*R)[k + 1].pt.y, 0, dwColor, (*R)[k + 1].uv.x, (*R)[k + 1].uv.y);
-			UIRender->PushPoint((*R)[k + 2].pt.x, (*R)[k + 2].pt.y, 0, dwColor, (*R)[k + 2].uv.x, (*R)[k + 2].uv.y);
+			GEnv.UIRender->PushPoint((*R)[0 + 0].pt.x, (*R)[0 + 0].pt.y, 0, dwColor, (*R)[0 + 0].uv.x, (*R)[0 + 0].uv.y);
+			GEnv.UIRender->PushPoint((*R)[k + 1].pt.x, (*R)[k + 1].pt.y, 0, dwColor, (*R)[k + 1].uv.x, (*R)[k + 1].uv.y);
+			GEnv.UIRender->PushPoint((*R)[k + 2].pt.x, (*R)[k + 2].pt.y, 0, dwColor, (*R)[k + 2].uv.x, (*R)[k + 2].uv.y);
 		}
 	}
 }
@@ -143,7 +143,7 @@ void CUIStaticItem::RenderInternal(float angle)
 	Fvector2 ts;
 	Fvector2 hp;
 
-	UIRender->GetActiveTextureResolution(ts);
+	GEnv.UIRender->GetActiveTextureResolution(ts);
 	hp.set(0.5f / ts.x, 0.5f / ts.y);
 
 	if (!uFlags.test(flValidSize))
@@ -206,9 +206,9 @@ void CUIStaticItem::RenderInternal(float angle)
 	{
 		for (u32 k = 0; k < R->size() - 2; k++)
 		{
-			UIRender->PushPoint((*R)[0 + 0].pt.x, (*R)[0 + 0].pt.y, 0, dwColor, (*R)[0 + 0].uv.x, (*R)[0 + 0].uv.y);
-			UIRender->PushPoint((*R)[k + 1].pt.x, (*R)[k + 1].pt.y, 0, dwColor, (*R)[k + 1].uv.x, (*R)[k + 1].uv.y);
-			UIRender->PushPoint((*R)[k + 2].pt.x, (*R)[k + 2].pt.y, 0, dwColor, (*R)[k + 2].uv.x, (*R)[k + 2].uv.y);
+			GEnv.UIRender->PushPoint((*R)[0 + 0].pt.x, (*R)[0 + 0].pt.y, 0, dwColor, (*R)[0 + 0].uv.x, (*R)[0 + 0].uv.y);
+			GEnv.UIRender->PushPoint((*R)[k + 1].pt.x, (*R)[k + 1].pt.y, 0, dwColor, (*R)[k + 1].uv.x, (*R)[k + 1].uv.y);
+			GEnv.UIRender->PushPoint((*R)[k + 2].pt.x, (*R)[k + 2].pt.y, 0, dwColor, (*R)[k + 2].uv.x, (*R)[k + 2].uv.y);
 		}
 	}
 }
@@ -218,26 +218,26 @@ void CUIStaticItem::RenderInternal(float angle)
 void CUIStaticItem::Render()
 {
 	VERIFY(g_bRendering);
-	UIRender->SetShader(*hShader);
+	GEnv.UIRender->SetShader(*hShader);
 
 	// the world space pass clips twice, so a clipped quad can have up to eight vertices
 	u32 budget = 8;
 	if (UI().HasCustomClip())
 		budget = UI().ActiveClipFrustum().ClipBudget(UI().m_currentPointType == IUIRender::pttLIT ? 8 : 4);
 
-	UIRender->StartPrimitive(budget, IUIRender::ptTriList, UI().m_currentPointType);
+	GEnv.UIRender->StartPrimitive(budget, IUIRender::ptTriList, UI().m_currentPointType);
 	RenderInternal(vPos);
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->FlushPrimitive();
 }
 
 void CUIStaticItem::Render(float angle)
 {
 	VERIFY(g_bRendering);
 
-	UIRender->SetShader(*hShader);
-	UIRender->StartPrimitive(32, IUIRender::ptTriList, UI().m_currentPointType);
+	GEnv.UIRender->SetShader(*hShader);
+	GEnv.UIRender->StartPrimitive(32, IUIRender::ptTriList, UI().m_currentPointType);
 	RenderInternal(angle);
-	UIRender->FlushPrimitive();
+	GEnv.UIRender->FlushPrimitive();
 }
 
 

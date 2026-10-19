@@ -1,18 +1,18 @@
 #include "../../xrCore/stdafx.h"
 #include "dxUISequenceVideoItem.h"
-#include "R_Backend.h"
 
-dxUISequenceVideoItem::dxUISequenceVideoItem()
+namespace xray::render::RENDER_NAMESPACE
 {
-	m_texture = 0;
-}
-
-void dxUISequenceVideoItem::Copy(IUISequenceVideoItem& _in)
-{
-	*this = *((dxUISequenceVideoItem*)&_in);
-}
+dxUISequenceVideoItem::dxUISequenceVideoItem() { m_texture = nullptr; }
+void dxUISequenceVideoItem::Copy(IUISequenceVideoItem& _in) { *this = *((dxUISequenceVideoItem*)&_in); }
 
 void dxUISequenceVideoItem::CaptureTexture()
 {
-	m_texture = RCache.get_ActiveTexture(0);
+    R_constant* C = RCache.get_c(c_sbase)._get(); // get sampler
+    m_texture = RCache.get_ActiveTexture(C ? C->samp.index : 0);
+    if (!m_texture)
+    {
+        Msg("! dxUISequenceVideoItem::CaptureTexture: active texture not found");
+    }
 }
+} // namespace xray::render::RENDER_NAMESPACE

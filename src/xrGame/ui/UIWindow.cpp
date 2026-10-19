@@ -7,6 +7,8 @@
 #include "../../Include/xrRender/UIRender.h"
 #include "../UIGameCustom.h"
 #include "UIDialogWnd.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 //#include "UIHelper.h"
 //#include "UIHint.h"
 //#include "../ScriptXMLInit.h"
@@ -41,7 +43,7 @@ BOOL g_show_wnd_rect2 = FALSE;
 void clean_wnd_rects()
 {
 #ifdef DEBUG
-	DRender->DestroyDebugShader(IDebugRender::dbgShaderWindow);
+	GEnv.DRender->DestroyDebugShader(IDebugRender::dbgShaderWindow);
 #endif // DEBUG
 }
 
@@ -54,19 +56,19 @@ void draw_rect(Frect& r, u32 color)
 {
 #ifdef DEBUG
 
-	DRender->SetDebugShader(IDebugRender::dbgShaderWindow);
+	GEnv.DRender->SetDebugShader(IDebugRender::dbgShaderWindow);
 
-//.	UIRender->StartLineStrip	(5);
-	UIRender->StartPrimitive	(5, IUIRender::ptLineStrip, UI().m_currentPointType);
+//.	GEnv.UIRender->StartLineStrip	(5);
+	GEnv.UIRender->StartPrimitive	(5, IUIRender::ptLineStrip, UI().m_currentPointType);
 
-	UIRender->PushPoint(r.lt.x, r.lt.y, 0, color, 0,0);
-	UIRender->PushPoint(r.rb.x, r.lt.y, 0, color, 0,0);
-	UIRender->PushPoint(r.rb.x, r.rb.y, 0, color, 0,0);
-	UIRender->PushPoint(r.lt.x, r.rb.y, 0, color, 0,0);
-	UIRender->PushPoint(r.lt.x, r.lt.y, 0, color, 0,0);
+	GEnv.UIRender->PushPoint(r.lt.x, r.lt.y, 0, color, 0,0);
+	GEnv.UIRender->PushPoint(r.rb.x, r.lt.y, 0, color, 0,0);
+	GEnv.UIRender->PushPoint(r.rb.x, r.rb.y, 0, color, 0,0);
+	GEnv.UIRender->PushPoint(r.lt.x, r.rb.y, 0, color, 0,0);
+	GEnv.UIRender->PushPoint(r.lt.x, r.lt.y, 0, color, 0,0);
 
-//.	UIRender->FlushLineStrip();
-	UIRender->FlushPrimitive();
+//.	GEnv.UIRender->FlushLineStrip();
+	GEnv.UIRender->FlushPrimitive();
 	
 #endif // DEBUG
 }

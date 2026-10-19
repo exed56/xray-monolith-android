@@ -5,6 +5,7 @@
 #include "SoundRender_Environment.h"
 
 #include <AL/efx.h>
+#include "../xrCore/xr_ini.h"
 
 CSoundRender_Environment::CSoundRender_Environment()
 {

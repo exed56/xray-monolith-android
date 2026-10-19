@@ -7,7 +7,7 @@
 #include "alspan.h"
 #include "base.h"
 #include "core/bufferline.h"
-#include "intrusive_ptr.h"
+#include "../../../../xrCore/intrusive_ptr.h"
 
 struct ContextBase;
 struct DeviceBase;

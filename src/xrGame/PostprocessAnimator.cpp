@@ -5,6 +5,7 @@
 #ifndef _PP_EDITOR_
 #include "ActorEffector.h"
 #include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 // postprocess value LOAD method implementation

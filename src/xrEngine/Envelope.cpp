@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "envelope.h"
+#include "../xrCore/xr_ini.h"
 
 CEnvelope::~CEnvelope()
 {

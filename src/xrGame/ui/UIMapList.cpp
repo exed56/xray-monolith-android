@@ -16,6 +16,7 @@
 #include "../game_base.h"
 
 #include "UICDkey.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 extern ENGINE_API string512 g_sLaunchOnExit_app;
 extern ENGINE_API string512 g_sLaunchOnExit_params;

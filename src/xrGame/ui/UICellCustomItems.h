@@ -1,6 +1,7 @@
 #pragma once
 #include "UICellItem.h"
 #include "../Weapon.h"
+#include "../../xrEngine/GameFont.h"
 
 
 struct SIconLayer

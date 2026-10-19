@@ -1,11 +1,14 @@
 #include "../xrCore/stdafx.h"
 #include "WeaponRPG7.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "ExplosiveRocket.h"
 #include "Entity.h"
 #include "Level.h"
 #include "player_hud.h"
 #include "HUDManager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/Kinematics.h"
 
 CWeaponRPG7::CWeaponRPG7()
 {

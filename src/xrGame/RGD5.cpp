@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "RGD5.h"
 
 CRGD5::CRGD5(void)

@@ -5,7 +5,7 @@
 //	Description : inventory upgrade manager class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 
 #include "inventory_upgrade_manager.h"
 #include "inventory_upgrade_base.h"
@@ -13,6 +13,7 @@
 #include "inventory_upgrade_root.h"
 #include "inventory_upgrade_group.h"
 #include "inventory_upgrade_property.h"
+#include "../xrCore/xr_ini.h"
 
 extern int g_upgrades_log = 0;
 

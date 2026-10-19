@@ -4,6 +4,7 @@
 #include "UIScrollBox.h"
 #include "UIXmlInit.h"
 #include "UITextureMaster.h"
+#include "../../xrEngine/device.h"
 
 CUIScrollBar::CUIScrollBar()
 {

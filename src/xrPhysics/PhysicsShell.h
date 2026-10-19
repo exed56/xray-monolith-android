@@ -4,9 +4,10 @@
 #include "PhysicsCommon.h"
 #include "ICollideValidator.h"
 #include "../xrServerEntities/alife_space.h"
-//#include "script_export_space.h"
+//#include "../xrServerEntities/script_export_space.h"
 #include "../xrEngine/IPhysicsShell.h"
 #include "iphysics_scripted.h"
+#include "../Include/xrRender/Kinematics.h"
 class CPhysicsJoint;
 class CPhysicsElement;
 class CPhysicsShell;

@@ -4,6 +4,7 @@
 #include "../anim_triple.h"
 #include "../scanning_ability.h"
 #include "../../../../xrServerEntities/script_export_space.h"
+#include "../../../../xrEngine/device.h"
 
 class CCharacterPhysicsSupport;
 class CBurerFastGravi;

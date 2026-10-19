@@ -1,15 +1,15 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Level.h"
 #include "Level_Bullet_Manager.h"
 #include "xrServer.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "game_cl_base.h"
 #include "PHCommander.h"
 #include "NET_Queue.h"
 #include "MainMenu.h"
 #include "space_restriction_manager.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "stalker_animation_data_storage.h"
 #include "client_spawn_manager.h"
 #include "seniority_hierarchy_holder.h"
@@ -21,6 +21,9 @@
 #include "../xrNetServer/NET_AuthCheck.h"
 
 #include "../xrPhysics/PhysicsCommon.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 extern ENGINE_API bool g_dedicated_server;
 
 const int max_objects_size = 2 * 1024;
@@ -87,9 +90,9 @@ void CLevel::remove_objects()
 	stalker_animation_data_storage().clear();
 
 	VERIFY(Render);
-	Render->models_Clear(FALSE);
+	GEnv.Render->models_Clear(FALSE);
 
-	Render->clear_static_wallmarks();
+	GEnv.Render->clear_static_wallmarks();
 
 #ifdef DEBUG
 	if(!g_dedicated_server)

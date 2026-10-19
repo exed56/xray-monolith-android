@@ -10,4 +10,4 @@
 
 #include "GameObject.h"
 #include "ai_space.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"

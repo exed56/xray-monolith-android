@@ -12,6 +12,7 @@
 #include "../Common/LevelGameDef.h"
 #include "game_graph.h"
 #include "../xrCore/mezz_stringbuffer.h"
+#include "../xrCore/xr_ini.h"
 
 LPCSTR TEST_PATROL_PATH_NAME = "val_dogs_nest4_centre";
 

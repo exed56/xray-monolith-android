@@ -21,6 +21,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrEngine/device.h"
 #pragma warning(pop)
 
 extern MagicBox3 MagicMinBox(int iQuantity, const Fvector* akPoint);

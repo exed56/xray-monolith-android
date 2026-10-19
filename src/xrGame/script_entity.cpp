@@ -6,7 +6,7 @@
 //	Description : Script entity class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_entity.h"
 #include "CustomMonster.h"
 #include "../xrEngine/Feel_Vision.h"
@@ -16,7 +16,7 @@
 #include "Weapon.h"
 #include "ParticlesObject.h"
 #include "script_game_object.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "movement_manager_space.h"
 #include "detail_path_manager.h"
 #include "patrol_path_manager.h"
@@ -30,6 +30,8 @@
 #include "script_callback_ex.h"
 #include "game_object_space.h"
 #include "../xrCore/profiler.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 void __stdcall ActionCallback(IKinematics* tpKinematics);
 

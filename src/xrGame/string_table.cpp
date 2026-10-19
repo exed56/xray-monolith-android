@@ -7,6 +7,7 @@
 #include "MainMenu.h"
 #include "UIGameCustom.h"
 #include <regex>
+#include "../xrEngine/IGame_Level.h"
 
 STRING_TABLE_DATA* CStringTable::pData = NULL;
 BOOL CStringTable::m_bWriteErrorsToLog = FALSE;

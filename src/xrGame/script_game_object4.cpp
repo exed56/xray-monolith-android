@@ -2,7 +2,7 @@
 // script_game_object_trader.сpp :	функции для торговли и торговцев
 //////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 
@@ -38,6 +38,8 @@
 #include "WeaponAmmo.h"
 #include "WeaponMagazined.h"
 #include "WeaponMagazinedWGrenade.h"
+#include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "ai/monsters/basemonster/base_monster.h"
 #include "Scope.h"
 #include "Silencer.h"

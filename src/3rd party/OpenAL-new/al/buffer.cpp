@@ -38,9 +38,9 @@
 #include <stdexcept>
 #include <utility>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/alext.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
 
 #include "albit.h"
 #include "albyte.h"

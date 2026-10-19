@@ -8,6 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "alife_simulator_header.h"
+#include "../xrCore/xr_ini.h"
 
 CALifeSimulatorHeader::~CALifeSimulatorHeader()
 {

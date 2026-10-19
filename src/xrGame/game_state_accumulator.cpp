@@ -8,6 +8,8 @@
 #include "UIGameCTA.h"
 #include "ui/UIMpTradeWnd.h"
 #include "ui/UIBuyWndShared.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 namespace award_system
 {

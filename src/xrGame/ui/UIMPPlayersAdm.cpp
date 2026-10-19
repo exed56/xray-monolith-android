@@ -13,6 +13,7 @@
 #include "../game_cl_mp.h"
 #include "../../xrEngine/XR_IOConsole.h"
 #include "../string_table.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 extern int g_sv_adm_menu_ping_limit;
 xr_token g_ban_times[] = {

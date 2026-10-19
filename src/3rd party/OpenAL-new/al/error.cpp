@@ -32,15 +32,15 @@
 #include <cstring>
 #include <mutex>
 
-#include "AL/al.h"
-#include "AL/alc.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
 
 #include "alc/context.h"
 #include "almalloc.h"
 #include "core/except.h"
 #include "core/logging.h"
 #include "opthelpers.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 bool TrapALError{false};

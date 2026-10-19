@@ -10,6 +10,8 @@
 #include "ui/UIWindow.h"
 #include "player_hud.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 ITEM_INFO::ITEM_INFO()
 {
@@ -68,7 +70,7 @@ void CCustomDetector::OnH_B_Independent(bool just_before_destroy)
 	m_artefacts.clear();
 }
 
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 bool CAfList::feel_touch_contact(CObject* O)
 {
 	TypesMapIt it = m_TypesMap.find(O->cNameSect());

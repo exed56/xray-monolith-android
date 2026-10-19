@@ -8,6 +8,9 @@
 #include "../Level.h"
 #include "UIStatic.h"
 #include "UIXmlInit.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/GameFont.h"
 
 IC bool DM_Compare_Players(game_PlayerState* p1, game_PlayerState* p2);
 

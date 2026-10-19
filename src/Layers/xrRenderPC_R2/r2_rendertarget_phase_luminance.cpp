@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../xrEngine/device.h"
 
 #pragma pack(push,4)
 struct v_build

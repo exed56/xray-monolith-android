@@ -8,6 +8,7 @@
 #include "controller_direction.h"
 #include "../monster_velocity_space.h"
 #include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/vector.h"
 
 const float _pmt_psy_attack_time = 0.5f;
 

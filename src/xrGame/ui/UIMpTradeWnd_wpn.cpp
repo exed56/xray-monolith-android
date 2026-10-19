@@ -5,6 +5,7 @@
 #include "../WeaponMagazinedWGrenade.h"
 #include "../../xrEngine/xr_input.h"
 #include "UIMpItemsStoreWnd.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 void CUIMpTradeWnd::OnBtnPistolAmmoClicked(CUIWindow* w, void* d)
 {

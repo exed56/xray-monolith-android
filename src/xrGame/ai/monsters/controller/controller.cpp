@@ -38,6 +38,10 @@
 #include "../../../../xrServerEntities/character_info.h"
 
 #include "controller_psy_hit.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../xrEngine/device.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrServerEntities/smart_cast.h"
 #include "../monster_cover_manager.h"
 //#include "controller_psy_aura.h"
 

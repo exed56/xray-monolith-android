@@ -4,6 +4,7 @@
 //#include "../jump_ability.h"
 #include "../../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../Level.h"
+#include "../../../../xrServerEntities/smart_cast.h"
 
 //CSnorkJump::CSnorkJump(CSnork *monster)
 //{

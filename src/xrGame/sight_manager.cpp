@@ -15,6 +15,11 @@
 #include "aimers_bone.h"
 #include "stalker_animation_manager.h"
 #include "Weapon.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/Kinematics.h"
 
 using MonsterSpace::SBoneRotation;
 

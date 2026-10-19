@@ -1,6 +1,7 @@
 #include <ode/common.h>
 #include "Bounder33.h"
 #include "Lcp33.h"
+#include "../../../../xrCore/_std_extensions.h"
 
 Lcp33::Lcp33(dReal* aA,int askip,dReal* ahi, dReal* alo,dReal* ab,dReal* ax)
 {

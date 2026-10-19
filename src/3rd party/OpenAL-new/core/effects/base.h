@@ -8,7 +8,7 @@
 #include "alspan.h"
 #include "atomic.h"
 #include "core/bufferline.h"
-#include "intrusive_ptr.h"
+#include "../../../../xrCore/intrusive_ptr.h"
 
 struct BufferStorage;
 struct ContextBase;

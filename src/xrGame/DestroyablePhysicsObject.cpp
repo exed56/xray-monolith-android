@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "PHCollisionDamageReceiver.h"
 #include "PhysicObject.h"
 #include "Hit.h"
@@ -8,14 +8,16 @@
 #include "DestroyablePhysicsObject.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "../Include/xrRender/Kinematics.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "game_object_space.h"
 #include "script_callback_ex.h"
 #include "script_game_object.h"
 #include "../xrPhysics/PhysicsShell.h"
 #ifdef DEBUG
 #include "../xrPhysics/IPHWorld.h"
-//#include "PHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+//#include "../xrPhysics/PHWorld.h"
 //extern CPHWorld			*ph_world;
 #endif
 CDestroyablePhysicsObject::CDestroyablePhysicsObject()

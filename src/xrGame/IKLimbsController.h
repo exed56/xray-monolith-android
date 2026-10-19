@@ -4,6 +4,7 @@
 #include "ik/IKLimb.h"
 #include "pose_extrapolation.h"
 #include "ik_object_shift.h"
+#include "../Include/xrRender/Kinematics.h"
 class IKinematicsAnimated;
 class CGameObject;
 class CBlend;

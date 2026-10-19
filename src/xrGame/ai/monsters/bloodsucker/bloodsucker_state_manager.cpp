@@ -19,6 +19,8 @@
 #include "bloodsucker_predator.h"
 #include "bloodsucker_state_capture_jump.h"
 #include "bloodsucker_attack_state.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 
 CStateManagerBloodsucker::CStateManagerBloodsucker(CAI_Bloodsucker* monster) : inherited(monster)

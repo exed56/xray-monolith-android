@@ -18,6 +18,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrEngine/device.h"
 #pragma warning(pop)
 
 #if 0

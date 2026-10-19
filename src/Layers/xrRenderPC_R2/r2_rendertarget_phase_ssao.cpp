@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../xrEngine/device.h"
 
 //#include "../../xrEngine/IGame_Persistent.h"
 //#include "../../xrEngine/Environment.h"

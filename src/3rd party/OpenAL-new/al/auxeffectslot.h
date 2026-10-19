@@ -4,17 +4,17 @@
 #include <atomic>
 #include <cstddef>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/efx.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/efx.h"
 
 #include "alc/device.h"
 #include "alc/effects/base.h"
 #include "almalloc.h"
 #include "atomic.h"
 #include "core/effectslot.h"
-#include "intrusive_ptr.h"
-#include "vector.h"
+#include "../../../xrCore/intrusive_ptr.h"
+#include "../../../xrCore/vector.h"
 
 #ifdef ALSOFT_EAX
 #include <memory>

@@ -502,6 +502,14 @@ inline ssize_t xr_read(int file_handle, void *buffer, size_t count)
     return total_r_bytes;
 }
 
+// XR_MONOLITH_PORT: соглашение о вызове. На Windows это __stdcall, на
+// других платформах — пусто. Код движка печатает его в объявлениях методов
+// (void _stdcall SendGameUpdateTo(IClient*)), и без определения clang
+// не собирает.
+#ifndef _stdcall
+#define _stdcall
+#endif
+
 // XR_MONOLITH_PORT: Windows-примитивы синхронизации (используются xrSyncronize/ttapi)
 // на POSIX синтезируются через pthread.
 #include <pthread.h>
@@ -1025,3 +1033,9 @@ inline void timeBeginPeriod(DWORD ms) { (void)ms; }
 inline void timeEndPeriod(DWORD ms) { (void)ms; }
 
 #endif // XR_MONOLITH_CRT_SHIMS
+
+// XR_MONOLITH_PORT: значение «недействительный дескриптор». На Windows это
+// (HANDLE)(LONG_PTR)-1, на других платформах — -1.
+#ifndef INVALID_HANDLE_VALUE
+#define INVALID_HANDLE_VALUE (-1)
+#endif

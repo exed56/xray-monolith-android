@@ -32,6 +32,9 @@
 #include "../control_animation_base.h"
 #include "../monster_velocity_space.h"
 #include "../anti_aim_ability.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/xr_ini.h"
+#include "../../../../Include/xrRender/Kinematics.h"
 
 namespace detail
 {

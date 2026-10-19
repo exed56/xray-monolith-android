@@ -12,8 +12,9 @@
 #include "character_rank.h"
 
 #include "alife_object_registry.h"
-#include "xrServer_Objects_ALife_Monsters.h"
-#include "script_engine.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/smart_cast.h"
 
 
 //////////////////////////////////////////////////////////////////////////

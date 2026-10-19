@@ -33,6 +33,7 @@ void UIGameMP::ShowDemoPlayControl()
 }
 
 #include <dinput.h>
+#include "../xrServerEntities/smart_cast.h"
 
 bool UIGameMP::IR_UIOnKeyboardPress(int dik)
 {

@@ -11,6 +11,9 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 #include "object_broker.h"
 #include "alife_human_brain.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 
 #ifndef AI_COMPILER

@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_group_registry.h"
@@ -18,7 +18,7 @@
 #include "alife_object_registry.h"
 #include "ef_storage.h"
 #include "ef_pattern.h"
-#include "alife_monster_brain.h"
+#include "../xrServerEntities/alife_monster_brain.h"
 #include "alife_monster_movement_manager.h"
 #include "alife_monster_detail_path_manager.h"
 #include "../xrServerEntities/smart_cast.h"

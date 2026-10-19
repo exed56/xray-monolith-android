@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../xrEngine/device.h"
 
 static void PushFSQ(FVF::TL* pv, float w, float h)
 {

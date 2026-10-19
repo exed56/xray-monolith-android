@@ -6,12 +6,12 @@
 //	Description : Object handler
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "object_handler.h"
 #include "object_handler_space.h"
 #include "object_handler_planner.h"
 #include "ai_monster_space.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "WeaponMagazined.h"
 #include "ef_storage.h"
 #include "ef_pattern.h"
@@ -26,6 +26,8 @@
 #include "stalker_animation_manager.h"
 #include "object_handler_planner_impl.h"
 #include "EffectorShot.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 extern int g_ai_unlimited_ammo;
 

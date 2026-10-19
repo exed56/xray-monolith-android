@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "GamePersistent.h"
 #include "../xrEngine/Fmesh.h"
 #include "../xrEngine/XR_IOConsole.h"
@@ -8,10 +8,10 @@
 #include "MainMenu.h"
 #include "script_wallmarks_manager.h"
 #include "UICursor.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "Level.h"
 #include "ParticlesObject.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "stalker_animation_data_storage.h"
 #include "stalker_velocity_holder.h"
 
@@ -27,11 +27,17 @@
 
 #include "holder_custom.h"
 #include "game_cl_base.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "../xrServerEntities/xrServer_Object_Base.h"
 #include "ui/UIGameTutorial.h"
 
 #include "../xrEngine/xr_input.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrEngine/GameFont.h"
 
 #ifndef MASTER_GOLD
 #	include "custommonster.h"
@@ -40,7 +46,7 @@
 #ifndef _EDITOR
 #	include "ai_debug.h"
 #endif // _EDITOR
-#include "gametype_chooser.h"
+#include "../xrServerEntities/gametype_chooser.h"
 
 //#ifdef DEBUG_MEMORY_MANAGER
 //	static	void *	ode_alloc	(size_t size)								{ return Memory.mem_alloc(size,"ODE");			}

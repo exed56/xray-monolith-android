@@ -39,7 +39,7 @@
 #include "opthelpers.h"
 #include "resampler_limits.h"
 #include "ringbuffer.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 #include "voice_change.h"
 
 struct CTag;

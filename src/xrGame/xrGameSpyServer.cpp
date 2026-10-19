@@ -1,5 +1,5 @@
 #include "../xrCore/stdafx.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "xrGameSpyServer.h"
 #include "../xrEngine/IGame_Persistent.h"
 

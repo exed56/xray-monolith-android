@@ -12,6 +12,7 @@
 #include "../../Actor.h"
 #include "../../actor_memory.h"
 #include "../../visual_memory_manager.h"
+#include "../../../xrEngine/device.h"
 
 #ifdef DEBUG
 extern bool show_restrictions(CRestrictedObject *object);

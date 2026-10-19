@@ -1,31 +1,26 @@
 #pragma once
 
+namespace xray::render::RENDER_NAMESPACE
+{
 namespace sun
 {
-	struct ray
-	{
-		ray()
-		{
-		}
+struct ray
+{
+    ray() {}
+    ray(Fvector3 const& pos, Fvector3 const& dir) : D(dir), P(pos) {}
+    Fvector3 D;
+    Fvector3 P;
+};
 
-		ray(Fvector3 const& _P, Fvector3 const& _D): P(_P), D(_D)
-		{
-		}
+struct cascade
+{
+    cascade() : reset_chain(false) {}
+    Fmatrix xform;
+    xr_vector<ray> rays;
+    float size;
+    float bias;
+    bool reset_chain;
+};
 
-		Fvector3 D;
-		Fvector3 P;
-	};
-
-	struct cascade
-	{
-		cascade() : reset_chain(false)
-		{
-		}
-
-		Fmatrix xform;
-		xr_vector<ray> rays;
-		float size;
-		float bias;
-		bool reset_chain;
-	};
-} //namespace sun
+} // namespace sun
+} // namespace xray::render::RENDER_NAMESPACE

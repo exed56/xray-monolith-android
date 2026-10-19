@@ -2,6 +2,7 @@
 #include <math.h>
 #include "xrCore/math_constants.h"
 #include "../xrCore/_bitwise.h" // iFloor
+#include "../xrCore/_std_extensions.h"
 
 inline float _abs(float x) noexcept { return fabsf(x); }
 inline float _sqrt(float x) noexcept { return sqrtf(x); }

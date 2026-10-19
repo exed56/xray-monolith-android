@@ -8,9 +8,9 @@
 
 #pragma once
 
-#include "game_graph_space.h"
-#include "alife_space.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/game_graph_space.h"
+#include "../xrServerEntities/alife_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CMovementManagerHolder;
 class CALifeSmartTerrainTask;

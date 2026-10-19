@@ -2,6 +2,8 @@
 #include "dx103DFluidVolume.h"
 
 #include "dx103DFluidManager.h"
+#include "../../../xrEngine/device.h"
+#include "../../../xrCore/xr_ini.h"
 
 dx103DFluidVolume::dx103DFluidVolume()
 {

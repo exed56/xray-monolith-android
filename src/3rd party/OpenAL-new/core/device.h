@@ -18,12 +18,13 @@
 #include "bufferline.h"
 #include "devformat.h"
 #include "filters/nfc.h"
-#include "intrusive_ptr.h"
+#include "../../../xrCore/intrusive_ptr.h"
 #include "mixer/hrtfdefs.h"
 #include "opthelpers.h"
 #include "resampler_limits.h"
 #include "uhjfilter.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
+#include "../../../xrEngine/device.h"
 
 class BFormatDec;
 struct bs2b;

@@ -3,8 +3,8 @@
 
 #include <cmath>
 
-#include "AL/al.h"
-#include "AL/efx.h"
+#include "../../../../../sdk/include/AL/al.h"
+#include "../../../../../sdk/include/AL/efx.h"
 
 #include "alc/effects/base.h"
 #include "effects.h"
@@ -12,7 +12,7 @@
 #ifdef ALSOFT_EAX
 #include <cassert>
 #include "alnumeric.h"
-#include "AL/efx-presets.h"
+#include "../../../../../sdk/include/AL/efx-presets.h"
 #include "al/eax/exception.h"
 #include "al/eax/utils.h"
 #endif // ALSOFT_EAX

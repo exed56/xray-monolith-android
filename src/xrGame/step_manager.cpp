@@ -10,6 +10,7 @@
 #include "GameObject.h"
 #include "../xrServerEntities/script_engine.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 #ifdef	DEBUG
 BOOL debug_step_info = FALSE;

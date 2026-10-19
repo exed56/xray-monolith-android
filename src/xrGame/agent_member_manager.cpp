@@ -16,6 +16,8 @@
 #include "sound_player.h"
 #include "cover_point.h"
 #include "Grenade.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 class CMemberPredicate2
 {

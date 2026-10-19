@@ -2,6 +2,7 @@
 
 #include "UILine.h"
 #include "uiabstract.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUILines : public CDeviceResetNotifier
 {

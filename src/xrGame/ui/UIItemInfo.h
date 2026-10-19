@@ -1,5 +1,6 @@
 #pragma once
 #include "UIWindow.h"
+#include "../../xrEngine/GameFont.h"
 
 
 class CInventoryItem;

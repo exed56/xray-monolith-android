@@ -8,7 +8,7 @@
 #pragma comment(lib, "lua51.lib")
 #endif //-USE_LUAJIT_ONE
 
-#include "lua.hpp"
+#include "../luajit-2/src/lua.hpp"
 
 //#pragma comment(lib, "xrCore.lib")
 //#pragma comment(lib, "user32.lib")

@@ -5,97 +5,75 @@
 #include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
-#pragma warning(disable:4995)
-#include <d3dx9.h>
-#pragma warning(default:4995)
+#include "../../xrCore/Threading/ParallelForEach.hpp"
 
 #include "ResourceManager.h"
 #include "tss.h"
-#include "blenders/Blender.h"
-#include "blenders/Blender_Recorder.h"
-#include <tbb\parallel_for_each.h>
+#include "Blender.h"
+#include "Blender_Recorder.h"
+#include "../../xrEngine/device.h"
 
+namespace xray::render::RENDER_NAMESPACE
+{
 //	Already defined in Texture.cpp
-void fix_texture_name(LPSTR fn);
-
+void fix_texture_name(pstr fn);
 /*
 void fix_texture_name(LPSTR fn)
 {
-	LPSTR _ext = strext(fn);
-	if(  _ext					&&
-	  (0==stricmp(_ext,".tga")	||
-		0==stricmp(_ext,".dds")	||
-		0==stricmp(_ext,".bmp")	||
-		0==stricmp(_ext,".ogm")	) )
-		*_ext = 0;
+    LPSTR _ext = strext(fn);
+    if (_ext &&
+        (0==xr_stricmp(_ext, ".tga") ||
+        0==xr_stricmp(_ext, ".dds") ||
+        0==xr_stricmp(_ext, ".bmp") ||
+        0==xr_stricmp(_ext, ".ogm")))
+        *_ext = 0;
 }
 */
-//--------------------------------------------------------------------------------------------------------------
-template <class T>
-BOOL reclaim(xr_vector<T*>& vec, const T* ptr)
-{
-	auto it = vec.begin();
-	auto end = vec.end();
-	for (; it != end; it++)
-		if (*it == ptr)
-		{
-			vec.erase(it);
-			return TRUE;
-		}
-	return FALSE;
-}
 
 //--------------------------------------------------------------------------------------------------------------
 IBlender* CResourceManager::_GetBlender(LPCSTR Name)
 {
-	R_ASSERT(Name && Name[0]);
+    R_ASSERT(Name && Name[0]);
 
-	LPSTR N = LPSTR(Name);
-	map_Blender::iterator I = m_blenders.find(N);
-#ifdef _EDITOR
-	if (I==m_blenders.end())	return 0;
-#else
-	//	TODO: DX10: When all shaders are ready switch to common path
-#if defined(USE_DX10) || defined(USE_DX11)
-	if (I == m_blenders.end())
-	{
-		Msg("DX10: Shader '%s' not found in library.", Name);
-		return 0;
-	}
-#endif
-	if (I == m_blenders.end())
-	{
-		Debug.fatal(DEBUG_INFO, "Shader '%s' not found in library.", Name);
-		return 0;
-	}
-#endif
-	else return I->second;
+    pstr N = pstr(Name);
+    map_Blender::iterator I = m_blenders.find(N);
+
+    if (I == m_blenders.end())
+    {
+        Msg("! Shader '%s' not found in library.", Name);
+        return nullptr;
+    }
+
+    return I->second;
 }
 
 IBlender* CResourceManager::_FindBlender(LPCSTR Name)
 {
-	if (!(Name && Name[0])) return 0;
+    if (!(Name && Name[0]))
+        return nullptr;
 
-	LPSTR N = LPSTR(Name);
-	map_Blender::iterator I = m_blenders.find(N);
-	if (I == m_blenders.end()) return 0;
-	else return I->second;
+    pstr N = pstr(Name);
+    map_Blender::iterator I = m_blenders.find(N);
+    if (I == m_blenders.end())
+        return nullptr;
+    else
+        return I->second;
 }
 
 void CResourceManager::ED_UpdateBlender(LPCSTR Name, IBlender* data)
 {
-	LPSTR N = LPSTR(Name);
-	map_Blender::iterator I = m_blenders.find(N);
-	if (I != m_blenders.end())
-	{
-		R_ASSERT(data->getDescription().CLS == I->second->getDescription().CLS);
-		xr_delete(I->second);
-		I->second = data;
-	}
-	else
-	{
-		m_blenders.insert(mk_pair(xr_strdup(Name), data));
-	}
+    pstr N = pstr(Name);
+    map_Blender::iterator I = m_blenders.find(N);
+    if (I != m_blenders.end())
+    {
+        R_ASSERT(data->getDescription().CLS == I->second->getDescription().CLS);
+        xr_delete(I->second);
+        I->second = data;
+    }
+    else
+    {
+        m_blenders.emplace(xr_strdup(Name), data);
+    }
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -103,387 +81,400 @@ void CResourceManager::ED_UpdateBlender(LPCSTR Name, IBlender* data)
 //////////////////////////////////////////////////////////////////////
 void CResourceManager::_ParseList(sh_list& dest, LPCSTR names)
 {
-	if (0 == names || 0 == names[0])
-		names = "$null";
+    if (nullptr == names || 0 == names[0])
+        names = "$null";
 
-	ZeroMemory(&dest, sizeof(dest));
-	char* P = (char*)names;
-	svector<char, 128> N;
+    dest.clear();
+    char* P = (char*)names;
+    svector<char, 128> N;
 
-	while (*P)
-	{
-		if (*P == ',')
-		{
-			// flush
-			N.push_back(0);
-			strlwr(N.begin());
+    while (*P)
+    {
+        if (*P == ',')
+        {
+            // flush
+            N.push_back(0);
+            xr_strlwr(N.begin());
 
-			fix_texture_name(N.begin());
-			//. andy			if (strext(N.begin())) *strext(N.begin())=0;
-			dest.push_back(N.begin());
-			N.clear();
-		}
-		else
-		{
-			N.push_back(*P);
-		}
-		P++;
-	}
-	if (N.size())
-	{
-		// flush
-		N.push_back(0);
-		strlwr(N.begin());
+            fix_texture_name(N.begin());
+            //. andy			if (strext(N.begin())) *strext(N.begin())=0;
+            dest.push_back(N.begin());
+            N.clear();
+        }
+        else
+        {
+            N.push_back(*P);
+        }
+        P++;
+    }
+    if (N.size())
+    {
+        // flush
+        N.push_back(0);
+        xr_strlwr(N.begin());
 
-		fix_texture_name(N.begin());
-		//. andy		if (strext(N.begin())) *strext(N.begin())=0;
-		dest.push_back(N.begin());
-	}
+        fix_texture_name(N.begin());
+        //. andy		if (strext(N.begin())) *strext(N.begin())=0;
+        dest.push_back(N.begin());
+    }
 }
 
-ShaderElement* CResourceManager::_CreateElement(ShaderElement& S)
+ShaderElement* CResourceManager::_CreateElement(ShaderElement&& S)
 {
-	if (S.passes.empty()) return 0;
+    if (S.passes.empty())
+        return nullptr;
 
-	xrCriticalSectionGuard guard(creationGuard);
+    // Search equal in shaders array
+    for (ShaderElement* elem : v_elements)
+        if (S.equal(*elem))
+            return elem;
 
-	// Search equal in shaders array
-	for (u32 it = 0; it < v_elements.size(); it++)
-		if (S.equal(*(v_elements[it]))) return v_elements[it];
-
-	// Create _new_ entry
-	ShaderElement* N = xr_new<ShaderElement>(S);
-	N->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	v_elements.push_back(N);
-	return N;
+    // Create _new_ entry
+    ShaderElement* N = v_elements.emplace_back(xr_new<ShaderElement>(std::move(S)));
+    N->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    return N;
 }
 
 void CResourceManager::_DeleteElement(const ShaderElement* S)
 {
-	xrCriticalSectionGuard guard(creationGuard);
-	if (0 == (S->dwFlags & xr_resource_flagged::RF_REGISTERED)) return;
-	if (reclaim(v_elements, S)) return;
-	Msg("! ERROR: Failed to find compiled 'shader-element'");
+    if (0 == (S->dwFlags & xr_resource_flagged::RF_REGISTERED))
+        return;
+    if (reclaim(v_elements, S))
+        return;
+    Msg("! ERROR: Failed to find compiled 'shader-element'");
 }
 
-Shader* CResourceManager::_cpp_Create(IBlender* B, LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants,
-                                      LPCSTR s_matrices)
+Shader* CResourceManager::_cpp_Create(
+    IBlender* B, LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants, LPCSTR s_matrices)
 {
-	xrCriticalSectionGuard guard(creationGuard);
+    CBlender_Compile C;
+    Shader S;
 
-	CBlender_Compile C;
-	Shader S;
+    //.
+    // if (strstr(s_shader,"transparent"))	__asm int 3;
 
-	//.
-	// if (strstr(s_shader,"transparent"))	__asm int 3;
-
-	// Access to template
-	C.BT = B;
-	C.bEditor = FALSE;
-	C.bDetail = FALSE;
-
-#if defined(USE_DX11)
-	C.HudElement = false;
-#endif
-
+    // Access to template
+    C.BT = B;
+    C.bFFP = RImplementation.o.ffp;
+    C.bDetail = FALSE;
 #ifdef _EDITOR
-	if (!C.BT)			{ ELog.Msg(mtError,"Can't find shader '%s'",s_shader); return 0; }
-	C.bEditor			= TRUE;
+    if (!C.BT)
+    {
+        ELog.Msg(mtError, "Can't find shader '%s'", s_shader);
+        return 0;
+    }
+    C.bFFP = true;
+#else
+    UNUSED(s_shader);
 #endif
 
-	// Parse names
-	_ParseList(C.L_textures, s_textures);
-	_ParseList(C.L_constants, s_constants);
-	_ParseList(C.L_matrices, s_matrices);
+    // Parse names
+    _ParseList(C.L_textures, s_textures);
+    _ParseList(C.L_constants, s_constants);
+    _ParseList(C.L_matrices, s_matrices);
 
-#if defined(USE_DX11)
-	if (::Render->hud_loading && RImplementation.o.ssfx_core)
-	{
-		C.HudElement = true;
-	}
-#endif
+    // Compile element	(LOD0 - HQ)
+    {
+        C.iElement = SE_R1_NORMAL_HQ;
+        C.bDetail = m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture, C.detail_scaler);
+        ShaderElement E;
+        C._cpp_Compile(&E);
+        S.E[SE_R1_NORMAL_HQ] = _CreateElement(std::move(E));
+    }
 
-	// Compile element	(LOD0 - HQ)
-	{
-		C.iElement = 0;
-		C.bDetail = m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture, C.detail_scaler);
-		//.		C.bDetail			= _GetDetailTexture(*C.L_textures[0],C.detail_texture,C.detail_scaler);
-		ShaderElement E;
-		C._cpp_Compile(&E);
-		S.E[0] = _CreateElement(E);
-	}
+    // Compile element	(LOD1)
+    {
+        C.iElement = SE_R1_NORMAL_LQ;
+        C.bDetail = m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture, C.detail_scaler);
+        ShaderElement E;
+        C._cpp_Compile(&E);
+        S.E[SE_R1_NORMAL_LQ] = _CreateElement(std::move(E));
+    }
 
-	// Compile element	(LOD1)
-	{
-		C.iElement = 1;
-		//.		C.bDetail			= _GetDetailTexture(*C.L_textures[0],C.detail_texture,C.detail_scaler);
-		C.bDetail = m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture, C.detail_scaler);
-		ShaderElement E;
-		C._cpp_Compile(&E);
-		S.E[1] = _CreateElement(E);
-	}
+    // Compile element
+    {
+        C.iElement = SE_R1_LPOINT;
+        C.bDetail = m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture, C.detail_scaler);
+        ShaderElement E;
+        C._cpp_Compile(&E);
+        S.E[SE_R1_LPOINT] = _CreateElement(std::move(E));
+    }
 
-	// Compile element
-	{
-		C.iElement = 2;
-		C.bDetail = FALSE;
-		ShaderElement E;
-		C._cpp_Compile(&E);
-		S.E[2] = _CreateElement(E);
-	}
+    // Compile element
+    {
+        C.iElement = SE_R1_LSPOT;
+        C.bDetail = m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture, C.detail_scaler);
+        ShaderElement E;
+        C._cpp_Compile(&E);
+        S.E[SE_R1_LSPOT] = _CreateElement(std::move(E));
+    }
 
-	// Compile element
-	{
-		C.iElement = 3;
-		C.bDetail = FALSE;
-		ShaderElement E;
-		C._cpp_Compile(&E);
-		S.E[3] = _CreateElement(E);
-	}
+    // Compile element
+    {
+        C.iElement = SE_R1_LMODELS;
+        C.bDetail = TRUE; //.$$$ HACK :)
+        ShaderElement E;
+        C._cpp_Compile(&E);
+        S.E[SE_R1_LMODELS] = _CreateElement(std::move(E));
+    }
 
-	// Compile element
-	{
-		C.iElement = 4;
-		C.bDetail = TRUE; //.$$$ HACK :)
-		ShaderElement E;
-		C._cpp_Compile(&E);
-		S.E[4] = _CreateElement(E);
-	}
+    // Compile element
+    {
+        C.iElement = 5;
+        C.bDetail = FALSE;
+        ShaderElement E;
+        C._cpp_Compile(&E);
+        S.E[5] = _CreateElement(std::move(E));
+    }
 
-	// Compile element
-	{
-		C.iElement = 5;
-		C.bDetail = FALSE;
-		ShaderElement E;
-		C._cpp_Compile(&E);
-		S.E[5] = _CreateElement(E);
-	}
+    // Search equal in shaders array
+    for (u32 it = 0; it < v_shaders.size(); it++)
+        if (S.equal(v_shaders[it]))
+            return v_shaders[it];
 
-	// Hacky way to remove from the HUD mask transparent stuff. ( Let's try something better later... )
-	if (::Render->hud_loading)
-	{
-		if (strstr(s_shader, "lens"))
-			S.E[0]->passes[0]->ps->hud_disabled = TRUE;
-	}
-
-	// Search equal in shaders array
-	for (u32 it = 0; it < v_shaders.size(); it++)
-		if (S.equal(v_shaders[it])) return v_shaders[it];
-
-	// Create _new_ entry
-	Shader* N = xr_new<Shader>(S);
-	N->dwFlags |= xr_resource_flagged::RF_REGISTERED;
-	v_shaders.push_back(N);
-	return N;
+    // Create _new_ entry
+    Shader* N = v_shaders.emplace_back(xr_new<Shader>(std::move(S)));
+    N->dwFlags |= xr_resource_flagged::RF_REGISTERED;
+    return N;
 }
 
 Shader* CResourceManager::_cpp_Create(LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants, LPCSTR s_matrices)
 {
-	//#ifndef DEDICATED_SERVER
-#ifndef _EDITOR
-	if (!g_dedicated_server)
-#endif
-	{
-		//	TODO: DX10: When all shaders are ready switch to common path
-#if defined(USE_DX10) || defined(USE_DX11)
-		IBlender* pBlender = _GetBlender(s_shader ? s_shader : "null");
-		if (!pBlender) return NULL;
-		return _cpp_Create(pBlender, s_shader, s_textures, s_constants, s_matrices);
-#else	//	USE_DX10
-		return _cpp_Create(_GetBlender(s_shader ? s_shader : "null"), s_shader, s_textures, s_constants, s_matrices);
-#endif	//	USE_DX10
-		//#else
-	}
-#ifndef _EDITOR
-	else
-#endif
-	{
-		return NULL;
-	}
-	//#endif
+    if (!GEnv.isDedicatedServer)
+    {
+        IBlender* pBlender = _GetBlender(s_shader ? s_shader : "null");
+        if (!pBlender)
+            return nullptr;
+        return _cpp_Create(pBlender, s_shader, s_textures, s_constants, s_matrices);
+    }
+    return nullptr;
+}
+
+IReader* open_shader(pcstr shader)
+{
+    string_path shaderPath;
+
+    FS.update_path(shaderPath, "$game_shaders$", RImplementation.getShaderPath());
+    xr_strcat(shaderPath, shader);
+
+    return FS.r_open(shaderPath);
+}
+
+void CResourceManager::CompatibilityCheck()
+{
+    ZoneScoped;
+
+    // Check Shoker HQ Geometry Fix support
+    {
+        IReader* skinh = open_shader("skin.h");
+        R_ASSERT3(skinh, "Can't open shader", "skin.h");
+        xr_string str(static_cast<pcstr>(skinh->pointer()), skinh->length());
+
+        bool hq_skinning = true;
+        // search for (12.f / 32768.f)
+        const auto check = [&](cpcstr searchBegin, cpcstr searchEnd) -> bool
+        {
+            cpcstr begin = strstr(str.c_str(), searchBegin);
+            if (!begin)
+                return false;
+
+            cpcstr end = strstr(begin, searchEnd);
+            if (!end)
+                return false;
+
+            str.assign(begin, end);
+            pcstr ptr = str.data();
+
+            if ((ptr = strstr(ptr, "12.")))     // 12.f or 12.0
+            {
+                if ((ptr = strstr(ptr, "/")))   // /
+                    if (strstr(ptr, "32768."))  // 32768.f or 32768.0
+                    {
+                        hq_skinning = false;    // found
+                        return true;
+                    }
+            }
+            return false;
+        };
+        if (!check("u_position", "sbones_array"))
+        {
+            check("skinning_pos", "skinning_0");
+        }
+        RImplementation.m_hq_skinning = hq_skinning;
+        FS.r_close(skinh);
+    }
 }
 
 Shader* CResourceManager::Create(IBlender* B, LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants, LPCSTR s_matrices)
 {
-	//#ifndef DEDICATED_SERVER
-#ifndef _EDITOR
-	if (!g_dedicated_server)
-#endif
-	{
-		return _cpp_Create(B, s_shader, s_textures, s_constants, s_matrices);
-		//#else
-	}
-#ifndef _EDITOR
-	else
-#endif
-	{
-		return NULL;
-		//#endif
-	}
+    if (GEnv.isDedicatedServer)
+        return nullptr;
+
+    return _cpp_Create(B, s_shader, s_textures, s_constants, s_matrices);
 }
 
 Shader* CResourceManager::Create(LPCSTR s_shader, LPCSTR s_textures, LPCSTR s_constants, LPCSTR s_matrices)
 {
-	//#ifndef DEDICATED_SERVER
-#ifndef _EDITOR
-	if (!g_dedicated_server)
+    if (!GEnv.isDedicatedServer)
+    {
+#if defined(USE_DX9)
+        const bool useCppBlender = RImplementation.o.ffp && _GetBlender(s_shader);
+        if (!useCppBlender && _lua_HasShader(s_shader))
+            return _lua_Create(s_shader, s_textures);
+        return _cpp_Create(s_shader, s_textures, s_constants, s_matrices);
+#else // TODO: DX11: When all shaders are ready switch to common path
+        if (_lua_HasShader(s_shader))
+            return _lua_Create(s_shader, s_textures);
+        else
+        {
+            Shader* pShader = _cpp_Create(s_shader, s_textures, s_constants, s_matrices);
+            if (pShader)
+                return pShader;
+            else
+            {
+                if (_lua_HasShader("stub_default"))
+                    return _lua_Create("stub_default", s_textures);
+                else
+                {
+                    FATAL("Can't find stub_default.s");
+                    return 0;
+                }
+            }
+        }
 #endif
-	{
-		//	TODO: DX10: When all shaders are ready switch to common path
-#if defined(USE_DX10) || defined(USE_DX11)
-		if (_lua_HasShader(s_shader))
-			return _lua_Create(s_shader, s_textures);
-		else
-		{
-			Shader* pShader = _cpp_Create(s_shader, s_textures, s_constants, s_matrices);
-			if (pShader)
-				return pShader;
-			else
-			{
-				if (_lua_HasShader("stub_default"))
-					return _lua_Create("stub_default", s_textures);
-				else
-				{
-					FATAL("Can't find stub_default.s");
-					return 0;
-				}
-			}
-		}
-#else	//	USE_DX10
-#ifndef _EDITOR
-		if (_lua_HasShader(s_shader))
-			return _lua_Create(s_shader, s_textures);
-		else
-#endif
-			return _cpp_Create(s_shader, s_textures, s_constants, s_matrices);
-#endif	//	USE_DX10
-	}
-		//#else
-#ifndef _EDITOR
-	else
-#endif
-	{
-		return NULL;
-	}
-	//#endif
+    }
+    return nullptr;
 }
 
 void CResourceManager::Delete(const Shader* S)
 {
-	xrCriticalSectionGuard guard(creationGuard);
-	if (0 == (S->dwFlags & xr_resource_flagged::RF_REGISTERED)) return;
-	if (reclaim(v_shaders, S)) return;
-	Msg("! ERROR: Failed to find complete shader");
+    if (0 == (S->dwFlags & xr_resource_flagged::RF_REGISTERED))
+        return;
+    if (reclaim(v_shaders, S))
+        return;
+    Msg("! ERROR: Failed to find complete shader");
 }
 
 void CResourceManager::DeferredUpload()
 {
-	if (!RDEVICE.b_is_Ready) return;
+    if (!Device.b_is_Ready)
+        return;
 
-	Msg("CResourceManager::DeferredUpload -> START, size = %d", m_textures.size());
+    ZoneScoped;
 
-	CTimer timer;
-	timer.Start();
-
-	tbb::parallel_for_each(m_textures, [&](auto m_tex) { m_tex.second->Load(); });
-
-	Msg("texture loading time: %d", timer.GetElapsed_ms());
+#if defined(USE_DX11)
+    xr_parallel_for_each(m_textures, [&](auto m_tex) { m_tex.second->Load(); });
+#elif defined(USE_OGL) // XXX: OGL: Set additional contexts for all worker threads?
+    for (auto& texture : m_textures)
+        texture.second->Load();
+#else
+#   error No graphics API selected or enabled!
+#endif
 }
 
 void CResourceManager::DeferredUnload()
 {
-	if (!RDEVICE.b_is_Ready)
-		return;
+    if (!Device.b_is_Ready)
+        return;
 
-	tbb::parallel_for_each(m_textures, [&](auto m_tex) { m_tex.second->Unload(); });
+    ZoneScoped;
+
+#if defined(USE_DX11)
+    xr_parallel_for_each(m_textures, [&](auto m_tex) { m_tex.second->Unload(); });
+#elif defined(USE_OGL) // XXX: OGL: Set additional contexts for all worker threads?
+    for (auto& texture : m_textures)
+        texture.second->Unload();
+#else
+#   error No graphics API selected or enabled!
+#endif
 }
 
 #ifdef _EDITOR
-void	CResourceManager::ED_UpdateTextures(AStringVec* names)
+void CResourceManager::ED_UpdateTextures(AStringVec* names)
 {
-	// 1. Unload
-	if (names){
-		for (u32 nid=0; nid<names->size(); nid++)
-		{
-			map_TextureIt I = m_textures.find	((*names)[nid].c_str());
-			if (I!=m_textures.end())	I->second->Unload();
-		}
-	}else{
-		for (map_TextureIt t=m_textures.begin(); t!=m_textures.end(); t++)
-			t->second->Unload();
-	}
+    // 1. Unload
+    if (names)
+    {
+        for (u32 nid = 0; nid < names->size(); nid++)
+        {
+            map_TextureIt I = m_textures.find((*names)[nid].c_str());
+            if (I != m_textures.end())
+                I->second->Unload();
+        }
+    }
+    else
+    {
+        for (map_TextureIt t = m_textures.begin(); t != m_textures.end(); t++)
+            t->second->Unload();
+    }
 
-	// 2. Load
-	// DeferredUpload	();
+    // 2. Load
+    // DeferredUpload	();
 }
 #endif
 
 void CResourceManager::_GetMemoryUsage(u32& m_base, u32& c_base, u32& m_lmaps, u32& c_lmaps)
 {
-	m_base = c_base = m_lmaps = c_lmaps = 0;
+    m_base = c_base = m_lmaps = c_lmaps = 0;
 
-	map_Texture::iterator I = m_textures.begin();
-	map_Texture::iterator E = m_textures.end();
-	for (; I != E; I++)
-	{
-		u32 m = I->second->flags.MemoryUsage;
-		if (strstr(I->first, "lmap"))
-		{
-			c_lmaps ++;
-			m_lmaps += m;
-		}
-		else
-		{
-			c_base ++;
-			m_base += m;
-		}
-	}
+    map_Texture::iterator I = m_textures.begin();
+    map_Texture::iterator E = m_textures.end();
+    for (; I != E; ++I)
+    {
+        u32 m = I->second->flags.MemoryUsage;
+        if (strstr(I->first, "lmap"))
+        {
+            c_lmaps++;
+            m_lmaps += m;
+        }
+        else
+        {
+            c_base++;
+            m_base += m;
+        }
+    }
 }
-
 void CResourceManager::_DumpMemoryUsage()
 {
-	xr_multimap<u32, std::pair<u32, shared_str>> mtex;
+    xr_multimap<u32, std::pair<u32, shared_str>> mtex;
 
-	// sort
-	{
-		map_Texture::iterator I = m_textures.begin();
-		map_Texture::iterator E = m_textures.end();
-		for (; I != E; I++)
-		{
-			u32 m = I->second->flags.MemoryUsage;
-			shared_str n = I->second->cName;
-			mtex.insert(mk_pair(m, mk_pair(I->second->dwReference.load(std::memory_order_relaxed), n)));
-		}
-	}
+    // sort
+    {
+        map_Texture::iterator I = m_textures.begin();
+        map_Texture::iterator E = m_textures.end();
+        for (; I != E; ++I)
+        {
+            u32 m = I->second->flags.MemoryUsage;
+            shared_str n = I->second->cName;
+            mtex.emplace(m, std::make_pair(I->second->ref_count.load(), n));
+        }
+    }
 
-	// dump
-	{
-		xr_multimap<u32, std::pair<u32, shared_str>>::iterator I = mtex.begin();
-		xr_multimap<u32, std::pair<u32, shared_str>>::iterator E = mtex.end();
-		for (; I != E; I++)
-			Msg("* %4.1f : [%4d] %s", float(I->first) / 1024.f, I->second.first, I->second.second.c_str());
-	}
+    // dump
+    {
+        xr_multimap<u32, std::pair<u32, shared_str>>::iterator I = mtex.begin();
+        xr_multimap<u32, std::pair<u32, shared_str>>::iterator E = mtex.end();
+        for (; I != E; ++I)
+            Msg("* %4.1f : [%4d] %s", float(I->first) / 1024.f, I->second.first, I->second.second.c_str());
+    }
 }
 
 void CResourceManager::Evict()
 {
-	//	TODO: DX10: check if we really need this method
-#if !defined(USE_DX10) && !defined(USE_DX11)
-	CHK_DX(HW.pDevice->EvictManagedResources());
-#endif	//	USE_DX10
+    // TODO: DX11: check if we really need this method
 }
-
 /*
 BOOL	CResourceManager::_GetDetailTexture(LPCSTR Name,LPCSTR& T, R_constant_setup* &CS)
 {
-	LPSTR N = LPSTR(Name);
-	map_TD::iterator I = m_td.find	(N);
-	if (I!=m_td.end())
-	{
-		T	= I->second.T;
-		CS	= I->second.cs;
-		return TRUE;
-	} else {
-		return FALSE;
-	}
+    LPSTR N = LPSTR(Name);
+    map_TD::iterator I = m_td.find	(N);
+    if (I!=m_td.end())
+    {
+        T	= I->second.T;
+        CS	= I->second.cs;
+        return TRUE;
+    } else {
+        return FALSE;
+    }
 }*/
+} // namespace xray::render::RENDER_NAMESPACE

@@ -9,6 +9,8 @@
 #include "TeamInfo.h"
 #include "../MainMenu.h"
 #include "../login_manager.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
 
 LPCSTR GameTypeToString(EGameIDs gt, bool bShort);

@@ -1,7 +1,7 @@
 #ifndef CHARACTER_PHYSICS_SUPPORT
 #define CHARACTER_PHYSICS_SUPPORT
 
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "PHSkeleton.h"
 #include "entity_alive.h"
 #include "PHSoundPlayer.h"
@@ -10,6 +10,7 @@
 #include "death_anims.h"
 #include "character_shell_control.h"
 #include "animation_utils.h"
+#include "../Include/xrRender/Kinematics.h"
 class CPhysicsShell;
 class CPHMovementControl;
 class CIKLimbsController;

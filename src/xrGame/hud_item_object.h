@@ -2,6 +2,7 @@
 
 #include "inventory_item_object.h"
 #include "HudItem.h"
+#include "../xrEngine/device.h"
 
 class CHudItemObject :
 	public CInventoryItemObject,

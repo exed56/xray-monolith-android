@@ -13,6 +13,9 @@
 #include "stalker_movement_manager_smart_cover.h"
 #include "game_object_space.h"
 #include "EffectorShot.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../Include/xrRender/Kinematics.h"
 
 typedef CStalkerAnimationManager::callback_params callback_params;
 

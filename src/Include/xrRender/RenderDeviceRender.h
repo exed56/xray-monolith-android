@@ -1,6 +1,7 @@
 #ifndef RenderDeviceRender_included
 #define RenderDeviceRender_included
 #pragma once
+#include "../../xrEngine/device.h"
 
 class IRenderDeviceRender
 {

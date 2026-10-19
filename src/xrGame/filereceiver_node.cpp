@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "filereceiver_node.h"
 #include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 namespace file_transfer
 {

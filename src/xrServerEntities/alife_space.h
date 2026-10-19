@@ -8,7 +8,9 @@
 
 #ifndef XRAY_ALIFE_SPACE
 #define XRAY_ALIFE_SPACE
-//#include "../xrCore/_std_extensions.h"
+// XR_MONOLITH_PORT: типы u32/u64 и вспомогательные шаблоны.
+// На Windows их давал общий PCH редактора, на Android его нет.
+#include "../xrCore/xrCore.h"
 
 // ALife objects, events and tasks
 #define ALIFE_VERSION				0x0006

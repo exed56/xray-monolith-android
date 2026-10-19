@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../xrCore/profiler.h"
 
 #pragma warning(push)

@@ -5,6 +5,7 @@
 #include "../../xrEngine/Environment.h"
 
 #include "dx10BufferUtils.h"
+#include "../../xrEngine/device.h"
 
 // Vars to store wind prev frame data ( Motion vectors )
 static u32 prev_frame = -1;

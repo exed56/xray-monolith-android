@@ -3,6 +3,7 @@
 #pragma once
 
 #include "../../Include/xrRender/StatsRender.h"
+#include "../../xrEngine/GameFont.h"
 
 class dxStatsRender : public IStatsRender
 {

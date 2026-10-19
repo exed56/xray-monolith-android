@@ -7,6 +7,7 @@
 #include "UIXmlInit.h"
 #include "UIHint.h"
 #include "../../xrEngine/xr_input.h"
+#include "../../xrEngine/GameFont.h"
 
 CUICheckButton::CUICheckButton()
 {

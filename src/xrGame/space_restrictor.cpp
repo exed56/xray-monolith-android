@@ -6,12 +6,12 @@
 //	Description : Space restrictor
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "space_restrictor.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "Level.h"
 #include "space_restriction_manager.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "ai_space.h"
 #include "CustomZone.h"
 #include "../xrEngine/xr_collide_form.h"
@@ -23,6 +23,7 @@
 #include "RadioactiveZone.h"
 #include "ZoneCampfire.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 BOOL g_ai_die_in_anomaly = 0;
 //-Alundaio 
 
@@ -245,7 +246,7 @@ void CSpaceRestrictor::OnRender	()
 	if(!bDebug) return;
 	if (!(dbg_net_Draw_Flags.is_any(dbg_draw_customzone))) return;
 	//RCache.OnFrameEnd();
-	DRender->OnFrameEnd();
+	GEnv.DRender->OnFrameEnd();
 	Fvector l_half; l_half.set(.5f, .5f, .5f);
 	Fmatrix l_ball, l_box;
 	xr_vector<CCF_Shape::shape_def> &l_shapes = ((CCF_Shape*)CFORM())->Shapes();

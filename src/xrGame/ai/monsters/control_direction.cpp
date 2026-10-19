@@ -9,6 +9,7 @@
 #include "../../ai_object_location.h"
 
 #include "../../detail_path_manager_space.h"
+#include "../../../xrCore/vector.h"
 
 void CControlDirection::reinit()
 {

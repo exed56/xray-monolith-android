@@ -9,6 +9,7 @@
 
 #include "../game_cl_teamdeathmatch.h"
 #include "../game_sv_mp_vote_flags.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 
 CUIVotingCategory::CUIVotingCategory()

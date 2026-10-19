@@ -3,8 +3,8 @@
 
 #include "../xrRender/ResourceManager.h"
 #include "../xrRender/tss.h"
-#include "Layers/xrRender/Blender.h"
-#include "Layers/xrRender/Blender_Recorder.h"
+#include "../xrRender/Blender.h"
+#include "../xrRender/Blender_Recorder.h"
 //	adopt_compiler don't have = operator And it can't have = operator
 #include "xrScriptEngine/script_engine.hpp"
 #include "xrScriptEngine/script_space.hpp"

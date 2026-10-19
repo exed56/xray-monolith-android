@@ -10,11 +10,11 @@
 ////////////////////////////////////////////////////////////////////////////
 
 //#include "../xrCore/stdafx.h"
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "inventory_item.h"
 #include "inventory_item_impl.h"
 #include "Inventory.h"
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "PhysicsShellHolder.h"
 #include "entity_alive.h"
 #include "Level.h"
@@ -26,6 +26,9 @@
 #include "ai_object_location.h"
 #include "../Common/object_broker.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 #ifdef DEBUG

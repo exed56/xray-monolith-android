@@ -3,6 +3,8 @@
 #include "UIScrollView.h"
 #include "../../Common/object_broker.h"
 #include "UIStatic.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIListBoxItem::CUIListBoxItem(float height)
 	: m_text(NULL), tag(u32(-1))

@@ -1,6 +1,7 @@
 #include "../../xrCore/stdafx.h"
 #include "weighted_random.h"
 #include <math.h>
+#include "../../xrCore/_std_extensions.h"
 
 //------------------------------------------------------------
 // weighted_random class

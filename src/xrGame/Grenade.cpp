@@ -7,10 +7,10 @@
 #include "Actor.h"
 #include "Inventory.h"
 #include "Level.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "xr_level_controller.h"
 #include "game_cl_base.h"
-#include "xrserver_objects_alife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "script_game_object.h"
 
 #ifdef EXPLOSIVE_CHANGE
@@ -18,6 +18,9 @@
 #include "../xrPhysics/ExtendedGeom.h"
 #include "../xrPhysics/CalculateTriangle.h"
 #include "../xrPhysics/tri-colliderknoopc/dcTriangle.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 #define GRENADE_REMOVE_TIME		30000

@@ -22,7 +22,7 @@
 #include "alstring.h"
 #include "logging.h"
 #include "strutils.h"
-#include "vector.h"
+#include "../../../xrCore/vector.h"
 
 
 /* Mixing thread piority level */

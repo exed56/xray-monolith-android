@@ -11,6 +11,7 @@
 #include "../xrCore/xrstring.h"
 #include "../xrCommon/xr_string.h"
 #include "../xrServerEntities/object_interfaces.h"
+#include "object_type_traits.h"
 
 template <class M, typename P>
 struct CSaver
@@ -95,8 +96,8 @@ struct CSaver
     IC static void save_data(const xr_vector<bool>& data, M& stream, const P& /*p*/)
     {
         stream.w_u32((u32)data.size());
-        auto I = data.cbegin();
-        auto E = data.cend();
+        auto I = data.begin();
+        auto E = data.end();
         u32 mask = 0;
         if (I != E)
         {
@@ -119,8 +120,8 @@ struct CSaver
     IC static void save_data(const svector<T, size>& data, M& stream, const P& p)
     {
         stream.w_u32((u32)data.size());
-        auto I = data.cbegin();
-        auto E = data.cend();
+        auto I = data.begin();
+        auto E = data.end();
         for (; I != E; ++I)
             if (p(data, *I))
                 CSaver<M, P>::save_data(*I, stream, p);

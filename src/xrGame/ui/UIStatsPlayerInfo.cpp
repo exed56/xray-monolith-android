@@ -7,6 +7,8 @@
 #include "../game_cl_artefacthunt.h"
 #include "../Level.h"
 #include "../string_table.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIStatsPlayerInfo::CUIStatsPlayerInfo(xr_vector<PI_FIELD_INFO>* info, CGameFont* pF, u32 text_col)
 {

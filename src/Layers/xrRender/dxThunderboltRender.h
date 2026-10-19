@@ -1,21 +1,21 @@
-#ifndef dxThunderboltRender_included
-#define dxThunderboltRender_included
 #pragma once
 
 #include "../../Include/xrRender/ThunderboltRender.h"
 
+namespace xray::render::RENDER_NAMESPACE
+{
 class dxThunderboltRender : public IThunderboltRender
 {
 public:
-	dxThunderboltRender();
-	virtual ~dxThunderboltRender();
+    dxThunderboltRender();
+    virtual ~dxThunderboltRender();
 
-	virtual void Copy(IThunderboltRender& _in);
+    virtual void Copy(IThunderboltRender& _in);
 
-	virtual void Render(CEffect_Thunderbolt& owner);
+    virtual void Render(CEffect_Thunderbolt& owner);
+
 private:
-	ref_geom hGeom_model;
-	ref_geom hGeom_gradient;
+    ref_geom hGeom_model;
+    ref_geom hGeom_gradient;
 };
-
-#endif	//	ThunderboltRender_included
+} // namespace xray::render::RENDER_NAMESPACE

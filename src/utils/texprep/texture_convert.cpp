@@ -5,7 +5,7 @@
 // cannot clash with the copy inside libxrRender_GL.
 #define BCDEC_STATIC
 #define BCDEC_IMPLEMENTATION
-#include "bcdec.h"
+#include "../../Layers/xrRenderGL/bcdec.h"
 
 #include <gli/gli.hpp>
 

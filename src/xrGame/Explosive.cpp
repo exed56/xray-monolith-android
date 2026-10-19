@@ -18,7 +18,7 @@
 #include "ActorEffector.h"
 #include "Level.h"
 #include "Level_Bullet_Manager.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "../xrEngine/GameMtlLib.h"
 #include "HudSound.h"
 #include "script_game_object.h"
@@ -28,15 +28,20 @@
 #	include "PHDebug.h"
 #endif
 
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "../xrPhysics/MathUtils.h"
 //#include "../xrPhysics/PHValideValues.h"
 #include "../xrPhysics/IActivationShape.h"
 #include "../xrPhysics/IPHWorld.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "../xrCore/profiler.h"
 
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
 #define EFFECTOR_RADIUS 30.f
 const u16 TEST_RAYS_PER_OBJECT = 5;
 const u16 BLASTED_OBJ_PROCESSED_PER_FRAME = 3;
@@ -83,7 +88,7 @@ CExplosive::CExplosive(void)
 
 void CExplosive::LightCreate()
 {
-	m_pLight = ::Render->light_create();
+	m_pLight = ::GEnv.Render->light_create();
 	m_pLight->set_shadow(true);
 }
 

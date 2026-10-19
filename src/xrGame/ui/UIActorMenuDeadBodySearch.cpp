@@ -8,7 +8,7 @@
 #include "UICellItemFactory.h"
 #include "UIFrameLineWnd.h"
 
-#include "xrMessages.h"
+#include "../../xrServerEntities/xrMessages.h"
 #include "../alife_registry_wrappers.h"
 #include "../GameObject.h"
 #include "../InventoryOwner.h"
@@ -17,6 +17,7 @@
 #include "../InventoryBox.h"
 #include "../string_table.h"
 #include "../ai/monsters/basemonster/base_monster.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 void move_item_from_to(u16 from_id, u16 to_id, u16 what_id)
 {

@@ -5,13 +5,15 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrEngine/bone.h"
 
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 #include "../xrPhysics/ExtendedGeom.h"
 #include "../xrPhysics/PhysicsShell.h"
 //#include "Hit.h"
 #include "Level.h"
 #include "CustomZone.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #ifdef DEBUG
 extern	BOOL death_anim_debug;

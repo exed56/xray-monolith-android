@@ -15,6 +15,8 @@
 #include "../Include/xrRender/UIShader.h"
 #include "GametaskManager.h"
 #include "GameTask.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 CMapSpot::CMapSpot(CMapLocation* ml)
 	: m_map_location(ml)

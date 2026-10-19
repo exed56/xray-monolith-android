@@ -30,6 +30,7 @@
 #include "../Include/xrRender/LensFlareRender.h"
 #include "../Include/xrRender/RainRender.h"
 #include "../Include/xrRender/ThunderboltRender.h"
+#include "../xrCore/xr_ini.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -634,7 +635,7 @@ void CEnvironment::OnFrame()
 	// Igor. Dynamic sun position.
 	//AVO: allow sun to move as defined in configs
 #ifdef DYNAMIC_SUN_MOVEMENT
-    if (!::Render->is_sun_static() && fGameTime > 18000.f && fGameTime < 79000.f)
+    if (!::GEnv.Render->is_sun_static() && fGameTime > 18000.f && fGameTime < 79000.f)
         calculate_dynamic_sun_dir();
 #endif
 	//-AVO

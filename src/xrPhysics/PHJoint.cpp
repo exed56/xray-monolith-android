@@ -17,6 +17,7 @@
 #include "PHElement.h"
 #include "PHJoint.h"
 #include "PHShell.h"
+#include "../xrServerEntities/smart_cast.h"
 
 const float hinge2_spring = 20000.f;
 const float hinge2_damping = 1000.f;

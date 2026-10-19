@@ -2,33 +2,32 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#ifndef FHierrarhyVisualH
-#define FHierrarhyVisualH
 
 #pragma once
 
 #include "FBasicVisual.h"
+#include "../../Include/xrRender/RenderVisual.h"
 
+namespace xray::render::RENDER_NAMESPACE
+{
 class FHierrarhyVisual : public dxRender_Visual
 {
 public:
-	xr_vector<IRenderVisual*> children;
-	xr_vector<IRenderVisual*> children_invisible;
-	BOOL bDontDelete;
+    xr_vector<dxRender_Visual*> children;
+    BOOL bDontDelete;
+
 public:
-	FHierrarhyVisual();
-	virtual ~FHierrarhyVisual();
+    FHierrarhyVisual();
+    virtual ~FHierrarhyVisual();
 
-	virtual void Load(const char* N, IReader* data, u32 dwFlags);
-	virtual void Copy(dxRender_Visual* pFrom);
-	virtual void Release();
-
-	//--DSR-- HeatVision_start
-	virtual void MarkAsHot(bool is_hot);
-	//--DSR-- HeatVision_end
-
-	virtual xr_vector<IRenderVisual*>* get_children() { return &children; };
-	virtual xr_vector<IRenderVisual*>* get_children_invisible() { return &children_invisible; };
+    virtual void Load(const char* N, IReader* data, u32 dwFlags);
+    virtual void Copy(dxRender_Visual* pFrom);
+    virtual void Release();
+    virtual IRenderVisual* getSubModel(u8 idx) //--#SM+#--
+    {
+        if (children.size() > idx)
+            return children[idx];
+        return NULL;
+    }
 };
-
-#endif //FHierrarhyVisualH
+} // namespace xray::render::RENDER_NAMESPACE

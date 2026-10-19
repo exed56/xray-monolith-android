@@ -14,6 +14,8 @@
 #include "stalker_movement_manager_smart_cover.h"
 
 #include "CharacterPhysicsSupport.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 // TODO:
 // stalker animation manager consists of 5 independent managers,

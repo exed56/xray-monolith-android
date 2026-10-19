@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 //#include "../xrCore/stdafx.h"
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "inventory_item_object.h"
 
 

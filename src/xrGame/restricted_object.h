@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 
 class CSE_Abstract;
 class CCustomMonster;
@@ -16,7 +16,10 @@ class CGameObject;
 
 namespace RestrictionSpace
 {
-	enum ERestrictorTypes;
+	// XR_MONOLITH_PORT: фиксируем базовый тип — определение перечисления
+	// в RestrictionSpace использует u8(0), и без этого clang считает,
+	// что тип изменился.
+	enum ERestrictorTypes : u8;
 };
 
 template <bool add>

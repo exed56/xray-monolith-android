@@ -11,6 +11,8 @@
 #include "UIFrameLineWnd.h"
 #include "UILines.h"
 #include "UICustomSpin.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/GameFont.h"
 
 #define SPIN_HEIGHT 20.0f
 #define BTN_SIZE_X 11.0f

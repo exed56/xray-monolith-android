@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_cl_deathmatch.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "UIGameDM.h"
 #include "Spectator.h"
 #include "Level.h"
@@ -17,7 +17,7 @@
 #include "string_table.h"
 #include "map_manager.h"
 #include "map_location.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "ui/UIActorMenu.h"
 #include "Weapon.h"
 
@@ -32,6 +32,8 @@
 
 #ifdef _new_buy_wnd
 #include	"ui/UIMpTradeWnd.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 #else
 	#include	"ui/UIBuyWnd.h"
 #endif

@@ -44,7 +44,7 @@
 #include "opthelpers.h"
 #include "strutils.h"
 #include "threads.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 
 namespace {

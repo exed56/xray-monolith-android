@@ -19,6 +19,7 @@
 #include "doors_actor.h"
 #include "doors_manager.h"
 #include "level_path_builder.h"
+#include "../xrEngine/device.h"
 
 #ifndef MASTER_GOLD
 #	include "ai_debug.h"

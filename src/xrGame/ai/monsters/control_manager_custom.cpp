@@ -9,6 +9,8 @@
 #include "../../Level.h"
 #include "control_animation_base.h"
 #include "control_critical_wound.h"
+#include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/vector.h"
 
 
 CControlManagerCustom::CControlManagerCustom()

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "../../xrCDB/xrCDB.h"
 #pragma		once
 struct Triangle

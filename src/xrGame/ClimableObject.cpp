@@ -1,11 +1,12 @@
 #include "../xrCore/stdafx.h"
 #include "climableobject.h "
 #include "../xrPhysics/IPHStaticGeomShell.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../xrPhysics/PHCharacter.h"
 #include "../xrPhysics/MathUtils.h"
 #include "../xrPhysics/ExtendedGeom.h"
 #include "../xrEngine/GameMtlLib.h"
+#include "../xrServerEntities/smart_cast.h"
 #ifdef DEBUG
 #	include "debug_renderer.h"
 #	include "level.h"

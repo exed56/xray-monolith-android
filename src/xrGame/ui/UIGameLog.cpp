@@ -12,6 +12,7 @@
 #include "UIPdaKillMessage.h"
 #include "UILines.h"
 #include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIGameLog::CUIGameLog()
 {

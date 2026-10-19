@@ -14,6 +14,7 @@
 #include "shader_bus.h"
 
 #include "../xrCore/profiler.h"
+#include "../xrCore/_std_extensions.h"
 
 //#include "securom_api.h"
 
@@ -41,7 +42,7 @@ IGame_Level::~IGame_Level()
 	xr_delete(pLevel);
 
 	// Render-level unload
-	Render->level_Unload();
+	GEnv.Render->level_Unload();
 	xr_delete(m_pCameras);
 	// Unregister
 	Device.seqParallel.clear_not_free();
@@ -121,7 +122,7 @@ bool IGame_Level::Load(u32 dwNum)
 		g_hud = (CCustomHUD*)NEW_INSTANCE(CLSID_HUDMANAGER);
 
 	// Render-level Load
-	Render->level_Load(LL_Stream);
+	GEnv.Render->level_Load(LL_Stream);
 	// tscreate.FrameEnd ();
 	// Msg ("* S-CREATE: %f ms, %d times",tscreate.result,tscreate.count);
 
@@ -170,8 +171,8 @@ void IGame_Level::OnRender()
 	// Level render, only when no client output required
 	if (!g_dedicated_server)
 	{
-		Render->Calculate();
-		Render->Render();
+		GEnv.Render->Calculate();
+		GEnv.Render->Render();
 	}
 	else
 	{

@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 
 class CSpaceRestrictionBase;
 

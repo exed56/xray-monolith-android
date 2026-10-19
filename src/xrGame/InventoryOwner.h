@@ -4,13 +4,13 @@
 //////////////////////////////////////////////////////
 
 #pragma once
-#include "InfoPortionDefs.h"
+#include "../xrServerEntities/InfoPortionDefs.h"
 #include "pda_space.h"
 #include "attachment_owner.h"
-#include "script_space_forward.h"
-#include "character_info.h"
-#include "inventory_space.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_space_forward.h"
+#include "../xrServerEntities/character_info.h"
+#include "../xrServerEntities/inventory_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 extern xr_string TranslateName(LPCSTR nameStr);
 

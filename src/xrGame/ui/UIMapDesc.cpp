@@ -14,6 +14,7 @@
 #include <dinput.h>
 
 #include "UIStatsPlayerList.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIMapDesc::CUIMapDesc()
 {

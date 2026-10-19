@@ -33,6 +33,8 @@ void car_memory::reload(LPCSTR section)
 }
 
 #include "Actor.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 bool car_memory::feel_vision_isRelevant(CObject* object)
 {

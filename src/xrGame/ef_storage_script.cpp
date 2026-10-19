@@ -6,14 +6,15 @@
 //	Description : Evaluation functions storage class
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ef_storage.h"
 #include "ai_space.h"
 #include "script_game_object.h"
 #include "entity_alive.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "ef_base.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

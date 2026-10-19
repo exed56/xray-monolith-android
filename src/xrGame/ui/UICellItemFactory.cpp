@@ -1,6 +1,7 @@
 #include "../../xrCore/stdafx.h"
 #include "UICellItemFactory.h"
 #include "UICellCustomItems.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 
 CUICellItem* create_cell_item(CInventoryItem* itm)

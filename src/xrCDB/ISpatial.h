@@ -71,8 +71,34 @@ enum
 
 //////////////////////////////////////////////////////////////////////////
 class ISpatial_NODE;
-class IRender_Sector;
 class ISpatial_DB;
+
+// XR_MONOLITH_PORT: определения IRender_Portal и IRender_Sector перенесены
+// сюда из src/xrEngine/Render.h — так же, как в openxray, откуда взят слой
+// рендера. Тип идентификатора сектора нужен и рендеру, и xrCDB.
+//////////////////////////////////////////////////////////////////////////
+// definition (Portal)
+class ENGINE_API IRender_Portal
+{
+public:
+	virtual ~IRender_Portal()
+	{
+	};
+};
+
+//////////////////////////////////////////////////////////////////////////
+// definition (Sector)
+class ENGINE_API IRender_Sector
+{
+public:
+	using sector_id_t = size_t;
+	static auto constexpr INVALID_SECTOR_ID = static_cast<sector_id_t>(-1);
+
+	virtual ~IRender_Sector()
+	{
+	};
+	sector_id_t unique_id{INVALID_SECTOR_ID};
+};
 
 namespace Feel
 {

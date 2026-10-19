@@ -1,5 +1,7 @@
 #include "../../xrCore/stdafx.h"
 #include "UIProgressBar.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 CUIProgressBar::CUIProgressBar(void)
 {

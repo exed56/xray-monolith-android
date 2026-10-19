@@ -2,10 +2,10 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "xrServer.h"
-#include "xrMessages.h"
-#include "xrServer_Objects_ALife_All.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_All.h"
 #include "Level.h"
 #include "game_cl_base.h"
 #include "game_sv_mp.h"
@@ -25,6 +25,9 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 #pragma warning(pop)
 
 u32 g_sv_traffic_optimization_level = eto_none;

@@ -6,7 +6,7 @@
 //	Description : Visual memory manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "visual_memory_manager.h"
 #include "ai/stalker/ai_stalker.h"
 #include "memory_space_impl.h"
@@ -38,6 +38,9 @@ float g_ai_vision_speed_boost = 1.0f;
 //Alundaio
 #include "../xrServerEntities/script_engine.h"
 #include "script_game_object.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
  //Alundaio
 //-Alundaio
 

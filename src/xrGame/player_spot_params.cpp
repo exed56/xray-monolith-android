@@ -4,6 +4,7 @@
 #include "game_cl_capture_the_artefact.h"
 #include "game_cl_artefacthunt.h"
 #include "game_state_accumulator.h"
+#include "../xrServerEntities/smart_cast.h"
 
 namespace award_system
 {

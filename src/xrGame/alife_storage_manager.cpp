@@ -24,8 +24,10 @@
 #include "autosave_manager.h"
 //Alundaio
 #ifdef ENGINE_LUA_ALIFE_STORAGE_MANAGER_CALLBACKS
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "../xrServerEntities/script_engine.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 #endif
 //-Alundaio
 

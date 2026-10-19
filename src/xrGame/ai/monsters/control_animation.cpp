@@ -4,6 +4,7 @@
 #include "control_manager.h"
 #include "../../../xrCore/profiler.h"
 #include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrEngine/device.h"
 
 //#ifdef _DEBUG
 //#include "control_animation_base.h"

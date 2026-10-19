@@ -3,7 +3,7 @@
 //#if 0
 
 #include "ParticlesObject.h"
-//#include "Physics.h"
+//#include "../xrPhysics/Physics.h"
 
 #ifdef DEBUG
 #	include "../xrEngine/StatGraph.h"
@@ -20,7 +20,7 @@
 #include "math.h"
 #include "script_entity_action.h"
 #include "Inventory.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "Level.h"
 #include "ui/UIMainIngameWnd.h"
@@ -28,7 +28,7 @@
 #include "CarWeapon.h"
 #include "game_object_space.h"
 #include "../xrEngine/GameMtlLib.h"
-//#include "PHActivationShape.h"
+//#include "../xrPhysics/PHActivationShape.h"
 #include "CharacterPhysicsSupport.h"
 #include "car_memory.h"
 #include "../xrPhysics/IPHWorld.h"
@@ -38,6 +38,12 @@ BONE_P_MAP CCar::bone_map = BONE_P_MAP();
 
 #ifdef CAR_NEW
 #include "script_game_object.h"
+#include "../Include/xrRender/RenderVisual.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "script_hit.h"
 #endif
 

@@ -8,7 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "team_base_zone.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Hit.h"
 #include "Actor.h"
 #include "Level.h"
@@ -18,6 +18,7 @@
 #include "map_location.h"
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "../xrServerEntities/smart_cast.h"
 #ifdef DEBUG
 #	include "debug_renderer.h"
 #endif

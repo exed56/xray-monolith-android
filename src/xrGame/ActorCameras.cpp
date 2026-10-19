@@ -16,7 +16,7 @@
 #include "Level.h"
 #include "../xrEngine/cl_intersect.h"
 
-//#include "elevatorstate.h"
+//#include "../xrPhysics/ElevatorState.h"
 #include "CharacterPhysicsSupport.h"
 #include "EffectorShot.h"
 
@@ -29,6 +29,10 @@
 #include "Missile.h"
 
 #include "EffectorBobbing.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../Include/xrRender/Kinematics.h"
 class CFPCamEffector;
 
 ENGINE_API extern float psHUD_FOV;

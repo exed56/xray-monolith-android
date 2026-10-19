@@ -4,14 +4,16 @@
 
 #include "PHDebug.h"
 #endif
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"
 #include "../Include/xrRender/Kinematics.h"
-//#include "PHWorld.h"
+//#include "../xrPhysics/PHWorld.h"
 //extern CPHWorld*	ph_world;
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 SCarLight::SCarLight()
 {
@@ -35,10 +37,10 @@ void SCarLight::Init(CCarLights* holder)
 
 void SCarLight::ParseDefinitions(LPCSTR section)
 {
-	light_render = ::Render->light_create();
+	light_render = ::GEnv.Render->light_create();
 	light_render->set_type(IRender_Light::SPOT);
 	light_render->set_shadow(true);
-	glow_render = ::Render->glow_create();
+	glow_render = ::GEnv.Render->glow_create();
 	//	lanim					= 0;
 	//	time2hide				= 0;
 

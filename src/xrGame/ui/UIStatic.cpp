@@ -10,6 +10,8 @@
 
 #include "UIBtnHint.h"
 #include "../UICursor.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/GameFont.h"
 
 bool is_in2(const Frect& b1, const Frect& b2);
 
@@ -69,7 +71,7 @@ void CUIStatic::CreateShader(const char* tex, const char* sh)
 
 void CUIStatic::InitTextureEx(LPCSTR tex_name, LPCSTR sh_name)
 {
-	LPCSTR res_shname = UIRender->UpdateShaderName(tex_name, sh_name);
+	LPCSTR res_shname = GEnv.UIRender->UpdateShaderName(tex_name, sh_name);
 	CUITextureMaster::InitTexture(tex_name, &m_UIStaticItem, res_shname);
 
 	Fvector2 p = GetWndPos();

@@ -35,6 +35,7 @@
 #include "../PDA.h"
 #include "../ActorBackpack.h"
 #include "../actor_defs.h"
+#include "../../xrServerEntities/smart_cast.h"
 
  //Alundaio
 

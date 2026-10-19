@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrmessages.h"
-#include "xrserver_objects.h"
+#include "../xrServerEntities/xrMessages.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 
 void xrServer::SLS_Save(IWriter& fs)
 {

@@ -8,7 +8,7 @@
 #include "cameralook.h"
 #include "spectator_camera_first_eye.h"
 #include "Actor.h"
-#include "xrServer_Objects.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "game_cl_base.h"
 #include "Level.h"
 #include "xr_level_controller.h"
@@ -22,6 +22,10 @@
 #include "game_cl_mp.h"
 #include "string_table.h"
 #include "map_manager.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 
 
 const float CSpectator::cam_inert_value = 0.7f;

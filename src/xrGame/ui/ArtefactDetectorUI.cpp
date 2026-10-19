@@ -2,6 +2,7 @@
 #include "ArtefactDetectorUI.h"
 #include "UIXmlInit.h"
 #include "xrUIXmlParser.h"
+#include "../../xrEngine/device.h"
 
 
 void CUIDetectorWave::SetVelocity(float v)

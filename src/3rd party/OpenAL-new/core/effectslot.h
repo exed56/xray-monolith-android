@@ -6,7 +6,7 @@
 #include "almalloc.h"
 #include "device.h"
 #include "effects/base.h"
-#include "intrusive_ptr.h"
+#include "../../../xrCore/intrusive_ptr.h"
 
 struct EffectSlot;
 struct WetBuffer;

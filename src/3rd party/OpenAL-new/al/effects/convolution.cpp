@@ -1,7 +1,7 @@
 
 #include "config.h"
 
-#include "AL/al.h"
+#include "../../../../../sdk/include/AL/al.h"
 #include "alc/inprogext.h"
 
 #include "alc/effects/base.h"

@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "UIGameTutorial.h"
 #include "UIStatic.h"
 #include "../UICursor.h"
@@ -14,6 +14,9 @@
 #include "../MainMenu.h"
 #include "../../xrServerEntities/script_engine.h"
 #include "../ai_space.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 
 extern ENGINE_API BOOL bShowPauseString;
 

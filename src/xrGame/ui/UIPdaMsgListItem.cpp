@@ -2,6 +2,7 @@
 #include "UIPdaMsgListItem.h"
 #include "xrUIXmlParser.h"
 #include "UIXmlInit.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIPdaMsgListItem::~CUIPdaMsgListItem() {
 	if (news) {

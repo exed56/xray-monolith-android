@@ -1,6 +1,7 @@
 #include "../../xrGame/StdAfx.h"
 #include "../xrRender/light.h"
 #include "../xrRender/FBasicVisual.h"
+#include "../../xrEngine/device.h"
 
 smapvis::smapvis()
 {

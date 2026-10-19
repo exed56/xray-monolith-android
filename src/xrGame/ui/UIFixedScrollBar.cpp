@@ -4,6 +4,7 @@
 #include "UIFrameLineWnd.h"
 #include "UIScrollBox.h"
 #include "UIXmlInit.h"
+#include "../../xrEngine/device.h"
 
 CUIFixedScrollBar::CUIFixedScrollBar()
 {

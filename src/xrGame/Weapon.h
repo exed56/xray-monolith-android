@@ -15,6 +15,7 @@
 #include "CameraRecoil.h"
 
 #include "NewZoomFlag.h"
+#include "../xrEngine/device.h"
 
 class CEntity;
 class ENGINE_API CMotionDef;

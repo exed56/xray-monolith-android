@@ -48,7 +48,7 @@
 #include "core/effectslot.h"
 #include "core/mixer.h"
 #include "core/mixer/defs.h"
-#include "intrusive_ptr.h"
+#include "../../../../xrCore/intrusive_ptr.h"
 
 struct ContextBase;
 

@@ -5,6 +5,7 @@
 #include "../ui_base.h"
 #include "../UICursor.h"
 #include "../../xrEngine/xr_input.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIScrollView::CUIScrollView()
 {

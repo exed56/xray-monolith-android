@@ -5,7 +5,7 @@
 //	Description : Loophole class for smart cover
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_loophole.h"
 #include "../Common/object_broker.h"
 #include "smart_cover_object.h"

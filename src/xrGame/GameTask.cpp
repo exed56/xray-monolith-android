@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "GameTask.h"
 #include "ui/xrUIXmlParser.h"
 #include "encyclopedia_article.h"
@@ -8,7 +8,7 @@
 
 #include "Level.h"
 #include "Actor.h"
-#include "script_engine.h"
+#include "../xrServerEntities/script_engine.h"
 #include "script_callback_ex.h"
 #include "script_game_object.h"
 #include "ai_space.h"

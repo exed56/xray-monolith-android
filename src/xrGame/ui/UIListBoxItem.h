@@ -1,5 +1,6 @@
 #pragma once
 #include "UIFrameLineWnd.h"
+#include "../../xrEngine/GameFont.h"
 
 class CUITextWnd;
 class CUIStatic;

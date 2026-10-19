@@ -1,11 +1,11 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "ActorCondition.h"
 #include "Actor.h"
 #include "ActorEffector.h"
 #include "Inventory.h"
 #include "Level.h"
 //#include "sleepeffector.h"
-#include "game_base_space.h"
+#include "../xrServerEntities/game_base_space.h"
 #include "autosave_manager.h"
 #include "xrServer.h"
 #include "ai_space.h"
@@ -21,6 +21,9 @@
 #include "UIGameCustom.h"
 #include "ui/UIMainIngameWnd.h"
 #include "ui/UIStatic.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define MAX_SATIETY					1.0f
 #define START_SATIETY				0.5f

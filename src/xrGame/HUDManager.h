@@ -4,6 +4,7 @@
 #include "HitMarker.h"
 #include "HUDTarget.h"
 #include "GamePersistent.h"
+#include "../xrEngine/device.h"
 
 class CHUDTarget;
 class CUIGameCustom;

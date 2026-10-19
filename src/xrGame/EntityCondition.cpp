@@ -16,6 +16,9 @@
 // demonized: add lua callback before hit but after calculations
 #include "script_hit.h"
 #include "script_game_object.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #define MAX_HEALTH 1.0f
 #define MIN_HEALTH -0.01f

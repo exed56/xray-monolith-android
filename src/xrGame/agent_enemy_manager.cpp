@@ -6,7 +6,7 @@
 //	Description : Agent enemy manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "agent_enemy_manager.h"
 #include "agent_manager.h"
 #include "agent_memory_manager.h"
@@ -27,6 +27,8 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 #pragma warning(pop)
 
 const float wounded_enemy_reached_distance = 3.f;

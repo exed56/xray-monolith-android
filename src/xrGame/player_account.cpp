@@ -3,6 +3,7 @@
 #include "MainMenu.h"
 #include "login_manager.h"
 #include "profile_store.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace gamespy_profile;
 

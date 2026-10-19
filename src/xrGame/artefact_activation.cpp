@@ -18,16 +18,18 @@
 #include "Inventory.h"
 #include "Level.h"
 #include "ai_object_location.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "../xrPhysics/IPHWorld.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 SArtefactActivation::SArtefactActivation(CArtefact* af, u32 owner_id)
 {
 	m_af = af;
 	Load();
-	m_light = ::Render->light_create();
+	m_light = ::GEnv.Render->light_create();
 	m_light->set_shadow(true);
 	m_owner_id = owner_id;
 	m_in_process = false;

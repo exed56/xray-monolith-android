@@ -6,7 +6,7 @@
 //	Description : inventory upgrade UI window class implementation
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../../xrServerEntities/pch_script.h"
 #include "../../Common/object_broker.h"
 #include "UIInventoryUpgradeWnd.h"
 
@@ -37,6 +37,8 @@
 #include "../ActorHelmet.h"
 #include "../script_game_object.h" //Alundaio
 #include "../ActorBackpack.h"
+#include "../../xrServerEntities/smart_cast.h"
+#include "../../xrEngine/device.h"
 
  //Alundaio
 // -----

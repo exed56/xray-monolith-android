@@ -6,11 +6,11 @@
 //	Description : Script object binder script export
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_binder_object.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 #include "script_binder_object_wrapper.h"
-#include "xrServer_Objects_ALife.h"
+#include "../xrServerEntities/xrServer_Objects_ALife.h"
 
 using namespace luabind;
 

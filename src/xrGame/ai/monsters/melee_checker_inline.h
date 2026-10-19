@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../xrCore/xr_ini.h"
 
 IC void CMeleeChecker::load(LPCSTR section)
 {

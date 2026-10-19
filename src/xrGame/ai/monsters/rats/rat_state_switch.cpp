@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../../../../xrServerEntities/pch_script.h"
 #include "ai_rat.h"
 #include "../../ai_monsters_misc.h"
 #include "../../../game_level_cross_table.h"
@@ -17,6 +17,8 @@
 #include "../../../ai_space.h"
 #include "../ai_monster_squad_manager.h"
 #include "../ai_monster_squad.h"
+#include "../../../../xrCore/vector.h"
+#include "../../../../xrEngine/device.h"
 
 bool CAI_Rat::switch_to_attack_melee()
 {

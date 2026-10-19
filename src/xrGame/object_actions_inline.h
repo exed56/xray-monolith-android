@@ -9,6 +9,7 @@
 #pragma once
 
 #include "object_handler.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //////////////////////////////////////////////////////////////////////////
 // CObjectActionBase

@@ -7,6 +7,7 @@
 #include "glHW.h"
 #include "../../xrEngine/XR_IOConsole.h"
 #include "../xrRender/xrRender_console.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -9,7 +9,7 @@
 #include "../xrCore/stdafx.h"
 #include "restricted_object.h"
 #include "space_restriction_manager.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "Level.h"
 #include "ai_space.h"
 #include "level_graph.h"

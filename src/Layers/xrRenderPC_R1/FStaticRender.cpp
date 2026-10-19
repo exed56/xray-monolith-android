@@ -19,6 +19,11 @@
 
 #ifndef _EDITOR
 #include "../../xrCPU_Pipe/ttapi.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
 #endif
 
 

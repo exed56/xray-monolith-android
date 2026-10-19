@@ -1,5 +1,6 @@
 #include "../../../xrCore/stdafx.h"
 #include "monster_morale.h"
+#include "../../../xrCore/xr_ini.h"
 
 void CMonsterMorale::init_external(CBaseMonster* obj)
 {

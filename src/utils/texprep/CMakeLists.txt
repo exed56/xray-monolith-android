@@ -92,6 +92,13 @@ set_target_properties(texprep PROPERTIES
 target_include_directories(texprep
     PRIVATE
     "${CMAKE_SOURCE_DIR}/src"
+    # XR_MONOLITH_PORT: texprep берёт файловую систему движка, а она тянет
+    # заголовки xrCore/xrGame/xrServerEntities.
+    "${CMAKE_SOURCE_DIR}/src/xrCore"
+    "${CMAKE_SOURCE_DIR}/src/xrGame"
+    "${CMAKE_SOURCE_DIR}/src/xrServerEntities"
+    "${CMAKE_SOURCE_DIR}/src/Common"
+    "${CMAKE_SOURCE_DIR}/src/Include"
     "${CMAKE_SOURCE_DIR}/Externals"
     "${CMAKE_SOURCE_DIR}/Externals/gli"
     "${CMAKE_SOURCE_DIR}/Externals/gli/external"

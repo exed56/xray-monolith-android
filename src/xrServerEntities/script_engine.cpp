@@ -37,7 +37,8 @@ static LogCallback					s_old_log_callback			= 0;
 extern Flags32 psAI_Flags;
 #	endif //-DEBUG
 #endif //!XRSE_FACTORY_EXPORTS
-#include "lua.hpp"
+#include "../3rd party/luajit-2/src/lua.hpp"
+#include "../xrEngine/stdafx.h"
 #include "script_ini_file.h"
 
 #ifdef USE_LUAJIT_ONE

@@ -19,9 +19,13 @@
 #include "Level.h"
 #include "graph_engine.h"
 #include "../xrEngine/x_ray.h"
-#include "restriction_space.h"
+#include "../xrServerEntities/restriction_space.h"
 #include "../xrCore/profiler.h"
 #include "mt_config.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
+#include "../xrCore/xr_ini.h"
 
 using namespace ALife;
 #ifdef	ENGINE_LUA_ALIFE_UPDAGE_MANAGER_CALLBACKS

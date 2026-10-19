@@ -39,9 +39,9 @@
 #include "core/mixer.h"
 #include "core/mixer/defs.h"
 #include "core/resampler_limits.h"
-#include "intrusive_ptr.h"
+#include "../../../../xrCore/intrusive_ptr.h"
 #include "opthelpers.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 
 namespace {

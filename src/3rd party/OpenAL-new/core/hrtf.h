@@ -13,8 +13,8 @@
 #include "ambidefs.h"
 #include "bufferline.h"
 #include "mixer/hrtfdefs.h"
-#include "intrusive_ptr.h"
-#include "vector.h"
+#include "../../../xrCore/intrusive_ptr.h"
+#include "../../../xrCore/vector.h"
 
 
 struct HrtfStore {

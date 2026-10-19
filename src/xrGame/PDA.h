@@ -3,8 +3,8 @@
 #include "../xrEngine/Feel_Touch.h"
 #include "hud_item_object.h"
 
-#include "InfoPortionDefs.h"
-#include "character_info_defs.h"
+#include "../xrServerEntities/InfoPortionDefs.h"
+#include "../xrServerEntities/character_info_defs.h"
 
 #include "PdaMsg.h"
 

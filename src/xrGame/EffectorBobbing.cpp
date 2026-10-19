@@ -4,6 +4,9 @@
 
 #include "Actor.h"
 #include "actor_defs.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 #define BOBBING_SECT "bobbing_effector"

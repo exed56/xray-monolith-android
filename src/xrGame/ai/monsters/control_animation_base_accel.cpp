@@ -3,6 +3,8 @@
 #include "basemonster/base_monster.h"
 #include "../../detail_path_manager.h"
 #include "monster_velocity_space.h"
+#include "../../../xrCore/_std_extensions.h"
+#include "../../../xrCore/xr_ini.h"
 
 void CControlAnimationBase::accel_init()
 {

@@ -4,6 +4,7 @@
 #include "dx103DFluidBlenders.h"
 #include "dx103DFluidData.h"
 #include "dx103DFluidGrid.h"
+#include "../../../xrEngine/device.h"
 
 namespace
 {

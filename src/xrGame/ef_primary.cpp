@@ -15,10 +15,11 @@
 #include "ai_space.h"
 #include "game_graph.h"
 #include "Inventory.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "ef_primary.h"
-#include "alife_human_brain.h"
+#include "../xrServerEntities/alife_human_brain.h"
 #include "alife_human_object_handler.h"
+#include "../xrServerEntities/smart_cast.h"
 
 //#define NO_HUMAN_BRAIN
 

@@ -2,6 +2,7 @@
 #include "actor_input_handler.h"
 #include "Actor.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CActorInputHandler::reinit()
 {

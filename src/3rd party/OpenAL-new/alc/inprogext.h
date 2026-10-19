@@ -1,9 +1,9 @@
 #ifndef INPROGEXT_H
 #define INPROGEXT_H
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/alext.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
 
 #ifdef __cplusplus
 extern "C" {

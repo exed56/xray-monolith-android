@@ -6,7 +6,7 @@
 //	Description : Hit memory manager
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "hit_memory_manager.h"
 #include "memory_space_impl.h"
 #include "CustomMonster.h"
@@ -22,6 +22,9 @@
 #include "client_spawn_manager.h"
 #include "memory_manager.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 #ifndef MASTER_GOLD
 #	include "actor.h"

@@ -8,6 +8,7 @@
 #include "console_vars.h"
 #ifdef DEBUG
 #include "debug_output.h"
+#include "../xrServerEntities/smart_cast.h"
 #endif
 extern CPHWorld* ph_world;
 

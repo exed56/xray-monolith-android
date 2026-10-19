@@ -1,8 +1,10 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer.h"
-#include "xrserver_objects.h"
-#include "xrserver_objects_alife_monsters.h"
+#include "../xrServerEntities/xrServer_Objects.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 #include "xrServer_svclient_validation.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 
 void ReplaceOwnershipHeader(NET_Packet& P)
 {

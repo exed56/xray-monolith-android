@@ -1,8 +1,8 @@
 #pragma once
 #include "PHReqComparer.h"
 #include "PHCommander.h"
-#include "script_engine.h"
-#include "script_space_forward.h"
+#include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/script_space_forward.h"
 #include "script_callback_ex.h"
 #include "../xrEngine/xr_object.h"
 

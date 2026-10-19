@@ -5,7 +5,7 @@
 //	Description : Smart cover evaluators classes
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "smart_cover_evaluators.h"
 #include "stalker_property_evaluators.h"
 #include "script_game_object.h"
@@ -26,6 +26,7 @@
 #include "smart_cover_transition_animation.hpp"
 #include "smart_cover_description.h"
 #include "stalker_animation_manager.h"
+#include "../xrEngine/device.h"
 
 
 namespace smart_cover

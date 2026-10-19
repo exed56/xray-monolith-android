@@ -9,6 +9,8 @@
 #include "PHMovementControl.h"
 #include "CharacterPhysicsSupport.h"
 #include "entity_alive.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 
 CAmebaZone::CAmebaZone()

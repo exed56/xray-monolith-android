@@ -15,6 +15,8 @@
 #include "../../../ai_space.h"
 #include "../../../ai_object_location.h"
 #include "../../../Actor.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/xr_ini.h"
 
 #ifdef _DEBUG
 #	include <dinput.h>

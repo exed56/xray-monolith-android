@@ -7,7 +7,7 @@
 #pragma once
 
 #include "inventory_item_object.h"
-#include "InfoPortionDefs.h"
+#include "../xrServerEntities/InfoPortionDefs.h"
 
 class CInfoDocument : public CInventoryItemObject
 {

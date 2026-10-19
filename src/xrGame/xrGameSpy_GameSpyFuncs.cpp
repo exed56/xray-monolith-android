@@ -1,6 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "xrGameSpyServer.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 /////////////////////// QR2 ///////////////////////////////////////
 //void			xrGameSpyServer::QR2_Init			(u32 PortID)
 void xrGameSpyServer::QR2_Init(int PortID)

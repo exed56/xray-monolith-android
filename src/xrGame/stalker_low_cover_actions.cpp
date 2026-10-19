@@ -6,7 +6,7 @@
 //	Description : Stalker low cover actions
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "stalker_low_cover_actions.h"
 #include "ai/stalker/ai_stalker.h"
 #include "sight_manager.h"
@@ -22,6 +22,7 @@
 #include "script_game_object.h"
 #include "stalker_combat_planner.h"
 #include "stalker_planner.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace StalkerDecisionSpace;
 

@@ -1,7 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "game_cl_mp.h"
 #include "xr_level_controller.h"
-#include "xrMessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "Actor.h"
 #include "ExplosiveItem.h"
 #include "Level.h"
@@ -26,7 +26,7 @@
 #include "UIGameMP.h"
 
 #include "string_table.h"
-#include "clsid_game.h"
+#include "../xrServerEntities/clsid_game.h"
 #include "MainMenu.h"
 #include "WeaponKnife.h"
 #include "RegistryFuncs.h"
@@ -38,6 +38,10 @@
 
 #include "reward_event_generator.h"
 #include "game_cl_base_weapon_usage_statistic.h"
+#include "../xrEngine/GameFont.h"
+#include "../xrCore/xr_ini.h"
+#include "../xrEngine/device.h"
+#include "../xrServerEntities/smart_cast.h"
 #include "reward_manager.h"
 #include "login_manager.h"
 #include "stats_submitter.h"

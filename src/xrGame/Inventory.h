@@ -1,5 +1,6 @@
 #pragma once
 #include "inventory_item.h"
+#include "../xrEngine/device.h"
 
 class CInventory;
 class CInventoryItem;

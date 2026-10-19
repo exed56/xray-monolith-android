@@ -7,7 +7,8 @@
 #include "../xrPhysics/PhysicsShell.h"
 #include "PDA.h"
 #include "InventoryOwner.h"
-#include "xrserver_objects_alife_items.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CInfoDocument::CInfoDocument(void)
 {

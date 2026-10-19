@@ -9,6 +9,7 @@
 #include "../xrCDB/xr_area.h"
 #include "EventAPI.h"
 #include "../xrSound/Sound.h"
+#include "EngineAPI.h"
 
 // refs
 class ENGINE_API CCameraManager;
@@ -138,23 +139,9 @@ public:
 //-----------------------------------------------------------------------------------------------------------
 extern ENGINE_API IGame_Level* g_pGameLevel;
 
-template <typename _class_type>
-void relcase_register(_class_type* self, void (xr_stdcall _class_type::* function_to_bind)(CObject*))
-{
-	g_pGameLevel->Objects.relcase_register(
-		CObjectList::RELCASE_CALLBACK(
-			self,
-			function_to_bind)
-	);
-}
-
-template <typename _class_type>
-void relcase_unregister(_class_type* self, void (xr_stdcall _class_type::* function_to_bind)(CObject*))
-{
-	g_pGameLevel->Objects.relcase_unregister(
-		CObjectList::RELCASE_CALLBACK(
-			self,
-			function_to_bind)
-	);
-}
+// XR_MONOLITH_PORT: relcase_register/relcase_unregister в свободном виде
+// удалены. CObjectList::relcase_register в Anomaly принимает (callback, int* ID)
+// — идентификатор нужен для корректного удаления записи из списка.
+// Рабочий вариант — класс pure_relcase (src/xrEngine/pure_relcase.h), он
+// хранит m_ID сам. Эти две функции нигде не вызывались.
 #endif

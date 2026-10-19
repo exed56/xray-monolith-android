@@ -7,6 +7,8 @@
 #include "ActorEffector.h"
 #include "PostprocessAnimator.h"
 #include "CustomOutfit.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 
 CZoneEffector::CZoneEffector()
 {

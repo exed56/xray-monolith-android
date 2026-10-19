@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../xrEngine/device.h"
 
 // startup
 void CRenderTarget::phase_scene_prepare()

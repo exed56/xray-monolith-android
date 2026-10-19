@@ -34,9 +34,9 @@
 #include "core/filters/splitter.h"
 #include "core/fmt_traits.h"
 #include "core/mixer.h"
-#include "intrusive_ptr.h"
+#include "../../../../xrCore/intrusive_ptr.h"
 #include "polyphase_resampler.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 
 namespace {

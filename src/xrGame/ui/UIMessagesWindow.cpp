@@ -18,6 +18,7 @@ bool IsGameTypeSingle();
 #include "UIPdaMsgListItem.h"
 
 #include "../../xrServerEntities/script_engine.h"
+#include "../../xrEngine/GameFont.h"
 
 CUIMessagesWindow::CUIMessagesWindow()
 	: m_pChatLog(NULL), m_pChatWnd(NULL), m_pGameLog(NULL)

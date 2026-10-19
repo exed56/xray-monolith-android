@@ -3,6 +3,7 @@
 #include "chimera_state_threaten_steal.h"
 #include "chimera_state_threaten_walk.h"
 #include "chimera_state_threaten_roar.h"
+#include "../../../../xrEngine/device.h"
 
 
 #define TEMPLATE_SPECIALIZATION template <\

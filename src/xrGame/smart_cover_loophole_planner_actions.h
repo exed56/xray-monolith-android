@@ -11,7 +11,7 @@
 #include "smart_cover_detail.h"
 #include "smart_cover_planner_actions.h"
 
-#include "xrServer_Space.h"
+#include "../xrServerEntities/xrServer_Space.h"
 
 class CAI_Stalker;
 class CPropertyStorage;

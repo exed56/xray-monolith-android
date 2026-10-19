@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../xrServerEntities/smart_cast.h"
 
 template <typename _Object>
 CTelekinesis<_Object>::CTelekinesis()

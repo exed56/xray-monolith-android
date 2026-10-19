@@ -4,6 +4,8 @@
 
 #include "../xrCore/stdafx.h"
 #include "EffectorZoomInertion.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 #define EFFECTOR_ZOOM_SECTION "zoom_inertion_effector"

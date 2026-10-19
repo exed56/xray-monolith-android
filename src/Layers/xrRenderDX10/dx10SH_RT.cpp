@@ -6,6 +6,7 @@
 #include "../xrRender/dxRenderDeviceRender.h"
 
 #include "dx10TextureUtils.h"
+#include "../../xrEngine/device.h"
 
 CRT::CRT()
 {

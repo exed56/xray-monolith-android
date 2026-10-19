@@ -9,7 +9,7 @@
 #include "../xrCore/stdafx.h"
 #include "alife_online_offline_group_brain.h"
 #include "../Common/object_broker.h"
-#include "xrServer_Objects_ALife_Monsters.h"
+#include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
 
 #ifdef XRGAME_EXPORTS
 #	include "alife_monster_movement_manager.h"

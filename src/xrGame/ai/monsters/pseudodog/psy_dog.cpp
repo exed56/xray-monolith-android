@@ -17,6 +17,8 @@
 #include "psy_dog_state_manager.h"
 #include "../../../alife_object_registry.h"
 #include "../../../../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "../../../../xrServerEntities/smart_cast.h"
+#include "../../../../xrCore/xr_ini.h"
 
 CPsyDog::CPsyDog()
 {

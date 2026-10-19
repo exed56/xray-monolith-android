@@ -24,6 +24,8 @@
 #include "blender_lut.h"
 
 #include "../xrRender/dxRenderDeviceRender.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 void CRenderTarget::u_setrt(const ref_rt& _1, const ref_rt& _2, const ref_rt& _3, IDirect3DSurface9* zb)
 {

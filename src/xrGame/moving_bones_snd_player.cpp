@@ -10,6 +10,7 @@
 #ifdef DEBUG
 #include "PHDebug.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/xr_ini.h"
 #endif
 moving_bones_snd_player::moving_bones_snd_player(IKinematics* K, CInifile* ini, LPCSTR section, const Fmatrix& object):
 	bone_id(BI_NONE),

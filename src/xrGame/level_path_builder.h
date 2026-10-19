@@ -11,6 +11,7 @@
 #include "movement_manager.h"
 #include "level_path_manager.h"
 #include "detail_path_builder.h"
+#include "../xrEngine/device.h"
 
 class CLevelPathBuilder : public CDetailPathBuilder
 {

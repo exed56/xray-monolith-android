@@ -128,6 +128,7 @@ void fix_texture_name(pstr fn)
         (0 == xr_stricmp(_ext, ".tga") ||
             0 == xr_stricmp(_ext, ".dds") ||
             0 == xr_stricmp(_ext, ".ktx") ||
+            0 == xr_stricmp(_ext, ".ktx2") ||
             0 == xr_stricmp(_ext, ".bmp") ||
             0 == xr_stricmp(_ext, ".ogm")))
         *_ext = 0;
@@ -178,6 +179,54 @@ GLuint CRender::texture_load(LPCSTR fRName, u32& ret_msize, GLenum& ret_desc)
     R_ASSERT1_CURE(fRName && fRName[0], { return 0; });
 
     GLuint pTexture = 0;
+
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+    // Query GPU compressed-texture support once. It decides which converted
+    // container is preferred on this SoC: ASTC .ktx2 on Adreno/Mali with ASTC,
+    // ETC2 .ktx everywhere else. Converted containers are produced by
+    // tools/texconv.py on a PC and, since the Android port prepares its
+    // textures on the device, by libtexprep (src/utils/texprep/) right before
+    // the first start of a game.
+    static bool s_has_s3tc = false;
+    static bool s_has_astc = false;
+    static bool s_has_etc2 = false;
+    static bool s_caps_checked = false;
+    if (!s_caps_checked)
+    {
+        s_caps_checked = true;
+        GLint num_extensions = 0;
+        glGetIntegerv(GL_NUM_EXTENSIONS, &num_extensions);
+        auto check_ext = [&](const char* name) -> bool
+        {
+            if (num_extensions > 0 && glGetStringi != nullptr)
+            {
+                for (GLint i = 0; i < num_extensions; ++i)
+                {
+                    const char* ext = (const char*)glGetStringi(GL_EXTENSIONS, i);
+                    if (ext && strstr(ext, name))
+                        return true;
+                }
+                return false;
+            }
+            const char* extensions = (const char*)glGetString(GL_EXTENSIONS);
+            return extensions && strstr(extensions, name) != nullptr;
+        };
+
+        const char* version = (const char*)glGetString(GL_VERSION);
+        const bool es3 = version && strstr(version, "OpenGL ES 3") != nullptr;
+
+        s_has_s3tc = check_ext("texture_compression_s3tc") || check_ext("texture_compression_dxt");
+        s_has_astc = check_ext("texture_compression_astc_ldr") || check_ext("KHR_texture_compression_astc_ldr");
+        // ETC2 is mandatory in the OpenGL ES 3.0 core spec.
+        s_has_etc2 = es3 || check_ext("OES_compressed_ETC2_RGBA_texture") || check_ext("GL_ARB_ES3_compatibility");
+
+        Msg("* OpenGL: S3TC/DXT=%s  ASTC=%s  ETC2=%s",
+            s_has_s3tc ? "yes" : "no",
+            s_has_astc ? "yes" : "no",
+            s_has_etc2 ? "yes" : "no");
+    }
+#endif
+
     string_path fn;
     {
         // make file name
@@ -185,9 +234,42 @@ GLuint CRender::texture_load(LPCSTR fRName, u32& ret_msize, GLenum& ret_desc)
         xr_strcpy(fname, fRName);
         fix_texture_name(fname);
 
-        // Call to FS.exist WRITES to fn !
+        // Choose the container by what the GPU can sample natively:
+        //   ASTC capable -> .ktx2 (ASTC 4x4) first, then ETC2 .ktx, then .dds
+        //   otherwise    -> ETC2 .ktx first, then the original .dds
+        // The converted files may be missing: every container falls back to
+        // the original .dds that ships with the game.
+        const char* extensions[3] = { ".dds", ".ktx", ".ktx2" };
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+        if (s_has_astc)
+        {
+            extensions[0] = ".ktx2";
+            extensions[1] = ".ktx";
+            extensions[2] = ".dds";
+        }
+        else if (s_has_etc2)
+        {
+            extensions[0] = ".ktx";
+            extensions[1] = ".dds";
+            extensions[2] = ".ktx2";
+        }
+#endif
 
-        if (!FS.exist(fn, "$game_textures$", fname, ".dds") && strstr(fname, "_bump"))
+        // Call to FS.exist WRITES to fn !
+        bool exist = false;
+        for (cpcstr folder : { "$level$", "$game_saves$", "$game_textures$" })
+        {
+            for (cpcstr ext : extensions)
+            {
+                exist = FS.exist(fn, folder, fname, ext);
+                if (exist)
+                    break;
+            }
+            if (exist)
+                break;
+        }
+
+        if (!exist && strstr(fname, "_bump"))
         {
             Msg("! Fallback to default bump map: %s", fname);
             if (strstr(fname, "_bump#"))
@@ -195,28 +277,11 @@ GLuint CRender::texture_load(LPCSTR fRName, u32& ret_msize, GLenum& ret_desc)
             else
                 R_ASSERT1_CURE(FS.exist(fn, "$game_textures$", "ed\\ed_dummy_bump", ".dds"), return 0);
         }
-        else
+        else if (!exist)
         {
-            bool exist = false;
-
-            for (cpcstr folder : { "$level$", "$game_saves$", "$game_textures$" })
-            {
-                // Prefer ETC2-compressed .ktx override when present (direct GPU
-                // upload, no CPU decode); fall back to the original .dds.
-                exist = FS.exist(fn, folder, fname, ".ktx");
-                if (exist)
-                    break;
-                exist = FS.exist(fn, folder, fname, ".dds");
-                if (exist)
-                    break;
-            }
-
-            if (!exist)
-            {
-                Msg("! Can't find texture '%s'", fname);
-                if (!FS.exist(fn, "$game_textures$", "ed\\ed_not_existing_texture", ".dds"))
-                    return 0;
-            }
+            Msg("! Can't find texture '%s'", fname);
+            if (!FS.exist(fn, "$game_textures$", "ed\\ed_not_existing_texture", ".dds"))
+                return 0;
         }
     }
 
@@ -233,47 +298,36 @@ GLuint CRender::texture_load(LPCSTR fRName, u32& ret_msize, GLenum& ret_desc)
     u32 mip_cnt = u32(-1); // XXX: write to it when reading with GLI!
 
 #if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    static bool s_has_s3tc = false;
-    static bool s_s3tc_checked = false;
-    if (!s_s3tc_checked)
+    // Does the GPU support the compressed data that was actually loaded?
+    // The container was chosen above by device capability (.ktx2 -> ASTC,
+    // .ktx -> ETC2, .dds -> S3TC/DXT), but be defensive: if the file that was
+    // found does not match what this GPU can sample, decode it on the CPU
+    // instead of uploading data the driver will reject.
+    bool gpu_supports_format = true;
+    if (gli::is_compressed(texture.format()))
     {
-        s_s3tc_checked = true;
-        GLint num_extensions = 0;
-        glGetIntegerv(GL_NUM_EXTENSIONS, &num_extensions);
-        if (num_extensions > 0 && glGetStringi != nullptr)
+        string_path ext_buf;
+        xr_strcpy(ext_buf, fn);
+        xr_strlwr(ext_buf);
+        cpcstr ext = strrchr(ext_buf, '.');
+        if (ext)
         {
-            for (GLint i = 0; i < num_extensions; ++i)
-            {
-                const char* ext = (const char*)glGetStringi(GL_EXTENSIONS, i);
-                if (ext && (strstr(ext, "texture_compression_s3tc") || strstr(ext, "texture_compression_dxt")))
-                {
-                    s_has_s3tc = true;
-                    break;
-                }
-            }
+            if (0 == xr_stricmp(ext, ".ktx2"))
+                gpu_supports_format = s_has_astc;
+            else if (0 == xr_stricmp(ext, ".ktx"))
+                gpu_supports_format = s_has_etc2;
+            else if (0 == xr_stricmp(ext, ".dds"))
+                gpu_supports_format = s_has_s3tc;
         }
-        else
-        {
-            const char* extensions = (const char*)glGetString(GL_EXTENSIONS);
-            if (extensions)
-            {
-                s_has_s3tc = (strstr(extensions, "GL_EXT_texture_compression_s3tc") != nullptr) ||
-                             (strstr(extensions, "GL_NV_texture_compression_s3tc") != nullptr);
-            }
-        }
-        Msg("* OpenGL: S3TC/DXT texture compression supported: %s", s_has_s3tc ? "yes" : "no");
     }
 
-    // TEMP DIAG: "-forcecpudxt" forces the software decode path to tell HW
-    // upload issues apart from data issues (remove after diagnosis).
+    // TEMP DIAG: "-forcecpudxt" forces the software decode path.
     static const bool s_force_cpu = (strstr(Core.Params, "-forcecpudxt") != nullptr);
-    if ((s_force_cpu || !s_has_s3tc) && gli::is_compressed(texture.format()) && gli::has_decoder(texture.format()))
+    if ((s_force_cpu || !gpu_supports_format) && gli::is_compressed(texture.format()) && gli::has_decoder(texture.format()))
     {
 #ifdef DEBUG
-        Msg("* OpenGL: Decompressing texture '%s' on CPU -> RGBA8", fn);
+        Msg("* OpenGL: CPU-decompressing '%s' -> RGBA8", fn);
 #endif
-        // Fast path: bcdec decodes DXT1/3/5 blocks an order of magnitude
-        // faster than gli's per-texel convert. Toggle via r__fast_dxt.
         gli::texture fast;
         if (ps_r__fast_dxt)
             fast = fast_dxt_decode(texture);
@@ -493,6 +547,27 @@ GLuint CRender::texture_load(LPCSTR fRName, u32& ret_msize, GLenum& ret_desc)
             }
         }
     }
+
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+    // Generate mip levels on the GPU when the texture was loaded without them
+    // (saves archive space and import traffic). GLES cannot generate mips for
+    // compressed textures, so only uncompressed ones are handled here; the
+    // converted ASTC/ETC2 containers always ship a full mip chain.
+    if (texture.levels() <= 1 && !gli::is_compressed(texture.format()))
+    {
+        glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, 1000);
+        glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glGenerateMipmap(target);
+        const GLenum err = glGetError();
+        if (err != GL_NO_ERROR)
+        {
+            // Revert to a usable, mip-less state.
+            Msg("! OpenGL: glGenerateMipmap failed 0x%x for '%s'", err, fn);
+            glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, 0);
+            glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        }
+    }
+#endif
 
     FS.r_close(S);
 

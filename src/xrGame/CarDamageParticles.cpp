@@ -4,13 +4,14 @@
 
 #include "PHDebug.h"
 #endif
-#include "alife_space.h"
+#include "../xrServerEntities/alife_space.h"
 #include "Hit.h"
 #include "PHDestroyable.h"
 #include "Car.h"
 #include "../Include/xrRender/Kinematics.h"
 #include "../xrPhysics/IPHWorld.h"
-//#include "PHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
+//#include "../xrPhysics/PHWorld.h"
 //extern CPHWorld*	ph_world;
 void read_bones(IKinematics* K, LPCSTR S, xr_vector<u16>& bones)
 {

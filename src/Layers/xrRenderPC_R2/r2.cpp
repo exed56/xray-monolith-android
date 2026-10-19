@@ -11,6 +11,10 @@
 #include "../xrRender/dxWallMarkArray.h"
 #include "../xrRender/dxUIShader.h"
 #include "../../xrCore/ShaderSourceCRC.h"
+#include "../../xrEngine/device.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
 //#include "../../xrServerEntities/smart_cast.h"
 
 CRender RImplementation;

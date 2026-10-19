@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "script_wallmarks_manager.h"
 
 using namespace luabind;
@@ -9,6 +9,7 @@ ScriptWallmarksManager* GetManager()
 }
 
 #pragma optimize("s",on)
+template <>
 void CScriptWallmarksManager::script_register(lua_State *L)
 {
 	module(L)

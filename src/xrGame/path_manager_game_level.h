@@ -9,7 +9,7 @@
 #pragma once
 
 #include "game_graph.h"
-#include "path_manager_params_game_Level.h"
+#include "path_manager_params_game_level.h"
 
 template <
 	typename _DataStorage,

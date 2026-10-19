@@ -11,6 +11,7 @@
 #include "../ik_collide_data.h"
 #include "../ik_limb_state_predict.h"
 #include "../../xrCDB/xrCDB.h"
+#include "../../Include/xrRender/Kinematics.h"
 
 class IKinematics;
 class CDB::TRI;

@@ -6,7 +6,7 @@
 //	Description : Movement manager for patrol paths
 ////////////////////////////////////////////////////////////////////////////
 
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "movement_manager.h"
 #include "patrol_path_manager.h"
 #include "level_path_manager.h"
@@ -16,6 +16,7 @@
 #include "level_path_builder.h"
 #include "detail_path_builder.h"
 #include "mt_config.h"
+#include "../xrEngine/device.h"
 
 void CMovementManager::process_patrol_path()
 {

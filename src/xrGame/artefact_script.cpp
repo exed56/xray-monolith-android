@@ -1,4 +1,4 @@
-#include "pch_script.h"
+#include "../xrServerEntities/pch_script.h"
 #include "Artefact.h"
 #include "MercuryBall.h"
 #include "GraviArtifact.h"

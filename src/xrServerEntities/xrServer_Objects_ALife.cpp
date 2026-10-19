@@ -12,6 +12,8 @@
 #include "game_base_space.h"
 #include "object_broker.h"
 #include "restriction_space.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 
 
 #ifndef AI_COMPILER
@@ -1597,7 +1599,7 @@ bool CSE_ALifeObjectHangingLamp::match_configuration() const
 {
 	if (alifeObjectHangingLampIgnoreMatchConfiguration)
 	{
-		auto gen = ::Render->get_generation();
+		auto gen = ::GEnv.Render->get_generation();
 
 		if (flags.test(flR2) && gen >= IRender_interface::GENERATION_R2)
 			return true;
@@ -1613,8 +1615,8 @@ bool CSE_ALifeObjectHangingLamp::match_configuration() const
 		R_ASSERT3(flags.test(flR1) || flags.test(flR2), "no renderer type set for hanging-lamp ", name_replace());
 #ifdef XRGAME_EXPORTS
 		return (
-			(flags.test(flR1) && (::Render->get_generation() == IRender_interface::GENERATION_R1)) ||
-			(flags.test(flR2) && (::Render->get_generation() == IRender_interface::GENERATION_R2))
+			(flags.test(flR1) && (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R1)) ||
+			(flags.test(flR2) && (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R2))
 			);
 #else
 		return						(true);

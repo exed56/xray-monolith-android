@@ -28,9 +28,9 @@
 #include <stdexcept>
 #include <string>
 
-#include "AL/al.h"
-#include "AL/alc.h"
-#include "AL/alext.h"
+#include "../../../../sdk/include/AL/al.h"
+#include "../../../../sdk/include/AL/alc.h"
+#include "../../../../sdk/include/AL/alext.h"
 
 #include "alc/alu.h"
 #include "alc/context.h"
@@ -42,7 +42,7 @@
 #include "core/except.h"
 #include "core/mixer/defs.h"
 #include "core/voice.h"
-#include "intrusive_ptr.h"
+#include "../../../xrCore/intrusive_ptr.h"
 #include "opthelpers.h"
 #include "strutils.h"
 

@@ -6,6 +6,9 @@
 #include "../xrCore/profiler.h"
 #ifdef DEBUG
 #include "PHDebug.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrEngine/device.h"
+#include "../xrCore/xr_ini.h"
 #endif
 
 CWalmarkManager::CWalmarkManager()
@@ -41,7 +44,7 @@ void CWalmarkManager::AddWallmark(const Fvector& dir, const Fvector& start_pos,
 
 		if (!wallmarks_vector.empty())
 		{
-			::Render->add_StaticWallmark(&wallmarks_vector, end_point, wallmark_size, pTri, pVerts);
+			::GEnv.Render->add_StaticWallmark(&wallmarks_vector, end_point, wallmark_size, pTri, pVerts);
 		}
 
 		/*
@@ -51,7 +54,7 @@ void CWalmarkManager::AddWallmark(const Fvector& dir, const Fvector& start_pos,
 		if (pWallmarkShader)
 		{
 			//добавить отметку на материале
-			::Render->add_StaticWallmark(*pWallmarkShader, end_point, wallmark_size, pTri, pVerts);
+			::GEnv.Render->add_StaticWallmark(*pWallmarkShader, end_point, wallmark_size, pTri, pVerts);
 		}
 		*/
 	}
@@ -180,7 +183,7 @@ void CWalmarkManager::StartWorkflow()
 
 		if (dist <= m_trace_dist)
 		{
-			::Render->add_StaticWallmark(&*m_wallmarks, end_point, m_wallmark_size, _t, V_array);
+			::GEnv.Render->add_StaticWallmark(&*m_wallmarks, end_point, m_wallmark_size, _t, V_array);
 			++wm_count;
 		}
 		else

@@ -10,9 +10,9 @@
 
 
 #include "smart_cover_detail.h"
-#include "script_space_forward.h"
+#include "../xrServerEntities/script_space_forward.h"
 #include "ai_monster_space.h"
-#include "associative_vector.h"
+#include "../xrServerEntities/associative_vector.h"
 #include "debug_make_final.hpp"
 
 namespace smart_cover

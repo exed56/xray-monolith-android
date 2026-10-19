@@ -21,7 +21,7 @@
 #	include "opt_inline.lua.h"
 #endif //!DEBUG && USE_LUAJIT_ONE
 #ifndef USE_LUAJIT_ONE
-#include "lua.hpp"
+#include "../3rd party/luajit-2/src/lua.hpp"
 #endif
 
 extern "C"
@@ -730,6 +730,7 @@ bool CScriptStorage::load_buffer(lua_State* L, LPCSTR caBuffer, size_t tSize, LP
 		LPSTR script = 0;
 		bool dynamic_allocation = false;
 
+		#if defined(_MSC_VER)
 		__try
 		{
 			if (total_size < 768 * 1024)

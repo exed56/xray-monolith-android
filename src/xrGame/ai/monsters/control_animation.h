@@ -5,6 +5,7 @@
 #include "../../../Include/xrRender/RenderVisual.h"
 #include "../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../xrServerEntities/smart_cast.h"
+#include "../../../xrCore/_std_extensions.h"
 
 struct SAnimationPart
 {

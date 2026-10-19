@@ -43,10 +43,10 @@
 #include "core/filters/splitter.h"
 #include "core/mixer.h"
 #include "core/mixer/defs.h"
-#include "intrusive_ptr.h"
+#include "../../../../xrCore/intrusive_ptr.h"
 #include "opthelpers.h"
 #include "vecmat.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 /* This is a user config option for modifying the overall output of the reverb
  * effect.

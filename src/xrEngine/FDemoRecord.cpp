@@ -11,6 +11,8 @@
 #include "CustomHUD.h"
 #include "CameraManager.h"
 #include "../xrGame/UICursor.h"
+#include "../xrCore/_std_extensions.h"
+#include "../xrCore/xr_ini.h"
 extern BOOL g_bDisableRedText;
 static Flags32 s_hud_flag = {0};
 static Flags32 s_dev_flags = {0};
@@ -204,7 +206,7 @@ void CDemoRecord::MakeScreenshotFace()
 		psHUD_Flags.assign(0);
 		break;
 	case 1:
-		Render->Screenshot();
+		GEnv.Render->Screenshot();
 		psHUD_Flags.assign(s_hud_flag);
 		m_bMakeScreenshot = FALSE;
 		break;
@@ -285,7 +287,7 @@ void CDemoRecord::MakeLevelMapProcess()
 				}
 			}
 
-			Render->Screenshot(IRender_interface::SM_FOR_LEVELMAP, tmp);
+			GEnv.Render->Screenshot(IRender_interface::SM_FOR_LEVELMAP, tmp);
 
 			if (m_iLMScreenshotFragment == -1 || m_iLMScreenshotFragment == 4)
 			{
@@ -325,10 +327,10 @@ void CDemoRecord::MakeCubeMapFace(Fvector& D, Fvector& N)
 	case 5:
 		N.set(cmNorm[m_Stage]);
 		D.set(cmDir[m_Stage]);
-		Render->Screenshot(IRender_interface::SM_FOR_CUBEMAP, itoa(m_Stage, buf, 10));
+		GEnv.Render->Screenshot(IRender_interface::SM_FOR_CUBEMAP, itoa(m_Stage, buf, 10));
 		break;
 	case 6:
-		Render->Screenshot(IRender_interface::SM_FOR_CUBEMAP, itoa(m_Stage, buf, 10));
+		GEnv.Render->Screenshot(IRender_interface::SM_FOR_CUBEMAP, itoa(m_Stage, buf, 10));
 		N.set(m_Camera.j);
 		D.set(m_Camera.k);
 		psHUD_Flags.assign(s_hud_flag);

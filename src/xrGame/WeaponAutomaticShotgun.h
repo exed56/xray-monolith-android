@@ -1,7 +1,7 @@
 #pragma once
 #include "WeaponMagazined.h"
 #include "WeaponShotgun.h"
-#include "script_export_space.h"
+#include "../xrServerEntities/script_export_space.h"
 
 class CWeaponAutomaticShotgun : public CWeaponMagazined
 {

@@ -46,7 +46,7 @@
 #include "dynload.h"
 #include "ringbuffer.h"
 #include "threads.h"
-#include "vector.h"
+#include "../../../../xrCore/vector.h"
 
 #include <alsa/asoundlib.h>
 

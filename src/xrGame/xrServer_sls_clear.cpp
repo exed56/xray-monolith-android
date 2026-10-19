@@ -1,10 +1,11 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_single.h"
 #include "alife_simulator.h"
-#include "xrServer_Objects.h"
+#include "../xrServerEntities/xrServer_Objects.h"
 #include "xrServer.h"
-#include "xrmessages.h"
+#include "../xrServerEntities/xrMessages.h"
 #include "ai_space.h"
+#include "../xrEngine/device.h"
 
 void xrServer::Perform_destroy(CSE_Abstract* object, u32 mode)
 {

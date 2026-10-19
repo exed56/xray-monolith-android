@@ -4,6 +4,7 @@
 XRPHYSICS_API const float phInfinity = dInfinity;
 /*
 #include "MathUtils.h"
+#include "../xrCore/_std_extensions.h"
 enum EBoxSideNearestPointCode
 {
 	box_inside		,
