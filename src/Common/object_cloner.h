@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
-#include "xrCore/xrMemory.h" // xr_strdup
+#include "../xrCore/xrMemory.h" // xr_strdup
 
 struct CCloner
 {

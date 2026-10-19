@@ -129,7 +129,19 @@ typedef uint64_t UINT64;
 #endif
 
 typedef char* LPSTR;
-typedef char* PSTR;
+typedef const char* PCSTR;
+typedef unsigned char* LPBYTE;
+typedef unsigned char* PBYTE;
+typedef short* LPWORD;
+typedef unsigned short* LPWORD_;
+typedef int* LPDWORD;
+typedef int* LPBOOL;
+typedef void* LPVOID;
+typedef void* PVOID;
+typedef const void* LPCVOID;
+typedef wchar_t* LPWSTR;
+typedef const wchar_t* LPCWSTR;
+typedef char* PSTR;typedef char* PSTR;
 typedef char* LPTSTR;
 typedef const char* LPCSTR;
 typedef const char* LPCTSTR;
@@ -552,6 +564,9 @@ inline BOOL TryAcquireSRWLockShared(SRWLOCK* l)
 #include <cstring>
 #include <ctime>
 #include <malloc.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
 
 // XR_MONOLITH_PORT: __int64/__uint64 — ключевые слова MSVC, в Bionic их нет.
 // ВАЖНО: именно int64_t/uint64_t, а не long long — в xrCore/LocatorAPI.h:26
@@ -561,6 +576,45 @@ inline BOOL TryAcquireSRWLockShared(SRWLOCK* l)
 // и PlatformLinux.inl включается более одного раза.
 #ifndef XR_MONOLITH_CRT_SHIMS
 #define XR_MONOLITH_CRT_SHIMS
+
+// --- ключевые слова MSVC ----------------------------------------------------
+// clang понимает __declspec через -fdeclspec (включён в NDK по умолчанию для
+// Android), но не понимает __w64/__assume/__pragma. Движок использует их
+// в xrCDB (ptrt), физике и в шаблонах.
+
+#define __w64
+#ifndef __forceinline
+#define __forceinline inline __attribute__((always_inline))
+#endif
+#ifndef __assume
+#define __assume(expr) do { if (!(expr)) __builtin_unreachable(); } while (0)
+#endif
+#ifndef __pragma
+#define __pragma(x) _Pragma(#x)
+#endif
+#ifndef __int8
+typedef signed char __int8;
+#endif
+
+// std::type_info: MSVC держит его в глобальном пространстве, libc++ — нет.
+// luabind (ForserX-форк, src/3rd party/luabind) использует type_info без
+// префикса std::, и на Android это даёт тысячи ошибок.
+#include <typeinfo>
+using std::type_info;
+
+// ENGINE_API / DLL_API — маркеры экспорта Windows. На POSIX они пустые, но
+// объявлены здесь, потому что заголовки движка используют их в классах
+// (class ENGINE_API CFoo), а определены они только в xrEngine/stdafx.h,
+// который в другие модули не попадает.
+#ifndef ENGINE_API
+#define ENGINE_API
+#endif
+#ifndef DLL_API
+#define DLL_API
+#endif
+#ifndef ECORE_API
+#define ECORE_API
+#endif
 
 typedef int64_t __int64;
 typedef uint64_t __uint64;
@@ -656,6 +710,156 @@ inline int _splitpath_s(const char* path,
 	return 0;
 }
 
+// VOID/PVOID/BOOLEAN и прочие Win32-имена, которые движок использует как
+// типы (xrCPU_Pipe/ttapi.h, физика, рендер). На Windows они из windows.h.
+#ifndef VOID
+typedef void VOID;
+#endif
+#ifndef PVOID
+typedef void* PVOID;
+#endif
+#ifndef BOOLEAN
+typedef unsigned char BOOLEAN;
+#endif
+
+// Константы форматов Windows Multimedia. Звуковой слой хранит формат
+// сэмпла в WAVEFORMATEX, но значения тегов приходят из mmsystem.h.
+#ifndef WAVE_FORMAT_PCM
+#define WAVE_FORMAT_PCM        0x0001
+#define WAVE_FORMAT_ADPCM      0x0002
+#define WAVE_FORMAT_IEEE_FLOAT 0x0003
+#define WAVE_FORMAT_ALAW       0x0006
+#define WAVE_FORMAT_MULAW      0x0007
+#define WAVE_FORMAT_EXTENSIBLE 0xFFFE
+#endif
+
+// WAVEFORMATEX — структура формата PCM-семпла. Звуковой слой monolith
+// (src/xrSound) работает через OpenAL, но формат сэмпла хранит именно в ней.
+// На Windows она приходит из mmsystem.h.
+#ifndef WAVEFORMATEX
+struct WAVEFORMATEX
+{
+	WORD wFormatTag;
+	WORD nChannels;
+	DWORD nSamplesPerSec;
+	DWORD nAvgBytesPerSec;
+	WORD nBlockAlign;
+	WORD wBitsPerSample;
+	WORD cbSize;
+};
+#endif
+
+// Дескрипторы GDI/окон. На Android ничего из этого не работает, но имена
+// нужны для компиляции (указатели в структурах, проверки на NULL).
+#ifndef HDC
+typedef void* HDC;
+#endif
+#ifndef HGDIOBJ
+typedef void* HGDIOBJ;
+#endif
+#ifndef HBRUSH
+typedef void* HBRUSH;
+#endif
+#ifndef HFONT
+typedef void* HFONT;
+#endif
+#ifndef HPEN
+typedef void* HPEN;
+#endif
+#ifndef HCURSOR
+typedef void* HCURSOR;
+#endif
+#ifndef HICON
+typedef void* HICON;
+#endif
+#ifndef HMENU
+typedef void* HMENU;
+#endif
+#ifndef HPALETTE
+typedef void* HPALETTE;
+#endif
+#ifndef HRGN
+typedef void* HRGN;
+#endif
+#ifndef HHOOK
+typedef void* HHOOK;
+#endif
+#ifndef HMONITOR
+typedef void* HMONITOR;
+#endif
+#ifndef HINSTANCE
+typedef void* HINSTANCE;
+#endif
+#ifndef HMODULE
+typedef void* HMODULE;
+#endif
+#ifndef HWND
+typedef void* HWND;
+#endif
+#ifndef HLOCAL
+typedef void* HLOCAL;
+#endif
+
+// Фиксированной ширины алиасы D3D — их тоже ожидает код рендера.
+#ifndef UINT8
+typedef uint8_t UINT8;
+#endif
+#ifndef UINT16
+typedef uint16_t UINT16;
+#endif
+#ifndef UINT32
+typedef uint32_t UINT32;
+#endif
+#ifndef INT32
+typedef int32_t INT32;
+#endif
+
+// MSVC-only: __interface — «чисто виртуальный интерфейс» без关键字 class.
+#ifndef __interface
+#define __interface struct
+#endif
+
+// --- POSIX-замена устаревших MSVC CRT ---------------------------------------
+
+// _fpclass возвращает вектор состояний FPU в MSVC. В Bionic нет ни FPU-регистров,
+// ни функции; _controlfp аналогично отсутствует, а код, её использующий, на ARM
+// не исполняется (ветки FPU заведены в no-op). Поэтому заглушка.
+#ifndef _fpclass
+inline int _fpclass(double)
+{
+	return 0;
+}
+#endif
+
+// Битовые классы FP-значений, которые MSVC отдаёт в _fpclass. Используются в
+// ode/src/util.h. На POSIX FPU-регистров нет, поэтому _fpclass всегда 0 и
+// набор констант нужен только ради компиляции.
+#ifndef _FPCLASS_SNAN
+#define _FPCLASS_SNAN   0x00000001
+#define _FPCLASS_QNAN   0x00000002
+#define _FPCLASS_NINF   0x00000004
+#define _FPCLASS_PINF   0x00000008
+#define _FPCLASS_NZERO  0x00000010
+#define _FPCLASS_PZERO  0x00000020
+#define _FPCLASS_ND     0x00000040
+#define _FPCLASS_PD     0x00000080
+#define _FPCLASS_NORM   0x00000100
+#define _FPCLASS_RESERVED3 0x00000200
+#define _FPCLASS_RESERVED4 0x00000400
+#define _FPCLASS_RESERVED5 0x00000800
+#define _FPCLASS_RESERVED6 0x00001000
+#define _FPCLASS_RESERVED7 0x00002000
+#define _FPCLASS_RESERVED8 0x00004000
+#define _FPCLASS_RESERVED9 0x00008000
+#define _FPCLASS_UBNAN  (-1)
+#endif
+
+// Макрос D3DCOLOR_XRGB — конструирует цвет из компонент. Идёт из d3d9types.h,
+// который в Android-сборке подменён, но xr_area_raypick.cpp его использует.
+#ifndef D3DCOLOR_XRGB
+#define D3DCOLOR_XRGB(r, g, b) 	((DWORD)(((DWORD)(r) << 16) | ((DWORD)(g) << 8) | (DWORD)(b)))
+#endif
+
 // --- целые числа ------------------------------------------------------------
 
 inline unsigned long long _strtoui64(const char* str, char** endptr, int base)
@@ -694,7 +898,7 @@ inline int _ui64toa_s(unsigned long long value, char* buffer, size_t sizeOfBuffe
 	if (!buffer || sizeOfBuffer == 0)
 		return -1;
 	char tmp[72];
-	const int n = snprintf(tmp, sizeof(tmp), "%llu", static_cast<unsigned long long>(value));
+	const int n = snprintf(tmp, sizeof(tmp), "%llu", value);
 	if (n < 0 || static_cast<size_t>(n) >= sizeOfBuffer)
 		return -1;
 	memcpy(buffer, tmp, n + 1);
@@ -722,7 +926,7 @@ inline int _expand(void* ptr, size_t size)
 	return realloc(ptr, size) ? 0 : -1;
 }
 
-// --- время ------------------------------------------------------------------
+// --- строки времени и CRT-строки -------------------------------------------
 
 inline void _tzset()
 {
@@ -756,7 +960,6 @@ inline char* _strtime(char* buffer, size_t sizeOfBuffer)
 }
 
 // Устаревшие одноаргументные перегрузки (MSVC _CRT_SECURE_NO_WARNINGS).
-// monolith зовёт именно _strdate(temp) / _strtime(temp).
 inline char* _strdate(char* buffer)
 {
 	return _strdate(buffer, 64);
@@ -798,6 +1001,13 @@ inline BOOL QueryPerformanceFrequency(PLARGE_INTEGER frequency)
 
 // Windows-таймер сглаживания системных прерываний. На POSIX аналога нет и не
 // нужно: Linux/Android и так дают планировщику нормальный таймер.
+// Идентификатор текущего потока. Движок использует его для проверки, что
+// объект трогается из потока-владельца (xr_object_list.h).
+inline DWORD GetCurrentThreadId()
+{
+	return static_cast<DWORD>(::gettid());
+}
+
 inline void timeBeginPeriod(DWORD ms) { (void)ms; }
 inline void timeEndPeriod(DWORD ms) { (void)ms; }
 

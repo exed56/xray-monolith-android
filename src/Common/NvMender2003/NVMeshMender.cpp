@@ -27,8 +27,8 @@ Comments:
 
 */
 
-#include "stdafx.h"
-#include "nvMeshMender.h"
+#include "../../xrCore/stdafx.h"
+#include "NVMeshMender.h"
 #include "assert.h"
 
 namespace
@@ -277,7 +277,7 @@ void MeshMender::ProcessNormals(TriangleList& possibleNeighbors, xr_vector<Verte
             }
         }
 
-        for (xr_set<size_t>::iterator it = thisGroupIndices.begin(); it != thisGroupIndices.end(); ++it)
+        for (auto it = thisGroupIndices.begin(); it != thisGroupIndices.end(); ++it)
         {
             otherGroupsIndices.insert(*it);
         }
@@ -363,7 +363,7 @@ void MeshMender::ProcessTangents(TriangleList& possibleNeighbors, xr_vector<Vert
             }
         }
 
-        for (xr_set<size_t>::iterator it = thisGroupIndices.begin(); it != thisGroupIndices.end(); ++it)
+        for (auto it = thisGroupIndices.begin(); it != thisGroupIndices.end(); ++it)
         {
             otherGroupsIndices.insert(*it);
         }
@@ -449,7 +449,7 @@ void MeshMender::ProcessBinormals(TriangleList& possibleNeighbors, xr_vector<Ver
             }
         }
 
-        for (xr_set<size_t>::iterator it = thisGroupIndices.begin(); it != thisGroupIndices.end(); ++it)
+        for (auto it = thisGroupIndices.begin(); it != thisGroupIndices.end(); ++it)
         {
             otherGroupsIndices.insert(*it);
         }

@@ -9,7 +9,7 @@
 #pragma once
 
 #include <queue>
-#include "Common/object_interfaces.h"
+#include "object_interfaces.h"
 #include "object_type_traits.h"
 #include "object_comparer.h"
 #include "object_cloner.h"

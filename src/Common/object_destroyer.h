@@ -7,7 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
-#include "xrCore/xrMemory.h"
+#include "../xrCore/xrMemory.h"
 
 struct CDestroyer
 {
