@@ -4,9 +4,11 @@ else()
     find_package(Lua51 REQUIRED)
 endif()
 
-add_subdirectory(luabind)
+# XR_MONOLITH_PORT: luabind берём из src/3rd party/luabind (форк monolith),
+# см. src/3rd party/luabind/CMakeLists.txt.
 add_subdirectory(xrLuaFix)
-add_subdirectory(OPCODE)
+# XR_MONOLITH_PORT: OPCODE не собираем — monolith вендорит его внутри src/xrCDB,
+# и вторая копия даёт дубли символов и несовпадение имён заголовков.
 add_subdirectory(ode)
 
 # Silence all warnings for external libraries

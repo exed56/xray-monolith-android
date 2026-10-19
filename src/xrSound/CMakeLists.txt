@@ -1,12 +1,16 @@
 # src/xrSound/CMakeLists.txt
 # Звуковая система (OpenAL)
 
-file(GLOB XRSOUND_SOURCES "*.cpp")
-file(GLOB XRSOUND_HEADERS "*.h" "*.hpp")
+file(GLOB XRSOUND_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRSOUND_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
     list(FILTER XRSOUND_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")
     list(FILTER XRSOUND_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
+    # XR_MONOLITH_PORT: NotificationClient — перечисление устройств вывода
+    # через WASAPI (IMMNotificationClient). Звук идёт через OpenAL, WASAPI на
+    # Android нет.
+    list(FILTER XRSOUND_SOURCES EXCLUDE REGEX ".*NotificationClient\\.cpp$")
 endif()
 
 add_library(xrSound SHARED ${XRSOUND_SOURCES} ${XRSOUND_HEADERS})
@@ -22,6 +26,12 @@ target_link_libraries(xrSound PUBLIC
     xrCore
     xrCDB
     OpenAL::OpenAL
+    # XR_MONOLITH_PORT: звуковой слой напрямую включает <vorbis/codec.h> и
+    # <ogg/...>, поэтому ogg/vorbis нужны и по заголовкам, и по символам.
+    # Без них не находится сгенерированный ogg/config_types.h.
+    Ogg::Ogg
+    Vorbis::Vorbis
+    Vorbis::VorbisFile
 )
 
 set_target_properties(xrSound PROPERTIES

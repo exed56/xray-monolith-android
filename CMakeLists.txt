@@ -30,6 +30,14 @@ if (ANDROID AND CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
     string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,-z,max-page-size=16384")
 endif()
 
+# XR_MONOLITH_PORT: luabind — форк monolith (ForserX/luabind-latest) из
+# src/3rd party, а не openxray-версия из Externals. Форк добавил
+# luabind::functor и другое API, на котором написан весь скриптовый слой.
+# Подключаем ДО Externals: там стоит проверка наличия таргета xrLuabind.
+if (ANDROID)
+    add_subdirectory("src/3rd party/luabind")
+endif()
+
 add_subdirectory(Externals)
 add_subdirectory(src)
 

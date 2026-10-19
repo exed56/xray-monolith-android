@@ -2,8 +2,7 @@
 # Игровая логика X-Ray Monolith
 
 # ai/ вложен на 3 уровня (ai/monsters/<mutant>/...), ik/ содержит .cxx
-file(GLOB XRGAME_SOURCES CONFIGURE_DEPENDS
-    "*.cpp"
+file(GLOB XRGAME_SOURCES CONFIGURE_DEPENDS "*.cpp"
     "ai/*.cpp"
     "ai/*/*.cpp"
     "ai/*/*/*.cpp"
@@ -12,8 +11,7 @@ file(GLOB XRGAME_SOURCES CONFIGURE_DEPENDS
     "ik/*.cpp"
     "ik/*.cxx"
 )
-file(GLOB XRGAME_HEADERS CONFIGURE_DEPENDS
-    "*.h" "*.hpp"
+file(GLOB XRGAME_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp"
     "ai/*.h*" "ai/*/*.h*" "ai/*/*/*.h*" "ai/*/*/*/*.h*"
     "ui/*.h*"
     "ik/*.h"

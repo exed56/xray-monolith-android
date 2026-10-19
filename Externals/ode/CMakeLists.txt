@@ -81,7 +81,12 @@ target_sources(xrODE PRIVATE
 )
 
 target_include_directories(xrODE
-    PRIVATE
+    # XR_MONOLITH_PORT: было PRIVATE. Из-за этого xrPhysics/xrGame не видели
+    # ode/*.h и подхватывали другую копию заголовков (monolith вендорит ODE
+    # ещё и в src/3rd party/ode), где нет ни dGeomGetBody, ни
+    # retrieveGeomUserData. PUBLIC решает это и заодно убирает расхождение
+    # между заголовками и реально собранной libxrODE.
+    PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 

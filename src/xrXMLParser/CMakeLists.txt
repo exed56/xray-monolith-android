@@ -1,8 +1,8 @@
 # src/xrXMLParser/CMakeLists.txt
 # XML-парсер движка
 
-file(GLOB XRXMLPARSER_SOURCES "*.cpp")
-file(GLOB XRXMLPARSER_HEADERS "*.h" "*.hpp")
+file(GLOB XRXMLPARSER_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRXMLPARSER_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 add_library(xrXMLParser SHARED ${XRXMLPARSER_SOURCES} ${XRXMLPARSER_HEADERS})
 

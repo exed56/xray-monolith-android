@@ -1,11 +1,14 @@
 # src/xrCDB/CMakeLists.txt
 # Коллизии/пространственные запросы
 
-file(GLOB XRCDB_SOURCES "*.cpp")
-file(GLOB XRCDB_HEADERS "*.h" "*.hpp")
+file(GLOB XRCDB_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRCDB_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
     list(FILTER XRCDB_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")
+    # cl_raypick.cpp включает "cl_RAPID.h", которого нет в дереве вообще —
+    # заголовок удалён, а файл остался в xrCDB.vcxproj. Мёртвый код.
+    list(FILTER XRCDB_SOURCES EXCLUDE REGEX ".*cl_raypick\\.cpp$")
     list(FILTER XRCDB_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
 endif()
 
@@ -18,10 +21,18 @@ target_include_directories(xrCDB PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../Common
 )
 
+# XR_MONOLITH_PORT: sse2neon — OPCODE целиком написан на _mm_* примитивах
+if (ANDROID)
+    target_include_directories(xrCDB PUBLIC
+        ${CMAKE_SOURCE_DIR}/Externals
+    )
+endif()
+
 target_link_libraries(xrCDB PUBLIC
     xrCore
-    xrOPCODE
 )
+# XR_MONOLITH_PORT: Externals/OPCODE — дубликат. Вендоренная копия OPCODE уже
+# лежит в src/xrCDB (22 файла OPC_*.cpp) и её собирает xrCDB через file(GLOB).
 
 set_target_properties(xrCDB PROPERTIES
     PREFIX "lib"

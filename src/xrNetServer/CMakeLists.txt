@@ -1,8 +1,8 @@
 # src/xrNetServer/CMakeLists.txt
 # Сеть
 
-file(GLOB XRNETSERVER_SOURCES "*.cpp")
-file(GLOB XRNETSERVER_HEADERS "*.h" "*.hpp")
+file(GLOB XRNETSERVER_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRNETSERVER_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
     list(FILTER XRNETSERVER_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")

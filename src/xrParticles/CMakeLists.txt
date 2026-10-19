@@ -1,8 +1,8 @@
 # src/xrParticles/CMakeLists.txt
 # Система частиц
 
-file(GLOB XRPARTICLES_SOURCES "*.cpp")
-file(GLOB XRPARTICLES_HEADERS "*.h" "*.hpp")
+file(GLOB XRPARTICLES_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRPARTICLES_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
     list(FILTER XRPARTICLES_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")

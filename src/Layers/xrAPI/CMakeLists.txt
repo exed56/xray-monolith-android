@@ -1,7 +1,7 @@
 # src/Layers/xrAPI/CMakeLists.txt
 # Межслойные API движка
 
-file(GLOB XRAPI_SOURCES "*.cpp")
+file(GLOB XRAPI_SOURCES CONFIGURE_DEPENDS "*.cpp")
 
 add_library(xrAPI SHARED ${XRAPI_SOURCES})
 

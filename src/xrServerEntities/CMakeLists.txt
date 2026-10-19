@@ -1,8 +1,8 @@
 # src/xrServerEntities/CMakeLists.txt
 # Сетевые/ALife-сущности
 
-file(GLOB XRSERVERENTITIES_SOURCES "*.cpp")
-file(GLOB XRSERVERENTITIES_HEADERS "*.h" "*.hpp")
+file(GLOB XRSERVERENTITIES_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRSERVERENTITIES_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
     list(FILTER XRSERVERENTITIES_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")

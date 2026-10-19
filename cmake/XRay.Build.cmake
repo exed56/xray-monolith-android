@@ -11,6 +11,10 @@ if (MSVC)
     add_compile_options(/W3 /EHsc /MP)
 else()
     add_compile_options(-Wall -Wextra -Wno-unused-parameter)
+    # XR_MONOLITH_PORT: движок активно использует __declspec (dllimport/
+    # dllexport/noreturn/align) — MSVC-расширение. NDK r27 почему-то не
+    # включает его по умолчанию для C++, хотя сам clang его понимает.
+    add_compile_options(-fdeclspec)
 endif()
 
 # Определения для Android

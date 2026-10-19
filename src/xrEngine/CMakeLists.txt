@@ -1,8 +1,8 @@
 # src/xrEngine/CMakeLists.txt
 # Движок X-Ray Monolith
 
-file(GLOB XRENGINE_SOURCES "*.cpp")
-file(GLOB XRENGINE_HEADERS "*.h" "*.hpp")
+file(GLOB XRENGINE_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRENGINE_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
     # Windows-only куски

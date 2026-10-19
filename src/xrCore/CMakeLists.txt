@@ -1,15 +1,13 @@
 # src/xrCore/CMakeLists.txt
 # Ядро движка X-Ray Monolith
 
-file(GLOB XRCORE_SOURCES CONFIGURE_DEPENDS
-    "*.cpp"
+file(GLOB XRCORE_SOURCES CONFIGURE_DEPENDS "*.cpp"
     "Threading/*.cpp"
     "Crypto/*.cpp"
     "Math/*.cpp"
     "Debug/StackTrace.cpp"
 )
-file(GLOB XRCORE_HEADERS CONFIGURE_DEPENDS
-    "*.h" "*.hpp"
+file(GLOB XRCORE_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp"
     "Threading/*.h*"
     "Crypto/*.h*"
     "Math/*.h*"

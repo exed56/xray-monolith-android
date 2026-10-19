@@ -2,8 +2,8 @@
 # OpenGL ES рендер для Android (перенесен из openxray-android)
 
 # Получаем список всех .cpp файлов в директории
-file(GLOB XRRENDERGL_SOURCES "*.cpp")
-file(GLOB XRRENDERGL_HEADERS "*.h" "*.hpp")
+file(GLOB XRRENDERGL_SOURCES CONFIGURE_DEPENDS "*.cpp")
+file(GLOB XRRENDERGL_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 add_library(xrRender_GL SHARED ${XRRENDERGL_SOURCES} ${XRRENDERGL_HEADERS})
 
