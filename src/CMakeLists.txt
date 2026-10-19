@@ -94,6 +94,7 @@ if (ANDROID)
     target_include_directories(xrEngine PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/Common
+        ${CMAKE_CURRENT_SOURCE_DIR}/3rd party
         ${CMAKE_CURRENT_SOURCE_DIR}/Include
         ${CMAKE_CURRENT_SOURCE_DIR}/Include/xrAPI
         ${CMAKE_CURRENT_SOURCE_DIR}/Include/xrRender
