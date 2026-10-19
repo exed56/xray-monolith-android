@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "game_sv_capture_the_artefact.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void game_sv_CaptureTheArtefact::OnPlayerBuyFinished(ClientID id_who, NET_Packet& P)
 {

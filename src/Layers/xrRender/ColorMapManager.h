@@ -1,6 +1,8 @@
 #ifndef	ColorMapManager_included
 #define	ColorMapManager_included
 #pragma once
+#include "../../xrCore/_stl_extensions.h"
+#include "SH_Texture.h"
 
 //	Reduces amount of work if the texture was not changed.
 //	Stores used textures in a separate map to avoid removal of

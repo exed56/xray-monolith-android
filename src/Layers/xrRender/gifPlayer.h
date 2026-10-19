@@ -1,6 +1,7 @@
 #ifndef _GIF_PLAYER_
 #define _GIF_PLAYER_
 #pragma once
+#include "dxRenderFactory.h"
 
 
 

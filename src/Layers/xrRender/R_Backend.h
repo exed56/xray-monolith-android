@@ -22,6 +22,7 @@
 #endif
 
 #include "FVF.h"
+#include "xrRender_console.h"
 
 const u32 CULL_CCW = D3DCULL_CCW;
 const u32 CULL_CW = D3DCULL_CW;

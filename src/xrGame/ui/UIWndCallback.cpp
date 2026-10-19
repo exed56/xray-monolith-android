@@ -3,6 +3,7 @@
 #include "UIWindow.h"
 #include "../../Common/object_broker.h"
 #include "../callback_info.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 bool event_comparer::operator ()(SCallbackInfo* i)
 {

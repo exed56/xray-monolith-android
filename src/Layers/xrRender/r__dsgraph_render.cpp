@@ -7,6 +7,7 @@
 #include "../../xrEngine/CustomHUD.h"
 
 #include "FBasicVisual.h"
+#include "xrRender_console.h"
 
 using namespace R_dsgraph;
 

@@ -1,6 +1,7 @@
 #pragma once
 #include "../xrCore/stdafx.h"
 #include "../xrEngine/LightAnimLibrary.h"
+#include "../xrEngine/device.h"
 
 class CLAItem;
 

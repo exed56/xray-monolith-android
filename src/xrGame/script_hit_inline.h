@@ -9,6 +9,8 @@
 #pragma once
 #include "Hit.h"
 #include "GameObject.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrServerEntities/smart_cast.h"
 
 IC CScriptHit::CScriptHit()
 {

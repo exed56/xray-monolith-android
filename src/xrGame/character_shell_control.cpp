@@ -11,6 +11,7 @@
 //#include "Hit.h"
 #include "Level.h"
 #include "CustomZone.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #ifdef DEBUG
 extern	BOOL death_anim_debug;

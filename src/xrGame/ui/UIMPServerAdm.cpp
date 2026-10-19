@@ -7,6 +7,7 @@
 #include "UICheckButton.h"
 #include "../../xrEngine/XR_IOConsole.h"
 #include "UIDialogWnd.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIMpServerAdm::CUIMpServerAdm()
 {

@@ -3,6 +3,8 @@
 void fix_texture_name(LPSTR fn);
 
 #include "dxRenderDeviceRender.h"
+#include "../../xrEngine/device.h"
+#include "xrRender_console.h"
 
 void uber_deffer(CBlender_Compile& C, bool hq, LPCSTR _vspec, LPCSTR _pspec, BOOL _aref, LPCSTR _detail_replace,
                  bool DO_NOT_FINISH, bool DO_NOT_WRITE)

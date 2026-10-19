@@ -2,6 +2,9 @@
 #define TSS_DEF_H
 
 #pragma once
+// XR_MONOLITH_PORT: IDirect3DStateBlock9 и константы D3DTOP_/D3DTSS_
+// приходят из d3d9.h; на Android подставляется наша заглушка.
+#include "../../Common/compat/d3d9.h"
 
 class SimulatorStates
 {

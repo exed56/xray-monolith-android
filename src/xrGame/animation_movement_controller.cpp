@@ -6,6 +6,8 @@
 #include "../xrPhysics/matrix_utils.h"
 #ifdef	 DEBUG
 #include "PHDebug.h"
+#include "../xrServerEntities/smart_cast.h"
+#include "../xrEngine/device.h"
 #endif
 
 void DBG_DrawBones(const Fmatrix& xform, IKinematics* K);

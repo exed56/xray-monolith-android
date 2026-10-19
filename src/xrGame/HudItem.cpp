@@ -13,7 +13,7 @@
 
 #include "../build_config_defines.h"
 #include "ui_base.h"
-#include "ui\UIScriptWnd.h"
+#include "ui"
 
 #include "script_callback_ex.h"
 #include "script_game_object.h"

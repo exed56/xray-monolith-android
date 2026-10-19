@@ -4,9 +4,20 @@
 
 #include "../../xrCore/xr_resource.h"
 
+// XR_MONOLITH_PORT: эти имена текстур были определены в PCH рендерера R1
+// (xrRenderPC_R1/stdafx.h), но используются в общем слое xrRender.
+#ifndef TEX_POINT_ATT
+#define TEX_POINT_ATT	"internal\\internal_light_attpoint"
+#endif
+#ifndef TEX_SPOT_ATT
+#define TEX_SPOT_ATT	"internal\\internal_light_attclip"
+#endif
+
 
 #if defined(USE_DX10) || defined(USE_DX11)
 #include "../xrRenderDX10/dx10ConstantBuffer.h"
+
+
 #endif	//	USE_DX10
 
 

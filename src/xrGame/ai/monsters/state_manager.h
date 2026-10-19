@@ -1,6 +1,7 @@
 #pragma once
 #include "state_defs.h"
 #include "control_com_defs.h"
+#include "../../../xrEngine/xr_object.h"
 
 // Lain: added
 #ifdef DEBUG

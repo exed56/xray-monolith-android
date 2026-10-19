@@ -14,6 +14,7 @@
 #include "ai_space.h"
 #include "game_graph.h"
 #include "PHDestroyable.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #define F_MAX         3.402823466e+38F
 

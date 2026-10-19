@@ -5,6 +5,7 @@
 #include "control_direction.h"
 #include "control_path_builder.h"
 #include "control_movement.h"
+#include "../../../xrEngine/xr_object.h"
 
 // Lain: added
 #ifdef DEBUG

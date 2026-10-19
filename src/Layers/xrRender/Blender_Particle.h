@@ -5,6 +5,7 @@
 #if !defined(AFX_BLENDER_SCREEN_SET_H__A215FA40_D885_4D06_9032_ED934AE295E3__INCLUDED_P)
 #define AFX_BLENDER_SCREEN_SET_H__A215FA40_D885_4D06_9032_ED934AE295E3__INCLUDED_P
 #pragma once
+#include "blenders/Blender.h"
 
 class CBlender_Particle : public IBlender
 {

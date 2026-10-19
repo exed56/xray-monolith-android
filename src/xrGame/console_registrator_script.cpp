@@ -5,6 +5,7 @@
 #include "ai_space.h"
 #include "script_engine.h"
 #include "../xrSound/Sound.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;
 

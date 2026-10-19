@@ -9,6 +9,7 @@
 #include "../xrPhysics/matrix_utils.h"
 #ifdef DEBUG
 #include "PHDebug.h"
+#include "../xrServerEntities/smart_cast.h"
 #endif
 moving_bones_snd_player::moving_bones_snd_player(IKinematics* K, CInifile* ini, LPCSTR section, const Fmatrix& object):
 	bone_id(BI_NONE),

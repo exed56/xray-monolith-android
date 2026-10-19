@@ -1,4 +1,5 @@
 #pragma once
+#include "../xrEngine/xr_object.h"
 
 
 // Igor DEFINE_VECTOR(ref_shader, SHADER_VECTOR, SHADER_VECTOR_IT);

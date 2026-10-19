@@ -10,6 +10,7 @@
 #define object_factory_spaceH
 
 #pragma once
+#include "../xrEngine/EngineAPI.h"
 
 #ifndef XRGAME_EXPORTS
 #	define NO_XR_GAME

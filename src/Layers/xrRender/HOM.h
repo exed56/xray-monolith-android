@@ -4,6 +4,7 @@
 #pragma once
 
 #include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrCDB/xrCDB.h"
 
 class occTri;
 

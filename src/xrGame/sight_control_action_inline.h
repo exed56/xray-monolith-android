@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/device.h"
 
 IC CSightControlAction::CSightControlAction(float weight, u32 inertia_time, const CSightAction& sight_action) :
 	m_weight(weight),

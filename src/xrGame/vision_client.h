@@ -10,6 +10,7 @@
 #define VISION_CLIENT_H
 
 #include "../xrEngine/Feel_Vision.h"
+#include "../xrEngine/ISheduled.h"
 
 class CObject;
 class CEntity;

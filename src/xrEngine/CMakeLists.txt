@@ -18,6 +18,9 @@ endif()
 add_library(xrEngine_obj OBJECT ${XRENGINE_SOURCES} ${XRENGINE_HEADERS})
 
 target_include_directories(xrEngine_obj PUBLIC
+    ${CMAKE_SOURCE_DIR}/Externals/LuaJIT/src
+    ${CMAKE_SOURCE_DIR}/src/3rd party
+    ${CMAKE_SOURCE_DIR}/src/3rd party/luabind
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/..
     ${CMAKE_CURRENT_SOURCE_DIR}/../Include

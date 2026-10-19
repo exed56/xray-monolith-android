@@ -14,6 +14,7 @@ class ENGINE_API CLAItem;
 #include "../Include/xrRender/LensFlareRender.h"
 #include "../Include/xrRender/ThunderboltDescRender.h"
 #include "../Include/xrRender/ThunderboltRender.h"
+#include "../xrSound/Sound.h"
 
 #ifdef INGAME_EDITOR
 # define INGAME_EDITOR_VIRTUAL virtual

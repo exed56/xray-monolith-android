@@ -1,4 +1,6 @@
 #pragma once
+#include "../xrSound/Sound.h"
+#include "../xrEngine/xr_object.h"
 
 struct HUD_SOUND_ITEM
 {

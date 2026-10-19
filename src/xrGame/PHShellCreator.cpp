@@ -4,6 +4,7 @@
 #include "GameObject.h"
 #include "PhysicsShellHolder.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CPHShellSimpleCreator::CreatePhysicsShell()
 {

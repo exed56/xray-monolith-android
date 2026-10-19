@@ -1,5 +1,7 @@
 #pragma once
 #include "../xr_level_controller.h"
+#include "../../xrSound/Sound.h"
+#include "../../xrEngine/IInputReceiver.h"
 
 class CUIWindow;
 class CUIStatic;

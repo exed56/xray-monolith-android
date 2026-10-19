@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "GlobalFeelTouch.hpp"
 #include <functional>
+#include "../xrEngine/device.h"
 
 GlobalFeelTouch::GlobalFeelTouch()
 {

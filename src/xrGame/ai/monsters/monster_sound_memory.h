@@ -2,6 +2,7 @@
 
 #include "ai_monster_defs.h"
 #include "../../../xrServerEntities/ai_sounds.h"
+#include "../../../xrEngine/xr_object.h"
 
 class CBaseMonster;
 

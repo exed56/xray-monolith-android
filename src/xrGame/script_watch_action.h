@@ -10,6 +10,7 @@
 
 #include "script_abstract_action.h"
 #include "script_export_space.h"
+#include "../xrEngine/xr_object.h"
 
 namespace SightManager
 {

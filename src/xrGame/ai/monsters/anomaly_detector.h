@@ -1,4 +1,6 @@
 #pragma once
+#include "../../../xrEngine/xr_object.h"
+#include "../../../xrEngine/device.h"
 
 class CBaseMonster;
 

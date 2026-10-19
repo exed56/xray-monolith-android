@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 
 #include "pose_extrapolation.h"
+#include "../xrEngine/device.h"
 
 using namespace extrapolation;
 

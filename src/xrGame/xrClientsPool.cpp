@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "xrClientsPool.h"
 #include "xrServer.h"
+#include "../xrEngine/device.h"
 
 extern u32 g_sv_Client_Reconnect_Time;
 

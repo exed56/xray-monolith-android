@@ -8,6 +8,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "danger_location.h"
+#include "../xrEngine/device.h"
 
 bool CDangerLocation::useful() const
 {

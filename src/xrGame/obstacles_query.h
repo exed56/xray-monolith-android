@@ -11,6 +11,7 @@
 
 #include "../Common/object_broker.h"
 #include "associative_vector.h"
+#include "../xrEngine/xr_object.h"
 
 class CGameObject;
 

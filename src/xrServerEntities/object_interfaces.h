@@ -8,6 +8,10 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: раньше типы (IC, DWORD и т.д.) приезжали через
+// precompiled header модуля. При раздельной сборке подключаем ядро.
+#include "../xrCore/xr_types.h"
+
 class NET_Packet;
 
 class IPureDestroyableObject

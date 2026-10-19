@@ -4,6 +4,7 @@
 #include "script_engine.h"
 #include "Level.h"
 #include "xrMessages.h"
+#include "../xrEngine/device.h"
 
 u64 g_qwStartGameTime = 12 * 60 * 60 * 1000;
 float g_fTimeFactor = 10.0f;

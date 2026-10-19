@@ -418,7 +418,7 @@ void CHUDManager::SetGrenadeMarkType(LPCSTR tex_name)
 
 // ------------------------------------------------------------------------------------
 
-#include "ui\UIMainInGameWnd.h"
+#include "ui"
 extern CUIXml* pWpnScopeXml;
 extern CUIXml* g_uiSpotXml;
 

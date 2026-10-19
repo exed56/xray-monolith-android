@@ -1,4 +1,5 @@
 #include "../../xrCore/stdafx.h"
+#include "xrRender_console.h"
 
 
 void CRenderTarget::phase_smaa()

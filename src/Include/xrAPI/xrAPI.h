@@ -10,6 +10,33 @@
 //__declspec(dllimport)
 #endif
 
+// XR_MONOLITH_PORT: глобальное окружение в стиле openxray.
+//
+// Файлы слоя устройства (xrEngine/device.cpp, Device_create.cpp, Device_mode.cpp
+// и др.) перенесены в Android-порту из openxray-порта — это реализация на
+// SDL2/GLES, а не D3D. Они обращаются к GEnv.Render и GEnv.isDedicatedServer.
+// В monolith глобальные указатели объявлены раздельно (Render, DRender, DU,
+// UIRender, RenderFactory), поэтому добавляем совместимый агрегат.
+class IRender_device_render;
+
+class XRAPI_API EngineGlobalEnvironment
+{
+public:
+	// Устройство рендера (не высокоуровневый IRender_interface): именно у него
+	// есть SetupStates/Create/GetDeviceState/SetCacheXform, которые вызывает
+	// перенесённый слой устройства.
+	IRender_device_render* Render = nullptr;
+	IDebugRender* DRender = nullptr;
+	CDUInterface* DU = nullptr;
+	IUIRender* UIRender = nullptr;
+	dxRenderFactory* RenderFactory = nullptr;
+
+	// Отдельного выделенного сервера в Android-порту нет.
+	bool isDedicatedServer = false;
+};
+
+extern XRAPI_API EngineGlobalEnvironment GEnv;
+
 
 #ifndef _EDITOR
 class IRender_interface;

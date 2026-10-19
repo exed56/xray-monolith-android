@@ -12,7 +12,7 @@
 #include "xrEProps.h"
 #include "../xrGame/ai_space.h"
 #include "script_engine.h"
-#include "luabind/error.hpp"
+#include "../3rd party/luabind/error.hpp"
 #ifdef XRGAME_EXPORTS
 #include "../xrGame/alife_smart_terrain_task.h"
 #endif //#ifdef XRGAME_EXPORTS

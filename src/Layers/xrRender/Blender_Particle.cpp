@@ -2,6 +2,8 @@
 #pragma hdrstop
 
 #include "Blender_Particle.h"
+#include "blenders/Blender_CLSID.h"
+#include "Shader.h"
 
 #define					oBlendCount	6
 

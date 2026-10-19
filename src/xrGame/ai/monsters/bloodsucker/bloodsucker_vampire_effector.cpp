@@ -1,5 +1,6 @@
 #include "../../../../xrCore/stdafx.h"
 #include "bloodsucker_vampire_effector.h"
+#include "../../../../xrEngine/device.h"
 
 CVampirePPEffector::CVampirePPEffector(const SPPInfo& ppi, float life_time) :
 	inherited(EEffectorPPType(eCEHit), life_time)

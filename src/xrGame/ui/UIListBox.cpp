@@ -3,6 +3,7 @@
 #include "UIListBoxItem.h"
 #include "UIScrollBar.h"
 #include "UIStatic.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIListBox::CUIListBox()
 {

@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "../xrCDB/xrCDB.h"
+#include "../../xrCDB/xrCDB.h"
 //#include "../../xrCore/stdafx.h"
 #ifndef __DCTRILISTCOLLIDER_INCLUDED__
 #define __DCTRILISTCOLLIDER_INCLUDED__

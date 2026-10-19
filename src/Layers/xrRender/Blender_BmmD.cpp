@@ -6,6 +6,9 @@
 #pragma hdrstop
 
 #include "Blender_BmmD.h"
+#include "blenders/Blender_CLSID.h"
+#include "r_constants.h"
+#include "xrRender_console.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction

@@ -7,6 +7,8 @@
 #include "ResourceManager.h"
 
 #include "../../xrEngine/xr_efflensflare.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "xrRender_console.h"
 
 static Fmatrix mSky_prev = Fidentity;
 

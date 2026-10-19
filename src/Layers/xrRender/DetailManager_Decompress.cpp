@@ -3,6 +3,8 @@
 
 #include "DetailManager.h"
 #include "cl_intersect.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "xrRender_console.h"
 
 #ifdef _EDITOR
 #	include "scene.h"

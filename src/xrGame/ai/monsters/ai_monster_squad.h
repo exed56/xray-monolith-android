@@ -2,6 +2,8 @@
 
 // Lain:
 #include "../../steering_behaviour.h"
+#include "../../../xrEngine/xr_object.h"
+#include "../../../xrEngine/device.h"
 
 class CEntity;
 class CEntityAlive;

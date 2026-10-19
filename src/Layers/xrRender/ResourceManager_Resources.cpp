@@ -14,6 +14,7 @@
 #include "tss.h"
 #include "blenders/Blender.h"
 #include "blenders/Blender_Recorder.h"
+#include "xrRender_console.h"
 
 void fix_texture_name(LPSTR fn);
 

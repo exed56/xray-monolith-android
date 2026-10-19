@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../../Include/xrRender/KinematicsAnimated.h"
+#include "../../../xrSound/Sound.h"
 
 class CAI_Trader;
 

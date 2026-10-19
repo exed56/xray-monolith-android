@@ -7,6 +7,7 @@
 
 #ifndef _EDITOR
 #include <xmmintrin.h>
+#include "R_Backend.h"
 #endif
 
 using namespace PAPI;

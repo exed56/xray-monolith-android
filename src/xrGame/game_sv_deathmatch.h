@@ -5,6 +5,7 @@
 #include "../xrCore/client_id.h"
 #include "Hit.h"
 #include "../xrEngine/pure_relcase.h"
+#include "../xrEngine/xr_object.h"
 
 class IClient;
 

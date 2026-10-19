@@ -5,6 +5,7 @@
 #include "../../xrEngine/Environment.h"
 #include "../../Include/R_light.h"
 #include "Light_DB.h"
+#include "xrRender_console.h"
 
 CLight_DB::CLight_DB()
 {

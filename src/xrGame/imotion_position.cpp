@@ -15,6 +15,7 @@
 #include "animation_utils.h"
 #ifdef	DEBUG
 #include "PHDebug.h"
+#include "../xrServerEntities/smart_cast.h"
 #endif
 
 #ifdef	DEBUG

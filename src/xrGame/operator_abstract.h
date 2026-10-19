@@ -10,14 +10,16 @@
 
 #include "condition_state.h"
 
+// XR_MONOLITH_PORT: параметр шаблона переименован — одноимённый с ним
+// typedef перекрывал его, а MSVC такое прощал.
 template <
 	typename _world_property,
-	typename _edge_value_type
+	typename _TEdgeValue
 >
 class COperatorAbstract
 {
 public:
-	typedef _edge_value_type _edge_value_type;
+	typedef _TEdgeValue _edge_value_type;
 
 protected:
 	typedef CConditionState<_world_property> inherited;

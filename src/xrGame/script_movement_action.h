@@ -10,6 +10,7 @@
 
 #include "script_abstract_action.h"
 #include "script_export_space.h"
+#include "../xrEngine/xr_object.h"
 
 namespace DetailPathManager
 {
@@ -26,8 +27,8 @@ namespace MonsterSpace
 
 namespace PatrolPathManager
 {
-	enum EPatrolStartType;
-	enum EPatrolRouteType;
+	enum EPatrolStartType : u32;
+	enum EPatrolRouteType : u32;
 };
 
 class CPatrolPath;

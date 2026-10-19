@@ -11,7 +11,7 @@
 #include "ui/UIPdaWnd.h"
 #include "encyclopedia_article.h"
 #include "ui/UIMapWnd.h"
-#include "..\..\xrEngine\x_ray.h"
+#include ".."
 #include "string_table.h"
 
 #pragma warning(push)

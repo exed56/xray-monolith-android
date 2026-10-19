@@ -9,6 +9,7 @@
 //#include "Physics.h"
 #include "xrMessages.h"
 #include "CharacterPhysicsSupport.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CPHCollisionDamageReceiver::BoneInsert(u16 id, float k)
 {

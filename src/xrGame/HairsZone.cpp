@@ -6,6 +6,7 @@
 #include "PHMovementControl.h"
 #include "CharacterPhysicsSupport.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "../xrServerEntities/smart_cast.h"
 
 bool CHairsZone::BlowoutState()
 {

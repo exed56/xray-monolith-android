@@ -31,3 +31,4 @@ DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 #include "script_monster_action_inline.h"
+#include "../xrEngine/xr_object.h"

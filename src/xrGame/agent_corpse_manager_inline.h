@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/device.h"
 
 IC CAgentCorpseManager::CAgentCorpseManager(CAgentManager* object)
 {

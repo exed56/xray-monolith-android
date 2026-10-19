@@ -4,6 +4,7 @@
 #include "../../xrEngine/thunderbolt.h"
 #include "dxThunderboltDescRender.h"
 #include "dxLensFlareRender.h"
+#include "R_Backend.h"
 
 dxThunderboltRender::dxThunderboltRender()
 {

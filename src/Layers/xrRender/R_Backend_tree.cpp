@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "R_Backend_tree.h"
+#include "R_Backend.h"
 
 R_tree::R_tree()
 {

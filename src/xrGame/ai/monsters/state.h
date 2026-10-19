@@ -6,6 +6,7 @@
 // Lain: added
 #ifdef DEBUG
 #include "../../debug_text_tree.h"
+#include "../../../xrEngine/xr_object.h"
 #endif
 
 template <typename _Object>

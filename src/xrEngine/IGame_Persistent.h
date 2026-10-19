@@ -2,13 +2,15 @@
 #define IGame_PersistentH
 #pragma once
 
-#include "..\xrServerEntities\gametype_chooser.h"
+#include "../xrServerEntities/gametype_chooser.h"
 #ifndef _EDITOR
 #include "Environment.h"
 #include "IGame_ObjectPool.h"
 #endif
 
 #include "ShadersExternalData.h" //--#SM+#--
+#include "GameFont.h"
+#include "pure.h"
 
 class IRenderVisual;
 class IMainMenu;

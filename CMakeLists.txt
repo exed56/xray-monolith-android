@@ -38,6 +38,12 @@ if (ANDROID)
     add_subdirectory("src/3rd party/luabind")
 endif()
 
+# XR_MONOLITH_PORT: src/3rd party (fast_dynamic_cast, lua-extensions, serial и
+# прочее) нужен не только модулям движка, но и внешним (xrLuaFix, texprep).
+# include_directories в src/CMakeLists.txt на них не распространяется, поэтому
+# задаём путь на уровне корня.
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/3rd party")
+
 add_subdirectory(Externals)
 add_subdirectory(src)
 

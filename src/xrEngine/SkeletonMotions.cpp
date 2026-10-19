@@ -6,7 +6,7 @@
 //#include "../Layers/xrRender/SkeletonAnimated.h"
 #include "Fmesh.h"
 #include "motion.h"
-#include "..\Include\xrRender\Kinematics.h"
+#include ".."
 
 motions_container* g_pMotionsContainer = 0;
 

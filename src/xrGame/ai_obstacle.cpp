@@ -18,6 +18,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <malloc.h>
+#include "../xrServerEntities/smart_cast.h"
 #pragma warning(pop)
 
 const bool use_additional_radius = true;

@@ -21,6 +21,7 @@
 #include "alife_object_registry.h"
 #include "game_graph.h"
 #include "CustomMonster.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CRestrictedObject::~CRestrictedObject()
 {

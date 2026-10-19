@@ -6,6 +6,7 @@
 #include "blenders/Blender.h"
 
 #include "dxRenderDeviceRender.h"
+#include "r_constants.h"
 
 void fix_texture_name(LPSTR fn);
 

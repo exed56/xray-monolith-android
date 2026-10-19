@@ -12,6 +12,7 @@
 //extern	class CPHWorld	*ph_world;
 #include "../xrPhysics/PHCharacter.h"
 #include "../xrPhysics/IPhysicsShellHolder.h"
+#include "../xrEngine/device.h"
 
 bool CPHMovementControl::ActivateBoxDynamic(DWORD id, int num_it/*=8*/, int num_steps/*5*/,
                                             float resolve_depth/*=0.01f*/)

@@ -2,6 +2,7 @@
 #include "dxFontRender.h"
 
 #include "../../xrEngine/GameFont.h"
+#include "R_Backend.h"
 
 dxFontRender::dxFontRender()
 {

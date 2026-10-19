@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "../xrCDB/xrCDB.h"
+#include "../../xrCDB/xrCDB.h"
 #include "../../xrCore/stdafx.h"
 #include "dTriColliderCommon.h"
 #include "../dcylinder/dCylinder.h"

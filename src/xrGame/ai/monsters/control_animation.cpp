@@ -3,6 +3,7 @@
 #include "basemonster/base_monster.h"
 #include "control_manager.h"
 #include "../../../xrCore/profiler.h"
+#include "../../../xrServerEntities/smart_cast.h"
 
 //#ifdef _DEBUG
 //#include "control_animation_base.h"

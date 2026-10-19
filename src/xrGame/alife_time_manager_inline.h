@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/device.h"
 
 IC void CALifeTimeManager::set_time_factor(float time_factor)
 {

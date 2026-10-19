@@ -7,6 +7,7 @@
 
 #include "physic_item.h"
 #include "../xrPhysics/PHUpdateObject.h"
+#include "../xrSound/Sound.h"
 
 class CRocketLauncher;
 struct dContact;

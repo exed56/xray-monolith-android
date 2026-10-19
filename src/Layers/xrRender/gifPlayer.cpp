@@ -2,6 +2,7 @@
 
 #include "gifPlayer.h"
 #include "../../xrEngine/GIFResource.h"
+#include "../../xrEngine/device.h"
 
 
 

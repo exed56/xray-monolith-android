@@ -5,6 +5,8 @@
 #include	"dxRenderDeviceRender.h"
 
 #include "../../build_config_defines.h"
+#include "../../xrEngine/device.h"
+#include "R_Backend.h"
 
 u32 ps_Preset = 2;
 xr_token qpreset_token [ ] = {

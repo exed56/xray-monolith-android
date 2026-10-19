@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "R_Backend_hemi.h"
+#include "R_Backend.h"
 
 R_hemi::R_hemi()
 {

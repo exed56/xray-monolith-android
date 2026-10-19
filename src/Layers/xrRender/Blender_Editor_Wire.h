@@ -1,6 +1,7 @@
 #ifndef BLENDER_EDITOR_WIRE_H
 #define BLENDER_EDITOR_WIRE_H
 #pragma once
+#include "blenders/Blender.h"
 
 class CBlender_Editor_Wire : public IBlender
 {

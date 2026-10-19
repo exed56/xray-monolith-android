@@ -24,6 +24,7 @@ class CLensFlareDescriptor;
 #include "../Include/xrRender/EnvironmentRender.h"
 
 #include "../build_config_defines.h"
+#include "../xrSound/Sound.h"
 
 #ifdef INGAME_EDITOR
 # define INGAME_EDITOR_VIRTUAL virtual

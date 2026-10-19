@@ -96,6 +96,24 @@
 #define todo( x ) message( __FILE__LINE__" TODO : " #x "\n" ) 
 #define fixme( x ) message( __FILE__LINE__" FIXME: " #x "\n" ) 
 
+// XR_MONOLITH_PORT: THROW/THROW2/THROW3 в движке монолита отсутствовали —
+// код ALife (alife_abstract_registry_inline.h, alife_level_registry_inline.h,
+// alife_object_registry_inline.h) на них ссылался, и на Windows это работало
+// за счёт макросов из другой версии заголовка. Здесь реализация как в
+// openxray: при нарушении условия собираем текст ошибки и выбрасываем его
+// исключением (xrDebug::GatherInfo умеет формировать полный отчёт).
+#ifndef THROW3
+#define THROW3(expr, msg0, msg1)\
+	if (!(expr))\
+	{\
+		string4096 assertionInfo;\
+		xrDebug::GatherInfo(assertionInfo, sizeof(assertionInfo), DEBUG_INFO, #expr, msg0, msg1, nullptr);\
+		throw assertionInfo;\
+	}
+#define THROW(expr) THROW3(expr, nullptr, nullptr)
+#define THROW2(expr, msg0) THROW3(expr, msg0, nullptr)
+#endif // THROW3
+
 //--------- static assertion
 template<bool> struct CompileTimeError;
 template<> struct CompileTimeError<true> {};

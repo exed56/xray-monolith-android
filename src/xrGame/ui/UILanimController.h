@@ -2,6 +2,7 @@
 
 #include "UIWindow.h"
 #include "../../xrEngine/LightAnimLibrary.h"
+#include "../../xrEngine/device.h"
 
 class CLAItem;
 

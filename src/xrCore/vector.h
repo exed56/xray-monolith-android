@@ -13,13 +13,23 @@
 #ifdef FLT_MAX
 #undef FLT_MAX
 #undef FLT_MIN
+// XR_MONOLITH_PORT: снятие определений FLT_MAX/FLT_MIN ломало imgui, который
+// включает <float.h> ДО этого заголовка: повторный include не срабатывает,
+// и макрос остаётся неопределённым. Возвращаем оба.
+#include <cfloat>
+#ifndef FLT_MAX
+#define FLT_MAX __FLT_MAX__
+#endif
+#ifndef FLT_MIN
+#define FLT_MIN __FLT_MIN__
+#endif
 #endif
 
 // XR_MONOLITH_PORT: _types.h определяет FLT_MAX как flt_max (движковый
 // type_max(float)), а этот заголовок его сносит. На Windows следом всегда
 // подключался math.h/другой источник FLT_MAX, на Linux — нет, и код вида
 // FLT_MAX в физике переставал компилироваться. Возвращаем макрос.
-#include "xrCore/_types.h"
+#include "_types.h"
 #ifndef FLT_MAX
 #define FLT_MAX flt_max
 #endif

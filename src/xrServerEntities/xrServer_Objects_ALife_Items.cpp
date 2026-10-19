@@ -22,6 +22,8 @@
 #endif
 #ifdef PHPH_DEBUG
 #include "../xrGame/PHDebug.h"
+#include "../xrEngine/device.h"
+#include "smart_cast.h"
 #endif
 ////////////////////////////////////////////////////////////////////////////
 // CSE_ALifeInventoryItem

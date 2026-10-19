@@ -6,6 +6,7 @@
 #include "xrServer_Objects_ALife_Monsters.h"
 //#include "../Include/xrRender/KinematicsAnimated.h"
 #include "../Include/xrRender/RenderVisual.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CVisualZone::CVisualZone()
 {

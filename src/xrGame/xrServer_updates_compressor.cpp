@@ -4,6 +4,7 @@
 #include "../xrCore/ppmd_compressor.h"
 #include "../xrServerEntities/object_broker.h"
 #include "xrMessages.h"
+#include "../xrEngine/device.h"
 
 BOOL g_sv_write_updates_bin = FALSE;
 

@@ -19,6 +19,7 @@
 #include "alife_spawn_registry.h"
 #include "alife_time_manager.h"
 #include "relation_registry.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace ALife;
 

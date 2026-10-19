@@ -5,6 +5,7 @@
 //#include	"PHWorld.h"
 //extern		CPHWorld			*ph_world;
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrEngine/device.h"
 
 CPHCallOnStepCondition::CPHCallOnStepCondition()
 {

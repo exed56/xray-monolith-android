@@ -4,6 +4,7 @@
 
 #include "../../Include/xrRender/ApplicationRender.h"
 #include "../../xrEngine/x_ray.h"
+#include "Shader.h"
 
 class dxApplicationRender : public IApplicationRender
 {

@@ -5,6 +5,7 @@
 #include "../Include/xrRender/FactoryPtr.h"
 class IUIShader;
 #include "ui_defs.h"
+#include "../xrEngine/xr_object.h"
 
 class CUIStaticItem;
 class CLAItem;

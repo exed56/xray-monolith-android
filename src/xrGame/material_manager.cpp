@@ -14,6 +14,7 @@
 #include "ai/monsters/basemonster/base_monster.h"
 #include "CharacterPhysicsSupport.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CMaterialManager::CMaterialManager(CObject* object, CPHMovementControl* movement_control)
 {

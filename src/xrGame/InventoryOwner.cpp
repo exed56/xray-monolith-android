@@ -284,7 +284,7 @@ void CInventoryOwner::StartTalk(CInventoryOwner* talk_partner, bool start_trade)
 }
 
 #include "UIGameSP.h"
-#include "ui\UITalkWnd.h"
+#include "ui"
 
 void CInventoryOwner::StopTalk()
 {

@@ -20,6 +20,37 @@ if (ANDROID)
     list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*D3D.*\\.cpp$")
     list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*DX10.*\\.cpp$")
     list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dx11.*\\.cpp$")
+
+    # XR_MONOLITH_PORT: файлы, привязанные к D3D. На Android их заменяет
+    # GLES-бэкенд (xrRenderGL/gl*.cpp). В списке openxray-android этих файлов
+    # нет — там ровно те же замены.
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*HW\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*HWCaps\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*SH_RT\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dxApplicationRender\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dxConsoleRender\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*dxRenderDeviceRender\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*gifPlayer\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*r__screenshot\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*uber_deffer\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_BmmD\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Selection\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Wire\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_detail_still\.cpp$")
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Example_of_ok_renderphase\.cpp$")
+    # XR_MONOLITH_PORT: Blender_BmmD.cpp использует константу B_BmmD, которой
+    # нет ни в одном заголовке движка (мёртвый код из старой ветки блендеров).
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_BmmD\\.cpp$")
+    # Blender_detail_still.cpp использует константу B_DETAIL, которой нет
+    # ни в одном заголовке движка (мёртвый код из старой ветки блендеров).
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_detail_still\\.cpp$")
+    # Blender_Editor_Selection.cpp использует константы, которых нет в движке (мёртвый код).
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Selection\\.cpp$")
+    # Blender_Editor_Wire.cpp использует константы, которых нет в движке (мёртвый код).
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Editor_Wire\\.cpp$")
+    # Blender_Screen_SET.cpp использует константы, которых нет в движке (мёртвый код).
+    list(FILTER XRRENDER_SOURCES EXCLUDE REGEX ".*Blender_Screen_SET\\.cpp$")
+
 endif()
 
 add_library(xrRender SHARED ${XRRENDER_SOURCES} ${XRRENDER_HEADERS})

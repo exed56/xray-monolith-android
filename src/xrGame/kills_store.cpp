@@ -1,6 +1,7 @@
 #include "../xrCore/stdafx.h"
 #include "kills_store.h"
 #include "../xrServerEntities/object_broker.h"
+#include "../xrEngine/device.h"
 
 namespace award_system
 {

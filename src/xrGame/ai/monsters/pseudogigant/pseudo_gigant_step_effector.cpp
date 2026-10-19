@@ -1,5 +1,6 @@
 #include "../../../../xrCore/stdafx.h"
 #include "pseudo_gigant_step_effector.h"
+#include "../../../../xrEngine/device.h"
 
 CPseudogigantStepEffector::CPseudogigantStepEffector(float time, float amp, float periods, float power)
 	: CEffectorCam(eCEPseudoGigantStep, time)

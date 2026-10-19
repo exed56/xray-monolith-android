@@ -2,6 +2,7 @@
 #include "r__occlusion.h"
 
 #include "QueryHelper.h"
+#include "xrRender_console.h"
 
 R_occlusion::R_occlusion(void)
 {

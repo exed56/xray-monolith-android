@@ -16,6 +16,7 @@
 #include "../pose_extrapolation.h"
 #ifdef DEBUG
 #include "../PHDebug.h"
+#include "../../xrServerEntities/smart_cast.h"
 #endif
 
 

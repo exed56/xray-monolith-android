@@ -2,6 +2,7 @@
 
 #include "telekinetic_object.h"
 #include "../../../xrPhysics/PHUpdateObject.h"
+#include "../../../xrEngine/xr_object.h"
 
 
 class CTelekinesis : public CPHUpdateObject

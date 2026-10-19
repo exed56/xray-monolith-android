@@ -9,6 +9,7 @@
 #include "../xrCore/stdafx.h"
 #include "alife_graph_registry.h"
 #include "../xrEngine/x_ray.h"
+#include "../xrServerEntities/smart_cast.h"
 
 using namespace ALife;
 

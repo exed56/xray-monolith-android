@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include <luabind/object.hpp>
 
 IC void CScriptEngine::add_script_process(const EScriptProcessors& process_id, CScriptProcess* script_process)
 {

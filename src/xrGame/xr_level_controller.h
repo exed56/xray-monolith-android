@@ -1,4 +1,6 @@
 #pragma once
+#include "../xrCore/xr_types.h"
+#include "../xrCore/xrstring.h"
 
 enum EGameActions
 {

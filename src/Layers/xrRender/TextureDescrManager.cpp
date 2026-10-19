@@ -4,6 +4,7 @@
 #include "ETextureParams.h"
 #include "../../xrCore/profiler.h"
 #include "../../xrCore/xr_ini.h"
+#include "R_Backend.h"
 
 // eye-params
 float r__dtex_range = 50;

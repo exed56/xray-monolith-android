@@ -11,11 +11,12 @@
 #include "ai_monster_space.h"
 #include "graph_engine_space.h"
 #include "game_graph_space.h"
+#include "../xrEngine/xr_object.h"
 
 
 namespace MovementManager
 {
-	enum EPathType;
+	enum EPathType : u32;
 };
 
 namespace DetailPathManager

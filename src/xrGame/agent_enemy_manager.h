@@ -9,6 +9,7 @@
 #pragma once
 
 #include "member_enemy.h"
+#include "../xrEngine/xr_object.h"
 
 class CAgentManager;
 class CMemberOrder;

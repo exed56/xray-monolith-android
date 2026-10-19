@@ -14,6 +14,7 @@
 
 #include "debug_renderer.h"
 #include "xrGameSpyServer.h"
+#include "../xrServerEntities/smart_cast.h"
 
 extern ENGINE_API bool g_dedicated_server;
 

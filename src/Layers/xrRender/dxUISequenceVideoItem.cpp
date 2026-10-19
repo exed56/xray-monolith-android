@@ -1,5 +1,6 @@
 #include "../../xrCore/stdafx.h"
 #include "dxUISequenceVideoItem.h"
+#include "R_Backend.h"
 
 dxUISequenceVideoItem::dxUISequenceVideoItem()
 {

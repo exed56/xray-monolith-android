@@ -9,6 +9,7 @@
 #include "alife_space.h"
 #include "../xrEngine/Render.h"
 #include "anticheat_dumpable_object.h"
+#include "../xrEngine/xr_object.h"
 
 class CCartridge;
 class CParticlesObject;

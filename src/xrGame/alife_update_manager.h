@@ -11,10 +11,13 @@
 #include "alife_switch_manager.h"
 #include "alife_surge_manager.h"
 #include "alife_storage_manager.h"
+#include "../xrEngine/ISheduled.h"
 
 namespace RestrictionSpace
 {
-	enum ERestrictorTypes;
+	// XR_MONOLITH_PORT: без базового типа предварительное объявление enum
+	// недопустимо в C++.
+	enum ERestrictorTypes : int;
 }
 
 class CALifeUpdateManager :

@@ -12,7 +12,7 @@
 #include	"../../xrEngine/ai_script_space.h"
 #pragma warning( pop )
 #include	"../../xrEngine/ai_script_lua_extension.h"
-#include	"luabind/return_reference_to_policy.hpp"
+#include	"../../3rd party/luabind/return_reference_to_policy.hpp"
 
 #include	"../xrRender/dxRenderDeviceRender.h"
 

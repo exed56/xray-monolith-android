@@ -4,6 +4,7 @@
 #include "../xrPhysics/MathUtils.h"
 #ifdef	DEBUG
 #include "PHDebug.h"
+#include "../xrEngine/device.h"
 #endif
 #ifdef	DEBUG
 

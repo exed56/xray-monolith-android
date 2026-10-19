@@ -1,6 +1,7 @@
 #include "../../xrCore/stdafx.h"
 #pragma hdrstop
 #include "DetailModel.h"
+#include "../xrRenderGL/glHW.h"
 
 CDetail::~CDetail()
 {

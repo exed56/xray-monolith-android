@@ -9,6 +9,7 @@
 #else
 #define AnsiString std::string
 #include "ParticleEffectActions.h"
+#include "xrRender_console.h"
 #endif
 
 //---------------------------------------------------------------------------

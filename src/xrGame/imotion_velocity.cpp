@@ -2,6 +2,7 @@
 #include "imotion_velocity.h"
 
 #include "../xrPhysics/PhysicsShell.h"
+#include "../xrEngine/device.h"
 
 void imotion_velocity::state_start()
 {

@@ -1,4 +1,5 @@
 #pragma once
+#include "../xrEngine/xr_object.h"
 
 class CScriptHit;
 

@@ -9,6 +9,7 @@
 #include "IKLimbsController.h"
 #include "GameObject.h"
 #include "../xrServerEntities/script_engine.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #ifdef	DEBUG
 BOOL debug_step_info = FALSE;

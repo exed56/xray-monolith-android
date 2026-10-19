@@ -19,6 +19,7 @@
 #include "SkeletonCustom.h"
 #include "../../xrEngine/Fmesh.h"
 #include "../../xrCPU_Pipe/xrCPU_Pipe.h"
+#include "R_Backend.h"
 
 shared_str s_bones_array_const;
 shared_str s_bones_array_prev_const;

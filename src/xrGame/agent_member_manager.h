@@ -10,6 +10,7 @@
 
 #include "member_order.h"
 #include "memory_space.h"
+#include "../xrEngine/xr_object.h"
 
 class CAgentManager;
 class CEntity;

@@ -1,6 +1,7 @@
 #pragma once
 #include "../xrCore/stdafx.h"
-#include "imgui/imgui.h"
+#include "../3rd party/imgui/imgui.h"
+#include "../xrEngine/device.h"
 
 static bool ugly_hack = false;
 static ::std::string imgui_text_buffer;

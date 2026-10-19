@@ -1,4 +1,6 @@
 #pragma once
+#include "../../../xrEngine/device.h"
+#include "../../../xrEngine/xr_object.h"
 
 // проверить, находится ли объект entity на ноде
 // возвращает позицию объекта, если он находится на ноде, или центр его ноды

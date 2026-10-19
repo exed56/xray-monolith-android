@@ -1,5 +1,6 @@
 #include "../../../xrCore/stdafx.h"
 #include "invisibility.h"
+#include "../../../xrEngine/device.h"
 
 void CInvisibility::reinit()
 {

@@ -15,6 +15,10 @@
 #include "../../xrEngine/shader_bus.h"
 
 #include "dxRenderDeviceRender.h"
+#include "r_constants.h"
+#include "R_Backend.h"
+#include "xrRender_console.h"
+#include "../../Common/compat/render_stub.h"
 
 // matrices
 #define	BIND_DECLARE(xf)	\

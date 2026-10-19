@@ -4,6 +4,7 @@
 #include "Level.h"
 #include "PhysicsShellHolder.h"
 #include "../xrEngine/xr_collide_form.h"
+#include "../xrServerEntities/smart_cast.h"
 
 CMosquitoBald::CMosquitoBald(void)
 {

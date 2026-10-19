@@ -9,6 +9,8 @@
 #include "../../build_config_defines.h"
 
 #include "FTreeVisual.h"
+#include "../../xrEngine/device.h"
+#include "xrRender_console.h"
 
 shared_str m_xform;
 shared_str m_xform_v;

@@ -1,8 +1,8 @@
 #include "pch_script.h"
 #include "script_imgui.h"
 #include "script_imgui_inline.h"
-#include "imgui/imgui.h"
-#include "imgui/imgui_internal.h"
+#include "../3rd party/imgui/imgui.h"
+#include "../3rd party/imgui/imgui_internal.h"
 
 using namespace luabind;
 #pragma optimize("s",on)

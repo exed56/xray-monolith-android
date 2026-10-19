@@ -14,7 +14,7 @@
 #include "Level.h"
 #include "xrMessages.h"
 #include "../xrEngine/GameMtlLib.h"
-//#include "tri-colliderknoopc/dTriList.h"
+//#include "../xrPhysics/tri-colliderknoopc/dTriList.h"
 #include "../Include/xrRender/RenderVisual.h"
 //#include "CalculateTriangle.h"
 #include "Actor.h"

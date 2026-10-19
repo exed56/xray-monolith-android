@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../xrCore/FixedMap.h"
+#include "xrRender_console.h"
 
 //#ifndef USE_MEMORY_MONITOR
 //#	define USE_DOUG_LEA_ALLOCATOR_FOR_RENDER

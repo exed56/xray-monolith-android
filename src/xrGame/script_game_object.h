@@ -49,7 +49,7 @@ enum ETaskState;
 
 namespace ALife { enum ERelationType; }
 namespace ScriptEntity { enum EActionType; }
-namespace MovementManager { enum EPathType; }
+namespace MovementManager { enum EPathType : u32; }
 namespace DetailPathManager { enum EDetailPathType; }
 namespace SightManager { enum ESightType; }
 namespace smart_cover { class object; }
@@ -59,8 +59,8 @@ class NET_Packet;
 class CGameTask;
 
 namespace PatrolPathManager {
-	enum EPatrolStartType;
-	enum EPatrolRouteType;
+	enum EPatrolStartType : u32;
+	enum EPatrolRouteType : u32;
 };
 
 namespace MemorySpace {

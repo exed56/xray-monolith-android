@@ -14,7 +14,9 @@ private:
 		ISheduled* Object;
 		u32 dwPadding; // for align-issues
 
-		IC bool operator <(Item& I)
+		// XR_MONOLITH_PORT: operator < принимал неконстантную ссылку, из-за чего
+		// его нельзя было использовать с std::sort (нужен const&).
+		IC bool operator <(const Item& I) const
 		{
 			return dwTimeForExecute > I.dwTimeForExecute;
 		}

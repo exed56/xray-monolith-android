@@ -21,6 +21,8 @@
 // OR OTHER DEALINGS IN THE SOFTWARE.
 
 #pragma once
+#include <luabind/detail/ref.hpp>   // detail::lua_reference, detail::getref
+#include <luabind/detail/primitives.hpp>   // detail::Direction
 
 namespace luabind
 {

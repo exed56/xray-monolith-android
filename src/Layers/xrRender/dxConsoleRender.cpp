@@ -1,5 +1,6 @@
 #include "../../xrCore/stdafx.h"
 #include "dxConsoleRender.h"
+#include "../../xrEngine/device.h"
 
 dxConsoleRender::dxConsoleRender()
 {

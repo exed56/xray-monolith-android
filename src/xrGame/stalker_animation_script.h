@@ -31,3 +31,4 @@ public:
 };
 
 #include "stalker_animation_script_inline.h"
+#include "../xrEngine/xr_object.h"

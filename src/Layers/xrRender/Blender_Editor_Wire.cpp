@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "Blender_Editor_Wire.h"
+#include "blenders/Blender_CLSID.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction

@@ -19,7 +19,7 @@
 #include	"blenders/Blender_Recorder.h"
 #include	"../../xrEngine/ai_script_space.h"
 #include	"../../xrEngine/ai_script_lua_extension.h"
-#include	"luabind/return_reference_to_policy.hpp"
+#include	"../../3rd party/luabind/return_reference_to_policy.hpp"
 
 #include	"dxRenderDeviceRender.h"
 

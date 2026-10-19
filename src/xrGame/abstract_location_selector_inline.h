@@ -9,6 +9,8 @@
 #pragma once
 
 #include "../xrCore/profiler.h"
+#include "../xrEngine/device.h"
+#include "ai_space.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Graph,\

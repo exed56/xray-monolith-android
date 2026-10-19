@@ -32,6 +32,11 @@
 #include <luabind/detail/stack_utils.hpp>
 #include <luabind/detail/policy_cons.hpp>
 #include <luabind/proxy_object.hpp>
+// XR_MONOLITH_PORT: object.hpp использует detail::lua_reference (detail/ref.hpp)
+// и detail::Direction (detail/class_registry.hpp), но их не включает. На MSVC
+// они попадали транзитивно, на других компиляторах — нет.
+#include <luabind/detail/ref.hpp>
+#include <luabind/detail/primitives.hpp>   // detail::Direction
 
 namespace luabind
 {

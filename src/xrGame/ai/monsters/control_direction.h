@@ -1,6 +1,7 @@
 #pragma once
 
 #include "control_combase.h"
+#include "../../../xrEngine/xr_object.h"
 
 struct SControlDirectionData : public ControlCom::IComData
 {

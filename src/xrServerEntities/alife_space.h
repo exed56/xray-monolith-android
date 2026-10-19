@@ -90,7 +90,7 @@ namespace ALife
 	};
 
 	// XR_MONOLITH_PORT: фиксированный базовый тип — иначе предварительное
-	// объявление `enum EHitType;` в xrPhysics/PHCharacter.h и xrGame невалидно
+	// объявление `enum EHitType : int;` в xrPhysics/PHCharacter.h и xrGame невалидно
 	// для clang (C++ требует известный underlying type).
 	enum EHitType : int
 	{

@@ -2,6 +2,7 @@
 #include "xrServer_svclient_validation.h"
 #include "GameObject.h"
 #include "Level.h"
+#include "../xrServerEntities/smart_cast.h"
 
 bool is_object_valid_on_svclient(u16 id_entity)
 {

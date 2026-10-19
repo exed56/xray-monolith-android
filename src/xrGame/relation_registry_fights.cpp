@@ -5,6 +5,7 @@
 
 #include "../xrCore/stdafx.h"
 #include "relation_registry.h"
+#include "../xrEngine/device.h"
 
 
 //////////////////////////////////////////////////////////////////////////

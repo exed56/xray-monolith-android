@@ -12,6 +12,9 @@
 #include "ai_sounds.h"
 #include "associative_vector.h"
 #include "script_export_space.h"
+#include "../xrSound/Sound.h"
+#include "../xrEngine/xr_object.h"
+#include "../xrEngine/device.h"
 
 class CSoundPlayer : public CRandom32
 {

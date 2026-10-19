@@ -9,6 +9,12 @@
 #include "../../xrCore/xrPool.h"
 #include "DetailFormat.h"
 #include "DetailModel.h"
+#include "xrRender_console.h"
+#include "../../xrEngine/vis_common.h"   // vis_data
+#include "../../xrCDB/xrXRC.h"   // xrXRC
+#include "../../xrEngine/device.h"   // HW (устройство рендера)
+#include "Shader.h"   // ref_geom
+#include "../xrRenderGL/glHW.h"
 
 #ifdef _EDITOR
 //.	#include	"ESceneClassList.h"

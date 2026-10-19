@@ -1,5 +1,6 @@
 #include "../../../xrCore/stdafx.h"
 #include "ai_monster_effector.h"
+#include "../../../xrEngine/device.h"
 
 #define MONSTER_EFFECTOR_TYPE_ID 5
 

@@ -8,18 +8,20 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: параметры шаблона переименованы — одноимённые с ними
+// typedef'ы перекрывали их, и MSVC такое прощал, а clang запрещает.
 template <
-	typename _condition_type,
-	typename _value_type
+	typename _TConditionType,
+	typename _TValueType
 >
 class COperatorConditionAbstract
 {
 public:
-	typedef _condition_type _condition_type;
-	typedef _value_type _value_type;
+	typedef _TConditionType _condition_type;
+	typedef _TValueType _value_type;
 
 protected:
-	typedef COperatorConditionAbstract<_condition_type, _value_type> COperatorCondition;
+	typedef COperatorConditionAbstract<_TConditionType, _TValueType> COperatorCondition;
 
 protected:
 	_condition_type m_condition;

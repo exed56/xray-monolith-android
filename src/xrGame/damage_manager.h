@@ -31,3 +31,5 @@ private:
 };
 
 #include "damage_manager_inline.h"
+#include "../xrEngine/xr_object.h"
+#include "../xrEngine/EngineAPI.h"

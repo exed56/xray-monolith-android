@@ -4,8 +4,11 @@
 #pragma once
 
 #include "IInputReceiver.h"
+#include "pure.h"
 #include "xr_object_list.h"
 #include "../xrCDB/xr_area.h"
+#include "EventAPI.h"
+#include "../xrSound/Sound.h"
 
 // refs
 class ENGINE_API CCameraManager;

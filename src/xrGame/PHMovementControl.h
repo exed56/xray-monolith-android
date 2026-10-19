@@ -5,10 +5,11 @@
 #include "../xrPhysics/PhysicsExternalCommon.h"
 #include "../xrPhysics/MathUtils.h"
 #include "../xrPhysics/MovementBoxDynamicActivate.h"
+#include "../xrEngine/xr_object.h"
 
 namespace ALife
 {
-	enum EHitType;
+	enum EHitType : int;
 };
 
 namespace DetailPathManager

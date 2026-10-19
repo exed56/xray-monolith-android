@@ -86,7 +86,7 @@
 //-Alundaio
 
 //Rezy
-#include "xrEngine\x_ray.h"
+#include "xrEngine"
 #include "ui/UIHudStatesWnd.h"
 #include "script_attachment_manager.h"
 
@@ -1123,7 +1123,7 @@ float CActor::currentFOV()
 	}
 }
 
-#include "UI\UIInventoryUtilities.h"
+#include "UI"
 
 void CActor::UpdateCL()
 {

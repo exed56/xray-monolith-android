@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/EngineAPI.h"
 
 class CPhysicsShellHolder;
 class CInventoryItem;

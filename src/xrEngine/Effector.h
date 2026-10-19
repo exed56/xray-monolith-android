@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CameraDefs.h"
+#include "device.h"
 
 
 class ENGINE_API CEffectorCam : public SBaseEffector

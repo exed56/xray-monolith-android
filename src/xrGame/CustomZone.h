@@ -3,6 +3,7 @@
 #include "space_restrictor.h"
 #include "../xrEngine/Feel_Touch.h"
 #include "script_export_space.h"
+#include "../xrSound/Sound.h"
 
 class CActor;
 class CLAItem;

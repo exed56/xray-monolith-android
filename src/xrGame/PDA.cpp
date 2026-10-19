@@ -14,7 +14,7 @@
 
 #include "player_hud.h"
 #include "UIGameCustom.h"
-#include "ui\UIPdaWnd.h"
+#include "ui"
 #include "ai_sounds.h"
 #include "Inventory.h"
 

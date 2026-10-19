@@ -3,6 +3,7 @@
 
 #include "ResourceManager.h"
 #include "../../xrEngine/shader_bus.h"
+#include "R_Backend.h"
 
 // a shader bus texture lane's $user$bus_ alias and the texture it shows
 struct bus_texture_slot

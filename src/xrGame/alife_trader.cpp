@@ -11,6 +11,7 @@
 #include "ai_space.h"
 #include "alife_simulator.h"
 #include "alife_object_registry.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CSE_ALifeTrader::spawn_supplies()
 {

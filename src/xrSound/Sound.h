@@ -1,6 +1,9 @@
 #ifndef SoundH
 #define SoundH
 #pragma once
+#include "../xrCDB/xrCDB.h"
+#include "../xrCore/xr_types.h"
+#include "../xrCore/xrstring.h"
 
 #ifdef XRSOUND_EXPORTS
 #define XRSOUND_API

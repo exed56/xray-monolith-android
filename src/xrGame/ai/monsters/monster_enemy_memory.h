@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ai_monster_defs.h"
+#include "../../../xrEngine/xr_object.h"
 
 class CBaseMonster;
 

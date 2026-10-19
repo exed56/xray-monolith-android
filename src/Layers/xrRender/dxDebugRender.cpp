@@ -2,6 +2,7 @@
 #include "dxDebugRender.h"
 #include "dxUIShader.h"
 #include "dxRenderDeviceRender.h"
+#include "R_Backend.h"
 
 dxDebugRender DebugRenderImpl;
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "xr_object.h"
 
 ENGINE_API extern Flags32 psHUD_Flags;
 #define HUD_CROSSHAIR (1<<0)

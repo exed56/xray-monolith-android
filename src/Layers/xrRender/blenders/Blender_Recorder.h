@@ -7,6 +7,8 @@
 #pragma once
 
 #include "../tss.h"
+#include "../Shader.h"
+#include "../r_constants.h"
 
 #pragma pack(push,4)
 

@@ -11,6 +11,7 @@
 #include "../xrGame/ai_space.h"
 #include "script_debugger.h"
 #include "../xrGame/new_sds.h"
+#include "../xrEngine/device.h"
 
 using namespace luabind;
 

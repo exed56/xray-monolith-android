@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xrUIXmlParser.h"
+#include "../../xrEngine/GameFont.h"
 
 class ITextureOwner;
 class CUIWindow;

@@ -16,6 +16,7 @@
 #include "xrServer.h"
 #include "ai_space.h"
 #include "level_graph.h"
+#include "../xrServerEntities/smart_cast.h"
 
 #ifdef DEBUG
 #	include "level.h"

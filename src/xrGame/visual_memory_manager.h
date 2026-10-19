@@ -10,6 +10,7 @@
 
 #include "visual_memory_params.h"
 #include "memory_space.h"
+#include "../xrEngine/xr_object.h"
 
 class CCustomMonster;
 class CAI_Stalker;

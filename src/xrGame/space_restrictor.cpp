@@ -22,6 +22,7 @@
 //Alundaio
 #include "RadioactiveZone.h"
 #include "ZoneCampfire.h"
+#include "../xrServerEntities/smart_cast.h"
 BOOL g_ai_die_in_anomaly = 0;
 //-Alundaio 
 

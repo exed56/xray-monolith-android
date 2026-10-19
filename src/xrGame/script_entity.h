@@ -11,6 +11,9 @@
 #include "script_entity_space.h"
 //#include "../Include/xrRender/Kinematics.h"
 #include "../Include/xrRender/KinematicsAnimated.h"
+#include "../xrSound/Sound.h"
+#include "../xrEngine/EngineAPI.h"
+#include "../xrEngine/xr_object.h"
 
 class CSE_Abstract;
 class CGameObject;

@@ -11,7 +11,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include "../xrEngine/stdafx.h"
-#include "DPlay/dplay8.h"
+#include <dplay/dplay8.h>
 #pragma warning(pop)
 //#pragma warning(default:4995)
 #pragma warning( 4 : 4018 )
@@ -48,3 +48,14 @@
 #include "../xrCore/profiler.h"
 
 #include "pch_script.h"
+
+// XR_MONOLITH_PORT: xrSound/Sound.h — ref_sound, ref_sound_data_ptr. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "../xrSound/Sound.h"
+
+// XR_MONOLITH_PORT: xrEngine/device.h — Device. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "../xrEngine/device.h"
+

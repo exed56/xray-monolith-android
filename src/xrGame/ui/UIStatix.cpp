@@ -1,6 +1,7 @@
 #include "../../xrCore/stdafx.h"
 
 #include "UIStatix.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIStatix::CUIStatix()
 {

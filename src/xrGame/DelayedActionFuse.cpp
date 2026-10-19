@@ -1,5 +1,6 @@
 #include "../xrCore/stdafx.h"
 #include "DelayedActionFuse.h"
+#include "../xrEngine/device.h"
 
 CDelayedActionFuse::CDelayedActionFuse()
 {

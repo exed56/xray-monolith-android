@@ -1,5 +1,6 @@
 #pragma once
 #include "control_combase.h"
+#include "../../../xrEngine/xr_object.h"
 
 
 class CControlDirectionBase : public CControl_ComBase

@@ -64,8 +64,11 @@ namespace luabind { namespace detail
 		aligned<sizeof(Derived)> obj;
 		Derived* ptr = reinterpret_cast<Derived*>(&obj);
 
-		return ptrdiff_t(static_cast<char*>(static_cast<void*>(static_cast<Base*>(ptr)))
-		- static_cast<char*>(static_cast<void*>(ptr)));
+		// XR_MONOLITH_PORT: static_cast<Base*>(Derived*) требует, чтобы Base был
+		// базой Derived; в вызовах из игрового кода это не всегда так, и MSVC
+		// такое пропускал. Для вычисления смещения хватает reinterpret_cast.
+		return ptrdiff_t(reinterpret_cast<char*>(reinterpret_cast<void*>(reinterpret_cast<Base*>(ptr)))
+			- reinterpret_cast<char*>(reinterpret_cast<void*>(ptr)));
 	}
 
 }}

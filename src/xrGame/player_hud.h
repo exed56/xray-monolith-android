@@ -5,6 +5,7 @@
 #include "../Include/xrRender/KinematicsAnimated.h"
 #include "actor_defs.h"
 #include "player_hud_legs.h"
+#include "../xrEngine/xr_object.h"
 
 #define SCOPE_ATTACH_IDX 2
 

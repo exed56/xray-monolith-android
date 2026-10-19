@@ -4,14 +4,15 @@
 #include "DetailManager.h"
 
 #ifdef _EDITOR
-#	include "igame_persistent.h"
-#	include "environment.h"
+#	include "IGame_Persistent.h"
+#	include "Environment.h"
 #else
-#	include "../../xrEngine/igame_persistent.h"
-#	include "../../xrEngine/environment.h"
+#	include "../../xrEngine/IGame_Persistent.h"
+#	include "../../xrEngine/Environment.h"
 #endif
 
 #include "../xrRenderDX10/dx10BufferUtils.h"
+#include "xrRender_console.h"
 
 const int quant = 16384;
 const int c_hdr = 10;

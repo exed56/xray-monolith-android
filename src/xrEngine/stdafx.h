@@ -3,7 +3,7 @@
 #pragma once
 
 #ifdef _EDITOR
-#include "..\editors\ECore\stdafx.h"
+#include ".."
 #else
 
 #ifndef NDEBUG
@@ -63,6 +63,17 @@
 #include "../xrCDB/xrXRC.h"
 
 #include "../xrSound/Sound.h"
+
+// XR_MONOLITH_PORT: xrEngine/GameFont.h — CGameFont. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "GameFont.h"
+
+// XR_MONOLITH_PORT: xrEngine/xr_object.h — CObject. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "xr_object.h"
+
 
 extern ENGINE_API CInifile* pGameIni;
 

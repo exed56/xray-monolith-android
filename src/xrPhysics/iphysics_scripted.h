@@ -3,6 +3,7 @@
 
 #pragma once
 #include "../xrCore/_noncopyable.h"
+#include "../xrServerEntities/smart_cast.h"
 
 class iphysics_scripted;
 

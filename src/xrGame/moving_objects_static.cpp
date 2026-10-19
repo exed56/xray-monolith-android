@@ -12,6 +12,7 @@
 #include "level_graph.h"
 #include "moving_object.h"
 #include "moving_objects_impl.h"
+#include "../xrServerEntities/smart_cast.h"
 
 bool moving_objects::collided_static(const Fvector& position, const float& radius)
 {

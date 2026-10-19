@@ -4,6 +4,7 @@
 //#include "../../../Include/xrRender/KinematicsAnimated.h"
 #include "../../../Include/xrRender/RenderVisual.h"
 #include "../../../Include/xrRender/KinematicsAnimated.h"
+#include "../../../xrServerEntities/smart_cast.h"
 
 struct SAnimationPart
 {

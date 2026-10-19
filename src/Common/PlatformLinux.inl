@@ -976,6 +976,13 @@ inline char* _strtime(char* buffer)
 	return _strtime(buffer, 64);
 }
 
+// DPNSEND_GUARANTEED — флаг DirectPlay (гарантированная доставка пакета).
+// На Android/Posix DirectPlay нет, но код multiplayer-части на него
+// ссылается, поэтому объявляем константу с тем же значением.
+#ifndef DPNSEND_GUARANTEED
+#define DPNSEND_GUARANTEED 1
+#endif
+
 // --- таймеры Windows --------------------------------------------------------
 
 // XR_MONOLITH_PORT: monolith меряет игровое время через QueryPerformanceCounter

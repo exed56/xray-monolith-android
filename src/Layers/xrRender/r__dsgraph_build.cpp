@@ -8,6 +8,7 @@
 #include "FLOD.h"
 #include "ParticleGroup.h"
 #include "FTreeVisual.h"
+#include "xrRender_console.h"
 
 using namespace R_dsgraph;
 

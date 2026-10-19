@@ -26,6 +26,22 @@
 #include "../Include/xrAPI/xrAPI.h"
 #ifdef	DEBUG
 #include "d3d9types.h"
+
+// XR_MONOLITH_PORT: xrEngine/GameFont.h — CGameFont. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "../xrEngine/GameFont.h"
+
+// XR_MONOLITH_PORT: xrEngine/device.h — Device. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "../xrEngine/device.h"
+
+// XR_MONOLITH_PORT: xrEngine/xr_object.h — CObject. На Windows эти заголовки
+// приезжали через общий precompiled header редактора, который в Android-порту
+// отсутствует (каталога src/editors в дереве нет).
+#include "../xrEngine/xr_object.h"
+
 #endif
 //IC IGame_Level &GLevel()
 //{

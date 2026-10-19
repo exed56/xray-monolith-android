@@ -6,6 +6,7 @@
 #include "LightTrack.h"
 #include "../../Include/xrRender/RenderVisual.h"
 #include "../../xrEngine/xr_object.h"
+#include "xrRender_console.h"
 
 #ifdef _EDITOR
 #	include "igame_persistent.h"

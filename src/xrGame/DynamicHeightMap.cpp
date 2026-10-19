@@ -5,6 +5,8 @@
 #include "../xrCore/stdafx.h"
 #include "DynamicHeightMap.h"
 #include "../xrEngine/cl_intersect.h"
+#include "../xrEngine/device.h"
+#include "../xrEngine/IGame_Level.h"
 
 const int tasksPerFrame = 1;
 const float limit_up = 100.f;

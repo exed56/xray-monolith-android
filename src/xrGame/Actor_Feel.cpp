@@ -17,7 +17,7 @@
 #include "Level.h"
 #include "clsid_game.h"
 #include "HUDManager.h"
-#include "ui\UIPdaWnd.h"
+#include "ui"
 
 #define PICKUP_INFO_COLOR 0xFFDDDDDD
 

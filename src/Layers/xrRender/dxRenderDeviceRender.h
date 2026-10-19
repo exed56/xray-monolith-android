@@ -12,6 +12,7 @@
 
 #include "../../Include/xrRender/RenderDeviceRender.h"
 #include "xr_effgamma.h"
+#include "../../xrEngine/device.h"
 
 class CResourceManager;
 

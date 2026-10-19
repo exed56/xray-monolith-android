@@ -3,6 +3,10 @@
 #pragma once
 
 #include "../../xrCore/xr_resource.h"
+#include "dxRenderFactory.h"
+// XR_MONOLITH_PORT: D3DVERTEXTEXTURESAMPLER0 и ID3DBaseTexture
+// приходят из d3d9.h; на Android подставляется наша заглушка.
+#include "../../Common/compat/d3d9.h"
 
 class ENGINE_API CAviPlayerCustom;
 class CTheoraSurface;

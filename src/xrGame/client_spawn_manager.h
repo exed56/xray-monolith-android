@@ -11,6 +11,7 @@
 #include "alife_space.h"
 #include "script_export_space.h"
 #include "script_callback_ex.h"
+#include "../xrEngine/xr_object.h"
 
 class CGameObject;
 

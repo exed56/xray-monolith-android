@@ -28,3 +28,4 @@ public:
 };
 
 #include "control_action_inline.h"
+#include "../xrEngine/xr_object.h"

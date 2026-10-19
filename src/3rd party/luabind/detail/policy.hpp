@@ -32,6 +32,9 @@
 #include <luabind/error.hpp>
 
 #include <luabind/detail/class_rep.hpp>
+// XR_MONOLITH_PORT: object_rep определён в object_rep.hpp, а не в class_rep.hpp
+// (там только предварительное объявление). На MSVC попадало транзитивно.
+#include <luabind/detail/object_rep.hpp>
 #include <luabind/object.hpp>
 #include <luabind/weak_ref.hpp>
 #include <luabind/detail/typetraits.hpp>

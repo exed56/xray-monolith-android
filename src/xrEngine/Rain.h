@@ -16,6 +16,7 @@ class ENGINE_API IRender_DetailModel;
 
 // SSS
 #include "perlin.h"
+#include "../xrSound/Sound.h"
 
 //
 class ENGINE_API CEffect_Rain

@@ -120,9 +120,11 @@ struct CEnemyFunction : public T
 
 	virtual float ffGetValue()
 	{
-		if (ef_storage().non_alife().member())
-			return (get_value(ef_storage().non_alife()));
-		return (get_value(ef_storage().alife()));
+		// XR_MONOLITH_PORT: ef_storage() — член зависимого базового класса T,
+		// нужен this->.
+		if (this->ef_storage().non_alife().member())
+			return (get_value(this->ef_storage().non_alife()));
+		return (get_value(this->ef_storage().alife()));
 	}
 };
 

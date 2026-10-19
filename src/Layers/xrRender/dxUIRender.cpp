@@ -3,6 +3,8 @@
 
 #include "dxUIShader.h"
 #include "dxRenderDeviceRender.h"
+#include "R_Backend.h"
+#include "xrRender_console.h"
 
 dxUIRender UIRenderImpl;
 

@@ -7,6 +7,7 @@
 #include "CharacterPhysicsSupport.h"
 //extern CPHWorld	*ph_world;
 #include "../xrPhysics/IPHWorld.h"
+#include "../xrServerEntities/smart_cast.h"
 
 void CNoGravityZone::enter_Zone(SZoneObjectInfo& io)
 {

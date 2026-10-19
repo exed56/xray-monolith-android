@@ -24,7 +24,7 @@
 #include "../ActorHelmet.h"
 #include "../eatable_item.h"
 #include "UICellItem.h"
-#include "luabind/luabind.hpp"
+#include "../../3rd party/luabind/luabind.hpp"
 #include "../script_game_object.h"
 
 extern const LPCSTR g_inventory_upgrade_xml;

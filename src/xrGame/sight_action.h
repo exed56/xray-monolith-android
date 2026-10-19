@@ -10,6 +10,7 @@
 
 #include "sight_manager_space.h"
 #include "control_action.h"
+#include "../xrEngine/xr_object.h"
 
 namespace MemorySpace
 {

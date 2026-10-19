@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "../xrCDB/xrCDB.h"
+#include "../../xrCDB/xrCDB.h"
 #ifndef D_SORT_TRI_PRIMITIVE_H
 #define D_SORT_TRI_PRIMITIVE_H
 #include "dTriCollideK.h"

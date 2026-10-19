@@ -7,6 +7,8 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrEngine/device.h"
+#include "../xrSound/Sound.h"
 
 IC void CSoundPlayer::set_sound_mask(u32 sound_mask)
 {

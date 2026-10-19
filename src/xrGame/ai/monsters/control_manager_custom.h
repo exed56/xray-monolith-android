@@ -5,6 +5,7 @@
 #include "control_jump.h"
 #include "control_rotation_jump.h"
 #include "control_melee_jump.h"
+#include "../../../xrEngine/xr_object.h"
 
 
 class CAnimationSequencer;

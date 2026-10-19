@@ -9,6 +9,7 @@
 #include "../xrCore/stdafx.h"
 #include "xrServer_Objects.h"
 #include "game_base_space.h"
+#include "smart_cast.h"
 
 ////////////////////////////////////////////////////////////////////////////
 // CSE_Shape

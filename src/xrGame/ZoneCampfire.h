@@ -1,5 +1,6 @@
 #pragma once
 #include "MosquitoBald.h"
+#include "../xrSound/Sound.h"
 
 class CZoneCampfire : public CMosquitoBald
 {

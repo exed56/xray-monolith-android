@@ -11,6 +11,7 @@
 #include "UIPdaMsgListItem.h"
 #include "UIPdaKillMessage.h"
 #include "UILines.h"
+#include "../../xrServerEntities/smart_cast.h"
 
 CUIGameLog::CUIGameLog()
 {

@@ -1,5 +1,6 @@
 #pragma once
 #include "step_manager_defs.h"
+#include "../xrEngine/EngineAPI.h"
 
 class CEntityAlive;
 class CBlend;

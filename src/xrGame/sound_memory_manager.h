@@ -9,6 +9,7 @@
 #pragma once
 
 #include "memory_space.h"
+#include "../xrEngine/xr_object.h"
 
 #ifdef DEBUG
 #	define USE_SELECTED_SOUND

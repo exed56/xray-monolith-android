@@ -7,10 +7,10 @@
 #include "../xrEngine/CameraManager.h"
 #include "../xrEngine/xr_input.h"
 #include "xr_level_controller.h"
-#include "ui\UITextureMaster.h"
-#include "ui\UIXmlInit.h"
+#include "ui"
+#include "ui"
 #include <dinput.h>
-#include "ui\UIBtnHint.h"
+#include "ui"
 #include "UICursor.h"
 #include "gamespy/CdkeyDecode/cdkeydecode.h"
 #include "string_table.h"
@@ -172,7 +172,7 @@ void CMainMenu::ReadTextureInfo()
 extern ENGINE_API BOOL bShowPauseString;
 extern bool IsGameTypeSingle();
 
-#include "..\..\xrEngine\x_ray.h"
+#include ".."
 
 void CMainMenu::Activate(bool bActivate)
 {
