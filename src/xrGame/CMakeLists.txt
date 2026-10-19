@@ -1,8 +1,23 @@
 # src/xrGame/CMakeLists.txt
 # Игровая логика X-Ray Monolith
 
-file(GLOB XRGAME_SOURCES "*.cpp" "ai/*.cpp")
-file(GLOB XRGAME_HEADERS "*.h" "*.ai" "*.hpp" "ai/*.h*")
+# ai/ вложен на 3 уровня (ai/monsters/<mutant>/...), ik/ содержит .cxx
+file(GLOB XRGAME_SOURCES CONFIGURE_DEPENDS
+    "*.cpp"
+    "ai/*.cpp"
+    "ai/*/*.cpp"
+    "ai/*/*/*.cpp"
+    "ai/*/*/*/*.cpp"
+    "ui/*.cpp"
+    "ik/*.cpp"
+    "ik/*.cxx"
+)
+file(GLOB XRGAME_HEADERS CONFIGURE_DEPENDS
+    "*.h" "*.hpp"
+    "ai/*.h*" "ai/*/*.h*" "ai/*/*/*.h*" "ai/*/*/*/*.h*"
+    "ui/*.h*"
+    "ik/*.h"
+)
 
 if (ANDROID)
     list(FILTER XRGAME_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")

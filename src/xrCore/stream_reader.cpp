@@ -125,7 +125,8 @@ void CStreamReader::r(void* _buffer, size_t buffer_size)
 
 CStreamReader* CStreamReader::open_chunk(const size_t& chunk_id)
 {
-    bool compressed;
+    // XR_MONOLITH_PORT: find_chunk принимает BOOL* (как в FS.h)
+    BOOL compressed = FALSE;
     const auto size = find_chunk(chunk_id, &compressed);
     if (!size)
         return nullptr;
@@ -137,7 +138,7 @@ CStreamReader* CStreamReader::open_chunk(const size_t& chunk_id)
 }
 
 #include "FS_impl.h"
-u32 CStreamReader::find_chunk(u32 ID, bool* bCompressed) { return inherited::find_chunk(ID, bCompressed); }
+u32 CStreamReader::find_chunk(u32 ID, BOOL* bCompressed) { return inherited::find_chunk(ID, bCompressed); }
 void CStreamReader::r_stringZ(shared_str& dest)
 {
     char* dest_str = nullptr;

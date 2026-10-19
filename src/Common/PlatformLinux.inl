@@ -535,3 +535,270 @@ inline BOOL TryAcquireSRWLockShared(SRWLOCK* l)
 #ifndef CMAKE_INSTALL_FULL_DATAROOTDIR
 #define CMAKE_INSTALL_FULL_DATAROOTDIR "./share"
 #endif
+
+// ---------------------------------------------------------------------------
+// XR_MONOLITH_PORT: CRT-шимы MSVC -> Bionic.
+//
+// monolith напичкан underscore-API из MSVC CRT (_strlwr, _splitpath_s, _i64toa_s,
+// _alloca, _msize...). Bionic их не предоставляет. Ниже — POSIX-реализации с
+// той же семантикой, включая порядок аргументов MSVC (он отличается от
+// стандартных POSIX-аналогов в _i64toa_s / _ui64toa_s / _splitpath_s).
+// ---------------------------------------------------------------------------
+
+#include <alloca.h>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <malloc.h>
+
+// XR_MONOLITH_PORT: __int64/__uint64 — ключевые слова MSVC, в Bionic их нет.
+// ВАЖНО: именно int64_t/uint64_t, а не long long — в xrCore/LocatorAPI.h:26
+// monolith определяет __int64 через int64_t, а на LP64 это `long`, и два
+// разных typedef с одним именем clang считает redefinition.
+// Guard макросом: defined() проверяет макросы, а __int64 — это typedef,
+// и PlatformLinux.inl включается более одного раза.
+#ifndef XR_MONOLITH_CRT_SHIMS
+#define XR_MONOLITH_CRT_SHIMS
+
+typedef int64_t __int64;
+typedef uint64_t __uint64;
+
+#ifndef _alloca
+#define _alloca(x) alloca(x)
+#endif
+
+// --- строки -----------------------------------------------------------------
+
+inline char* _strlwr(char* str)
+{
+	if (!str)
+		return str;
+	for (char* p = str; *p; ++p)
+		if (*p >= 'A' && *p <= 'Z')
+			*p = static_cast<char>(*p - 'A' + 'a');
+	return str;
+}
+
+inline char* _strupr(char* str)
+{
+	if (!str)
+		return str;
+	for (char* p = str; *p; ++p)
+		if (*p >= 'a' && *p <= 'z')
+			*p = static_cast<char>(*p - 'a' + 'A');
+	return str;
+}
+
+// MSVC: int _splitpath_s(const char* path, char* drive, size_t driveSize,
+//                        char* dir, size_t dirSize, char* fname, size_t fnameSize,
+//                        char* ext, size_t extSize)
+// Здесь drive всегда пустой (POSIX), ext — с ведущей точкой, как в MSVC.
+inline int _splitpath_s(const char* path,
+    char* drive, size_t driveSize,
+    char* dir, size_t dirSize,
+    char* fname, size_t fnameSize,
+    char* ext, size_t extSize)
+{
+	if (drive && driveSize)
+		drive[0] = '\0';
+
+	if (!path)
+		return -1;
+
+	const char* slash = strrchr(path, '/');
+	const char* base = slash ? slash + 1 : path;
+
+	// расширение — последняя точка после последнего слэша, и не в начале имени
+	const char* dot = strrchr(base, '.');
+	if (dot && dot != base)
+	{
+		if (ext && extSize)
+		{
+			size_t n = strlen(dot);
+			if (n + 1 > extSize)
+				return -1;
+			memcpy(ext, dot, n + 1);
+		}
+		if (fname && fnameSize)
+		{
+			size_t n = static_cast<size_t>(dot - base);
+			if (n + 1 > fnameSize)
+				return -1;
+			memcpy(fname, base, n);
+			fname[n] = '\0';
+		}
+	}
+	else
+	{
+		if (ext && extSize)
+			ext[0] = '\0';
+		if (fname && fnameSize)
+		{
+			size_t n = strlen(base);
+			if (n + 1 > fnameSize)
+				return -1;
+			memcpy(fname, base, n + 1);
+		}
+	}
+
+	// каталог: вместе с завершающим слэшем
+	if (dir && dirSize)
+	{
+		size_t n = slash ? static_cast<size_t>(slash - path + 1) : 0;
+		if (n + 1 > dirSize)
+			return -1;
+		memcpy(dir, path, n);
+		dir[n] = '\0';
+	}
+
+	return 0;
+}
+
+// --- целые числа ------------------------------------------------------------
+
+inline unsigned long long _strtoui64(const char* str, char** endptr, int base)
+{
+	return strtoull(str, endptr, base);
+}
+
+inline long long _strtoi64(const char* str, char** endptr, int base)
+{
+	return strtoll(str, endptr, base);
+}
+
+inline long long _atoi64(const char* str)
+{
+	return strtoll(str, nullptr, 10);
+}
+
+// ВНИМАНИЕ: monolith вызывает эти функции в порядке MSVC-старых (VC6) сигнатур —
+// значение первым: _i64toa_s(value, buffer, size, base). Именно этот порядок
+// и нужен здесь, иначе не совпадёт с реальными вызовами в Xr_ini.cpp.
+inline int _i64toa_s(long long value, char* buffer, size_t sizeOfBuffer, int base)
+{
+	if (!buffer || sizeOfBuffer == 0)
+		return -1;
+	char tmp[72];
+	const int n = snprintf(tmp, sizeof(tmp), "%lld", value);
+	if (n < 0 || static_cast<size_t>(n) >= sizeOfBuffer)
+		return -1;
+	memcpy(buffer, tmp, n + 1);
+	(void)base; // base в MSVC тоже игнорируется для 64-битных вариантов
+	return 0;
+}
+
+inline int _ui64toa_s(unsigned long long value, char* buffer, size_t sizeOfBuffer, int base)
+{
+	if (!buffer || sizeOfBuffer == 0)
+		return -1;
+	char tmp[72];
+	const int n = snprintf(tmp, sizeof(tmp), "%llu", static_cast<unsigned long long>(value));
+	if (n < 0 || static_cast<size_t>(n) >= sizeOfBuffer)
+		return -1;
+	memcpy(buffer, tmp, n + 1);
+	(void)base;
+	return 0;
+}
+
+// --- память -----------------------------------------------------------------
+
+// MSVC _msize возвращает размер блока; для блоков от malloc/strdup этого
+// достаточно (xrMemory_align.cpp использует её именно для таких блоков).
+inline size_t _msize(void* ptr)
+{
+	return ptr ? malloc_usable_size(ptr) : 0;
+}
+
+// MSVC _expand перевыделяет блок; 0 = успех, -1 = нехватка памяти.
+// Если size <= текущего размера — MSVC ничего не делает и возвращает 0.
+inline int _expand(void* ptr, size_t size)
+{
+	if (!ptr)
+		return -1;
+	if (size <= _msize(ptr))
+		return 0;
+	return realloc(ptr, size) ? 0 : -1;
+}
+
+// --- время ------------------------------------------------------------------
+
+inline void _tzset()
+{
+	tzset();
+}
+
+// MSVC формат _strdate: "mm/dd/yy"
+inline char* _strdate(char* buffer, size_t sizeOfBuffer)
+{
+	if (!buffer || sizeOfBuffer == 0)
+		return nullptr;
+	const time_t now = time(nullptr);
+	struct tm tm_buf;
+	localtime_r(&now, &tm_buf);
+	if (strftime(buffer, sizeOfBuffer, "%m/%d/%y", &tm_buf) == 0)
+		return nullptr;
+	return buffer;
+}
+
+// MSVC формат _strtime: "hh:mm:ss"
+inline char* _strtime(char* buffer, size_t sizeOfBuffer)
+{
+	if (!buffer || sizeOfBuffer == 0)
+		return nullptr;
+	const time_t now = time(nullptr);
+	struct tm tm_buf;
+	localtime_r(&now, &tm_buf);
+	if (strftime(buffer, sizeOfBuffer, "%H:%M:%S", &tm_buf) == 0)
+		return nullptr;
+	return buffer;
+}
+
+// Устаревшие одноаргументные перегрузки (MSVC _CRT_SECURE_NO_WARNINGS).
+// monolith зовёт именно _strdate(temp) / _strtime(temp).
+inline char* _strdate(char* buffer)
+{
+	return _strdate(buffer, 64);
+}
+
+inline char* _strtime(char* buffer)
+{
+	return _strtime(buffer, 64);
+}
+
+// --- таймеры Windows --------------------------------------------------------
+
+// XR_MONOLITH_PORT: monolith меряет игровое время через QueryPerformanceCounter
+// (_math.cpp: CPU::QPC/Detect, FTimer). В Bionic этого нет — источник тот же
+// по смыслу, монотонный счётчик, только в наносекундах.
+#if !defined(QPF_NANOSEC)
+#define QPF_NANOSEC 1000000000ULL
+#endif
+
+typedef int64_t XR_LARGE_INTEGER;
+typedef XR_LARGE_INTEGER* PLARGE_INTEGER;
+
+inline BOOL QueryPerformanceCounter(PLARGE_INTEGER counter)
+{
+	struct timespec ts;
+	if (counter == nullptr || clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+		return FALSE;
+	*counter = static_cast<int64_t>(ts.tv_sec) * QPF_NANOSEC + ts.tv_nsec;
+	return TRUE;
+}
+
+inline BOOL QueryPerformanceFrequency(PLARGE_INTEGER frequency)
+{
+	if (frequency == nullptr)
+		return FALSE;
+	*frequency = static_cast<int64_t>(QPF_NANOSEC);
+	return TRUE;
+}
+
+// Windows-таймер сглаживания системных прерываний. На POSIX аналога нет и не
+// нужно: Linux/Android и так дают планировщику нормальный таймер.
+inline void timeBeginPeriod(DWORD ms) { (void)ms; }
+inline void timeEndPeriod(DWORD ms) { (void)ms; }
+
+#endif // XR_MONOLITH_CRT_SHIMS

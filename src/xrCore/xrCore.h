@@ -354,6 +354,9 @@ public:
 	char* Params;
 	DWORD dwFrame;
 	bool april1;
+	// XR_MONOLITH_PORT: xrDebug.cpp (openxray-API) читает Core.PluginMode,
+	// чтобы в режиме плагина не показывать модальное окно ошибки.
+	bool PluginMode;
 
 public:
 	void _initialize(LPCSTR ApplicationName, LogCallback cb = 0, BOOL init_fs = TRUE, LPCSTR fs_fname = 0);

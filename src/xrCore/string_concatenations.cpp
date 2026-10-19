@@ -60,6 +60,7 @@ namespace xray
 
 			int stack_overflow_exception_filter(int exception_code)
 			{
+#if defined(XR_PLATFORM_WINDOWS)
 				if (exception_code == EXCEPTION_STACK_OVERFLOW)
 				{
 					// Do not call _resetstkoflw here, because
@@ -70,10 +71,19 @@ namespace xray
 				}
 				else
 					return EXCEPTION_CONTINUE_SEARCH;
+#else
+				(void)exception_code;
+				return 0;
+#endif
 			}
 
 			void check_stack_overflow(u32 stack_increment)
 			{
+				// XR_MONOLITH_PORT: SEH (__try/__except) есть только в MSVC.
+				// На POSIX переполнение стека прилетает SIGSEGV, а не кодом
+				// исключения, поэтому проверку просто пропускаем — поведение
+				// совпадает с openxray-android.
+#if defined(XR_PLATFORM_WINDOWS)
 				__try
 				{
 					void* p = _alloca(stack_increment);
@@ -83,6 +93,8 @@ namespace xray
 				{
 					_resetstkoflw();
 				}
+#endif
+				(void)stack_increment;
 			}
 
 			void string_tupples::error_process() const

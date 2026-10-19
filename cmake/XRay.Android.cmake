@@ -68,6 +68,18 @@ elseif (TARGET lzo AND NOT TARGET LZO::LZO)
     add_library(LZO::LZO ALIAS lzo)
 endif()
 
+# lzo-2.10 не экспортирует include-каталоги из target (только для своих тестов),
+# поэтому пробрасываем их вручную — иначе #include <lzo/lzo1x.h> не находится.
+foreach(_lzo_target lzo_static_lib lzo_shared_lib lzo)
+    if (TARGET ${_lzo_target})
+        target_include_directories(${_lzo_target}
+            PUBLIC
+                "${lzo_SOURCE_DIR}/include"
+                "${lzo_BINARY_DIR}/include"
+        )
+    endif()
+endforeach()
+
 # Theora
 if (NOT TARGET Theora::Theora)
     set(_theora_src_dir "${CMAKE_CURRENT_LIST_DIR}/android/theora")

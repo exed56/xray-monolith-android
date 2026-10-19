@@ -92,12 +92,13 @@ char* xr_strconcat(StringReceiverType& receiver, ArgList... args)
 
 int XRCORE_API _strconcatSingle(char*& destPtr, char* pDestEnd, const char* Str);
 
-
-#endif // #ifndef STRING_CONCATENATIONS_H
 // XR_MONOLITH_PORT: вариант с массивом по ссылке (openxray-стиль) —
-// нужен портированным из openxray файлам (LocatorAPI_defs и др.)
+// нужен портированным из openxray файлам (LocatorAPI_defs и др.).
+// ВАЖНО: должен быть ВНУТРИ include-guard, иначе переопределяется в каждом TU.
 template <size_t Size, typename... Ss>
 LPSTR strconcat(char (&dest)[Size], const char* S1, const char* S2)
 {
-    return strconcat(Size, dest, S1, S2);
+    return strconcat(static_cast<int>(Size), dest, S1, S2);
 }
+
+#endif // #ifndef STRING_CONCATENATIONS_H

@@ -1,10 +1,12 @@
 #pragma once
 
-#include "Common/Noncopyable.hpp"
+// XR_MONOLITH_PORT: приехал из openxray вместе с TaskManager. В monolith нет
+// ни Common/Noncopyable.hpp, ни второго класса Lock — вместо них используем
+// монолитовские _noncopyable.h и Lock.hpp, иначе получаем дубли объявлений.
+#include "../_noncopyable.h"
+#include "../Lock.hpp"
 
-class Lock;
-
-class XRCORE_API ScopeLock : Noncopyable
+class XRCORE_API ScopeLock : xray::noncopyable
 {
     Lock* syncObject;
 

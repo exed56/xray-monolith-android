@@ -16,6 +16,8 @@
 #include "stdafx.h"
 
 #include "Task.hpp"
+// XR_MONOLITH_PORT: отсюда Threading::RunThread
+#include "ThreadUtil.h"
 #include "TaskManager.hpp"
 
 #include "ScopeLock.hpp"

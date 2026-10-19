@@ -60,7 +60,9 @@ public:
     void advance(const int& offset);
     void r(void* buffer, size_t buffer_size);
     CStreamReader* open_chunk(const size_t& chunk_id);
-    u32 find_chunk(u32 ID, bool* bCompressed = nullptr);
+    // XR_MONOLITH_PORT: должно совпадать с базовым find_chunk(u32, BOOL*) в FS.h —
+    // иначе это не переопределение, а затенение, и вызов уходит не туда.
+    u32 find_chunk(u32 ID, BOOL* bCompressed = nullptr);
     //. CStreamReader*open_chunk_iterator(const u32 &chunk_id, CStreamReader *previous = 0); // 0 means first
 
 public:

@@ -105,7 +105,11 @@ public:
 	char* _charalloc(size_type n) { return (char*)allocate(n); }
 	void deallocate(pointer p, size_type n) const { xr_free(p); }
 	void deallocate(void* p, size_type n) const { xr_free(p); }
-	void construct(pointer p, const T& _Val) { ::new((void*)p) T(_Val); }
+	// XR_MONOLITH_PORT: perfect forwarding вместо копирующего construct().
+	// Нужен для move-only типов (xr_vector<std::thread> в Threading/TaskManager):
+	// MSVC собирает это с copy-construct, libc++ пытается скопировать и падает.
+	template<class U, class... Args>
+	void construct(pointer p, Args&&... args) { ::new((void*)p) U(std::forward<Args>(args)...); }
 	void destroy(pointer p) { p->~value_type(); }
 
 	size_type max_size() const

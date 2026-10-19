@@ -775,8 +775,13 @@ bool CLocatorAPI::Recurse(pcstr path)
     return true;
 }
 
-bool file_handle_internal(pcstr file_name, size_t& size, int& file_handle);
-void* FileDownload(pcstr file_name, const int& file_handle, size_t& file_size);
+// XR_MONOLITH_PORT: сигнатуры обязаны совпадать с FS.cpp (file_handle_internal
+// / FileDownload там принимают u32&). На aarch64 size_t — это 64 бита, u32 —
+// 32, и это разные функции на уровне линковки. На Windows-ветке здесь тоже
+// стоит u32&, поэтому возвращаем как было. Размер одного .db-архива в Anomaly
+// меньше 4 ГБ (gamedata.db0..db5), так что u32 здесь достаточно.
+bool file_handle_internal(pcstr file_name, u32& size, int& file_handle);
+void* FileDownload(pcstr file_name, const int& file_handle, u32& file_size);
 
 void CLocatorAPI::setup_fs_path(pcstr fs_name, string_path& fs_path)
 {
@@ -949,7 +954,7 @@ IReader* CLocatorAPI::setup_fs_ltx(pcstr fs_name)
     Log("using fs-ltx", fs_file_name);
 
     int file_handle;
-    size_t file_size;
+    u32 file_size = 0;
     CHECK_OR_EXIT(file_handle_internal(fs_file_name, file_size, file_handle),
         make_string("Cannot open file \"%s\".\nCheck your working folder.", fs_file_name));
 

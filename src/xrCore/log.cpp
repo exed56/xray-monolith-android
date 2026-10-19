@@ -85,8 +85,11 @@ std::string timeInHMSMMM()
 }
 
 BOOL logTimestamps = FALSE;
-enum Console_mark;
-extern bool is_console_mark(Console_mark type);
+// XR_MONOLITH_PORT: Console_mark определён в xrEngine/XR_IOConsole.h, а xrCore
+// не зависит от xrEngine. MSVC допускает предварительное объявление `enum X;`
+// без базового типа, clang — нет. Реальное представление у него int
+// (все литералы — char), поэтому общаемся через int и кастуем на месте вызова.
+extern bool is_console_mark(int type);
 
 void AddOne(const char* split)
 {
@@ -104,7 +107,7 @@ void AddOne(const char* split)
 		std::string t = split;
 		if (logTimestamps) {
 			std::string c = "";
-			if (t.length() > 0 && is_console_mark((Console_mark)t[0])) {
+			if (t.length() > 0 && is_console_mark((int)(unsigned char)t[0])) {
 				c += t[0];
 				c += " ";
 				t.erase(0, 1);
@@ -293,7 +296,11 @@ void CreateLog(BOOL nl)
 		IWriter* f = FS.w_open(logFName);
 		if (f == NULL)
 		{
+			// XR_MONOLITH_PORT: MessageBox — Win32. На Android/POSIX логгер уже
+			// напечатал причину, диалог тут всё равно никто бы не увидел.
+#if defined(XR_PLATFORM_WINDOWS)
 			MessageBox(NULL, "Can't create log file.", "Error", MB_ICONERROR);
+#endif
 			abort();
 		}
 		FS.w_close(f);

@@ -7,7 +7,9 @@ void __stdcall xrMemCopy_x86(LPVOID dest, const void* src, u32 n)
 	memcpy(dest, src, n);
 }
 
-#if defined(M_BORLAND) || defined(_M_AMD64)
+// XR_MONOLITH_PORT: MMX-ассемблер ниже — чистый x86, на ARM/POSIX его компилировать нельзя.
+// Там же определена обычная memcpy-версия, которой xrMemory.cpp и не хватает.
+#if defined(M_BORLAND) || defined(_M_AMD64) || defined(XR_PLATFORM_POSIX)
 void __stdcall xrMemCopy_MMX(LPVOID dest, const void* src, u32 n)
 {
 	memcpy(dest, src, n);

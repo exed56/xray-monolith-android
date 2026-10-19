@@ -1,6 +1,6 @@
 #include "stdafx.h"
 #include "ppmd_compressor.h"
-#include "ppmd.h"
+#include "PPMd.h"
 
 const u32 suballocator_size = 32;
 const u32 order_model = 8;
@@ -16,6 +16,20 @@ void _STDCALL PrintInfo(_PPMD_FILE* DecodedFile, _PPMD_FILE* EncodedFile)
 
 
 static LONG PPMd_Locked = 0;
+
+// XR_MONOLITH_PORT: InterlockedExchange — Win32. На POSIX тот же примитив
+// есть в компиляторе: __atomic_exchange_n с full memory ordering.
+#if defined(XR_PLATFORM_WINDOWS)
+inline LONG InterlockedExchange(LONG* target, LONG value)
+{
+	return ::InterlockedExchange(target, value);
+}
+#else
+inline LONG InterlockedExchange(LONG* target, LONG value)
+{
+	return __atomic_exchange_n(reinterpret_cast<volatile LONG*>(target), value, __ATOMIC_SEQ_CST);
+}
+#endif
 
 static inline void
 PPMd_Lock()

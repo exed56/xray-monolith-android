@@ -669,6 +669,10 @@ static inline void UpdateModel(PPM_CONTEXT* MinContext)
 	PPM_CONTEXT* FSuccessor = FoundState->Successor;
 	PPM_CONTEXT* pc = MinContext->Suffix;
 	PPM_CONTEXT* pc1 = MaxContext;
+	// XR_MONOLITH_PORT: Successor вынесен вверх — иначе goto RESTART_MODEL
+	// перепрыгивает через его инициализацию, что MSVC прощает, а clang нет.
+	// Значение всегда присваивается (строки 739/744) до первого использования.
+	PPM_CONTEXT* Successor;
 
 	UINT ns1, ns, cf, sf, s0, FFreq = FoundState->Freq;
 	BYTE Flag, sym, FSymbol = FoundState->Symbol;
@@ -714,7 +718,10 @@ static inline void UpdateModel(PPM_CONTEXT* MinContext)
 
 	*pText++ = FSymbol;
 
-	PPM_CONTEXT* Successor = (PPM_CONTEXT*)pText;
+	// XR_MONOLITH_PORT: присваивание, а не объявление — иначе goto RESTART_MODEL
+// перепрыгивал бы через инициализацию (MSVC прощает, clang нет).
+// Значение реально нужно: ветки ниже переприсваивают Successor не всегда.
+Successor = (PPM_CONTEXT*)pText;
 
 	if (pText >= UnitsStart)
 		goto RESTART_MODEL;

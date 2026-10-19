@@ -6,11 +6,13 @@
 #endif
 #pragma hdrstop
 
+// XR_MONOLITH_PORT: mmsystem.h/objbase.h — только Windows (winmm, COM).
+#if defined(XR_PLATFORM_WINDOWS)
 #include <mmsystem.h>
 #include <objbase.h>
-#include "xrCore.h"
-
 #pragma comment(lib,"winmm.lib")
+#endif
+#include "xrCore.h"
 
 #ifdef DEBUG
 # include <malloc.h>
@@ -131,7 +133,9 @@ void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs, 
 		tm* time = localtime(&_time);
 		april1 = time ? (time->tm_mday == 1 && time->tm_mon == 3) : false;
 
-		xr_FS = xr_new<CLocatorAPI>();
+		// XR_MONOLITH_PORT: xr_FS — xr_unique_ptr (std::unique_ptr), неявного
+		// преобразования из сырого указателя нет (в отличие от MSVC-расширений).
+		xr_FS.reset(xr_new<CLocatorAPI>());
 
 		xr_EFS = xr_new<EFS_Utils>();
 		//. R_ASSERT (co_res==S_OK);
@@ -156,7 +160,8 @@ void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs, 
 			Msg("Found commandline file!");
 			std::string line;
 			char temp[2048];
-			sprintf(temp, Params);
+			// XR_MONOLITH_PORT: Params не строковый литерал, иначе -Werror=format-security
+			sprintf(temp, "%s", Params);
 			strcat(temp, " ");
 			while (std::getline(cmdlineTxt, line))
 			{
@@ -187,10 +192,16 @@ void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs, 
 #endif
 #endif
 		FS._initialize(flags, 0, fs_fname);
-		Msg("'%s' build %d, %s\n", "xrCore", build_id, build_date);
-
-		// demonized: Print modded exes version
-		Msg("%s version %s\n", get_modded_exes_name(), get_modded_exes_version_string().c_str());
+		// XR_MONOLITH_PORT: build_date/build_id/get_modded_exes_* определены в
+		// xrEngine/xrServerEntities и на POSIX объявлены weak — могут быть null,
+		// если соответствующая библиотека ещё не в таблице символов.
+		Msg("'%s' build %d, %s\n", "xrCore", build_id, build_date ? build_date : "?");
+		{
+			LPCSTR modded_name = get_modded_exes_name();
+			xr_string modded_version = get_modded_exes_version_string();
+			Msg("%s version %s\n", modded_name ? modded_name : "modded exes",
+			    modded_version.empty() ? "?" : modded_version.c_str());
+		}
 		Msg("Game started: %s\n", timeInDMYHMSMMM().c_str());
 		EFS._initialize();
 #ifdef DEBUG
@@ -214,7 +225,9 @@ void xrCore::_destroy()
 	{
 		FS._destroy();
 		EFS._destroy();
-		xr_delete(xr_FS);
+		// XR_MONOLITH_PORT: xr_FS — xr_unique_ptr, освобождение делает деструктор;
+		// xr_EFS — обычный указатель, его освобождает xr_delete.
+		xr_FS.reset();
 		xr_delete(xr_EFS);
 
 #ifndef _EDITOR
@@ -233,12 +246,12 @@ void xrCore::_destroy()
 #ifndef XRCORE_STATIC
 
 //. why ???
-#ifdef _EDITOR
-BOOL WINAPI DllEntryPoint(HINSTANCE hinstDLL, DWORD ul_reason_for_call, LPVOID lpvReserved)
-#else
+// XR_MONOLITH_PORT: точка входа DLL (_clear87/_control87/COM/timeBeginPeriod) —
+// сущность Windows. На Android её нет: процесс запускает SDLActivity, а
+// состояние CPU настраивается в CPU::Detect().
+#if !defined(_EDITOR) && defined(XR_PLATFORM_WINDOWS)
 //BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD ul_reason_for_call, LPVOID lpvReserved)
 BOOL DllMainXrCore(HANDLE hinstDLL, DWORD ul_reason_for_call, LPVOID lpvReserved)
-#endif
 {
 	switch (ul_reason_for_call)
 	{
@@ -267,6 +280,7 @@ BOOL DllMainXrCore(HANDLE hinstDLL, DWORD ul_reason_for_call, LPVOID lpvReserved
 	}
 	return TRUE;
 }
+#endif // !_EDITOR && XR_PLATFORM_WINDOWS
 #endif // XRCORE_STATIC
 
 // XR_MONOLITH_PORT: из openxray/xrCore.cpp

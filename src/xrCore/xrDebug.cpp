@@ -345,6 +345,42 @@ AssertionResult xrDebug::Fail(bool& ignoreAlways, const ErrorLocation& loc, cons
     return Fail(ignoreAlways, loc, expr, desc.c_str(), arg1, arg2);
 }
 
+// XR_MONOLITH_PORT: мосты между макросом DEBUG_INFO (__FILE__, __LINE__,
+// __FUNCTION__) и openxray-API, который ждёт ErrorLocation. Монолитовские
+// макросы VERIFY/R_ASSERT вызывают Debug.fail(), но переписанный xrDebug.cpp
+// и StackTrace/PreErrorHandler зовут статические методы напрямую.
+void xrDebug::GatherInfo(char* assertionInfo, size_t bufferSize, const char* file, int line, const char* function,
+                         const char* expr, const char* desc, const char* arg1, const char* arg2)
+{
+    GatherInfo(assertionInfo, bufferSize, ErrorLocation(file, line, function), expr, desc, arg1, arg2);
+}
+
+void xrDebug::Fatal(const char* file, int line, const char* function, const char* format, ...)
+{
+    int line_copy = line;
+    pcstr file_copy = file;
+    pcstr func_copy = function;
+    Fatal(ErrorLocation(file_copy, line_copy, func_copy), format);
+}
+
+AssertionResult xrDebug::Fail(bool& ignoreAlways, const char* file, int line, const char* function, const char* expr,
+                              long hresult, const char* arg1, const char* arg2)
+{
+    return Fail(ignoreAlways, ErrorLocation(file, line, function), expr, hresult, arg1, arg2);
+}
+
+AssertionResult xrDebug::Fail(bool& ignoreAlways, const char* file, int line, const char* function, const char* expr,
+                              const char* desc, const char* arg1, const char* arg2)
+{
+    return Fail(ignoreAlways, ErrorLocation(file, line, function), expr, desc, arg1, arg2);
+}
+
+AssertionResult xrDebug::Fail(bool& ignoreAlways, const char* file, int line, const char* function, const char* expr,
+                              const std::string& desc, const char* arg1, const char* arg2)
+{
+    return Fail(ignoreAlways, ErrorLocation(file, line, function), expr, desc, arg1, arg2);
+}
+
 [[noreturn]]
 void xrDebug::DoExit(const std::string& message)
 {
@@ -407,7 +443,10 @@ int out_of_memory_handler(size_t size)
     {
         Memory.mem_compact();
         const size_t processHeap = Memory.mem_usage();
-        const auto [ecoStringsBytes, ecoStringsCount] = g_pStringContainer->stat_economy();
+        // XR_MONOLITH_PORT: в monolith stat_economy возвращает байты и отдаёт
+        // количество через out-параметр (в openxray возвращалась пара).
+        u32 ecoStringsCount = 0;
+        const size_t ecoStringsBytes = g_pStringContainer->stat_economy(ecoStringsCount);
         const size_t ecoSmem = g_pSharedMemoryContainer->stat_economy();
         Msg("* [x-ray]: process heap[%zu K]", processHeap / 1024);
         Msg("* [x-ray]: shared strings: memory[%zu K], count[%zu]", ecoStringsBytes / 1024, ecoStringsCount);
@@ -580,6 +619,9 @@ void xrDebug::FormatLastError(char* buffer, const size_t& bufferSize)
 #endif
 }
 
+// XR_MONOLITH_PORT: SEH-фильтр существует только в Windows. На POSIX его роль
+// выполняет обработчик сигналов в entry_point.cpp / StackTrace.
+#if defined(XR_PLATFORM_WINDOWS)
 LONG WINAPI xrDebug::UnhandledFilter(EXCEPTION_POINTERS* exPtrs)
 {
 #if defined(XR_PLATFORM_WINDOWS)
@@ -663,6 +705,7 @@ LONG WINAPI xrDebug::UnhandledFilter(EXCEPTION_POINTERS* exPtrs)
     return 0;
 #endif
 }
+#endif // XR_PLATFORM_WINDOWS
 
 #ifndef USE_BUG_TRAP
 [[noreturn]]

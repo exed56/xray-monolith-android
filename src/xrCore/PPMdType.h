@@ -24,13 +24,17 @@
 #if defined(_WIN32_ENVIRONMENT_)
 #include <windows.h>
 #else /* _DOS32_ENVIRONMENT_ || _POSIX_ENVIRONMENT_ || _UNKNOWN_ENVIRONMENT_ */
-typedef int   BOOL;
+// XR_MONOLITH_PORT: типы из <cstdint>, а не `unsigned long`/`unsigned int`.
+// На aarch64 LP64 `unsigned long` — это 64 бита, и конфликтует с u32/DWORD,
+// которые весь движок считает 32-битными.
+#include <cstdint>
+typedef int            BOOL;
 #define FALSE 0
 #define TRUE  1
 typedef unsigned char  BYTE;
 typedef unsigned short WORD;
-typedef unsigned long  DWORD;
-typedef unsigned int   UINT;
+typedef uint32_t       DWORD;
+typedef uint32_t       UINT;
 #endif /* defined(_WIN32_ENVIRONMENT_)  */
 
 const DWORD PPMdSignature = 0x84ACAF8F, Variant = 'I';

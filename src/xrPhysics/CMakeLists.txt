@@ -1,8 +1,16 @@
 # src/xrPhysics/CMakeLists.txt
 # Физика X-Ray Monolith
 
-file(GLOB XRPHYSICS_SOURCES "*.cpp")
-file(GLOB XRPHYSICS_HEADERS "*.h" "*.hpp")
+file(GLOB XRPHYSICS_SOURCES CONFIGURE_DEPENDS
+    "*.cpp"
+    "dcylinder/*.cpp"
+    "tri-colliderknoopc/*.cpp"
+)
+file(GLOB XRPHYSICS_HEADERS CONFIGURE_DEPENDS
+    "*.h" "*.hpp"
+    "dcylinder/*.h"
+    "tri-colliderknoopc/*.h"
+)
 
 if (ANDROID)
     list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")

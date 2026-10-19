@@ -2,7 +2,16 @@
 #pragma hdrstop
 
 #include "cpuid.h"
-#include <intrin.h>
+
+// XR_MONOLITH_PORT: <intrin.h>/__cpuid/__cpuidex есть только у MSVC и clang-x86.
+// На ARM заполняем _processor_info через Linux getauxval/sysconf.
+#if defined(XR_PLATFORM_WINDOWS) || defined(XR_ARCHITECTURE_X86) || defined(XR_ARCHITECTURE_X64)
+#   include <intrin.h>
+#else
+#   include <sys/auxv.h>
+#   include <unistd.h>
+#   define XR_CPUID_X86 0
+#endif
 
 #include <array>
 #include <bitset>
@@ -29,6 +38,43 @@ int _cpuid ( _processor_info *pinfo )
     pinfo->feature = _CPU_FEATURE_MMX | _CPU_FEATURE_SSE;
     return pinfo->feature;
 }
+#elif defined(XR_PLATFORM_POSIX)
+
+// XR_MONOLITH_PORT: POSIX-реализация. Биты CPU::ID.feature — это флаги
+// SSE/MMX, которых на ARM нет. CRC32C (SSE4.2) движок проверяет по этому же
+// полю, поэтому мы его НЕ выставляем: crc32.cpp сам выбирает ветку по
+// __ARM_FEATURE_CRC32, иначе он ушёл бы в табличный fallback с ДРУГИМ полиномом.
+int _cpuid(_processor_info* pinfo)
+{
+	if (!pinfo)
+		return 0;
+
+	memset(pinfo, 0, sizeof(_processor_info));
+
+#if defined(__aarch64__)
+	strncpy(pinfo->v_name, "ARMv8", sizeof(pinfo->v_name) - 1);
+	strncpy(pinfo->model_name, "AArch64", sizeof(pinfo->model_name) - 1);
+#elif defined(__arm__)
+	strncpy(pinfo->v_name, "ARMv7", sizeof(pinfo->v_name) - 1);
+	strncpy(pinfo->model_name, "ARM", sizeof(pinfo->model_name) - 1);
+#else
+	strncpy(pinfo->v_name, "CPU", sizeof(pinfo->v_name) - 1);
+	strncpy(pinfo->model_name, "unknown", sizeof(pinfo->model_name) - 1);
+#endif
+
+	const long nproc = sysconf(_SC_NPROCESSORS_ONLN);
+	pinfo->n_threads = nproc > 0 ? static_cast<unsigned int>(nproc) : 1;
+	pinfo->n_cores = pinfo->n_threads;
+
+	// family/model/stepping в терминах x86 для ARM бессмысленны; движок
+	// использует их только для вывода в лог.
+	pinfo->family = 0;
+	pinfo->model = 0;
+	pinfo->stepping = 0;
+
+	return pinfo->feature;
+}
+
 #else
 
 DWORD countSetBits(ULONG_PTR bitMask)

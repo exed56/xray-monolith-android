@@ -8,7 +8,8 @@ void __stdcall xrMemFill32_x86(LPVOID dest, u32 value, u32 count)
 	for (; ptr != end;) *ptr++ = value;
 }
 
-#if defined(M_BORLAND) || defined(_M_AMD64)
+// XR_MONOLITH_PORT: MMX-ассемблер ниже — чистый x86, на ARM/POSIX берётся обычный цикл.
+#if defined(M_BORLAND) || defined(_M_AMD64) || defined(XR_PLATFORM_POSIX)
 void __stdcall xrMemFill32_MMX(LPVOID dest, u32 value, u32 count)
 {
 	u32* ptr = (u32*)dest;

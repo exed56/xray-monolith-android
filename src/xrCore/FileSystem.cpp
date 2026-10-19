@@ -5,9 +5,13 @@
 #include "stdafx.h"
 #pragma hdrstop
 
-#include "cderr.h"
-#include "commdlg.h"
-#include "vfw.h"
+// XR_MONOLITH_PORT: cderr.h/commdlg.h/vfw.h — MSVC SDK. Из них реально
+// используется только commdlg (диалог открытия файла в бэкап-скриптах).
+#if defined(XR_PLATFORM_WINDOWS)
+#include <cderr.h>
+#include <commdlg.h>
+#include <vfw.h>
+#endif
 
 EFS_Utils* xr_EFS = NULL;
 //----------------------------------------------------
@@ -128,6 +132,8 @@ bool EFS_Utils::GetOpenNameInternal(LPCSTR initial, LPSTR buffer, int sz_buf, bo
                                     int start_flt_ext)
 {
 	VERIFY(buffer && (sz_buf > 0));
+
+#if defined(XR_PLATFORM_WINDOWS)
 	FS_Path& P = *FS.get_path(initial);
 	string1024 flt;
 	MakeFilter(flt, P.m_FilterCaption ? P.m_FilterCaption : "", P.m_DefExt);
@@ -218,6 +224,13 @@ bool EFS_Utils::GetOpenNameInternal(LPCSTR initial, LPSTR buffer, int sz_buf, bo
 	}
 	strlwr(buffer);
 	return bRes;
+#else
+	// XR_MONOLITH_PORT: на Android/Posix файловых диалогов нет — ни WIN32
+	// commdlg, ни аналога в NDK. Возвращаем false: вызывающий код (бэкапы,
+	// смена конфигов) трактует это как «пользователь отказался».
+	(void)initial; (void)buffer; (void)sz_buf; (void)bMulti; (void)offset; (void)start_flt_ext;
+	return false;
+#endif
 }
 
 bool EFS_Utils::GetSaveName(LPCSTR initial, string_path& buffer, LPCSTR offset, int start_flt_ext)
@@ -225,6 +238,7 @@ bool EFS_Utils::GetSaveName(LPCSTR initial, string_path& buffer, LPCSTR offset, 
 	// unsigned int dwVersion = GetVersion();
 	// unsigned int dwWindowsMajorVersion = (DWORD)(LOBYTE(LOWORD(dwVersion)));
 
+#if defined(XR_PLATFORM_WINDOWS)
 	FS_Path& P = *FS.get_path(initial);
 	string1024 flt;
 
@@ -283,6 +297,11 @@ bool EFS_Utils::GetSaveName(LPCSTR initial, string_path& buffer, LPCSTR offset, 
 	}
 	strlwr(buffer);
 	return bRes;
+#else
+	// XR_MONOLITH_PORT: файловых диалогов на Android нет — см. GetOpenNameInternal.
+	(void)initial; (void)buffer; (void)offset; (void)start_flt_ext;
+	return false;
+#endif
 }
 
 //----------------------------------------------------

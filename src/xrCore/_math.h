@@ -51,6 +51,13 @@ IC u64 GetCLK(void)
 #ifdef M_BORLAND
 XRCORE_API u64 __fastcall GetCLK (void);
 #endif
+
+#if defined(XR_PLATFORM_POSIX)
+	// XR_MONOLITH_PORT: на ARM нет RDTSC. Смысл GetCLK() — монотонный счётчик
+	// тиков, поэтому подставляем QPC() (CLOCK_MONOTONIC). Калибровка
+	// clk_per_second в CPU::Detect() идёт «QPC против QPC» и сходится корректно.
+	IC u64 GetCLK(void) { return QPC(); }
+#endif
 };
 
 extern XRCORE_API void _initialize_cpu();

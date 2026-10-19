@@ -1,6 +1,10 @@
 #pragma once
 #include <atomic>
 
+// XR_MONOLITH_PORT: xray::noncopyable живёт в _noncopyable.h; раньше этот
+// заголовок подтягивался транзитивно и работал только внутри xrCore.
+#include "_noncopyable.h"
+
 #ifdef CONFIG_PROFILE_LOCKS
 typedef void(*add_profile_portion_callback)(LPCSTR id, const u64& time);
 void XRCORE_API set_add_profile_portion(add_profile_portion_callback callback);

@@ -1,15 +1,16 @@
 #include "stdafx.h"
 #pragma hdrstop
 
+// XR_MONOLITH_PORT: process.h/mmsystem.h — только MSVC.
+#if defined(XR_PLATFORM_WINDOWS)
 #include <process.h>
-
-// mmsystem.h
 #define MMNOSOUND
 #define MMNOMIDI
 #define MMNOAUX
 #define MMNOMIXER
 #define MMNOJOY
 #include <mmsystem.h>
+#endif
 
 #include "profiler.h"
 
@@ -18,6 +19,10 @@ XRCORE_API Fmatrix Fidentity;
 XRCORE_API Dmatrix Didentity;
 XRCORE_API CRandom Random;
 
+// XR_MONOLITH_PORT: весь блок ниже управляет точностью x87 (_control87 / fstcw).
+// На AArch64 и любой не-x86 платформе его нет, а double и так IEEE-754 double —
+// переключать нечего. Поэтому оставляем API, но как no-op.
+#if !defined(XR_PLATFORM_POSIX)
 #ifdef _M_AMD64
 u16 getFPUsw() { return 0; }
 
@@ -139,10 +144,31 @@ void initialize()
 
 #endif //XRCORE_STATIC
 
-    ::Random.seed(u32(CPU::GetCLK() % (1i64 << 32i64)));
+    ::Random.seed(u32(CPU::GetCLK() % (1LL << 32LL)));
 }
 };
-#endif
+#endif // _M_AMD64
+#endif // !XR_PLATFORM_POSIX
+
+#if defined(XR_PLATFORM_POSIX)
+// XR_MONOLITH_PORT: ARM/POSIX-заглушки FPU API. FTimer вызывает FPU::m24r() для
+// управления точностью double — на AArch64 это не требуется.
+u16 getFPUsw() { return 0; }
+
+namespace FPU
+{
+void m24(void) {}
+void m24r(void) {}
+void m53(void) {}
+void m53r(void) {}
+void m64(void) {}
+void m64r(void) {}
+void initialize()
+{
+    ::Random.seed(u32(CPU::GetCLK() % (1LL << 32LL)));
+}
+};
+#endif // XR_PLATFORM_POSIX
 
 namespace CPU
 {
@@ -299,6 +325,16 @@ void _initialize_cpu_thread()
 {
 }
 #else
+// XR_MONOLITH_PORT: ветка x86. На ARM/Posix здесь нет ни MMX/SSE-заголовков,
+// ни SEH-фильтра (__try/__except) — обе сущности MSVC. На AArch64 режимы
+// denormals-are-zero и flush-to-zero в FPCR выставляются только при явной
+// необходимости, по умолчанию ARM ведёт себя корректно, поэтому здесь no-op.
+#if defined(XR_PLATFORM_POSIX)
+#   include <sys/prctl.h> // PR_SET_NAME — именование потоков вместо RaiseException
+#   include <cstring>     // strncpy
+#endif
+
+#if defined(XR_PLATFORM_WINDOWS) || defined(XR_ARCHITECTURE_X86) || defined(XR_ARCHITECTURE_X64)
 // per-thread initialization
 #include <xmmintrin.h>
 #define _MM_DENORMALS_ZERO_MASK 0x0040
@@ -308,6 +344,8 @@ void _initialize_cpu_thread()
 #define _MM_SET_FLUSH_ZERO_MODE(mode) _mm_setcsr((_mm_getcsr() & ~_MM_FLUSH_ZERO_MASK) | (mode))
 #define _MM_SET_DENORMALS_ZERO_MODE(mode) _mm_setcsr((_mm_getcsr() & ~_MM_DENORMALS_ZERO_MASK) | (mode))
 static BOOL _denormals_are_zero_supported = TRUE;
+#endif
+
 extern void __cdecl _terminate();
 void debug_on_thread_spawn();
 
@@ -318,6 +356,7 @@ void _initialize_cpu_thread()
 	// fpu & sse
 	FPU::m64r(); // set 64 bit mode
 #endif // XRCORE_STATIC
+#if defined(XR_PLATFORM_WINDOWS) || defined(XR_ARCHITECTURE_X86) || defined(XR_ARCHITECTURE_X64)
 	if (CPU::ID.feature & _CPU_FEATURE_SSE)
 	{
 		//_mm_setcsr ( _mm_getcsr() | (_MM_FLUSH_ZERO_ON+_MM_DENORMALS_ZERO_ON) );
@@ -334,6 +373,7 @@ void _initialize_cpu_thread()
 			}
 		}
 	}
+#endif
 }
 #endif
 // threading API
@@ -348,6 +388,10 @@ struct THREAD_NAME
 
 void thread_name(const char* name)
 {
+	// XR_MONOLITH_PORT: этот вызов — чистый Windows-трюк для именования потоков
+	// в отладчике (0x406D1388 = MS_VC_EXCEPTION). На POSIX используется
+	// prctl(PR_SET_NAME), см. ветку ниже.
+#if defined(XR_PLATFORM_WINDOWS)
 	THREAD_NAME tn;
 	tn.dwType = 0x1000;
 	tn.szName = name;
@@ -360,6 +404,16 @@ void thread_name(const char* name)
 	__except (EXCEPTION_CONTINUE_EXECUTION)
 	{
 	}
+#else
+	if (name)
+	{
+		// prctl режет до 15 символов + NUL — ровно какlimits в Windows
+		char buf[16];
+		strncpy(buf, name, sizeof(buf) - 1);
+		buf[sizeof(buf) - 1] = '\0';
+		prctl(PR_SET_NAME, buf, 0, 0, 0);
+	}
+#endif
 }
 #pragma pack(pop)
 
@@ -389,6 +443,16 @@ void __cdecl thread_entry(void* _params)
 	entry(arglist);
 }
 
+#if defined(XR_PLATFORM_POSIX)
+// pthread требует void*(*)(void*), а thread_entry — __cdecl void(*)(void*).
+// На Windows обе CallingConvention совпадают, на POSIX это обёртка.
+extern "C" void* thread_entry_trampoline(void* param)
+{
+	thread_entry(param);
+	return nullptr;
+}
+#endif
+
 void thread_spawn(thread_t* entry, const char* name, unsigned stack, void* arglist)
 {
 	Debug._initialize(false);
@@ -397,7 +461,28 @@ void thread_spawn(thread_t* entry, const char* name, unsigned stack, void* argli
 	startup->entry = entry;
 	startup->name = (char*)name;
 	startup->args = arglist;
+#if defined(XR_PLATFORM_WINDOWS)
 	_beginthread(thread_entry, stack, startup);
+#else
+	// XR_MONOLITH_PORT: _beginthread — MSVC CRT. В POSIX эквивалент — pthread
+	// с минимальным стеком и detached-атрибутом (как у _beginthread, который
+	// не ждёт завершения). Поток сам себя освобождает в thread_entry.
+	// Размер стека у MSVC указан в КБ, у pthread — в байтах.
+	pthread_attr_t attr;
+	pthread_attr_init(&attr);
+	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+	if (stack)
+		pthread_attr_setstacksize(&attr, (size_t)stack * 1024);
+	pthread_t tid;
+	if (pthread_create(&tid, &attr, thread_entry_trampoline, startup) != 0)
+	{
+		// XR_MONOLITH_PORT: поток не создался — сообщаем и освобождаем,
+		// иначе утечка. Пользователь этого почти не заметит.
+		Msg("* [x-ray]: pthread_create failed for thread '%s'", name ? name : "?");
+		xr_delete(startup);
+	}
+	pthread_attr_destroy(&attr);
+#endif
 }
 
 //void spline1(float t, Fvector* p, Fvector* ret)
