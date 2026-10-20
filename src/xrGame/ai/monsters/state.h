@@ -7,6 +7,7 @@
 #ifdef DEBUG
 #include "../../debug_text_tree.h"
 #include "../../../xrEngine/xr_object.h"
+#include "../../cover_manager.h"
 #endif
 
 template <typename _Object>

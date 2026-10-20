@@ -8,17 +8,21 @@
 
 #pragma once
 
-// XR_MONOLITH_PORT: параметры шаблона переименованы в T_*.
+// XR_MONOLITH_PORT: шаблоны графа переписаны под строгие правила C++.
 //
-// В исходном monolith имена параметров совпадали с именами членов-typedef
-// («typedef _edge_weight_type _edge_weight_type;»). По стандарту C++ это
-// запрещено: [temp.local]/6 — «A template-parameter shall not be redeclared
-// within its scope». MSVC такое прощал, clang — нет.
+// В исходном monolith имена параметров шаблона совпадали с именами
+// членов-typedef («typedef _edge_weight_type _edge_weight_type;»). По
+// стандарту C++ это запрещено: [temp.local]/6 — «A template-parameter shall
+// not be redeclared within its scope». MSVC такое прощал, clang — нет.
 //
-// Тип идентификатора вершины вынесен в отдельный параметр шаблона и
-// передаётся явно (CGraphAbstract знает его как T_vertex_id_type). Если
-// вычислять его как «typename TVertex::_vertex_id_type», возникает цикл:
-// вершина неполна, пока не завершён граф, а граф — пока не завершены рёбра.
+// Тип идентификатора вершины вынесен в отдельный параметр шаблона: раньше
+// он вычислялся как «typename TVertex::_vertex_id_type», но тип вершины на
+// момент разбора шаблона ещё неполон, и clang такое не принимает.
+//
+// В объявлениях членов используются имена параметров шаблона (T_*), а не
+// typedef'ы: имена из зависимого базового класса при разборе шаблона
+// не ищутся, и явный using-declaration с ними конфликтует по правилам
+// перегрузки.
 template <typename T_edge_weight_type, typename T_vertex_type, typename T_vertex_id_type>
 class CEdgeBase
 {
@@ -28,14 +32,14 @@ public:
 	typedef T_vertex_id_type _vertex_id_type;
 
 private:
-	_edge_weight_type m_weight;
-	_vertex_type* m_vertex;
+	T_edge_weight_type m_weight;
+	T_vertex_type* m_vertex;
 
 public:
-	IC CEdgeBase(const _edge_weight_type& weight, _vertex_type* vertex);
-	IC const _edge_weight_type& weight() const;
-	IC _vertex_type* vertex() const;
-	IC const _vertex_id_type& vertex_id() const;
+	IC CEdgeBase(const T_edge_weight_type& weight, T_vertex_type* vertex);
+	IC const T_edge_weight_type& weight() const;
+	IC T_vertex_type* vertex() const;
+	IC const T_vertex_id_type& vertex_id() const;
 };
 
 template <typename T_edge_weight_type, typename T_vertex_type, typename T_edge_data_type,
@@ -48,39 +52,35 @@ private:
 
 	// XR_MONOLITH_PORT: имена из зависимого базового класса при разборе
 	// шаблона не ищутся (clang), поэтому вводим их явно.
-	using _vertex_id_type = inherited::_vertex_id_type;
-	using _edge_weight_type = inherited::_edge_weight_type;
-	using _vertex_type = inherited::_vertex_type;
 	using inherited::vertex;
 	using inherited::weight;
 	using inherited::vertex_id;
-
-private:
-	T_edge_data_type m_data;
-
 public:
-	IC CEdge(const _edge_weight_type& weight, _vertex_type* vertex);
-	IC bool operator==(const _vertex_id_type& vertex_id) const;
+	IC CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex);
+	IC bool operator==(const T_vertex_id_type& vertex_id) const;
 	IC bool operator==(const CEdge& obj) const;
 	IC const T_edge_data_type& data() const;
 	IC T_edge_data_type& data();
+
+private:
+	T_edge_data_type m_data;
 };
 
 template <typename T_edge_weight_type, typename T_vertex_type, typename T_vertex_id_type>
 class CEdge<T_edge_weight_type, T_vertex_type, xr_empty, T_vertex_id_type> :
-	public CEdgeBase<T_edge_weight_type, T_vertex_type, T_vertex_id_type> {
+	public CEdgeBase<T_edge_weight_type, T_vertex_type, T_vertex_id_type>
+{
 private:
 	typedef CEdgeBase<T_edge_weight_type, T_vertex_type, T_vertex_id_type> inherited;
-	using _vertex_id_type = inherited::_vertex_id_type;
-	using _edge_weight_type = inherited::_edge_weight_type;
-	using _vertex_type = inherited::_vertex_type;
+
+	// XR_MONOLITH_PORT: имена из зависимого базового класса при разборе
+	// шаблона не ищутся (clang), поэтому вводим их явно.
 	using inherited::vertex;
 	using inherited::weight;
 	using inherited::vertex_id;
-
 public:
-	IC CEdge(const _edge_weight_type& weight, _vertex_type* vertex);
-	IC bool operator==(const _vertex_id_type& vertex_id) const;
+	IC CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex);
+	IC bool operator==(const T_vertex_id_type& vertex_id) const;
 	IC bool operator==(const CEdge& obj) const;
 };
 

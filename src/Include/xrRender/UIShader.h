@@ -1,6 +1,7 @@
 #ifndef UIShader_included
 #define UIShader_included
 #pragma once
+#include "../../xrEngine/Render.h"
 
 class IUIShader
 {

@@ -19,6 +19,7 @@
 #pragma warning(disable:4995)
 #include <malloc.h>
 #include "../xrServerEntities/smart_cast.h"
+#include "./level_graph.h"
 #pragma warning(pop)
 
 const bool use_additional_radius = true;

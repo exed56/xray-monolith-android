@@ -2,6 +2,8 @@
 #include "../xrCore/stdafx.h"
 #include "../xrEngine/LightAnimLibrary.h"
 #include "../xrEngine/device.h"
+#include "../xrEngine/Render.h"
+#include "../xrCDB/ISpatial.h"
 
 class CLAItem;
 

@@ -67,7 +67,6 @@ public:
 	template <typename T1>
 	struct _Vertex : public _vertex<T1>
 	{
-		typedef _dist_type _dist_type;
 
 		_dist_type _f;
 		T1* _back;

@@ -16,6 +16,7 @@
 #include "smart_cover_loophole.h"
 #include "smart_cover_storage.h"
 #include "smart_cover_object.h"
+#include "./level_graph.h"
 
 #define MIN_COVER_VALUE 16
 

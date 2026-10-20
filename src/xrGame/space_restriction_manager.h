@@ -11,6 +11,7 @@
 #include "space_restriction_holder.h"
 #include "../xrServerEntities/alife_space.h"
 #include "space_restriction.h"
+#include "./level_graph.h"
 
 namespace RestrictionSpace
 {

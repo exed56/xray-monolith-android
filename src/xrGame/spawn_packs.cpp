@@ -13,6 +13,7 @@
 #include "../xrServerEntities/xrMessages.h"
 #include "../xrServerEntities/smart_cast.h"
 #include "../xrCore/xr_ini.h"
+#include "./level_graph.h"
 
 extern LPCSTR LEVEL_GRAPH_NAME;
 

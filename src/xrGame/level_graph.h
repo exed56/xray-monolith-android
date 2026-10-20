@@ -19,6 +19,7 @@
 #include "../xrServerEntities/game_graph_space.h"
 
 #include "../Include/xrRender/DebugShader.h"
+#include "./level_graph.h"
 
 namespace LevelGraph
 {

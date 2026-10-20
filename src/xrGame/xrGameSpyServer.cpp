@@ -2,6 +2,7 @@
 #include "../xrServerEntities/xrMessages.h"
 #include "xrGameSpyServer.h"
 #include "../xrEngine/IGame_Persistent.h"
+#include "../xrEngine/IGame_Level.h"
 
 //#define DEMO_BUILD
 

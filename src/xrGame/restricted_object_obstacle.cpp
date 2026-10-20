@@ -11,6 +11,7 @@
 #include "ai_space.h"
 #include "level_graph.h"
 #include "obstacles_query.h"
+#include "./level_graph.h"
 
 typedef obstacles_query::AREA AREA;
 

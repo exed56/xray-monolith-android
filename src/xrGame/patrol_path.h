@@ -11,6 +11,7 @@
 #include "../xrCore/stdafx.h"
 #include "graph_abstract.h"
 #include "patrol_point.h"
+#include "./level_graph.h"
 
 class CPatrolPath : public CGraphAbstractSerialize<CPatrolPoint, float, u32>
 {

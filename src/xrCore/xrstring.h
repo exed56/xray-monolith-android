@@ -1,6 +1,7 @@
 #ifndef xrstringH
 #define xrstringH
 #pragma once
+#include "./xrstring.h"
 
 #ifndef CP_UTF8
 #define CP_UTF8 65001

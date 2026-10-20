@@ -38,6 +38,7 @@ void CSightManager::SetPointLookAngles(const Fvector& tPosition, float& yaw, flo
 
 #include "Actor.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "./level_graph.h"
 #include "../xrCore/_std_extensions.h"
 void aim_target(shared_str const& aim_bone_id, Fvector& result, const CGameObject* object);
 

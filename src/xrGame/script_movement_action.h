@@ -14,15 +14,15 @@
 
 namespace DetailPathManager
 {
-	enum EDetailPathType;
+	enum EDetailPathType : int;
 };
 
 namespace MonsterSpace
 {
-	enum EBodyState;
-	enum EMovementType;
-	enum EScriptMonsterMoveAction;
-	enum EScriptMonsterSpeedParam;
+	enum EBodyState : int;
+	enum EMovementType : int;
+	enum EScriptMonsterMoveAction : int;
+	enum EScriptMonsterSpeedParam : int;
 };
 
 namespace PatrolPathManager

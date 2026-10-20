@@ -38,6 +38,7 @@
 #include "memory_space.h"
 #include "Level.h"
 #include "ai_object_location.h"
+#include "./level_graph.h"
 #include "../xrEngine/GameFont.h"
 #include "../xrEngine/device.h"
 #include "../xrCore/_std_extensions.h"

@@ -9,13 +9,15 @@
 #pragma once
 
 #define TEMPLATE_SPECIALIZATION \
+	// XR_MONOLITH_PORT: имена внутренних параметров переименованы (T_builder/
+	// T_allocator) — они перекрывали одноимённые внешние.
 	template<\
 		typename _manager,\
 		typename _builder,\
 		typename _allocator,\
 		template <\
-			typename _builder,\
-			typename _allocator\
+			typename T_builder,\
+			typename T_allocator\
 		>\
 		class	 _builder_allocator_constructor\
 	>\

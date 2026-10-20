@@ -5,6 +5,7 @@
 #include "HUDTarget.h"
 #include "GamePersistent.h"
 #include "../xrEngine/device.h"
+#include "../xrEngine/EventAPI.h"
 
 class CHUDTarget;
 class CUIGameCustom;

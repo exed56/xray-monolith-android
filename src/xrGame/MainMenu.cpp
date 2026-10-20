@@ -31,6 +31,7 @@
 #include "atlas_submit_queue.h"
 #include "../xrServerEntities/smart_cast.h"
 #include "../xrEngine/device.h"
+#include "./ui/UI3tButton.h"
 
 //#define DEMO_BUILD
 

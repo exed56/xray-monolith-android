@@ -2,6 +2,8 @@
 #define UIGAMEMP_H
 
 #include "UIGameCustom.h"
+#include "./HUDManager.h"
+#include "./Level.h"
 
 class CUIDemoPlayControl;
 class CUIServerInfo;

@@ -13,6 +13,8 @@
 #include "level_graph.h"
 #include "../xrCore/_std_extensions.h"
 #include "../xrEngine/device.h"
+#include "./detail_path_manager.h"
+#include "./level_graph.h"
 
 #ifdef DEBUG
 #	include "custommonster.h"

@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../Include/xrRender/DebugRender.h"
 
 IC void CDebugRenderer::render()
 {

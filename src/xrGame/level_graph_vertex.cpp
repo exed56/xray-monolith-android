@@ -10,6 +10,7 @@
 #include "level_graph.h"
 #include "game_level_cross_table.h"
 #include "../xrCore/_std_extensions.h"
+#include "./level_graph.h"
 
 #ifndef AI_COMPILER
 #	include "ai_space.h"

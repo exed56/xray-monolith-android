@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../xrCore/profiler.h"
+#include "./level_graph.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _VertexEvaluator,\

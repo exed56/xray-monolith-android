@@ -8,6 +8,7 @@
 
 #include "FoodItem.h"
 #include "../xrServerEntities/script_export_space.h"
+#include "../xrSound/Sound.h"
 
 class CBottleItem : public CFoodItem
 {

@@ -9,6 +9,7 @@
 
 
 #include "../PhraseDialogDefs.h"
+#include "../../xrSound/Sound.h"
 
 class CActor;
 class CInventoryOwner;

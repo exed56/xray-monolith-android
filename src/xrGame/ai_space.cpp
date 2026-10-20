@@ -22,6 +22,7 @@
 #include "doors_manager.h"
 #include "../xrEngine/dedicated_server_only.h"
 #include "../xrEngine/no_single.h"
+#include "./level_graph.h"
 
 extern ENGINE_API bool g_dedicated_server;
 

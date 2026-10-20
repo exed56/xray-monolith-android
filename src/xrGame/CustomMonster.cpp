@@ -38,6 +38,7 @@
 #include "date_time.h"
 #include "CharacterPhysicsSupport.h"
 #include "ai/monsters/snork/snork.h"
+#include "./level_graph.h"
 #include "../xrCore/xr_ini.h"
 #include "../xrEngine/device.h"
 #include "../xrServerEntities/smart_cast.h"

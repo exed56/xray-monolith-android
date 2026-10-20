@@ -13,6 +13,7 @@
 #include "space_restriction_bridge.h"
 #include "space_restriction_abstract.h"
 #include "./space_restriction.h"
+#include "./level_graph.h"
 
 //#define USE_FREE_IN_RESTRICTIONS
 

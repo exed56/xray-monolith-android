@@ -5,6 +5,7 @@
 #include "../xrEngine/IGame_Persistent.h"
 #include "../xrEngine/GameFont.h"
 #include "../Include/xrRender/RenderVisual.h"
+#include "../xrEngine/EventAPI.h"
 class CMainMenu;
 class CUICursor;
 class CParticlesObject;

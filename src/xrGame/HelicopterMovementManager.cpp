@@ -7,6 +7,7 @@
 #include "game_object_space.h"
 #include "script_callback_ex.h"
 #include "../xrCore/xr_ini.h"
+#include "./level_graph.h"
 
 
 SHeliMovementState::~SHeliMovementState()

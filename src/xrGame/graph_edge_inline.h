@@ -29,19 +29,19 @@ IC CSGraphEdge::CEdgeBase(const T_edge_weight_type& weight, T_vertex_type* verte
 }
 
 TEMPLATE_SPECIALIZATION
-IC const CSGraphEdge::_edge_weight_type&CSGraphEdge::weight() const
+IC const T_edge_weight_type&CSGraphEdge::weight() const
 {
 	return (m_weight);
 }
 
 TEMPLATE_SPECIALIZATION
-IC typename CSGraphEdge::_vertex_type*CSGraphEdge::vertex() const
+IC T_vertex_type*CSGraphEdge::vertex() const
 {
 	return (m_vertex);
 }
 
 TEMPLATE_SPECIALIZATION
-IC const typename CSGraphEdge::_vertex_id_type&CSGraphEdge::vertex_id() const
+IC const T_vertex_id_type&CSGraphEdge::vertex_id() const
 {
 	return (vertex()->vertex_id());
 }
@@ -69,13 +69,13 @@ IC CSGraphEdge::CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex) :
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const _vertex_id_type& vertex_id) const
+IC bool CSGraphEdge::operator==(const T_vertex_id_type& vertex_id) const
 {
 	return (vertex()->vertex_id() == vertex_id);
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const CEdge& obj) const
+IC bool CSGraphEdge::operator==(const CSGraphEdge& obj) const
 {
 	if (weight() != obj.weight())
 		return (false);
@@ -117,13 +117,13 @@ IC CSGraphEdge::CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex) :
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const _vertex_id_type& vertex_id) const
+IC bool CSGraphEdge::operator==(const T_vertex_id_type& vertex_id) const
 {
 	return (vertex()->vertex_id() == vertex_id);
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const CEdge& obj) const
+IC bool CSGraphEdge::operator==(const CSGraphEdge& obj) const
 {
 	if (weight() != obj.weight())
 		return (false);

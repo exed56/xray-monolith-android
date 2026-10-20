@@ -3,6 +3,7 @@
 
 #include "QueryHelper.h"
 #include "../../xrEngine/device.h"
+#include "../../xrCore/ScopeLock.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

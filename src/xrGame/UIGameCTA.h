@@ -4,6 +4,9 @@
 #include "UIGameMP.h"
 #include "game_base.h"
 #include "Inventory.h"
+#include "./Level.h"
+#include "./ui/KillMessageStruct.h"
+#include "./ScriptXMLInit.h"
 
 
 class UITeamPanels;

@@ -14,6 +14,7 @@
 #include "game_graph.h"
 #include "level_graph.h"
 #include "../xrCore/xr_ini.h"
+#include "./level_graph.h"
 
 CPatrolPathStorage::~CPatrolPathStorage()
 {

@@ -9,8 +9,12 @@
 #pragma once
 
 #include "restricted_object.h"
-#include "./game_location_selector.h"
+// XR_MONOLITH_PORT: включение game_location_selector.h убрано — оно
+// было добавлено автоматически и создавало цикл: тот, в свою
+// очередь, включает этот файл, и базовый класс оказывался
+// необъявленным.
 #include "./detail_path_manager.h"
+#include "./level_graph.h"
 
 template <
 	typename _Graph,

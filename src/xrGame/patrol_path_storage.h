@@ -16,6 +16,7 @@ class CGameGraph;
 #include "../Common/object_interfaces.h"
 #include "../xrServerEntities/associative_vector.h"
 #include "../xrServerEntities/game_graph_space.h"
+#include "./level_graph.h"
 
 class CPatrolPathStorage : public IPureSerializeObject<IReader, IWriter>
 {

@@ -10,6 +10,7 @@
 
 #include "abstract_location_selector.h"
 #include "level_graph.h"
+#include "./level_graph.h"
 
 template <
 	typename _VertexEvaluator,

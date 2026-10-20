@@ -4,6 +4,7 @@
 #include "particle_effect.h"
 #include "particle_actions_collection.h"
 #include "../xrCore/xr_ini.h"
+#include "xrCore/Threading/ScopeLock.hpp"
 
 using namespace PAPI;
 

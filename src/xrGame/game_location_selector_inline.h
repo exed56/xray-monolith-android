@@ -10,6 +10,12 @@
 #include "ai_space.h"
 #include "detail_path_manager.h"
 #include "game_location_selector.h"
+#include "./level_graph.h"
+#include "./detail_path_manager.h"
+// XR_MONOLITH_PORT: CLevelGraph и m_failed нужны здесь,
+// но объявлены в других заголовках.
+#include "level_graph.h"
+#include "./UIGameCTA.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _VertexEvaluator,\

@@ -1039,3 +1039,10 @@ inline void timeEndPeriod(DWORD ms) { (void)ms; }
 #ifndef INVALID_HANDLE_VALUE
 #define INVALID_HANDLE_VALUE (-1)
 #endif
+
+// XR_MONOLITH_PORT: «interface» — ключевое слово MSVC, в коде движка
+// используется как объявление чистого интерфейса (объявление без
+// реализации). На других платформах заменяем на struct.
+#ifndef interface
+#define interface struct
+#endif

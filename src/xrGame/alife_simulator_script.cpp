@@ -26,6 +26,7 @@
 #include <luabind/iterator_policy.hpp>
 #include <luabind/iterator_pair_policy.hpp>
 #include "../xrServerEntities/smart_cast.h"
+#include "./level_graph.h"
 
 using namespace luabind;
 

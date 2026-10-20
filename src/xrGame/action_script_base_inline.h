@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrServerEntities/smart_cast.h"
+#include "./GameObject.h"
 
 #define TEMPLATE_SPECIALIZATION template <typename _object_type>
 #define CScriptBaseAction		CActionScriptBase<_object_type>

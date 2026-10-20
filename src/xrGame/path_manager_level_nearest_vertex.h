@@ -9,6 +9,7 @@
 #pragma once
 
 #include "path_manager_level.h"
+#include "./level_graph.h"
 
 template <
 	typename _DataStorage,

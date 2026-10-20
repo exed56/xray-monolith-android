@@ -8,6 +8,7 @@
 
 #pragma once
 #include "game_location_selector.h"
+#include "./level_graph.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _VertexEvaluator,\

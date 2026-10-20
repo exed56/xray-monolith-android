@@ -7,6 +7,10 @@ ENGINE_API extern BOOL bDebug;
 #define bDebug 0
 #endif
 
+// XR_MONOLITH_PORT: признак режима «Shadow of Chernobyl». В openxray он
+// объявлен здесь же; слой частиц (xrParticles) на него ссылается.
+ENGINE_API extern bool ShadowOfChernobylMode;
+
 #define _RELEASE(x) { if(x) { (x)->Release(); (x)=NULL; } }
 #define _SHOW_REF(msg, x) { if(x) { x->AddRef(); Log(msg,u32(x->Release()));}}
 

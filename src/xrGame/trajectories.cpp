@@ -6,6 +6,7 @@
 
 #include "../xrCore/_vector3d_ext.h"
 #include "../xrCore/_std_extensions.h"
+#include "../xrCDB/ISpatial.h"
 
 
 static void trajectory_get_position(Fvector& result, const Fvector& start_position, const Fvector& velocity,

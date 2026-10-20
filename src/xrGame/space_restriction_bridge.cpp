@@ -12,6 +12,7 @@
 #include "ai_space.h"
 #include "level_graph.h"
 #include "../xrCore/profiler.h"
+#include "./level_graph.h"
 
 CSpaceRestrictionBridge::~CSpaceRestrictionBridge()
 {

@@ -20,6 +20,7 @@
 #include "doors_manager.h"
 #include "level_path_builder.h"
 #include "../xrEngine/device.h"
+#include "./level_graph.h"
 
 #ifndef MASTER_GOLD
 #	include "ai_debug.h"

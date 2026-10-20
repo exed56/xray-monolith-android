@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/_stl_extensions.h"
 
 #define TEMPLATE_SPECIALIZATION \
 	template<bool bEuclidianHeuristics>\

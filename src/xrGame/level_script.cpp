@@ -38,6 +38,7 @@
 #include "ui/UIInventoryUtilities.h"
 #include "alife_object_registry.h"
 #include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"
+#include "./level_graph.h"
 #include "../Include/xrRender/RenderVisual.h"
 #include "../xrEngine/IGame_Level.h"
 #include "../xrEngine/device.h"

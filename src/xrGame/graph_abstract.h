@@ -42,7 +42,14 @@ public:
 
 public:
 	typedef xr_map<T_vertex_id_type, CVertex*> VERTICES;
-	typedef typename CVertex::EDGES EDGES;
+	// XR_MONOLITH_PORT: EDGES задаётся напрямую, а не через CVertex::EDGES.
+	//
+	// Иначе возникает цикл инстанцирования: EDGES требует завершённого
+	// CVertex, а CVertex::_edge_type — это «typename T_graph_type::CEdge»,
+	// то есть требует завершённого CGraphAbstract. MSVC этот цикл
+	// разрывал лениво, clang — нет.
+	// Тип тот же: CVertex::EDGES = xr_vector<typename T_graph_type::CEdge>.
+	typedef xr_vector<CEdge> EDGES;
 
 public:
 	typedef typename VERTICES::const_iterator const_vertex_iterator;
@@ -93,6 +100,26 @@ template <
 class CGraphAbstractSerialize : public CGraphAbstract<T_data_type, T_edge_weight_type, T_vertex_id_type>,
                                 public IPureSerializeObject<IReader, IWriter>
 {
+	typedef CGraphAbstract<T_data_type, T_edge_weight_type, T_vertex_id_type> inherited;
+
+public:
+	// XR_MONOLITH_PORT: имена из зависимого базового класса при разборе
+	// шаблона не ищутся (clang) — вводим их явно.
+	using inherited::vertices;
+	using inherited::clear;
+	using inherited::VERTICES;
+	using inherited::EDGES;
+	using inherited::CVertex;
+	using inherited::CEdge;
+
+	// XR_MONOLITH_PORT: типы итераторов объявляем заново — using-declaration
+	// для зависимого typedef'а не работает как имя типа в объявлении
+	// переменной.
+	typedef typename inherited::const_vertex_iterator const_vertex_iterator;
+	typedef typename inherited::const_iterator const_iterator;
+	typedef typename inherited::vertex_iterator vertex_iterator;
+	typedef typename inherited::iterator iterator;
+
 public:
 	virtual void save(IWriter& stream);
 	virtual void load(IReader& stream);

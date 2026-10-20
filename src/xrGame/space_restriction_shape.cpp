@@ -13,6 +13,7 @@
 #include "space_restrictor.h"
 #include "graph_engine.h"
 #include "../xrServerEntities/smart_cast.h"
+#include "./level_graph.h"
 
 struct CBorderMergePredicate
 {

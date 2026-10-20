@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrCore/_std_extensions.h"
+#include "./level_graph.h"
 
 #define TEMPLATE_SPECIALIZATION \
 	template <\

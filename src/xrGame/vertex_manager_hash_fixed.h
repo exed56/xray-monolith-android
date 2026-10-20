@@ -22,7 +22,6 @@ struct CVertexManagerHashFixed
 		template <typename T2>
 		struct _vertex : public T1<T2>
 		{
-			typedef _index_type _index_type;
 			_index_type _index;
 			bool _opened;
 
@@ -76,7 +75,6 @@ struct CVertexManagerHashFixed
 		};
 #pragma pack(pop)
 
-		typedef _path_id_type _path_id_type;
 		typedef SGraphIndexVertex<_path_id_type> CGraphIndexVertex;
 
 	protected:

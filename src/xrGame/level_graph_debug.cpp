@@ -28,6 +28,7 @@
 #include "../xrCore/_std_extensions.h"
 #include "../xrEngine/device.h"
 #include "../xrEngine/GameFont.h"
+#include "./level_graph.h"
 
 void CLevelGraph::setup_current_level	(const int &level_id)
 {

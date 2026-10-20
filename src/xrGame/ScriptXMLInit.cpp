@@ -1,5 +1,9 @@
 #include "../xrServerEntities/pch_script.h"
 #include "ScriptXMLInit.h"
+#include "./HudItem.h"
+#include "./PhraseScript.h"
+#include "./ui/UI3tButton.h"
+#include "./ui/UIHelper.h"
 //#include "../xrServerEntities/smart_cast.h"
 
 using namespace luabind;

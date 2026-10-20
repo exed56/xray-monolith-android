@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "./action_base.h"
 
 #define TEMPLATE_SPECIALIZATION template <typename _object_type>
 #define CEvaluator				CPropertyEvaluatorMember<_object_type>

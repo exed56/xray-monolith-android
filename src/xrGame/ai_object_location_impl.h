@@ -12,6 +12,7 @@
 #include "ai_space.h"
 #include "game_graph.h"
 #include "level_graph.h"
+#include "./level_graph.h"
 
 IC void CAI_ObjectLocation::init()
 {

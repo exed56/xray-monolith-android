@@ -1,4 +1,5 @@
 #pragma once
+#include "xrCore/Threading/ScopeLock.hpp"
 
 namespace PAPI
 {

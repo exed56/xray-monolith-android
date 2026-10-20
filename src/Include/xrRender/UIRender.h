@@ -9,7 +9,9 @@ template <class T> struct _rect;
 using Irect = _rect<int>;
 template <class T> struct _vector2;
 using Fvector2 = _vector2<float>;
-struct Fmatrix;
+// XR_MONOLITH_PORT: Fmatrix в монолите — это typedef (xrCore/_matrix.h),
+// здесь объявлять struct нельзя.
+#include "xrCore/_matrix.h"
 
 class IUIRender
 {

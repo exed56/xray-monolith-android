@@ -15,6 +15,7 @@ class demo_info_loader;
 #include "ui/UIWndCallback.h"
 #include "ui_base.h"
 #include "DemoInfo.h"
+#include "../xrEngine/Render.h"
 
 namespace gamespy_gp
 {

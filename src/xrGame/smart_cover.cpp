@@ -15,6 +15,7 @@
 #include "level_graph.h"
 #include "graph_engine.h"
 #include "../xrCore/_std_extensions.h"
+#include "./level_graph.h"
 
 namespace hash_fixed_vertex_manager
 {

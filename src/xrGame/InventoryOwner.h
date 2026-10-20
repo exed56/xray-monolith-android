@@ -11,6 +11,7 @@
 #include "../xrServerEntities/character_info.h"
 #include "../xrServerEntities/inventory_space.h"
 #include "../xrServerEntities/script_export_space.h"
+#include "../xrEngine/EngineAPI.h"
 
 extern xr_string TranslateName(LPCSTR nameStr);
 

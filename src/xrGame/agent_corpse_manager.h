@@ -38,3 +38,4 @@ public:
 
 #include "agent_corpse_manager_inline.h"
 #include "../xrEngine/xr_object.h"
+#include "../xrCDB/ISpatial.h"

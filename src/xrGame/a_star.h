@@ -23,7 +23,6 @@ namespace AStar
 		template <typename T2>
 		struct _vertex : public T1<T2>
 		{
-			typedef _dist_type _dist_type;
 
 			_dist_type _g;
 			_dist_type _h;

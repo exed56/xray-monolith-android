@@ -15,6 +15,7 @@ class CGameGraph;
 
 #include "../Common/object_interfaces.h"
 #include "../xrServerEntities/game_graph_space.h"
+#include "./level_graph.h"
 
 class CPatrolPoint : public IPureSerializeObject<IReader, IWriter>
 {

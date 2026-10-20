@@ -19,26 +19,6 @@
 #include "../xrCore/vector.h"    // _abs, fis_zero, fsimilar, clamp, snapto
 #include "../xrCore/_std_extensions.h"
 
-// XR_MONOLITH_PORT: deg2rad/rad2deg в монолите объявлены макросами в
-// xrCore/vector.h — здесь только перегрузки для double.
-#ifndef deg2rad
-inline float deg2rad(float val)
-{
-	return val * static_cast<float>(M_PI) / 180.f;
-}
-inline double deg2rad(double val)
-{
-	return val * M_PI / 180.0;
-}
-#endif
-
-#ifndef rad2deg
-inline float rad2deg(float val)
-{
-	return val * 180.f / static_cast<float>(M_PI);
-}
-inline double rad2deg(double val)
-{
-	return val * 180.0 / M_PI;
-}
-#endif
+// XR_MONOLITH_PORT: deg2rad/rad2deg в монолите объявлены в
+// xrCore/vector.h — здесь они были объявлены повторно, что давало
+// «redefinition of 'deg2rad'».

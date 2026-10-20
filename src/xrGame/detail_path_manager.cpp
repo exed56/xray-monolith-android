@@ -12,6 +12,7 @@
 #include "ai_object_location.h"
 #include "level_graph.h"
 #include "../xrEngine/device.h"
+#include "./detail_path_manager.h"
 
 #ifdef DEBUG
 #	include "custommonster.h"

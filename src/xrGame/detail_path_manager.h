@@ -12,6 +12,7 @@
 #include "detail_path_manager_space.h"
 #include "../xrServerEntities/associative_vector.h"
 #include "./detail_path_manager.h"
+#include "./level_graph.h"
 
 using namespace DetailPathManager;
 

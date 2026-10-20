@@ -7,6 +7,7 @@
 #include "UIDialogHolder.h"
 #include "../xrEngine/CustomHUD.h"
 #include "script_game_object.h"
+#include "./GameObject.h"
 
 // refs
 class CUI;

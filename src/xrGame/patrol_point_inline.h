@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "./level_graph.h"
 
 IC const Fvector& CPatrolPoint::position() const
 {

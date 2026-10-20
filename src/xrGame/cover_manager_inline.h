@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrCore/_std_extensions.h"
+#include "./agent_location_manager.h"
 
 IC CCoverManager::CPointQuadTree& CCoverManager::covers() const
 {

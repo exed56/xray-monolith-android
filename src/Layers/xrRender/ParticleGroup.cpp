@@ -11,6 +11,7 @@
 #include "ParticleEffect.h"
 #include "../../xrCore/xr_ini.h"
 #include "../../Include/xrRender/RenderVisual.h"
+#include "../../xrCore/ScopeLock.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

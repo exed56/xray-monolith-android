@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "./movement_manager.h"
 
 IC bool CMovementManager::actual() const
 {

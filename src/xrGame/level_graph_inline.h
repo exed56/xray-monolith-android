@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrCore/_std_extensions.h"
+#include "./level_graph.h"
 
 IC CLevelGraph::const_vertex_iterator CLevelGraph::begin() const
 {

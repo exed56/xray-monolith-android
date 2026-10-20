@@ -30,3 +30,4 @@ public:
 
 
 #include "property_evaluator_member_inline.h"
+#include "./action_base.h"

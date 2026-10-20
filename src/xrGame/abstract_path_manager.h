@@ -11,6 +11,7 @@
 #include "restricted_object.h"
 #include "./game_location_selector.h"
 #include "./detail_path_manager.h"
+#include "./level_graph.h"
 
 template <
 	typename _Graph,

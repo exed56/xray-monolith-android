@@ -8,6 +8,9 @@
 
 #pragma once
 #include "../xrServerEntities/smart_cast.h"
+#include "../xrCore/_stl_extensions.h"
+#include "./CustomMonster.h"
+#include "./entity_alive.h"
 
 template <typename T, typename _predicate>
 IC void CMemoryManager::fill_enemies(const xr_vector<T>& objects, const _predicate& predicate) const

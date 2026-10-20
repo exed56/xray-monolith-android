@@ -24,6 +24,7 @@
 #ifdef STATIONARYMGUN_NEW
 #include "WeaponStatMgun.h"
 #include "../xrEngine/device.h"
+#include "./level_graph.h"
 #endif
 
 using namespace ACTOR_DEFS;

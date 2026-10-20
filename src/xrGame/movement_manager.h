@@ -12,6 +12,7 @@
 #include "graph_engine_space.h"
 #include "../xrServerEntities/game_graph_space.h"
 #include "../xrEngine/xr_object.h"
+#include "./level_graph.h"
 
 
 namespace MovementManager
@@ -21,7 +22,7 @@ namespace MovementManager
 
 namespace DetailPathManager
 {
-	enum EDetailPathType;
+	enum EDetailPathType : int;
 };
 
 template <

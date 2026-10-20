@@ -24,3 +24,4 @@ public:
 };
 
 #include "stalker_sound_data_inline.h"
+#include "./memory_manager.h"

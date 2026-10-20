@@ -10,6 +10,8 @@
 
 #include "memory_space.h"
 #include "../xrEngine/xr_object.h"
+#include "../xrSound/Sound.h"
+#include "./memory_manager.h"
 
 #ifdef DEBUG
 #	define USE_SELECTED_SOUND

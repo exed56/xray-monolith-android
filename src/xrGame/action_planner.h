@@ -58,7 +58,6 @@ public:
 
 	typedef GraphEngineSpace::CWorldProperty CWorldProperty;
 	typedef GraphEngineSpace::CWorldState CWorldState;
-	typedef _world_operator _world_operator;
 
 protected:
 	bool m_initialized;

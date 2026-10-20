@@ -1,8 +1,9 @@
 #ifndef RenderVisual_included
 #define RenderVisual_included
 #pragma once
-#include "./RenderVisual.h"
-#include "./Kinematics.h"
+// XR_MONOLITH_PORT: включения Kinematics.h здесь не было — из-за него
+// IRenderVisual оказывался незавершённым в тот момент, когда Kinematics.h
+// обращался к его членам («member access into incomplete type»).
 
 class IKinematics;
 class IKinematicsAnimated;

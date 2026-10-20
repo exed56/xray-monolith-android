@@ -38,6 +38,7 @@
 #include "ai_stalker_space.h"
 #include "../../EffectorShot.h"
 #include "../../BoneProtections.h"
+#include "../../level_graph.h"
 #include "../../../Include/xrRender/Kinematics.h"
 #include "../../../xrEngine/device.h"
 #include "../../../xrCore/_std_extensions.h"
