@@ -3,6 +3,8 @@
 
 
 #include "profile_data_types.h"
+#include "../Common/Noncopyable.hpp"
+#include "../xrEngine/ISheduled.h"
 #include "gsc_dsigned_ltx.h"
 #include "../3rd party/crypto/crypto.h"
 
