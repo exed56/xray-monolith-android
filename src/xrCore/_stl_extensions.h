@@ -101,10 +101,13 @@ public:
 	template <class _Other>
 	xalloc<T>& operator=(const xalloc<_Other>&) { return (*this); }
 
-	pointer allocate(size_type n, const void* p = 0) const { return xr_alloc<T>((u32)n); }
+	// XR_MONOLITH_PORT: allocate/deallocate — статические, как в openxray
+	// (xrCore/Memory/xalloc.h). Код openxray вызывает их через
+	// «allocator::deallocate(...)».
+	static pointer allocate(size_type n, const void* p = 0) { return xr_alloc<T>((u32)n); }
 	char* _charalloc(size_type n) { return (char*)allocate(n); }
-	void deallocate(pointer p, size_type n) const { xr_free(p); }
-	void deallocate(void* p, size_type n) const { xr_free(p); }
+	static void deallocate(pointer p, size_type n) { xr_free(p); }
+	static void deallocate(void* p, size_type n) { xr_free(p); }
 	// XR_MONOLITH_PORT: perfect forwarding вместо копирующего construct().
 	// Нужен для move-only типов (xr_vector<std::thread> в Threading/TaskManager):
 	// MSVC собирает это с copy-construct, libc++ пытается скопировать и падает.
