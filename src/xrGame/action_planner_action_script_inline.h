@@ -8,6 +8,8 @@
 
 #pragma once
 #include "../xrServerEntities/smart_cast.h"
+#include "script_game_object.h"
+#include "action_planner_action_script.h"
 
 #define TEMPLATE_SPECIALIZATION		template <typename _object_type>
 #define CSActionPlannerActionScript	CActionPlannerActionScript<_object_type>

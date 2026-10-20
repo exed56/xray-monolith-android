@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrCore/_std_extensions.h"
+#include "cover_point.h"
 #include "cover_manager.h"
 #include "./agent_location_manager.h"
 
