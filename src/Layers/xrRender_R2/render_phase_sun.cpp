@@ -32,6 +32,17 @@ void render_sun::init()
     const Fcolor sun_color = sun->color;
     o.active = ps_r2_ls_flags.test(R2FLAG_SUN) && (u_diffuse2s(sun_color.r, sun_color.g, sun_color.b) > EPS);
     if (RImplementation.o.sunstatic || RImplementation.o.noshadows)
+
+#if defined(XR_PLATFORM_ANDROID)
+    // XR_MONOLITH_PORT: диагностика фазы солнца на Android (из снапшота
+    // Tsifrokayf). Периодически печатает состояние солнца, чтобы понять,
+    // почему тени (CoP «Зов Припяти» / Clear Sky «чистое небо») не рисуются.
+    static u32 s_sunLogFrames = 0;
+    if ((++s_sunLogFrames % 150) == 0)
+        Msg("* sunDBG active=%d flag_sun=%d sunstatic=%d sun_color=(%.3f,%.3f,%.3f) diffuse2s=%.4f eps=%.4f",
+            int(o.active), int(ps_r2_ls_flags.test(R2FLAG_SUN)), int(RImplementation.o.sunstatic),
+            sun_color.r, sun_color.g, sun_color.b, double(u_diffuse2s(sun_color.r, sun_color.g, sun_color.b)), double(EPS));
+#endif
         o.active = false;
 
     if (!o.active)
