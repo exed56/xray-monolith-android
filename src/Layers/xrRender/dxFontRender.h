@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Include/xrRender/FontRender.h"
+#include "../../Include/xrRender/FontRender.h"
 
-#include "xrEngine/GameFont.h"
+#include "../../xrEngine/GameFont.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

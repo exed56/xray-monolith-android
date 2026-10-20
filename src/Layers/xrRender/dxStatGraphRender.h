@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Include/xrRender/StatGraphRender.h"
-#include "xrEngine/StatGraph.h"
+#include "../../Include/xrRender/StatGraphRender.h"
+#include "../../xrEngine/StatGraph.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

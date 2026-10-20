@@ -1,16 +1,18 @@
 #include "stdafx.h"
 
-#include "r2_R_sun_support.h"
+#include "../xrRender_R2/r2_R_sun_support.h"
 
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/IRenderable.h"
-#include "Layers/xrRender/FBasicVisual.h"
-#include "xrCore/Threading/ParallelFor.hpp"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/IRenderable.h"
+#include "../xrRender/FBasicVisual.h"
+#include "../../xrCore/Threading/ParallelFor.hpp"
 
 #include "glm/glm.hpp"
 #include "glm/gtc/type_ptr.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/gtc/matrix_access.hpp"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -41,7 +43,7 @@ void render_sun_old::init()
 
     const Fcolor sun_color = sun->color;
     o.active = ps_r2_ls_flags.test(R2FLAG_SUN) && (u_diffuse2s(sun_color.r, sun_color.g, sun_color.b) > EPS);
-    if (RImplementation.o.sunstatic)
+    if (RImplementation.o.sunstatic || RImplementation.o.noshadows)
         o.active = false;
 
     if (!o.active)

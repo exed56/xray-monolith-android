@@ -1,9 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "TextureDescrManager.h"
 #include "ETextureParams.h"
 
-#include "xrCore/Threading/ParallelForEach.hpp"
+#include "../../xrCore/Threading/ParallelForEach.hpp"
+#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

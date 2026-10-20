@@ -1,15 +1,18 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-#include "Layers/xrRender/ResourceManager.h"
-#include "Layers/xrRender/FBasicVisual.h"
+#include "../xrRender/ResourceManager.h"
+#include "../xrRender/FBasicVisual.h"
 #include "xrCore/FMesh.hpp"
-#include "Common/LevelStructure.hpp"
-#include "xrEngine/IGame_Persistent.h"
-#include "xrCore/stream_reader.h"
+#include "../../Common/LevelStructure.hpp"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrCore/stream_reader.h"
 
 #if defined(USE_DX11)
-#include "Layers/xrRender/FHierrarhyVisual.h"
+#include "../xrRender/FHierrarhyVisual.h"
 #include "Layers/xrRenderDX11/3DFluid/dx113DFluidVolume.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrCore/xr_ini.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE
@@ -25,6 +28,8 @@ void CRender::level_Load(IReader* fs)
     g_pGamePersistent->LoadBegin();
     Resources->DeferredLoad(TRUE);
     IReader* chunk;
+
+    Memory.memory_mark("render.level_Load: begin");
 
     // Shaders
     g_pGamePersistent->LoadTitle("st_loading_shaders");
@@ -53,6 +58,7 @@ void CRender::level_Load(IReader* fs)
     // Components
     Wallmarks = xr_new<CWallmarksEngine>();
     Details = xr_new<CDetailManager>();
+    Memory.memory_mark("render.level_Load: after shaders");
 
     if (!GEnv.isDedicatedServer)
     {
@@ -62,6 +68,7 @@ void CRender::level_Load(IReader* fs)
             CStreamReader* geom = FS.rs_open("$level$", "level.geom");
             R_ASSERT2(geom, "level.geom");
             LoadBuffers(geom, false);
+            Memory.memory_mark("render.level_Load: after VB/IB (level.geom)");
             LoadSWIs(geom);
             FS.r_close(geom);
         }
@@ -73,21 +80,25 @@ void CRender::level_Load(IReader* fs)
             FS.r_close(geom);
             m_fast_geom_loaded = true;
         }
+        Memory.memory_mark("render.level_Load: after VB/IB (level.geomX)");
 
         // Visuals
         g_pGamePersistent->LoadTitle("st_loading_spatial_db");
         chunk = fs->open_chunk(fsL_VISUALS);
         LoadVisuals(chunk);
         chunk->close();
+        Memory.memory_mark("render.level_Load: after Visuals");
 
         // Details
         g_pGamePersistent->LoadTitle("st_loading_details");
         Details->Load();
+        Memory.memory_mark("render.level_Load: after Details");
     }
 
     // Sectors
     g_pGamePersistent->LoadTitle("st_loading_sectors_portals");
     LoadSectors(fs);
+    Memory.memory_mark("render.level_Load: after Sectors/Portals");
 
 #if defined(USE_DX11)
     // 3D Fluid
@@ -96,10 +107,12 @@ void CRender::level_Load(IReader* fs)
 
     // HOM
     HOM.Load();
+    Memory.memory_mark("render.level_Load: after HOM");
 
     // Lights
     g_pGamePersistent->LoadTitle("st_loading_lights");
     LoadLights(fs);
+    Memory.memory_mark("render.level_Load: after Lights");
 
     // End
     g_pGamePersistent->LoadEnd();

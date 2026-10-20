@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Include/xrRender/RenderVisual.h" //--#SM+#--
+#include "../../Include/xrRender/RenderVisual.h" //--#SM+#--
 
 namespace xray::render::RENDER_NAMESPACE
 {

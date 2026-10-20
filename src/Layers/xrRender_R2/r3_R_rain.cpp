@@ -1,13 +1,15 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "r2_R_sun_support.h"
 
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/IRenderable.h"
-#include "Layers/xrRender/FBasicVisual.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/IRenderable.h"
+#include "../xrRender/FBasicVisual.h"
 
 #if defined(USE_DX11)
 #include "DirectXMath.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 using namespace DirectX;
 #elif defined(USE_OGL)

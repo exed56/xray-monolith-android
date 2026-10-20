@@ -1,12 +1,13 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "ResourceManager.h"
 #include "Blender_Recorder.h"
 #include "Blender.h"
 
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/Environment.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

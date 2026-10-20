@@ -1,0 +1,32 @@
+--- src/Layers/xrRenderPC_GL/gl_rendertarget_u_set_rt.cpp
++++ src/Layers/xrRenderPC_GL/gl_rendertarget_u_set_rt.cpp
+@@ -89,7 +89,8 @@
+     VERIFY(dwWidth  != 0);
+     VERIFY(dwHeight != 0);
+ 
+-    XR_GL_CHECK_FBO();
++    [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
++    VERIFY(status == GL_FRAMEBUFFER_COMPLETE);
+     CHK_GL(glDrawBuffers(3, buffers));
+ }
+ 
+@@ -159,7 +160,8 @@
+     VERIFY(dwWidth[cmd_list.context_id]  != 0);
+     VERIFY(dwHeight[cmd_list.context_id] != 0);
+ 
+-    XR_GL_CHECK_FBO();
++    [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
++    VERIFY(status == GL_FRAMEBUFFER_COMPLETE);
+     CHK_GL(glDrawBuffers(2, buffers));
+ }
+ 
+@@ -184,7 +186,8 @@
+     cmd_list.set_RT(_3, 2);
+     cmd_list.set_ZB(zb);
+ 
+-    XR_GL_CHECK_FBO();
++    [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
++    VERIFY(status == GL_FRAMEBUFFER_COMPLETE);
+     CHK_GL(glDrawBuffers(3, buffers));
+ }
+ } // namespace xray::render::RENDER_NAMESPACE

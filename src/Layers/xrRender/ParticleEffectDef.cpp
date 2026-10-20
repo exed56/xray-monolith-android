@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "ParticleEffectDef.h"
@@ -6,6 +6,8 @@
 #ifdef _EDITOR
 #include "UI_ToolsCustom.h"
 #include "ParticleEffectActions.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrCore/xr_ini.h"
 #else
 
 #endif

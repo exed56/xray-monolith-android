@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Include/xrRender/UIShader.h"
+#include "../../Include/xrRender/UIShader.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

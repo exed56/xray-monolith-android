@@ -1,0 +1,23 @@
+--- src/Layers/xrRender/xr_effgamma.cpp
++++ src/Layers/xrRender/xr_effgamma.cpp
+@@ -3,6 +3,10 @@
+ 
+ namespace xray::render::RENDER_NAMESPACE
+ {
++float g_disp_ip_gamma = 1.f;
++float g_disp_ip_brightness = 1.f;
++float g_disp_ip_contrast = 1.f;
++
+ IC u16 clr2gamma(float c)
+ {
+     int C = iFloor(c);
+@@ -58,6 +62,9 @@
+ 
+ void CGammaControl::Update() const
+ {
++    g_disp_ip_gamma = fGamma;
++    g_disp_ip_brightness = fBrightness;
++    g_disp_ip_contrast = fContrast;
+ #if defined(USE_DX11)
+     if (HW.pDevice)
+     {

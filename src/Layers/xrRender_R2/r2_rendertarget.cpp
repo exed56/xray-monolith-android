@@ -1,20 +1,22 @@
-#include "stdafx.h"
-#include "Layers/xrRender/ResourceManager.h"
-#include "Layers/xrRender/blenders/blender_light_occq.h"
-#include "Layers/xrRender/blenders/blender_light_mask.h"
-#include "Layers/xrRender/blenders/blender_light_direct.h"
-#include "Layers/xrRender/blenders/blender_light_point.h"
-#include "Layers/xrRender/blenders/blender_light_spot.h"
-#include "Layers/xrRender/blenders/blender_light_reflected.h"
-#include "Layers/xrRender/blenders/blender_combine.h"
-#include "Layers/xrRender/blenders/blender_bloom_build.h"
-#include "Layers/xrRender/blenders/blender_luminance.h"
-#include "Layers/xrRender/blenders/blender_ssao.h"
+#include "../../xrCore/stdafx.h"
+#include "../xrRender/ResourceManager.h"
+#include "../xrRender/blenders/blender_light_occq.h"
+#include "../xrRender/blenders/blender_light_mask.h"
+#include "../xrRender/blenders/blender_light_direct.h"
+#include "../xrRender/blenders/blender_light_point.h"
+#include "../xrRender/blenders/blender_light_spot.h"
+#include "../xrRender/blenders/blender_light_reflected.h"
+#include "../xrRender/blenders/blender_combine.h"
+#include "../xrRender/blenders/blender_bloom_build.h"
+#include "../xrRender/blenders/blender_luminance.h"
+#include "../xrRender/blenders/blender_ssao.h"
 
-#include "Layers/xrRender/blenders/dx11MSAABlender.h"
-#include "Layers/xrRender/blenders/dx11RainBlender.h"
+#include "../xrRender/blenders/dx11MSAABlender.h"
+#include "../xrRender/blenders/dx11RainBlender.h"
 
-#include "Layers/xrRender/blenders/dx11MinMaxSMBlender.h"
+#include "../xrRender/blenders/dx11MinMaxSMBlender.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 #if defined(USE_DX11)
 #    include "Layers/xrRender/blenders/dx11HDAOCSBlender.h"
 #endif
@@ -360,8 +362,7 @@ CRenderTarget::CRenderTarget()
         }
 
         // We only need to create rt_smap_surf on DX9, on DX10+ it's always a NULL render target
-        // TODO: OGL: Don't create a color buffer for the shadow map.
-#if defined(USE_OGL)
+#if !defined(USE_OGL)
         rt_smap_surf.create(r2_RT_smap_surf, smapsize, smapsize, surf_format);
 #endif
 

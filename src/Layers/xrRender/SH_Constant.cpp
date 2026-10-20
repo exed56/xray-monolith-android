@@ -1,9 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "SH_Constant.h"
 
 /*
-#include "xrCore/xr_resource.h"
+#include "../../xrCore/xr_resource.h"
+#include "../../xrEngine/device.h"
 
 // res
 class	test_resource	: public xr_resource	{

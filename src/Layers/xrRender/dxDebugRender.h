@@ -2,7 +2,7 @@
 
 #ifdef DEBUG
 
-#include "Include/xrRender/DebugRender.h"
+#include "../../Include/xrRender/DebugRender.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

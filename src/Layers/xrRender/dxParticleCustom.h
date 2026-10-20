@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Include/xrRender/ParticleCustom.h"
+#include "../../Include/xrRender/ParticleCustom.h"
 #include "FBasicVisual.h"
 
 namespace xray::render::RENDER_NAMESPACE

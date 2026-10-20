@@ -1,10 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "xrCore/Animation/Bone.hpp"
 #include "SkeletonXVertRender.h"
 #include "SkeletonXSkinXW.h"
 
-#include "xrCore/Threading/ParallelFor.hpp"
+#include "../../xrCore/Threading/ParallelFor.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

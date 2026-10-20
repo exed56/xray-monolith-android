@@ -1,8 +1,9 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxRainRender.h"
 
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/Rain.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Rain.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

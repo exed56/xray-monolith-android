@@ -1,5 +1,5 @@
 //---------------------------------------------------------------------------
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "SkeletonCustom.h"
@@ -8,9 +8,14 @@
 #include "xrCDB/Intersect.hpp"
 
 #ifndef _EDITOR
-#include "xrServerEntities/smart_cast.h"
+#include "../../xrServerEntities/smart_cast.h"
 #else
-#include "Include/xrAPI/xrAPI.h"
+#include "../../Include/xrAPI/xrAPI.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

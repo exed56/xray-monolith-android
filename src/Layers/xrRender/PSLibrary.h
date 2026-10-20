@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Include/xrRender/particles_systems_library_interface.hpp"
+#include "../../Include/xrRender/particles_systems_library_interface.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

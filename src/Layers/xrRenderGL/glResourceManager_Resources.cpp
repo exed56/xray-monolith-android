@@ -1,12 +1,12 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "../xrRender/ResourceManager.h"
 #include "../xrRender/tss.h"
 #include "../xrRender/Blender.h"
 #include "../xrRender/Blender_Recorder.h"
-#include "Layers/xrRender/BufferUtils.h"
-#include "Layers/xrRender/ShaderResourceTraits.h"
+#include "../xrRender/BufferUtils.h"
+#include "../xrRender/ShaderResourceTraits.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -108,20 +108,16 @@ bool CResourceManager::_LinkPP(SPass& pass)
         return true;
 
     if (GLAD_GL_ARB_separate_shader_objects)
-        pp.pp = GLGeneratePipeline(pp.cName.c_str(), pass.ps->sh, pass.vs->sh, pass.gs->sh);
+        pp.pp = GLGeneratePipeline(pp.cName.c_str(), pass.ps ? pass.ps->sh : 0, pass.vs ? pass.vs->sh : 0, pass.gs ? pass.gs->sh : 0);
     else
     {
-        pp.pp = GLLinkMonolithicProgram(pp.cName.c_str(), pass.ps->sh, pass.vs->sh, pass.gs->sh);
+        if (!pass.ps || !pass.vs || !pass.ps->sh || !pass.vs->sh)
+            return false;
 
-        // A failed link returns program 0. Parsing the constant table of program 0 reads
-        // garbage uniform data and lands in R_constant_table::parse's fatal("unsupported
-        // uniform") — turning ONE broken shader pair into a boot-killing FATAL. Soft-fail
-        // instead: leave the constant table empty and let the pass be skipped at draw time
-        // (CBackend::set_PP), so boot continues and ALL broken pairs surface in one run.
+        const GLuint gs = pass.gs ? pass.gs->sh : 0;
+        pp.pp = GLLinkMonolithicProgram(pp.cName.c_str(), pass.ps->sh, pass.vs->sh, gs);
         if (pp.pp)
             pp.constants.parse(&pp.pp, RC_dest_all);
-        else
-            Msg("! Pass '%s' failed to link — pass disabled, continuing", pp.cName.c_str());
 
         pass.ps = nullptr;
         pass.vs = nullptr;

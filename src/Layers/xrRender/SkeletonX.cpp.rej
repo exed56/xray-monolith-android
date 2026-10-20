@@ -1,0 +1,72 @@
+--- src/Layers/xrRender/SkeletonX.cpp
++++ src/Layers/xrRender/SkeletonX.cpp
+@@ -43,9 +43,6 @@
+ //////////////////////////////////////////////////////////////////////
+ void CSkeletonX::_Render(CBackend& cmd_list, ref_geom& hGeom, u32 vCount, u32 iOffset, u32 pCount)
+ {
+-    if (!Parent)
+-        return;
+-
+     cmd_list.stat.r.s_dynamic.add(vCount);
+     switch (RenderMode)
+     {
+@@ -56,15 +53,12 @@
+     case RM_SINGLE:
+     case RM_SINGLE_HQ:
+     {
+-        if (RMS_boneid < Parent->LL_BoneCount())
+-        {
+-            Fmatrix W;
+-            W.mul_43(cmd_list.xforms.m_w, Parent->LL_GetTransform_R(u16(RMS_boneid)));
+-            cmd_list.set_xform_world(W);
+-            cmd_list.set_Geometry(hGeom);
+-            cmd_list.Render(D3DPT_TRIANGLELIST, 0, 0, vCount, iOffset, pCount);
+-            cmd_list.stat.r.s_dynamic_inst.add(vCount);
+-        }
++        Fmatrix W;
++        W.mul_43(cmd_list.xforms.m_w, Parent->LL_GetTransform_R(u16(RMS_boneid)));
++        cmd_list.set_xform_world(W);
++        cmd_list.set_Geometry(hGeom);
++        cmd_list.Render(D3DPT_TRIANGLELIST, 0, 0, vCount, iOffset, pCount);
++        cmd_list.stat.r.s_dynamic_inst.add(vCount);
+     }
+     break;
+     case RM_SKINNING_1B:
+@@ -77,29 +71,15 @@
+     case RM_SKINNING_4B_HQ:
+     {
+         // transfer matrices
+-        if (!s_bones_array_const.size())
+-            s_bones_array_const = "sbones_array";
+-
+         ref_constant array = cmd_list.get_c(s_bones_array_const);
+-        if (array)
+-        {
+-            R_constant* array_ptr = array._get();
+-            if (array_ptr)
+-            {
+-                u32 count = RMS_bonecount;
+-                u32 max_bones = (u32)Parent->LL_BoneCount();
+-                if (count > max_bones)
+-                    count = max_bones;
+-
+-                for (u32 mid = 0; mid < count; mid++)
+-                {
+-                    Fmatrix& M = Parent->LL_GetTransform_R(u16(mid));
+-                    u32 id = mid * 3;
+-                    cmd_list.set_ca(array_ptr, id + 0, M._11, M._21, M._31, M._41);
+-                    cmd_list.set_ca(array_ptr, id + 1, M._12, M._22, M._32, M._42);
+-                    cmd_list.set_ca(array_ptr, id + 2, M._13, M._23, M._33, M._43);
+-                }
+-            }
++        u32 count = RMS_bonecount;
++        for (u32 mid = 0; mid < count; mid++)
++        {
++            Fmatrix& M = Parent->LL_GetTransform_R(u16(mid));
++            u32 id = mid * 3;
++            cmd_list.set_ca(&*array, id + 0, M._11, M._21, M._31, M._41);
++            cmd_list.set_ca(&*array, id + 1, M._12, M._22, M._32, M._42);
++            cmd_list.set_ca(&*array, id + 2, M._13, M._23, M._33, M._43);
+         }
+ 
+         // render

@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "Layers/xrRender/tss.h"
+#include "tss.h"
 
 #pragma pack(push, 4)
 

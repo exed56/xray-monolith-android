@@ -1,4 +1,6 @@
-#include "stdafx.h"
+#include "../../../xrCore/stdafx.h"
+
+#include "../r_constants.h"
 #pragma hdrstop
 
 #include "Blender_Lm(EbB).h"

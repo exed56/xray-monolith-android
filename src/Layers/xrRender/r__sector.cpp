@@ -2,12 +2,14 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "r__sector.h"
-#include "Common/LevelStructure.hpp"
-#include "xrEngine/xr_object.h"
+#include "../../Common/LevelStructure.hpp"
+#include "../../xrEngine/xr_object.h"
 #include "FBasicVisual.h"
-#include "xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -151,5 +153,62 @@ void CSector::setup(const level_sector_data_t& data, const xr_vector<CPortal*> &
         // Assign visual
         m_root = static_cast<dxRender_Visual*>(RImplementation.getVisual(data.root_id));
     }
+
+    // Compute streaming bounds. Sector visuals are hierarchical and usually
+    // carry no bounding sphere of their own, so the bounds are built from the
+    // sector's portals: their spheres lie on the sector boundary and, taken
+    // together, roughly cover the playable area.
+    Fvector center;
+    center.set(0.0f, 0.0f, 0.0f);
+
+    if (!m_portals.empty())
+    {
+        for (const CPortal* portal : m_portals)
+            center.add(portal->S.P);
+        center.div(float(m_portals.size()));
+    }
+    else if (m_root && m_root->vis.sphere.R > 0.0f)
+    {
+        center = m_root->vis.sphere.P;
+    }
+
+    float radius = 0.0f;
+    if (!m_portals.empty())
+    {
+        for (const CPortal* portal : m_portals)
+        {
+            const float d = center.distance_to(portal->S.P) + portal->S.R;
+            if (d > radius)
+                radius = d;
+        }
+        // Portals bound only the playable part of a sector; add a margin for
+        // geometry hidden behind walls or in dead ends.
+        radius *= 1.25f;
+    }
+    else if (m_root && m_root->vis.sphere.R > 0.0f)
+    {
+        radius = m_root->vis.sphere.R;
+    }
+
+    if (radius < 1.0f)
+    {
+        // Degenerate/unknown bounds: keep the sector always alive.
+        m_center.set(0.0f, 0.0f, 0.0f);
+        m_radius = 100000.0f;
+    }
+    else
+    {
+        m_center = center;
+        m_radius = radius;
+    }
+
+    m_streamed_in = true;
+}
+
+float CSector::DistanceTo(const Fvector& p) const
+{
+    Fvector d;
+    d.sub(p, m_center);
+    return d.magnitude() - m_radius;
 }
 } // namespace xray::render::RENDER_NAMESPACE

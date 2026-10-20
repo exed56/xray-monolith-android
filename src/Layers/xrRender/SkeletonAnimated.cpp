@@ -1,5 +1,5 @@
 //---------------------------------------------------------------------------
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "SkeletonAnimated.h"
@@ -9,7 +9,9 @@
 #include "xrCore/FMesh.hpp"
 #include "xrCore/xr_token.h"
 #ifdef DEBUG
-#include "xrCore/dump_string.h"
+#include "../../xrCore/dump_string.h"
+#include "../../xrEngine/device.h"
+#include "../../xrCore/xr_ini.h"
 #endif
 
 extern ENGINE_API shared_str current_player_hud_sect;

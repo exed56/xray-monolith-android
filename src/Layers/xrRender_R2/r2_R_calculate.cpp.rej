@@ -1,0 +1,62 @@
+--- src/Layers/xrRender_R2/r2_R_calculate.cpp
++++ src/Layers/xrRender_R2/r2_R_calculate.cpp
+@@ -67,6 +67,20 @@
+ {
+     ZoneScopedN("r2_calculate");
+ 
++#if defined(XR_PLATFORM_ANDROID)
++    // Release-build calculate timer (BasicStats is DEBUG-only).
++    struct RpCalcScope
++    {
++        u64& acc;
++        u64 t0;
++        RpCalcScope(u64& a) : acc(a) { t0 = CPU::QPC() * 1000000ull / (CPU::qpc_freq ? CPU::qpc_freq : 1); }
++        ~RpCalcScope() { acc += CPU::QPC() * 1000000ull / (CPU::qpc_freq ? CPU::qpc_freq : 1) - t0; }
++    };
++    static u64 s_calcUs = 0, s_sunUs = 0;
++    static u32 s_calcFrames = 0;
++    RpCalcScope rpCalc(s_calcUs);
++#endif
++
+     // Transfer to global space to avoid deep pointer access
+     float fov_factor = _sqr(90.f / Device.fFOV);
+     g_fSCREEN = float(Target->get_width(RCache) * Target->get_height(RCache)) * fov_factor * (EPS_S + ps_r__LOD);
+@@ -82,6 +96,12 @@
+     // Configure
+     o.distortion    = o.distortion_enabled;
+     o.mt_calculate  = ps_r2_mt_calculate > 0;
++#if defined(XR_PLATFORM_ANDROID)
++    // The worker handoff (wakeup latency + little-core execution) costs ~15 ms
++    // per frame on mobile schedulers while the work itself is ~1 ms — running
++    // inline is strictly faster here. Forced regardless of console/config.
++    o.mt_calculate = false;
++#endif
+ #ifdef USE_DX11
+     o.mt_render     = ps_r2_mt_render > 0;
+ #else
+@@ -151,10 +171,21 @@
+ #endif
+ 
+     // Sun calc
+-    if (o.oldshadowcascades)
+-        r_sun_old.run();
+-    else
+-        r_sun.run();
++    {
++        RpCalcScope rpSun(s_sunUs);
++        if (o.oldshadowcascades)
++            r_sun_old.run();
++        else
++            r_sun.run();
++    }
++#if defined(XR_PLATFORM_ANDROID)
++    if ((++s_calcFrames % 150) == 0)
++    {
++        Msg("* rcalc: avg=%.1f sun=%.1f ms", double(s_calcUs) / 1000.0 / 150.0,
++            double(s_sunUs) / 1000.0 / 150.0);
++        s_calcUs = s_sunUs = 0;
++    }
++#endif
+ }
+ } // namespace xray::render::RENDER_NAMESPACE
+ 

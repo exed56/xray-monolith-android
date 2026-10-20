@@ -1,12 +1,12 @@
 #pragma once
 
-#include "xrCore/xr_resource.h"
+#include "../../xrCore/xr_resource.h"
 #include "tss_def.h"
 
 #if defined(USE_DX11)
 #include "Layers/xrRenderDX11/StateManager/dx11State.h"
 #elif defined(USE_OGL)
-#include "Layers/xrRenderGL/glState.h"
+#include "../xrRenderGL/glState.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

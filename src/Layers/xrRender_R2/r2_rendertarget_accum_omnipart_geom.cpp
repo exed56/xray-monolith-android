@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-#include "Layers/xrRender/du_sphere_part.h"
+#include "../xrRender/du_sphere_part.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,12 +1,13 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "dxEnvironmentRender.h"
 
 #include "Blender.h"
 #include "ResourceManager.h"
 
-#include "xrEngine/Environment.h"
-#include "xrEngine/xr_efflensflare.h"
+#include "../../xrEngine/Environment.h"
+#include "../../xrEngine/xr_efflensflare.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

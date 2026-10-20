@@ -29,13 +29,19 @@ public:
 
     ~sdl_window_test_helper()
     {
-        m_hw.DestroyDevice();
-        SDL_DestroyWindow(m_window);
+        if (m_window)
+        {
+            m_hw.DestroyDevice();
+            SDL_DestroyWindow(m_window);
+        }
     }
 };
 
 BOOL xrRender_test_hw()
 {
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+    return TRUE;
+#else
     ZoneScoped;
 
     // Check if minimal required OpenGL features are available
@@ -44,5 +50,6 @@ BOOL xrRender_test_hw()
         return TRUE;
 
     return FALSE;
+#endif
 }
 } // namespace xray::render::RENDER_NAMESPACE

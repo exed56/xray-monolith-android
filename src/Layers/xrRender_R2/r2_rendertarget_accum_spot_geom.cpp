@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-#include "Layers/xrRender/du_cone.h"
+#include "../xrRender/du_cone.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

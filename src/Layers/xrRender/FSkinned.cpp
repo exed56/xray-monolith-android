@@ -1,12 +1,12 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "xrCore/FMesh.hpp"
 #include "FSkinned.h"
 #include "FSkinnedTypes.h"
 #include "SkeletonX.h"
-#include "Layers/xrRender/BufferUtils.h"
-#include "xrEngine/EnnumerateVertices.h"
-#include "xrCore/xrDebug_macros.h"
+#include "BufferUtils.h"
+#include "../../xrEngine/EnnumerateVertices.h"
+#include "../../xrCore/xrDebug_macros.h"
 #include "xrCDB/Intersect.hpp"
 
 // XXX: test the parallel code in the load_hw()
@@ -17,7 +17,8 @@
 #endif
 
 #ifdef DEBUG
-#include "xrCore/dump_string.h"
+#include "../../xrCore/dump_string.h"
+#include "../../Include/xrRender/Kinematics.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

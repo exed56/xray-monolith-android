@@ -1,8 +1,9 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "../xrRender/ResourceManager.h"
 #include "glTextureUtils.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -30,7 +31,6 @@ void CRT::create(LPCSTR Name, u32 w, u32 h, D3DFORMAT f, u32 SampleCount /*= 1*/
     dwHeight = h;
     fmt = f;
     sampleCount = SampleCount;
-    bScreenSized = (w == Device.dwWidth && h == Device.dwHeight);
 
     // Get caps
     GLint max_width, max_height;
@@ -83,33 +83,21 @@ void CRT::reset_begin()
 
 void CRT::reset_end()
 {
-    // Screen-sized RTs follow the current device size: CResourceManager
-    // recreates them here BEFORE CRenderTarget re-runs its constructor, so
-    // keeping the pre-reset size would win over the new size requested by the
-    // constructor (create() early-outs on a live pRT) and Present would blit
-    // a stale full-res texture.
-    if (bScreenSized)
-    {
-        dwWidth = Device.dwWidth;
-        dwHeight = Device.dwHeight;
-    }
-    create(cName.c_str(), dwWidth, dwHeight, fmt, sampleCount, { dwFlags });
+    // CRT::create() has no slices/flags concept, so pass the defaults rather
+    // than accidentally feeding dwFlags into the slices_num slot.
+    create(cName.c_str(), dwWidth, dwHeight, fmt, sampleCount);
 }
 
 void CRT::resolve_into(CRT& destination) const
 {
     glReadBuffer(GL_COLOR_ATTACHMENT0);
-    // Singular glDrawBuffer doesn't exist in OpenGL ES — use the plural form (core in
-    // both), which the code below re-issues with the full attachment list anyway.
-    constexpr GLenum draw1[] = { GL_COLOR_ATTACHMENT1 };
-    glDrawBuffers(1, draw1);
+    glDrawBuffer(GL_COLOR_ATTACHMENT1);
 
     constexpr GLenum buffers[] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
     RCache.set_RT(pRT, 0);
     RCache.set_RT(destination.pRT, 1);
 
-    [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-    VERIFY(status == GL_FRAMEBUFFER_COMPLETE);
+    XR_GL_CHECK_FBO();
     CHK_GL(glDrawBuffers(std::size(buffers), buffers));
 
     CHK_GL(glBlitFramebuffer(0, 0, dwWidth, dwHeight, 0, 0, destination.dwWidth, destination.dwHeight,

@@ -57,37 +57,66 @@ IC HRESULT ReleaseQuery(ID3DQuery* pQuery)
 
 #elif defined(USE_OGL)
 
+ICF GLenum GetOccQueryTarget()
+{
+#if defined(__ANDROID__)
+    return GL_ANY_SAMPLES_PASSED;
+#else
+    if (GLAD_GL_ARB_occlusion_query)
+        return GL_SAMPLES_PASSED;
+    return GL_ANY_SAMPLES_PASSED;
+#endif
+}
+
 IC HRESULT CreateQuery(GLuint* pQuery, D3D_QUERY type)
 {
     R_ASSERT(type == D3D_QUERY_OCCLUSION);
-    glGenQueries(1, pQuery);
+    if (!pQuery)
+        return E_FAIL;
+    CHK_GL(glGenQueries(1, pQuery));
     return S_OK;
 }
 
 IC HRESULT GetData(GLuint query, void* pData, u32 DataSize)
 {
-    if (DataSize == sizeof(GLint64))
-        CHK_GL(glGetQueryObjecti64v(query, GL_QUERY_RESULT, (GLint64*)pData));
+    if (!query)
+        return S_FALSE;
+
+    GLuint available = 0;
+    CHK_GL(glGetQueryObjectuiv(query, GL_QUERY_RESULT_AVAILABLE, &available));
+    if (!available)
+        return S_FALSE;
+
+    GLuint res = 0;
+    CHK_GL(glGetQueryObjectuiv(query, GL_QUERY_RESULT, &res));
+    u64 val = res ? ((res == 1) ? 1000 : res) : 0;
+    if (DataSize == sizeof(u64))
+        *(u64*)pData = val;
     else
-        CHK_GL(glGetQueryObjectiv(query, GL_QUERY_RESULT, (GLint*)pData));
+        *(u32*)pData = (u32)val;
     return S_OK;
 }
 
 IC HRESULT BeginQuery(GLuint query)
 {
-    CHK_GL(glBeginQuery(GL_SAMPLES_PASSED, query));
+    if (!query)
+        return S_FALSE;
+    CHK_GL(glBeginQuery(GetOccQueryTarget(), query));
     return S_OK;
 }
 
 IC HRESULT EndQuery(GLuint query)
 {
-    CHK_GL(glEndQuery(GL_SAMPLES_PASSED));
+    if (!query)
+        return S_FALSE;
+    CHK_GL(glEndQuery(GetOccQueryTarget()));
     return S_OK;
 }
 
 IC HRESULT ReleaseQuery(GLuint query)
 {
-    CHK_GL(glDeleteQueries(1, &query));
+    if (query)
+        CHK_GL(glDeleteQueries(1, &query));
     return S_OK;
 }
 

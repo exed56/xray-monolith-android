@@ -1,14 +1,17 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-#include "xrParticles/psystem.h"
+#include "../../xrParticles/psystem.h"
 
 #ifndef _EDITOR
-#include "xrServerEntities/smart_cast.h"
+#include "../../xrServerEntities/smart_cast.h"
 #endif
 
 #include "ParticleGroup.h"
 #include "PSLibrary.h"
 #include "ParticleEffect.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../xrCore/ScopeLock.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

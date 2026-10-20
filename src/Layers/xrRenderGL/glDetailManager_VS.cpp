@@ -1,8 +1,9 @@
-#include "stdafx.h"
-#include "Layers/xrRender/DetailManager.h"
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/Environment.h"
-#include "Layers/xrRender/BufferUtils.h"
+#include "../../xrCore/stdafx.h"
+#include "../xrRender/DetailManager.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
+#include "../xrRender/BufferUtils.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -16,16 +17,27 @@ void CDetailManager::hw_Load_Shaders()
 {
     // Create shader to access constant storage
     ref_shader S;
-    S.create("details" DELIMITER "set");
-    R_constant_table& T0 = *S->E[0]->passes[0]->constants;
-    R_constant_table& T1 = *S->E[1]->passes[0]->constants;
-    hwc_consts = T0.get("consts");
-    hwc_wave = T0.get("wave");
-    hwc_wind = T0.get("dir2D");
-    hwc_array = T0.get("array");
-    hwc_s_consts = T1.get("consts");
-    hwc_s_xform = T1.get("xform");
-    hwc_s_array = T1.get("array");
+    S.create("details\\set");
+    if (!S || !S->E[0] || S->E[0]->passes.empty())
+        S.create("details" DELIMITER "set");
+
+    if (S && S->E[0] && !S->E[0]->passes.empty() && S->E[0]->passes[0]->constants)
+    {
+        R_constant_table& T0 = *S->E[0]->passes[0]->constants;
+        hwc_consts = T0.get("consts");
+        hwc_wave = T0.get("wave");
+        hwc_wind = T0.get("dir2D");
+        hwc_array = T0.get("array");
+        if (!hwc_array) hwc_array = T0.get("array[0]");
+    }
+    if (S && S->E[1] && !S->E[1]->passes.empty() && S->E[1]->passes[0]->constants)
+    {
+        R_constant_table& T1 = *S->E[1]->passes[0]->constants;
+        hwc_s_consts = T1.get("consts");
+        hwc_s_xform = T1.get("xform");
+        hwc_s_array = T1.get("array");
+        if (!hwc_s_array) hwc_s_array = T1.get("array[0]");
+    }
 }
 
 void CDetailManager::hw_Render(CBackend& cmd_list)
@@ -131,7 +143,14 @@ void CDetailManager::hw_Render_dump(CBackend& cmd_list, const Fvector4& consts, 
                 cmd_list.set_c(strXForm, Device.mFullTransform);
 
                 ref_constant constArray = cmd_list.get_c(strArray);
-                VERIFY(constArray);
+                if (!constArray)
+                    constArray = cmd_list.get_c("array[0]");
+                if (!constArray)
+                    constArray = (lod_id == 0) ? hwc_array : hwc_s_array;
+
+                R_constant* array_ptr = constArray._get();
+                if (!array_ptr)
+                    continue;
 
                 //u32			c_base				= x_array->vs.index;
                 //Fvector4*	c_storage			= RCache.get_ConstantCache_Vertex().get_array_f().access(c_base);
@@ -158,15 +177,15 @@ void CDetailManager::hw_Render_dump(CBackend& cmd_list, const Fvector4& consts, 
                         // Build matrix ( 3x4 matrix, last row - color )
                         float scale = instance->scale_calculated;
                         Fmatrix& M = instance->mRotY;
-                        cmd_list.set_ca(&*constArray, base + 0, M._11 * scale, M._21 * scale, M._31 * scale, M._41);
-                        cmd_list.set_ca(&*constArray, base + 1, M._12 * scale, M._22 * scale, M._32 * scale, M._42);
-                        cmd_list.set_ca(&*constArray, base + 2, M._13 * scale, M._23 * scale, M._33 * scale, M._43);
+                        cmd_list.set_ca(array_ptr, base + 0, M._11 * scale, M._21 * scale, M._31 * scale, M._41);
+                        cmd_list.set_ca(array_ptr, base + 1, M._12 * scale, M._22 * scale, M._32 * scale, M._42);
+                        cmd_list.set_ca(array_ptr, base + 2, M._13 * scale, M._23 * scale, M._33 * scale, M._43);
 
                         // Build color
                         // R2 only needs hemisphere
                         float h = instance->c_hemi;
                         float s = instance->c_sun;
-                        cmd_list.set_ca(&*constArray, base + 3, s, s, s, h);
+                        cmd_list.set_ca(array_ptr, base + 3, s, s, s, h);
                         dwBatch ++;
                         if (dwBatch == hw_BatchSize)
                         {

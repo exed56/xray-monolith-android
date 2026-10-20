@@ -1,0 +1,21 @@
+--- src/Layers/xrRender_R2/r2_R_render.cpp
++++ src/Layers/xrRender_R2/r2_R_render.cpp
+@@ -5,18 +5,11 @@
+ #include "xrEngine/IGame_Persistent.h"
+ #include "xrEngine/CustomHUD.h"
+ #include "xrEngine/xr_object.h"
+-#include "xrEngine/TextureStreamer.h"
+ 
+ #include "Layers/xrRender/FBasicVisual.h"
+ 
+ namespace xray::render::RENDER_NAMESPACE
+ {
+-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+-// Texture streaming console variables (defined in xrRender_console.cpp)
+-extern int ps_rs_texture_streaming;
+-extern int ps_rs_texture_budget_mb;
+-#endif
+-
+ void CRender::RenderMenu()
+ {
+ #if defined(USE_DX11)

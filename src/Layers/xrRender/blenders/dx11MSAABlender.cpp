@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "./dx11MSAABlender.h"
+#include "../../../xrCore/stdafx.h"
+#include "dx11MSAABlender.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

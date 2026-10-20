@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "ETextureParams.h"
@@ -6,6 +6,7 @@
 
 #ifdef _EDITOR
 #include "xrServerEntities/PropertiesListHelper.h"
+#include "../../xrCore/xr_ini.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

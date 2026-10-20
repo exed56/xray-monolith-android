@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxUIShader.h"
 
 namespace xray::render::RENDER_NAMESPACE
@@ -14,23 +14,23 @@ bool dxUIShader::operator==(const IUIShader& other) const
 
 CTexture* dxUIShader::GetBaseTexture() const
 {
-    if (!hShader)
+    if (!hShader || !hShader->E[0] || hShader->E[0]->passes.empty())
         return nullptr;
 
-    const SPass& pass = *hShader->E[0]->passes[0];
-    if (!pass.T)
+    const auto& pass_ptr = hShader->E[0]->passes[0];
+    if (!pass_ptr || !pass_ptr->T)
         return nullptr;
 
-    const STextureList& textures = *pass.T;
+    const STextureList& textures = *pass_ptr->T;
     if (textures.empty())
         return nullptr;
 
-    const R_constant* sbase = pass.constants->get(baseTexture)._get();
-    const u32 index = sbase ? sbase->samp.index : 0;
-    if (index >= textures.size())
+    const R_constant* sbase = pass_ptr->constants ? pass_ptr->constants->get(baseTexture)._get() : nullptr;
+    const size_t idx = (sbase && sbase->samp.index < textures.size()) ? sbase->samp.index : 0;
+    if (idx >= textures.size())
         return nullptr;
 
-    return textures[index].second._get();
+    return textures[idx].second._get();
 }
 
 xrImTextureData dxUIShader::GetImGuiTextureId()

@@ -1,9 +1,9 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "dxFontRender.h"
 
-#include "xrEngine/GameFont.h"
-#include "xrCore/Text/StringConversion.hpp"
+#include "../../xrEngine/GameFont.h"
+#include "../../xrCore/_types.h"
 
 extern ENGINE_API bool g_bRendering;
 extern ENGINE_API Fvector2 g_current_font_scale;

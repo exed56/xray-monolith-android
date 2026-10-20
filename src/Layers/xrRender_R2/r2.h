@@ -1,27 +1,29 @@
 #pragma once
 
-#include "Layers/xrRender/D3DXRenderBase.h"
-#include "Layers/xrRender/r__occlusion.h"
-#include "Layers/xrRender/r__sync_point.h"
+#include "../xrRender/D3DXRenderBase.h"
+#include "../xrRender/r__occlusion.h"
+#include "../xrRender/r__sync_point.h"
 
-#include "Layers/xrRender/PSLibrary.h"
+#include "../xrRender/PSLibrary.h"
 
 #include "r2_types.h"
 
-#include "Layers/xrRender/HOM.h"
-#include "Layers/xrRender/DetailManager.h"
-#include "Layers/xrRender/ModelPool.h"
-#include "Layers/xrRender/WallmarksEngine.h"
+#include "../xrRender/HOM.h"
+#include "../xrRender/DetailManager.h"
+#include "../xrRender/ModelPool.h"
+#include "../xrRender/WallmarksEngine.h"
 
 #include "SMAP_Allocator.h"
-#include "Layers/xrRender/Light_DB.h"
-#include "Layers/xrRender/Light_Render_Direct.h"
-#include "Layers/xrRender/LightTrack.h"
-#include "Layers/xrRender/r_sun_cascades.h"
+#include "../xrRender/Light_DB.h"
+#include "../xrRender/Light_Render_Direct.h"
+#include "../xrRender/LightTrack.h"
+#include "../xrRender/r_sun_cascades.h"
 
-#include "xrEngine/IRenderable.h"
-#include "xrCore/Threading/TaskManager.hpp"
+#include "../../xrEngine/IRenderable.h"
+#include "../../xrCore/Threading/TaskManager.hpp"
 #include "xrCore/FMesh.hpp"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -234,6 +236,7 @@ public:
 
         u32 sunfilter : 1;
         u32 sunstatic : 1;
+        u32 static_lighting : 1; // only baked lightmaps, no dynamic lights / sun
         u32 sjitter : 1;
         u32 noshadows : 1;
         u32 Tshadows : 1; // transluent shadows
@@ -424,7 +427,7 @@ public:
 #if defined(USE_DX11)
     ID3DBaseTexture* texture_load(pcstr fname, u32& msize);
 #elif defined(USE_OGL)
-    GLuint           texture_load(pcstr fname, u32& msize, GLenum& ret_desc, GLint& ret_width, GLint& ret_height);
+    GLuint           texture_load(pcstr fname, u32& msize, GLenum& ret_desc);
 #else
 #   error No graphics API selected or enabled!
 #endif

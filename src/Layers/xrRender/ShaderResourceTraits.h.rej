@@ -1,0 +1,210 @@
+--- src/Layers/xrRender/ShaderResourceTraits.h
++++ src/Layers/xrRender/ShaderResourceTraits.h
+@@ -15,6 +15,33 @@
+         CHK_GL(glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length));
+         errors = xr_alloc<GLchar>(length);
+         CHK_GL(glGetProgramInfoLog(program, length, nullptr, errors));
++
++#if defined(XR_PLATFORM_ANDROID)
++        // Link failures: also dump the attached shader sources so the deployed
++        // macro-expanded GLSL can be inspected in the log.
++        GLint attached = 0;
++        CHK_GL(glGetProgramiv(program, GL_ATTACHED_SHADERS, &attached));
++        if (attached > 0)
++        {
++            GLuint shaders[8];
++            GLsizei got = 0;
++            glGetAttachedShaders(program, 8, &got, shaders);
++            for (GLsizei i = 0; i < got; ++i)
++            {
++                GLint len = 0;
++                glGetShaderiv(shaders[i], GL_SHADER_SOURCE_LENGTH, &len);
++                if (len > 0)
++                {
++                    GLchar* src = xr_alloc<GLchar>(len + 1);
++                    glGetShaderSource(shaders[i], len + 1, nullptr, src);
++                    Log("Attached shader source:");
++                    Log(src);
++                    Log("End attached shader source.");
++                    xr_free(src);
++                }
++            }
++        }
++#endif
+     }
+     else if (shader)
+     {
+@@ -47,6 +74,9 @@
+     const GLuint shader = glCreateShader(type);
+     R_ASSERT(shader);
+     CHK_GL(glShaderSource(shader, size, buffer, nullptr));
++#if defined(XR_PLATFORM_ANDROID) || defined(XR_PLATFORM_APPLE_IOS)
++    const u64 compileStart = Device.dwTimeGlobal;
++#endif
+     CHK_GL(glCompileShader(shader));
+ 
+     GLint status{};
+@@ -59,31 +89,40 @@
+     }
+ 
+     if (!GLAD_GL_ARB_separate_shader_objects)
++    {
++#if defined(XR_PLATFORM_ANDROID) || defined(XR_PLATFORM_APPLE_IOS)
++        const u64 dt = Device.dwTimeGlobal - compileStart;
++        if (dt > 5)
++            Msg("* shader compile %llu ms: '%s'", (unsigned long long)dt, name);
++#endif
+         return { 's', shader };
++    }
+ 
+     const GLuint program = glCreateProgram();
+     R_ASSERT(program);
+     if (glObjectLabel)
+         CHK_GL(glObjectLabel(GL_PROGRAM, program, -1, name));
+     CHK_GL(glProgramParameteri(program, GL_PROGRAM_SEPARABLE, (GLint)GL_TRUE));
+-    if (GLAD_GL_ARB_get_program_binary || GLAD_GL_ES_VERSION_3_0)
++    if (GLAD_GL_ARB_get_program_binary)
+         CHK_GL(glProgramParameteri(program, GL_PROGRAM_BINARY_RETRIEVABLE_HINT, (GLint)GL_TRUE));
+ 
+     CHK_GL(glAttachShader(program, shader));
+-#if !defined(XR_PLATFORM_ANDROID)
+-    if (glBindFragDataLocation)
+-    {
+-        CHK_GL(glBindFragDataLocation(program, 0, "SV_Target"));
+-        CHK_GL(glBindFragDataLocation(program, 0, "SV_Target0"));
+-        CHK_GL(glBindFragDataLocation(program, 1, "SV_Target1"));
+-        CHK_GL(glBindFragDataLocation(program, 2, "SV_Target2"));
+-    }
+-#endif
++    CHK_GL(glBindFragDataLocation(program, 0, "SV_Target"));
++    CHK_GL(glBindFragDataLocation(program, 0, "SV_Target0"));
++    CHK_GL(glBindFragDataLocation(program, 1, "SV_Target1"));
++    CHK_GL(glBindFragDataLocation(program, 2, "SV_Target2"));
+     CHK_GL(glLinkProgram(program));
+     CHK_GL(glDetachShader(program, shader));
+     CHK_GL(glDeleteShader(shader));
+ 
+     CHK_GL(glGetProgramiv(program, GL_LINK_STATUS, &status));
++#if defined(XR_PLATFORM_ANDROID) || defined(XR_PLATFORM_APPLE_IOS)
++    {
++        const u64 dt = Device.dwTimeGlobal - compileStart;
++        if (dt > 5)
++            Msg("* shader compile+link %llu ms: '%s'", (unsigned long long)dt, name);
++    }
++#endif
+     if (GLboolean(status) == GL_FALSE)
+     {
+         show_compile_errors(name, program, 0);
+@@ -104,7 +143,7 @@
+         CHK_GL(glObjectLabel(GL_PROGRAM, program, -1, name));
+     CHK_GL(glProgramParameteri(program, GL_PROGRAM_SEPARABLE, (GLint)GL_TRUE));
+ 
+-#if !defined(XR_PLATFORM_ANDROID)
++    // Desktop-GL only (null pointer under OpenGL ES); ES uses layout(location) outputs.
+     if (glBindFragDataLocation)
+     {
+         CHK_GL(glBindFragDataLocation(program, 0, "SV_Target"));
+@@ -112,7 +151,6 @@
+         CHK_GL(glBindFragDataLocation(program, 1, "SV_Target1"));
+         CHK_GL(glBindFragDataLocation(program, 2, "SV_Target2"));
+     }
+-#endif
+ 
+     CHK_GL(glProgramBinary(program, *format, buffer, size));
+     CHK_GL(glGetProgramiv(program, GL_LINK_STATUS, &status));
+@@ -124,6 +162,33 @@
+     }
+ 
+     return { 'p', program };
++}
++
++// OpenGL ES requires a linked program to have BOTH a vertex and a fragment shader.
++// Desktop GL allows a vertex-only (depth-only) program, which X-Ray uses for shadow-map
++// passes: their pixel shader is "null" (sh == 0). On ES that link fails ("requires exactly
++// one vertex and one fragment shader"), disabling every shadow_direct_* pass. Substitute a
++// shared do-nothing fragment shader (writes depth only) so these passes link and render.
++// This monolithic path is ES-only (desktop takes the SSO pipeline branch); all ES
++// shaders are GLSL ES 3.00 (mobile targets always compile as 300 es).
++static GLuint GLDepthOnlyStubFS()
++{
++    static GLuint stub = 0;
++    if (stub)
++        return stub;
++    static const char* const src = "#version 300 es\nprecision highp float;\nvoid main(){}\n";
++    stub = glCreateShader(GL_FRAGMENT_SHADER);
++    R_ASSERT(stub);
++    CHK_GL(glShaderSource(stub, 1, &src, nullptr));
++    CHK_GL(glCompileShader(stub));
++    GLint status{};    CHK_GL(glGetShaderiv(stub, GL_COMPILE_STATUS, &status));
++    if (GLboolean(status) == GL_FALSE)
++    {
++        show_compile_errors("depth_only_stub.fs", 0, stub);
++        CHK_GL(glDeleteShader(stub));
++        stub = 0;
++    }
++    return stub;
+ }
+ 
+ static GLuint GLLinkMonolithicProgram(pcstr name, GLuint ps, GLuint vs, GLuint gs)
+@@ -136,10 +201,23 @@
+     //if (HW.ShaderBinarySupported)
+     //    CHK_GL(glProgramParameteri(program, GL_PROGRAM_BINARY_RETRIEVABLE_HINT, (GLint)GL_TRUE));
+ 
+-    CHK_GL(glAttachShader(program, ps));
++    // Depth-only passes (shadow maps) come in with a "null" fragment shader (ps == 0);
++    // ES needs a real one — attach the shared stub so the program links.
++    if (ps == 0)
++        ps = GLDepthOnlyStubFS();
++
++    if (ps)
++        CHK_GL(glAttachShader(program, ps));
+     CHK_GL(glAttachShader(program, vs));
+     if (gs)
+         CHK_GL(glAttachShader(program, gs));
++    // glBindFragDataLocation is desktop-GL only; on OpenGL ES its glad pointer is null
++    // (calling it hard-crashes) on ES 3.0 drivers — but some ES 3.2 drivers (Adreno)
++    // export the entry point and then REJECT programs where an explicit
++    // glBindFragDataLocation(program, N, "SV_TargetN") duplicates the shader's own
++    // layout(location=N) ("Output SV_Target1 location or component exceeds max
++    // allowed"). The shaders already carry layout(location=...) on every mobile
++    // target, so skip the explicit binding on Android entirely.
+ #if !defined(XR_PLATFORM_ANDROID)
+     if (glBindFragDataLocation)
+     {
+@@ -150,16 +228,21 @@
+     }
+ #endif
+     CHK_GL(glLinkProgram(program));
+-    CHK_GL(glDetachShader(program, ps));
++
++    GLint status{};
++    CHK_GL(glGetProgramiv(program, GL_LINK_STATUS, &status));
++    if (GLboolean(status) == GL_FALSE)
++    {
++        // Dump BEFORE detaching, so the attached sources are still available.
++        show_compile_errors(name, program, 0);
++    }
++    if (ps)
++        CHK_GL(glDetachShader(program, ps)); // stub FS is cached/shared — detach, never delete
+     CHK_GL(glDetachShader(program, vs));
+     if (gs)
+         CHK_GL(glDetachShader(program, gs));
+-
+-    GLint status{};
+-    CHK_GL(glGetProgramiv(program, GL_LINK_STATUS, &status));
+     if (GLboolean(status) == GL_FALSE)
+     {
+-        show_compile_errors(name, program, 0);
+         CHK_GL(glDeleteProgram(program));
+         return 0; // 0 means error
+     }
+@@ -174,9 +257,7 @@
+     CHK_GL(glUseProgramStages(pp, GL_FRAGMENT_SHADER_BIT, ps));
+     CHK_GL(glUseProgramStages(pp, GL_VERTEX_SHADER_BIT,   vs));
+     CHK_GL(glUseProgramStages(pp, GL_GEOMETRY_SHADER_BIT, gs));
+-#ifndef XR_PLATFORM_APPLE
+     CHK_GL(glValidateProgramPipeline(pp));
+-#endif
+     return pp;
+ }
+ #endif

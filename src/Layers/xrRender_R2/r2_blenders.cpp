@@ -1,19 +1,19 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-#include "Layers/xrRender/blenders/uber_deffer.h"
+#include "../xrRender/blenders/uber_deffer.h"
 
-#include "Layers/xrRender/blenders/Blender_BmmD.h"
-#include "Layers/xrRender/blenders/blender_deffer_flat.h"
-#include "Layers/xrRender/blenders/blender_deffer_model.h"
-#include "Layers/xrRender/blenders/blender_deffer_aref.h"
-#include "Layers/xrRender/blenders/Blender_Screen_SET.h"
-#include "Layers/xrRender/blenders/Blender_Editor_Wire.h"
-#include "Layers/xrRender/blenders/Blender_Editor_Selection.h"
-#include "Layers/xrRender/blenders/Blender_tree.h"
-#include "Layers/xrRender/blenders/Blender_detail_still.h"
-#include "Layers/xrRender/blenders/Blender_Particle.h"
-#include "Layers/xrRender/blenders/Blender_Model_EbB.h"
-#include "Layers/xrRender/blenders/Blender_Lm(EbB).h"
+#include "../xrRender/blenders/Blender_BmmD.h"
+#include "../xrRender/blenders/blender_deffer_flat.h"
+#include "../xrRender/blenders/blender_deffer_model.h"
+#include "../xrRender/blenders/blender_deffer_aref.h"
+#include "../xrRender/blenders/Blender_Screen_SET.h"
+#include "../xrRender/blenders/Blender_Editor_Wire.h"
+#include "../xrRender/blenders/Blender_Editor_Selection.h"
+#include "../xrRender/blenders/Blender_tree.h"
+#include "../xrRender/blenders/Blender_detail_still.h"
+#include "../xrRender/blenders/Blender_Particle.h"
+#include "../xrRender/blenders/Blender_Model_EbB.h"
+#include "../xrRender/blenders/Blender_Lm(EbB).h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

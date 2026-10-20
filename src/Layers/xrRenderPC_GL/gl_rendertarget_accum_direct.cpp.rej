@@ -1,0 +1,17 @@
+--- src/Layers/xrRenderPC_GL/gl_rendertarget_accum_direct.cpp
++++ src/Layers/xrRenderPC_GL/gl_rendertarget_accum_direct.cpp
+@@ -550,7 +560,13 @@
+             Fvector4* pv = (Fvector4*)RImplementation.Vertex.Lock(ver_count, g_combine_cuboid.stride(), Offset);
+ 
+             Fmatrix inv_XDcombine;
+-            if (/*ps_r2_ls_flags_ext.is(R2FLAGEXT_SUN_ZCULLING) &&*/ sub_phase == SE_SUN_FAR)
++            // Sun-accumulate coverage: FAR must rasterize over ITS OWN cascade box
++            // (160 m, m_sun_cascades[2]). Upstream always used xform_prev here (the
++            // 40 m middle box), so direct sun light stopped at a hard camera-anchored
++            // ~40 m boundary ("fixed light radius" halo). xform_prev is only needed
++            // together with NV depth-bounds culling (R2FLAGEXT_SUN_ZCULLING), which
++            // is unavailable on GL/Android anyway.
++            if (ps_r2_ls_flags_ext.is(R2FLAGEXT_SUN_ZCULLING) && sub_phase == SE_SUN_FAR)
+                 inv_XDcombine.invert(xform_prev);
+             else
+                 inv_XDcombine.invert(xform);

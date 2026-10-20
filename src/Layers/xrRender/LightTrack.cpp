@@ -2,17 +2,19 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "LightTrack.h"
-#include "Include/xrRender/RenderVisual.h"
-#include "xrEngine/xr_object.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../xrEngine/xr_object.h"
 
 #ifdef _EDITOR
-#include "IGame_Persistent.h"
-#include "Environment.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
 #else
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/Environment.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/Environment.h"
+#include "../../xrEngine/device.h"
+#include "../../xrEngine/IGame_Level.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

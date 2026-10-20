@@ -1,9 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxThunderboltRender.h"
 
-#include "xrEngine/thunderbolt.h"
+#include "../../xrEngine/thunderbolt.h"
 #include "dxThunderboltDescRender.h"
 #include "dxLensFlareRender.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

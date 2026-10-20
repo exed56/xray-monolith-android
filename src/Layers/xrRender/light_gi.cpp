@@ -1,5 +1,6 @@
-#include "stdafx.h"
-#include "Layers/xrRender/light.h"
+#include "../../xrCore/stdafx.h"
+#include "light.h"
+#include "../../xrEngine/IGame_Level.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

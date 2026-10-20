@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "dxWallMarkArray.h"
 
 #include "dxUIShader.h"

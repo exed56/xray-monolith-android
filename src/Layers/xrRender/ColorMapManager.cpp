@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "ColorMapManager.h"
 
 namespace xray::render::RENDER_NAMESPACE

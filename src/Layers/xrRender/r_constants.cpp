@@ -1,9 +1,9 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "r_constants.h"
 #include "ResourceManager.h"
 
-//.#include "xrCore/xrPool.h"
+//.#include "../../xrCore/xrPool.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xrCDB/ISpatial.h"
+#include "../../xrCDB/ISpatial.h"
 
 #if (RENDER == R_R2) || (RENDER == R_R3) || (RENDER == R_R4) || (RENDER==R_GL)
 #include "Light_Package.h"

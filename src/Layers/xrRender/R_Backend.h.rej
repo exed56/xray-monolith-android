@@ -1,0 +1,117 @@
+--- src/Layers/xrRender/R_Backend.h
++++ src/Layers/xrRender/R_Backend.h
+@@ -109,13 +109,10 @@
+     VertexBufferHandle vb;
+     IndexBufferHandle ib;
+     u32 vb_stride;
+-#if defined(USE_OGL)
+-    u32 cached_baseV{ 0 };
+-    // Cache of the currently bound vertex buffer state (classic attrib path):
+-    // skips redundant glBindBuffer + SetGLVertexPointer calls.
+-    VertexBufferHandle cached_bind_vb{ 0 };
+-    u32 cached_bind_stride{ 0 };
+-    size_t cached_bind_offset{ size_t(-1) };
++#ifdef USE_OGL
++    // Base vertex currently folded into the classic attrib pointers (OpenGL ES 3.0 has no
++    // glDrawElementsBaseVertex; see CBackend::Render). Reset when the VB/format rebinds.
++    u32 vb_base{};
+ #endif
+ 
+     // Pixel/Vertex constants
+@@ -251,23 +248,6 @@
+         return nullptr;
+     }
+ 
+-    //! Drops the cached bind state of a texture stage. Used by the streaming
+-    //! manager together with CTexture::Unload(): the next draw re-binds the
+-    //! stage and lazily reloads the texture through apply_load().
+-    void InvalidateTexture(CTexture* texture)
+-    {
+-        for (u32 i = 0; i < CTexture::mtMaxPixelShaderTextures; ++i)
+-        {
+-            if (textures_ps[i] == texture)
+-                textures_ps[i] = nullptr;
+-        }
+-        for (u32 i = 0; i < CTexture::mtMaxVertexShaderTextures; ++i)
+-        {
+-            if (textures_vs[i] == texture)
+-                textures_vs[i] = nullptr;
+-        }
+-    }
+-
+     float o_hemi;
+     float o_hemi_cube[/*CROS_impl::NUM_FACES*/6];
+     float o_sun;
+@@ -355,25 +335,25 @@
+ #endif
+ 
+     IC void set_Constants(R_constant_table* C);
+-    void set_Constants(ref_ctable& C) { set_Constants(C._get()); }
++    void set_Constants(ref_ctable& C) { set_Constants(&*C); }
+ 
+     void set_Textures(STextureList* T);
+-    void set_Textures(ref_texture_list& T) { set_Textures(T._get()); }
++    void set_Textures(ref_texture_list& T) { set_Textures(&*T); }
+ 
+     IC void set_Matrices(SMatrixList* M);
+-    IC void set_Matrices(ref_matrix_list& M) { set_Matrices(M._get()); }
++    IC void set_Matrices(ref_matrix_list& M) { set_Matrices(&*M); }
+ 
+     IC void set_Pass(SPass* P);
+-    void set_Pass(ref_pass& P) { set_Pass(P._get()); }
++    void set_Pass(ref_pass& P) { set_Pass(&*P); }
+ 
+     ICF void set_Element(ShaderElement* S, u32 pass = 0);
+-    void set_Element(ref_selement& S, u32 pass = 0) { set_Element(S._get(), pass); }
++    void set_Element(ref_selement& S, u32 pass = 0) { set_Element(&*S, pass); }
+ 
+     ICF void set_Shader(Shader* S, u32 pass = 0);
+-    void set_Shader(ref_shader& S, u32 pass = 0) { set_Shader(S._get(), pass); }
++    void set_Shader(ref_shader& S, u32 pass = 0) { set_Shader(&*S, pass); }
+ 
+     ICF void set_States(SState* _state);
+-    ICF void set_States(ref_state& _state) { set_States(_state._get()); }
++    ICF void set_States(ref_state& _state) { set_States(&*_state); }
+ 
+     ICF void set_Format(SDeclaration* _decl);
+ 
+@@ -437,14 +417,8 @@
+ 
+     ICF void set_Vertices(VertexBufferHandle _vb, u32 _vb_stride);
+     ICF void set_Indices(IndexBufferHandle _ib);
+-#if defined(USE_OGL)
+-    // Binds (vb, baseV * stride) on vertex buffer binding 0, skipping the
+-    // GL calls when the state already matches. Applies the base vertex as a
+-    // binding offset so plain glDrawElements can be used everywhere.
+-    ICF void bindVertexBase(u32 baseV);
+-#endif
+     ICF void set_Geometry(SGeometry* _geom);
+-    ICF void set_Geometry(ref_geom& _geom) { set_Geometry(_geom._get()); }
++    ICF void set_Geometry(ref_geom& _geom) { set_Geometry(&*_geom); }
+     IC void set_Stencil(u32 _enable, u32 _func = D3DCMP_ALWAYS, u32 _ref = 0x00, u32 _mask = 0x00,
+                         u32 _writemask = 0x00, u32 _fail = D3DSTENCILOP_KEEP, u32 _pass = D3DSTENCILOP_KEEP,
+                         u32 _zfail = D3DSTENCILOP_KEEP);
+@@ -488,10 +462,7 @@
+             return;
+ #ifdef USE_OGL
+         if (!GLAD_GL_ARB_separate_shader_objects)
+-        {
+-            if (C->pp.program && C->pp.program != pp)
+-                return;
+-        }
++            VERIFY(C->pp.program == pp);
+ #endif
+         constants.set(C, std::forward<Args>(args)...);
+     }
+@@ -503,10 +474,7 @@
+             return;
+ #ifdef USE_OGL
+         if (!GLAD_GL_ARB_separate_shader_objects)
+-        {
+-            if (C->pp.program && C->pp.program != pp)
+-                return;
+-        }
++            VERIFY(C->pp.program == pp);
+ #endif
+         constants.seta(C, std::forward<Args>(args)...);
+     }

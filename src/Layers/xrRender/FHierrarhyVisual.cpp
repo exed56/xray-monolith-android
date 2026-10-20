@@ -2,13 +2,15 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "FHierrarhyVisual.h"
 #include "xrCore/FMesh.hpp"
 #ifdef _EDITOR
-#include "Include/xrAPI/xrAPI.h"
+#include "../../Include/xrAPI/xrAPI.h"
+#include "../../xrCore/xr_ini.h"
+#include "../../Include/xrRender/RenderVisual.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

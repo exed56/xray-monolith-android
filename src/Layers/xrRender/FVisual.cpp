@@ -1,9 +1,10 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "xrCore/FMesh.hpp"
 #include "FVisual.h"
-#include "Layers/xrRender/BufferUtils.h"
+#include "BufferUtils.h"
+#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

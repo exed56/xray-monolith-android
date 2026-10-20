@@ -1,11 +1,13 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
-#include "xrEngine/IGame_Persistent.h"
-#include "xrEngine/IGame_Level.h"
-#include "xrEngine/Environment.h"
+#include "../../xrEngine/IGame_Persistent.h"
+#include "../../xrEngine/IGame_Level.h"
+#include "../../xrEngine/Environment.h"
 #include "xrCore/FMesh.hpp"
 #include "FTreeVisual.h"
-#include "Common/OGF_GContainer_Vertices.hpp"
+#include "../../Common/OGF_GContainer_Vertices.hpp"
+#include "../../xrEngine/device.h"
+#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

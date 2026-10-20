@@ -1,8 +1,8 @@
 #pragma once
 
 #ifdef DEBUG
-#include "Include/xrRender/ObjectSpaceRender.h"
-#include "xrEngine/xr_collide_form.h"
+#include "../../Include/xrRender/ObjectSpaceRender.h"
+#include "../../xrEngine/xr_collide_form.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

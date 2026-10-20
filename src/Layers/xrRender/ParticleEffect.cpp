@@ -1,16 +1,18 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 #include "ParticleEffect.h"
 
-#include "xrCore/Threading/ParallelFor.hpp"
+#include "../../xrCore/Threading/ParallelFor.hpp"
 
 #ifndef _EDITOR
 #if defined(XR_ARCHITECTURE_X86) || defined(XR_ARCHITECTURE_X64) || defined(XR_ARCHITECTURE_E2K) || defined(XR_ARCHITECTURE_PPC64)
 #include <xmmintrin.h>
 #elif defined(XR_ARCHITECTURE_ARM) || defined(XR_ARCHITECTURE_ARM64)
-#include "sse2neon/sse2neon.h"
+#include "../../../Externals/sse2neon/sse2neon.h"
 #elif defined(XR_ARCHITECTURE_RISCV)
 #include "sse2rvv/sse2rvv.h"
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrEngine/device.h"
 #else
 #error Add your platform here
 #endif

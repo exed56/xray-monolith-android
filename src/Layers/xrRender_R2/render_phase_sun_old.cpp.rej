@@ -1,0 +1,11 @@
+--- src/Layers/xrRender_R2/render_phase_sun_old.cpp
++++ src/Layers/xrRender_R2/render_phase_sun_old.cpp
+@@ -30,7 +30,7 @@
+ 
+     const Fcolor sun_color = sun->color;
+     o.active = ps_r2_ls_flags.test(R2FLAG_SUN) && (u_diffuse2s(sun_color.r, sun_color.g, sun_color.b) > EPS);
+-    if (RImplementation.o.sunstatic || RImplementation.o.noshadows)
++    if (RImplementation.o.sunstatic)
+         o.active = false;
+ 
+     if (!o.active)

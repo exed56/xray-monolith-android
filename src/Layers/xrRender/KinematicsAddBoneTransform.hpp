@@ -1,6 +1,6 @@
 #pragma once //--#SM+#--
 
-#include "xrCore/_quaternion.h"
+#include "../../xrCore/_quaternion.h"
 
 namespace KinematicsABT
 {

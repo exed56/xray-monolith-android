@@ -1,26 +1,11 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
+#include "../../xrCore/_std_extensions.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
 void CRender::render_lights(light_Package& LP)
 {
     ZoneScoped;
-
-#if defined(XR_PLATFORM_ANDROID)
-    // Light census for the mobile crowd diagnosis: how many lights of each
-    // kind get accumulated per frame near light-dense scenes.
-    static u32 s_lcFrames = 0;
-    static u32 s_lcShadowed = 0, s_lcPoint = 0, s_lcSpot = 0;
-    s_lcShadowed += (u32)LP.v_shadowed.size();
-    s_lcPoint += (u32)LP.v_point.size();
-    s_lcSpot += (u32)LP.v_spot.size();
-    if ((++s_lcFrames % 150) == 0)
-    {
-        Msg("* rlights: shadowed=%.1f point=%.1f spot=%.1f per frame",
-            double(s_lcShadowed) / 150.0, double(s_lcPoint) / 150.0, double(s_lcSpot) / 150.0);
-        s_lcShadowed = s_lcPoint = s_lcSpot = 0;
-    }
-#endif
 
     //////////////////////////////////////////////////////////////////////////
     // Refactor order based on ability to pack shadow-maps

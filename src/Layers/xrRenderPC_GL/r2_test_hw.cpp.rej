@@ -1,0 +1,32 @@
+--- src/Layers/xrRenderPC_GL/r2_test_hw.cpp
++++ src/Layers/xrRenderPC_GL/r2_test_hw.cpp
+@@ -29,19 +29,13 @@
+ 
+     ~sdl_window_test_helper()
+     {
+-        if (m_window)
+-        {
+-            m_hw.DestroyDevice();
+-            SDL_DestroyWindow(m_window);
+-        }
++        m_hw.DestroyDevice();
++        SDL_DestroyWindow(m_window);
+     }
+ };
+ 
+ BOOL xrRender_test_hw()
+ {
+-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+-    return TRUE;
+-#else
+     ZoneScoped;
+ 
+     // Check if minimal required OpenGL features are available
+@@ -50,7 +44,6 @@
+         return TRUE;
+ 
+     return FALSE;
+-#endif
+ }
+ } // namespace xray::render::RENDER_NAMESPACE
+ 

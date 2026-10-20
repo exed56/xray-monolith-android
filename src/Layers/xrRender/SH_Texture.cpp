@@ -1,10 +1,11 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "ResourceManager.h"
 
-#include "xrEngine/tntQAVI.h"
-#include "xrEngine/xrTheora_Surface.h"
+#include "../../xrEngine/tntQAVI.h"
+#include "../../xrEngine/xrTheora_Surface.h"
+#include "../../xrEngine/device.h"
 
 #define PRIORITY_HIGH 12
 #define PRIORITY_NORMAL 8

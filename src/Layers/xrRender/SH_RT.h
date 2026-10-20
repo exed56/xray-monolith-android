@@ -50,12 +50,6 @@ public:
     D3DFORMAT fmt{};
     u32 sampleCount{};
     u32 n_slices{};
-    // Screen-sized RTs (created at Device.dwWidth x dwHeight) must follow the
-    // device size across reset: CResourceManager::reset_end recreates RTs at
-    // their PRE-reset size, and CRenderTarget's constructor then hits the
-    // `if (pRT) return` early-out in create(), leaving a stale full-res
-    // texture behind a scaled Device (zoomed Present blit on Android).
-    bool bScreenSized{};
 
     u64 _order{};
 };

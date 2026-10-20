@@ -1,9 +1,9 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 
 #include "D3DXRenderBase.h"
 #include "D3DUtils.h"
 #include "dxUIRender.h"
-#include "xrEngine/GameFont.h"
+#include "../../xrEngine/GameFont.h"
 #include "xrEngine/PerformanceAlert.hpp"
 
 #if defined(XR_PLATFORM_WINDOWS) || defined(XR_PLATFORM_LINUX) || defined(XR_PLATFORM_APPLE)
@@ -14,6 +14,7 @@
 
 #ifdef USE_RENDERDOC
 #include <renderdoc/renderdoc_app.h>
+#include "../../xrEngine/device.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE
@@ -367,7 +368,6 @@ xrImTextureData D3DXRenderBase::GetImGuiTextureId(pcstr texture_name)
 void D3DXRenderBase::DumpStatistics(IGameFont& font, IPerformanceAlert* alert)
 {
     BasicStats.FrameEnd();
-
     auto renderTotal = Device.GetStats().RenderTotal.result;
 #define PPP(a) (100.f * float(a) / renderTotal)
     font.OutNext("*** RENDER:   %2.2fms", renderTotal);

@@ -1,0 +1,10 @@
+--- src/Layers/xrRender/D3DXRenderBase.cpp
++++ src/Layers/xrRender/D3DXRenderBase.cpp
+@@ -367,6 +367,7 @@
+ void D3DXRenderBase::DumpStatistics(IGameFont& font, IPerformanceAlert* alert)
+ {
+     BasicStats.FrameEnd();
++
+     auto renderTotal = Device.GetStats().RenderTotal.result;
+ #define PPP(a) (100.f * float(a) / renderTotal)
+     font.OutNext("*** RENDER:   %2.2fms", renderTotal);

@@ -3,7 +3,8 @@
 //////////////////////////////////////////////////////////////////////
 
 #pragma once
-#include "xrCore/_fbox2.h"
+#include "../../xrCore/_fbox2.h"
+#include "../../xrCore/_std_extensions.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -85,6 +86,16 @@ public:
 protected:
     dxRender_Visual* m_root; // whole geometry of that sector
 
+    // Level streaming (Android): entire level geometry lives in shared vertex
+    // pools, so per-sector streaming cannot move vertex data around. Instead a
+    // sector is "streamed in" while its static geometry participates in the
+    // draw; sectors outside the streaming radius are skipped in
+    // R_dsgraph_structure::build_subspace, and their textures stop being marked
+    // as visible, so CTextureStreamer can reclaim their GPU memory.
+    bool m_streamed_in;
+    Fvector m_center; // sector bounds used for streaming distance checks
+    float m_radius;
+
 public:
     xr_vector<CPortal*> m_portals;
     xr_vector<CFrustum> r_frustums;
@@ -97,7 +108,17 @@ public:
     dxRender_Visual* root() { return m_root; }
     void setup(const level_sector_data_t& data, const xr_vector<CPortal*>& portals);
 
-    CSector() { m_root = nullptr; }
+    // Level streaming
+    void SetStreamedIn(bool value) { m_streamed_in = value; }
+    bool IsStreamedIn() const { return m_streamed_in; }
+    //! Distance to the sector bounds; negative when the point is inside them.
+    float DistanceTo(const Fvector& p) const;
+
+    CSector() : m_root(nullptr), m_streamed_in(true)
+    {
+        m_center.set(0, 0, 0);
+        m_radius = 0;
+    }
     virtual ~CSector() = default;
 };
 

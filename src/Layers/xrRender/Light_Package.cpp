@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "Light_Package.h"
 
 namespace xray::render::RENDER_NAMESPACE

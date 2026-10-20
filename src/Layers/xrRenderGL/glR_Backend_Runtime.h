@@ -1,6 +1,7 @@
 #pragma once
 
 #include "glStateUtils.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -145,6 +146,19 @@ IC bool CBackend::ClearZBRect(GLuint zb, float depth, size_t numRects, const Ire
 
 ICF void CBackend::set_Format(SDeclaration* _decl)
 {
+    if (!_decl)
+    {
+        decl = nullptr;
+        vb = 0;
+        vb_stride = 0;
+        ib = 0;
+        cached_baseV = 0;
+        cached_bind_vb = 0;
+        cached_bind_stride = 0;
+        cached_bind_offset = size_t(-1);
+        return;
+    }
+
     if (decl != _decl)
     {
         PGO(Msg("PGO:v_format:%x", _decl));
@@ -154,16 +168,14 @@ ICF void CBackend::set_Format(SDeclaration* _decl)
         decl = _decl;
         CHK_GL(glBindVertexArray(_decl->dcl));
 
-        // Clear cached index buffer
+        // Clear cached vertex and index buffers because buffer bindings are stored inside VAO!
+        vb = 0;
+        vb_stride = 0;
         ib = 0;
-        if (!GLAD_GL_ARB_vertex_attrib_binding)
-        {
-            // Classic path: attrib pointers live inside the VAO we just switched to, and
-            // they are only (re)specified by set_Vertices. Invalidate the VB cache so the
-            // next set_Vertices re-points even when the buffer itself didn't change.
-            vb = 0;
-            vb_base = 0;
-        }
+        cached_baseV = 0;
+        cached_bind_vb = 0;
+        cached_bind_stride = 0;
+        cached_bind_offset = size_t(-1);
     }
 }
 
@@ -245,6 +257,29 @@ ICF void CBackend::set_PP(GLuint _pp, pcstr _n)
     }
 }
 
+ICF void CBackend::bindVertexBase(u32 baseV)
+{
+    u32 stride = vb_stride;
+    if (!stride && decl)
+        stride = GetDeclVertexSize(decl->dcl_code.data(), 0);
+    const size_t byteOffset = size_t(baseV) * size_t(stride);
+    if (cached_bind_vb == vb && cached_bind_stride == stride && cached_bind_offset == byteOffset)
+        return;
+    if (GLAD_GL_ARB_vertex_attrib_binding)
+    {
+        CHK_GL(glBindVertexBuffer(0, vb, byteOffset, stride));
+    }
+    else
+    {
+        CHK_GL(glBindBuffer(GL_ARRAY_BUFFER, vb));
+        SetGLVertexPointer(decl, byteOffset);
+    }
+    cached_bind_vb = vb;
+    cached_bind_stride = stride;
+    cached_bind_offset = byteOffset;
+    cached_baseV = baseV;
+}
+
 ICF void CBackend::set_Vertices(GLuint _vb, u32 _vb_stride)
 {
     if (vb != _vb || vb_stride != _vb_stride)
@@ -256,16 +291,7 @@ ICF void CBackend::set_Vertices(GLuint _vb, u32 _vb_stride)
         vb = _vb;
         vb_stride = _vb_stride;
 
-        if (GLAD_GL_ARB_vertex_attrib_binding)
-        {
-            CHK_GL(glBindVertexBuffer(0, vb, 0, vb_stride));
-        }
-        else
-        {
-            CHK_GL(glBindBuffer(GL_ARRAY_BUFFER, vb));
-            SetGLVertexPointer(decl);
-            vb_base = 0; // pointers just re-specified at offset 0
-        }
+        bindVertexBase(0);
     }
 }
 
@@ -328,9 +354,7 @@ IC u32 GetIndexCount(D3DPRIMITIVETYPE T, u32 iPrimitiveCount)
 
 ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV, u32 startI, u32 PC)
 {
-    // Soft-failed pass (program failed to link, see _LinkPP): nothing is bound, a draw
-    // would just raise GL_INVALID_OPERATION per call. Skip it and keep the frame going.
-    if (0 == pp)
+    if (!decl || !vb || !ib || PC == 0)
         return;
 
     GLenum Topology = TranslateTopology(T);
@@ -340,26 +364,19 @@ ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 baseV, u32 startV, u32 countV,
     stat.render.verts += countV;
     stat.render.polys += PC;
     constants.flush();
-    if (glDrawElementsBaseVertex)
-        CHK_GL(glDrawElementsBaseVertex(Topology, iIndexCount, GL_UNSIGNED_SHORT, (void*)(startI * sizeof(GLushort)), baseV));
-    else
-    {
-        // OpenGL ES 3.0 has no base-vertex draws (glDrawElementsBaseVertex is ES 3.2) —
-        // fold baseV into the classic attrib pointers instead and issue a plain draw.
-        if (vb_base != baseV)
-        {
-            vb_base = baseV;
-            CHK_GL(glBindBuffer(GL_ARRAY_BUFFER, vb));
-            SetGLVertexPointerBase(decl, intptr_t(baseV) * vb_stride);
-        }
-        CHK_GL(glDrawElements(Topology, iIndexCount, GL_UNSIGNED_SHORT, (void*)(startI * sizeof(GLushort))));
-    }
+
+    // Base vertex is applied as a vertex-buffer binding offset (see
+    // bindVertexBase), so plain glDrawElements is used on every path.
+    // glDrawElementsBaseVertex is deliberately avoided: it segfaults Adreno
+    // drivers on flora draws (shared VB, baseV != 0).
+    bindVertexBase(baseV);
+    CHK_GL(glDrawElements(Topology, iIndexCount, GL_UNSIGNED_SHORT, (void*)(startI * sizeof(GLushort))));
     PGO(Msg("PGO:DIP:%dv/%df", countV, PC));
 }
 
 ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 startV, u32 PC)
 {
-    if (0 == pp) // soft-failed pass — see the indexed Render() overload above
+    if (!decl || !vb || PC == 0)
         return;
 
     GLenum Topology = TranslateTopology(T);
@@ -369,13 +386,16 @@ ICF void CBackend::Render(D3DPRIMITIVETYPE T, u32 startV, u32 PC)
     stat.render.verts += iIndexCount;
     stat.render.polys += PC;
     constants.flush();
+    bindVertexBase(0);
     CHK_GL(glDrawArrays(Topology, startV, iIndexCount));
     PGO(Msg("PGO:DIP:%dv/%df", iIndexCount, PC));
 }
 
 IC void CBackend::set_Geometry(SGeometry* _geom)
 {
-    set_Format(&*_geom->dcl);
+    if (!_geom)
+        return;
+    set_Format(_geom->dcl._get());
 
     set_Vertices(_geom->vb, _geom->vb_stride);
     set_Indices(_geom->ib);
@@ -485,7 +505,10 @@ ICF void CBackend::set_FillMode(u32 _mode)
     if (fill_mode != _mode)
     {
         fill_mode = _mode;
-        if (glPolygonMode) // absent in OpenGL ES (NULL glad entry) — wireframe just unsupported
+        // glPolygonMode is desktop-only; it is not available in OpenGL ES.
+        // Guard against a null function pointer (GLES wireframe fallback is
+        // not supported, so we simply keep the last supported fill mode).
+        if (glPolygonMode)
             glPolygonMode(GL_FRONT_AND_BACK, glStateUtils::ConvertFillMode(_mode));
     }
 }
@@ -547,8 +570,7 @@ void CBackend::set_pass_targets(const ref_rt& _1, const ref_rt& _2, const ref_rt
     set_RT(_3 ? _3->pRT : 0, 2);
     set_ZB(zb ? zb->pZRT : 0);
 
-    [[maybe_unused]] GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-    VERIFY(status == GL_FRAMEBUFFER_COMPLETE);
+    XR_GL_CHECK_FBO();
     CHK_GL(glDrawBuffers(3, buffers));
 
     const D3D_VIEWPORT viewport = { 0, 0, curr_rt_width, curr_rt_height, 0.f, 1.f };

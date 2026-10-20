@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "../xrRender/r_constants.h"
@@ -22,7 +22,12 @@ static class cl_sampler : public R_constant_setup
 // TODO: OGL: Use constant buffers like DX11.
 BOOL R_constant_table::parse(void* _desc, u32 destination)
 {
+    if (!_desc)
+        return FALSE;
+
     GLuint program = *(GLuint*)_desc;
+    if (!program)
+        return FALSE;
 
     // Get the maximum length of the constant name and allocate a buffer for it
     GLint maxLength;
@@ -33,13 +38,7 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
     GLint uniformCount;
     CHK_GL(glGetProgramiv(program, GL_ACTIVE_UNIFORMS, &uniformCount));
 
-    // Sampler texture units. GL does not guarantee the order glGetActiveUniform
-    // enumerates uniforms in (desktop drivers happen to follow location order, but
-    // mobile drivers like Adreno do not), so a sampler's position in the enumeration
-    // is NOT a valid texture-unit number. Assign units with our own counter so that
-    // the unit handed to glUniform1i matches the stage the backend binds the texture
-    // to (SampledImage reads the same C->samp.index). Must stay < mtMaxPixelShaderTextures.
-    u16 sampler_stage = 0;
+    u16 sampler_index = 0;
 
     for (GLint i = 0; i < uniformCount; i++)
     {
@@ -48,11 +47,8 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
         CHK_GL(glGetActiveUniform(program, i, maxLength, NULL, &size, &reg, name));
 
         // Remove index from arrays
-        if (size > 1)
-        {
-            char* str = strstr(name, "[0]");
-            if (str) *str = '\0';
-        }
+        char* str = strstr(name, "[0]");
+        if (str) *str = '\0';
 
         u16 type = RC_float;
         if (GL_BOOL == reg ||
@@ -70,6 +66,12 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
         u16 r_index = i;
         u16 r_type = u16(-1);
         GLuint r_location = glGetUniformLocation(program, name);
+        if (r_location == GLuint(-1))
+        {
+            string256 name_with_bracket;
+            xr_sprintf(name_with_bracket, "%s[0]", name);
+            r_location = glGetUniformLocation(program, name_with_bracket);
+        }
 
         // TypeInfo + class
         BOOL bSkip = FALSE;
@@ -127,10 +129,11 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
                 C->type = RC_sampler;
                 C->handler = &binder_sampler;
                 R_constant_load& L = C->samp;
+                u16 s_idx = sampler_index++;
                 if (destination & RC_dest_all)
-                    L.index = sampler_stage++;
+                    L.index = s_idx;
                 else
-                    L.index = u16(sampler_stage++ + ((destination & RC_dest_pixel) ? 0 : CTexture::rstVertex));
+                    L.index = u16(s_idx + ((destination & RC_dest_pixel) ? 0 : CTexture::rstVertex));
                 L.cls = RC_sampler;
                 L.location = r_location;
                 L.program = program;
@@ -149,7 +152,7 @@ BOOL R_constant_table::parse(void* _desc, u32 destination)
             bSkip = TRUE;
             break;
         default:
-            fatal("unsupported uniform");
+            Msg("! [glr_constants] Unknown or unsupported uniform type 0x%x for '%s'", reg, name);
             bSkip = TRUE;
             break;
         }

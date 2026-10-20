@@ -1,0 +1,34 @@
+--- src/Layers/xrRender/dxUIShader.cpp
++++ src/Layers/xrRender/dxUIShader.cpp
+@@ -14,23 +14,23 @@
+ 
+ CTexture* dxUIShader::GetBaseTexture() const
+ {
+-    if (!hShader || !hShader->E[0] || hShader->E[0]->passes.empty())
++    if (!hShader)
+         return nullptr;
+ 
+-    const auto& pass_ptr = hShader->E[0]->passes[0];
+-    if (!pass_ptr || !pass_ptr->T)
++    const SPass& pass = *hShader->E[0]->passes[0];
++    if (!pass.T)
+         return nullptr;
+ 
+-    const STextureList& textures = *pass_ptr->T;
++    const STextureList& textures = *pass.T;
+     if (textures.empty())
+         return nullptr;
+ 
+-    const R_constant* sbase = pass_ptr->constants ? pass_ptr->constants->get(baseTexture)._get() : nullptr;
+-    const size_t idx = (sbase && sbase->samp.index < textures.size()) ? sbase->samp.index : 0;
+-    if (idx >= textures.size())
++    const R_constant* sbase = pass.constants->get(baseTexture)._get();
++    const u32 index = sbase ? sbase->samp.index : 0;
++    if (index >= textures.size())
+         return nullptr;
+ 
+-    return textures[idx].second._get();
++    return textures[index].second._get();
+ }
+ 
+ xrImTextureData dxUIShader::GetImGuiTextureId()

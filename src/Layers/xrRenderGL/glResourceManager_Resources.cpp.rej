@@ -1,0 +1,29 @@
+--- src/Layers/xrRenderGL/glResourceManager_Resources.cpp
++++ src/Layers/xrRenderGL/glResourceManager_Resources.cpp
+@@ -108,16 +108,20 @@
+         return true;
+ 
+     if (GLAD_GL_ARB_separate_shader_objects)
+-        pp.pp = GLGeneratePipeline(pp.cName.c_str(), pass.ps ? pass.ps->sh : 0, pass.vs ? pass.vs->sh : 0, pass.gs ? pass.gs->sh : 0);
++        pp.pp = GLGeneratePipeline(pp.cName.c_str(), pass.ps->sh, pass.vs->sh, pass.gs->sh);
+     else
+     {
+-        if (!pass.ps || !pass.vs || !pass.ps->sh || !pass.vs->sh)
+-            return false;
+-
+-        const GLuint gs = pass.gs ? pass.gs->sh : 0;
+-        pp.pp = GLLinkMonolithicProgram(pp.cName.c_str(), pass.ps->sh, pass.vs->sh, gs);
++        pp.pp = GLLinkMonolithicProgram(pp.cName.c_str(), pass.ps->sh, pass.vs->sh, pass.gs->sh);
++
++        // A failed link returns program 0. Parsing the constant table of program 0 reads
++        // garbage uniform data and lands in R_constant_table::parse's fatal("unsupported
++        // uniform") — turning ONE broken shader pair into a boot-killing FATAL. Soft-fail
++        // instead: leave the constant table empty and let the pass be skipped at draw time
++        // (CBackend::set_PP), so boot continues and ALL broken pairs surface in one run.
+         if (pp.pp)
+             pp.constants.parse(&pp.pp, RC_dest_all);
++        else
++            Msg("! Pass '%s' failed to link — pass disabled, continuing", pp.cName.c_str());
+ 
+         pass.ps = nullptr;
+         pass.vs = nullptr;

@@ -1,6 +1,12 @@
 #pragma once
 
+// XR_MONOLITH_PORT: xr_fixed_map — из openxray (src/xrCore/Containers/
+// FixedMap.h). В монолите есть свой FixedMAP (src/xrCore/FixedMap.h) —
+// это разные контейнеры, оба нужны.
 #include "xrCore/Containers/FixedMap.h"
+// XR_MONOLITH_PORT: SHADER_PASSES_MAX определён в Shader.h; в openxray
+// он приходил из общего PCH слоя рендера.
+#include "Shader.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "glState.h"
 
 namespace xray::render::RENDER_NAMESPACE
@@ -53,8 +53,7 @@ void glState::Apply()
             {
                 CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_MIN_LOD, 0.f));
                 CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_MAX_LOD, FLT_MAX));
-#if !(defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID))
-                // GL_TEXTURE_LOD_BIAS: desktop-GL only, GL_INVALID_ENUM on OpenGL ES 3.0.
+#if !defined(XR_PLATFORM_ANDROID) && !defined(XRAY_USE_GLES)
                 CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_LOD_BIAS, ps_r__tf_Mipbias));
 #endif
             }
@@ -212,7 +211,8 @@ void glState::UpdateRenderState(u32 name, u32 value)
 
 void glState::UpdateSamplerState(u32 stage, u32 name, u32 value)
 {
-    if (stage < 0 || stage >= CTexture::mtMaxCombinedShaderTextures)
+    // stage is u32, so a negative sentinel (e.g. 0xFFFFFFFF) must not index the array.
+    if (stage >= CTexture::mtMaxCombinedShaderTextures)
         return;
 
     GLint currentFilter = (GLint)GL_NEAREST;
@@ -238,15 +238,14 @@ void glState::UpdateSamplerState(u32 stage, u32 name, u32 value)
         break;
     case D3DSAMP_BORDERCOLOR: /* D3DCOLOR */
     {
-        // GL_TEXTURE_BORDER_COLOR / glSamplerParameterIuiv need EXT_texture_border_clamp,
-        // absent in core OpenGL ES 3.0 (the glad entry is NULL on Apple GL-on-Metal and
-        // calling it crashes — hit on the sun shadow-map sampler). Border addressing itself
-        // falls back to CLAMP_TO_EDGE on ES (see glStateUtils), so just skip the color.
-        if (glSamplerParameterIuiv)
-        {
-            GLuint color[] = {color_get_R(value), color_get_G(value), color_get_B(value), color_get_A(value)};
-            CHK_GL(glSamplerParameterIuiv(m_samplerArray[stage], GL_TEXTURE_BORDER_COLOR, color));
-        }
+        // GL_TEXTURE_BORDER_COLOR / glSamplerParameterIuiv are only valid on
+        // GLES 3.2+ (desktop GL always supports them). Skip on older ES.
+#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
+        if (!GLAD_GL_ES_VERSION_3_2)
+            break;
+#endif
+        GLuint color[] = {color_get_R(value), color_get_G(value), color_get_B(value), color_get_A(value)};
+        CHK_GL(glSamplerParameterIuiv(m_samplerArray[stage], GL_TEXTURE_BORDER_COLOR, color));
     }
         break;
     case D3DSAMP_MAGFILTER: /* D3DTEXTUREFILTER filter to use for magnification */
@@ -262,19 +261,12 @@ void glState::UpdateSamplerState(u32 stage, u32 name, u32 value)
             value, currentFilter, true)));
         break;
     case D3DSAMP_MIPMAPLODBIAS: /* float Mipmap LOD bias */
-#if !(defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID))
-        // GL_TEXTURE_LOD_BIAS is a sampler param on desktop GL only; not in OpenGL ES 3.0
-        // (raises GL_INVALID_ENUM). ES applies LOD bias via textureLod in the shader.
+#if !defined(XR_PLATFORM_ANDROID) && !defined(XRAY_USE_GLES)
         CHK_GL(glSamplerParameterf(m_samplerArray[stage], GL_TEXTURE_LOD_BIAS, value));
 #endif
         break;
     case D3DSAMP_MAXMIPLEVEL: /* DWORD 0..(n-1) LOD index of largest map to use (0 == largest) */
-        // Dead code, and wrong if it ever woke up. No SetSAMP call site in the engine emits
-        // D3DSAMP_MAXMIPLEVEL (only tss_def.cpp:476 consumes it, on the DX11 path), and
-        // GL_TEXTURE_MAX_LEVEL is not a valid sampler-object parameter in ANY GL or ES version
-        // -- sampler objects take only WRAP_S/T/R, MIN/MAG_FILTER, MIN/MAX_LOD, LOD_BIAS,
-        // COMPARE_MODE/FUNC, BORDER_COLOR, MAX_ANISOTROPY. Per-texture level clamping is already
-        // applied to the texture object by the loader (glTexture.cpp:247-248).
+        CHK_GL(glSamplerParameteri(m_samplerArray[stage], GL_TEXTURE_MAX_LEVEL, value));
         break;
     case D3DSAMP_MAXANISOTROPY: /* DWORD maximum anisotropy */
         if (GLAD_GL_ARB_texture_filter_anisotropic || GLAD_GL_EXT_texture_filter_anisotropic)

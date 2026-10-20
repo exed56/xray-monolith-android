@@ -1,12 +1,9 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "xr_effgamma.h"
+#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
-float g_disp_ip_gamma = 1.f;
-float g_disp_ip_brightness = 1.f;
-float g_disp_ip_contrast = 1.f;
-
 IC u16 clr2gamma(float c)
 {
     int C = iFloor(c);
@@ -62,9 +59,6 @@ void CGammaControl::GenLUT(const DXGI_GAMMA_CONTROL_CAPABILITIES& GC, DXGI_GAMMA
 
 void CGammaControl::Update() const
 {
-    g_disp_ip_gamma = fGamma;
-    g_disp_ip_brightness = fBrightness;
-    g_disp_ip_contrast = fContrast;
 #if defined(USE_DX11)
     if (HW.pDevice)
     {

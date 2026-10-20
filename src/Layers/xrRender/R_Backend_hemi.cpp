@@ -1,7 +1,8 @@
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
 #include "R_Backend_hemi.h"
+#include "../../Include/xrRender/RenderVisual.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

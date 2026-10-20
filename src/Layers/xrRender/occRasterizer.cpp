@@ -2,11 +2,12 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "../../xrCore/stdafx.h"
 #include "occRasterizer.h"
 
 #ifdef DEBUG
 #include "xrRender_console.h"
+#include "../../xrEngine/device.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

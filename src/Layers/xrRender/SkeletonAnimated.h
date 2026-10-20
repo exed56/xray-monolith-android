@@ -4,7 +4,9 @@
 #include "Animation.h"
 #include "xrCore/Animation/SkeletonMotions.hpp"
 
-#include "Include/xrRender/KinematicsAnimated.h"
+#include "../../Include/xrRender/KinematicsAnimated.h"
+#include "../../Include/xrRender/RenderVisual.h"
+#include "../../Include/xrRender/Kinematics.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

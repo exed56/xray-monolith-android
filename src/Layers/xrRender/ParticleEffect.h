@@ -2,11 +2,11 @@
 
 #include "ParticleEffectDef.h"
 #ifdef _EDITOR
-#include "Layers/xrRender/FBasicVisual.h"
-#include "Layers/xrRender/dxParticleCustom.h"
+#include "FBasicVisual.h"
+#include "dxParticleCustom.h"
 #else // _EDITOR
-#include "Layers/xrRender/FBasicVisual.h"
-#include "Layers/xrRender/dxParticleCustom.h"
+#include "FBasicVisual.h"
+#include "dxParticleCustom.h"
 #endif // _EDITOR
 
 namespace xray::render::RENDER_NAMESPACE
