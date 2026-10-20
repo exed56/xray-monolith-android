@@ -21,7 +21,10 @@ public:
 		stHor,
 	};
 
-protected:
+// XR_MONOLITH_PORT: слой рендера (dxStatGraphRender.cpp) обращается к этим
+// членам напрямую — в монолите это был один модуль, после переноса слоя
+// рендера доступ перестал быть законным. Делаем члены публичными.
+public:
 	struct SElement
 	{
 		u32 color;
@@ -80,7 +83,7 @@ protected:
 	DEFINE_DEQUE(SMarker, MarkersDeq, MarkersDeqIt);
 	MarkersDeq m_Markers;
 
-protected:
+public:
 	// virtual void RenderBack ();
 
 	// virtual void RenderBars ( FVF::TL0uv** ppv, ElementsDeq* pelements );
