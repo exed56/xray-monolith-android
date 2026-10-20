@@ -1098,3 +1098,42 @@ inline unsigned long long GetTickCount64()
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (unsigned long long)ts.tv_sec * 1000ULL + ts.tv_nsec / 1000000ULL;
 }
+
+// XR_MONOLITH_PORT: константы и типы Windows, которые использует код движка.
+#ifndef CP_ACP
+#define CP_ACP 0
+#endif
+#ifndef CP_UTF8
+#define CP_UTF8 65001
+#endif
+#ifndef _TRUNCATE
+#define _TRUNCATE ((size_t)-1)
+#endif
+#ifndef INT
+#define INT int
+#endif
+#ifndef INT_MAX
+#define INT_MAX 2147483647
+#endif
+#ifndef BITMAPINFOHEADER
+typedef struct _BITMAPINFOHEADER
+{
+    unsigned long biSize;
+    long biWidth;
+    long biHeight;
+    unsigned short biPlanes;
+    unsigned short biBitCount;
+    unsigned long biCompression;
+    unsigned long biSizeImage;
+    long biXPelsPerMeter;
+    long biYPelsPerMeter;
+    unsigned long biClrUsed;
+    unsigned long biClrImportant;
+} BITMAPINFOHEADER;
+#endif
+#ifndef CLSCTX_INPROC_SERVER
+#define CLSCTX_INPROC_SERVER 1
+#endif
+#ifndef CLSCTX_ALL
+#define CLSCTX_ALL 23
+#endif

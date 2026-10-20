@@ -29,6 +29,9 @@
   MODIFICATIONS.
 
  */
+#include "../../xrCore/_std_extensions.h"
+#include "../../xrCore/vector.h"
+
 #ifndef _AINTH
 #define _AINTH
 

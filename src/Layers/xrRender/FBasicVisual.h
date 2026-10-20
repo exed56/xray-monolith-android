@@ -1,4 +1,6 @@
-#pragma once
+#pragma once#include "BufferUtils.h"
+#include "Shader.h"
+
 
 #include "../../xrEngine/vis_common.h"
 

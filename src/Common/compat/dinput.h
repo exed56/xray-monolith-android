@@ -222,6 +222,11 @@ public:
 #define DIK_DECIMAL        0x53
 #define DIK_DIVIDE         0x35
 #define DIK_APPS           0x5D
+#define DIK_NUMPADENTER    0x9C
+#define DIK_LALT           0x38
+#define DIK_RALT           0x39
+#define DIK_OEM_1          0xBA
+#define DIK_OEM_2          0xBF
 #define DIK_INSERT         0x52
 #define DIK_DELETE         0x53
 #define DIK_HOME           0x54
@@ -249,3 +254,8 @@ public:
 #define DIK_LWIN           0x5B
 #define DIK_RWIN           0x5C
 #define DIK_APPS           0x5D
+#define DIK_NUMPADENTER    0x9C
+#define DIK_LALT           0x38
+#define DIK_RALT           0x39
+#define DIK_OEM_1          0xBA
+#define DIK_OEM_2          0xBF

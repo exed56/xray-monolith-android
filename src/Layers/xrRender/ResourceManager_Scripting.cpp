@@ -1,4 +1,5 @@
 #include "../../xrCore/stdafx.h"
+#include <luabind/return_reference_to_policy.hpp>
 #pragma hdrstop
 
 #include "ResourceManager.h"

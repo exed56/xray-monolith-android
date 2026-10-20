@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../xrCore/xrCore.h"
+#include "../xrServerEntities/script_export_space.h"
 
 template <typename _condition_type, typename _value_type>
 class COperatorConditionAbstract;
@@ -85,12 +86,12 @@ using CGameLevelParams = SGameLevel<_dist_type, _index_type, _iteration_type>;
 
 using CGameVertexParams = SGameVertex<_dist_type, _index_type, _iteration_type>;
 
-class XRAICORE_API CScriptWorldProperty
+class ENGINE_API CScriptWorldProperty
 {
     DECLARE_SCRIPT_REGISTER_FUNCTION();
 };
 
-class XRAICORE_API CScriptWorldState
+class ENGINE_API CScriptWorldState
 {
     DECLARE_SCRIPT_REGISTER_FUNCTION();
 };

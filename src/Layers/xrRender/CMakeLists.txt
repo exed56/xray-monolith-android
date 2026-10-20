@@ -197,14 +197,22 @@ set(xrRender_obj_FILES
     blenders/blender_luminance.h
     blenders/blender_ssao.cpp
     blenders/blender_ssao.h
-    blenders/dx11HDAOCSBlender.cpp
-    blenders/dx11HDAOCSBlender.h
-    blenders/dx11MSAABlender.cpp
-    blenders/dx11MSAABlender.h
-    blenders/dx11MinMaxSMBlender.cpp
-    blenders/dx11MinMaxSMBlender.h
-    blenders/dx11RainBlender.cpp
-    blenders/dx11RainBlender.h
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11HDAOCSBlender.cpp
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11HDAOCSBlender.h
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11MSAABlender.cpp
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11MSAABlender.h
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11MinMaxSMBlender.cpp
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11MinMaxSMBlender.h
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11RainBlender.cpp
+    # XR_MONOLITH_PORT: DX11-специфичный блендер, на Android не нужен
+    # blenders/dx11RainBlender.h
     blenders/glMSAABlender.cpp
     blenders/glMinMaxSMBlender.cpp
     blenders/glRainBlender.cpp

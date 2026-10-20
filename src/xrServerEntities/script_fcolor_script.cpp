@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "pch_script.h"
+#include <luabind/return_reference_to_policy.hpp>
 #include "script_fcolor.h"
 
 using namespace luabind;
