@@ -9,6 +9,10 @@
 #pragma once
 
 #include "../xrServerEntities/script_space_forward.h"
+#include "./GameTaskDefs.h"
+#include "./pda_space.h"
+#include "../xrServerEntities/ai_sounds.h"
+#include "./ai_monster_space.h"
 #include "script_bind_macroses.h"
 #include "../xrServerEntities/script_export_space.h"
 #include "xr_time.h"
@@ -43,9 +47,6 @@
 #include "searchlight.h"
 #endif
 
-enum EPdaMsg : int;
-enum ESoundTypes : int;
-enum ETaskState : int;
 namespace ALife { enum ERelationType; }
 namespace ScriptEntity { enum EActionType; }
 namespace MovementManager { enum EPathType : u32; }
@@ -71,15 +72,8 @@ namespace MemorySpace {
 };
 
 namespace MonsterSpace {
-	enum EBodyState : int;
-	enum EMovementType : int;
-	enum EMovementDirection : int;
 	enum EDirectionType : int;
 	enum EPathState : int;
-	enum EObjectAction : int;
-	enum EMentalState : int;
-	enum EScriptMonsterMoveAction : int;
-	enum EScriptMonsterSpeedParam : int;
 	enum EScriptMonsterAnimAction : int;
 	enum EScriptMonsterGlobalAction : int;
 	enum EScriptSoundAnim : int;

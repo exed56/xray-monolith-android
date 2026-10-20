@@ -13,6 +13,14 @@
 #include "graph_engine_space.h"
 #endif
 
+// XR_MONOLITH_PORT: вспомогательная функция поиска пути для решателя.
+// Объявлена здесь, а определена в graph_engine_inline.h: так разрывается
+// цикл включений graph_engine.h -> PathManagers/path_manager.h ->
+// problem_solver.h -> problem_solver_inline.h -> graph_engine.h.
+template <typename _Solver, typename _State, typename _Solution>
+IC bool graph_engine_search_solver(const _Solver& solver, const _State& start, const _State& dest,
+    _Solution* solution);
+
 #define TEMPLATE_SPECIALIZATION                                                                                  \
     template <typename _operator_condition, typename _operator, typename _condition_state,                       \
         typename _condition_evaluator, typename _operator_id_type, bool _reverse_search, typename _operator_ptr, \
@@ -365,12 +373,10 @@ IC void CProblemSolverAbstract::solve()
     m_solution_changed = true;
     m_current_state.clear();
 
-    // Call to ai() was replaced with GEnv.AISpace
+    // Call to ai() was replaced with ai()
     // XXX: looks bad!
-    m_failed = !GEnv.AISpace->graph_engine().search(*this, reverse_search ? target_state() : current_state(),
-        reverse_search ? current_state() : target_state(), &m_solution,
-        GraphEngineSpace::CSolverBaseParameters(
-            GraphEngineSpace::_solver_dist_type(-1), GraphEngineSpace::_solver_condition_type(-1), 8000));
+    m_failed = !graph_engine_search_solver(*this, reverse_search ? target_state() : current_state(),
+        reverse_search ? current_state() : target_state(), &m_solution);
 #endif
 }
 

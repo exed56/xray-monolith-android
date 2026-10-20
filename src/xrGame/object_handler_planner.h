@@ -9,6 +9,8 @@
 #pragma once
 
 #include "action_planner.h"
+#include "./object_handler_space.h"
+#include "./ai_monster_space.h"
 
 class CAI_Stalker;
 class CInventoryItem;
@@ -18,12 +20,10 @@ class CFoodItem;
 
 namespace ObjectHandlerSpace
 {
-	enum EWorldProperties : int;
 };
 
 namespace MonsterSpace
 {
-	enum EObjectAction : int;
 };
 
 class CObjectHandlerPlanner : public CActionPlanner<CAI_Stalker, true>

@@ -9,6 +9,8 @@
 #pragma once
 
 #include "../../CustomMonster.h"
+#include "./ai_stalker_space.h"
+#include "../../ai_monster_space.h"
 #include "../../object_handler.h"
 #include "../../AI_PhraseDialogManager.h"
 #include "../../step_manager.h"
@@ -43,12 +45,10 @@
 
 namespace MonsterSpace
 {
-	enum EMovementDirection : int;
 };
 
 namespace StalkerSpace
 {
-	enum EBodyAction : int;
 };
 
 namespace smart_cover

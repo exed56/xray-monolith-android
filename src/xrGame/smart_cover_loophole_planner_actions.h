@@ -9,6 +9,7 @@
 #define SMART_COVER_LOOPHOLE_PLANNER_ACTIONS_H_INCLUDED
 
 #include "smart_cover_detail.h"
+#include "./object_handler_space.h"
 #include "smart_cover_planner_actions.h"
 
 #include "../xrServerEntities/xrServer_Space.h"
@@ -18,7 +19,6 @@ class CPropertyStorage;
 
 namespace StalkerDecisionSpace
 {
-	enum EWorldProperties : int;
 }
 
 namespace smart_cover

@@ -19,8 +19,7 @@
 #include "vertex_manager_hash_fixed.h"
 #include "data_storage_binary_heap.h"
 #endif
-#include "../xrEngine/profiler.h"
-#include "problem_solver.h"
+#include "../xrCore/profiler.h"
 #include "operator_condition.h"
 #include "condition_state.h"
 #include "operator_abstract.h"
@@ -111,4 +110,5 @@ public:
 #endif
 };
 
+#include "problem_solver.h"
 #include "graph_engine_inline.h"

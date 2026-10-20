@@ -11,9 +11,6 @@
 
 namespace MonsterSpace
 {
-	enum EBodyState : int;
-	enum EMovementType : int;
-	enum EMentalState : int;
 	enum EPathType : u32;
 };
 
@@ -24,7 +21,6 @@ namespace MovementManager
 
 namespace DetailPathManager
 {
-	enum EDetailPathType : int;
 };
 
 namespace smart_cover
@@ -122,5 +118,7 @@ private:
 }; // class stalker_movement_params
 
 #include "stalker_movement_params_inline.h"
+#include "./ai_monster_space.h"
+#include "./detail_path_manager_space.h"
 
 #endif // #ifndef STALKER_MOVEMENT_PARAMS_H_INCLUDED

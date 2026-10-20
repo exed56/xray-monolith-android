@@ -1,3 +1,14 @@
+// XR_MONOLITH_PORT: определение функции поиска для решателя (см.
+// problem_solver_inline.h). Здесь CGraphEngine уже определён.
+template <typename _Solver, typename _State, typename _Solution>
+inline bool graph_engine_search_solver(const _Solver& solver, const _State& start, const _State& dest,
+    _Solution* solution)
+{
+    return ai().graph_engine().search(solver, start, dest, solution,
+        GraphEngineSpace::CSolverBaseParameters(
+            GraphEngineSpace::_solver_dist_type(-1), GraphEngineSpace::_solver_condition_type(-1), 8000));
+}
+
 ////////////////////////////////////////////////////////////////////////////
 //  Module      : graph_engine_inline.h
 //  Created     : 21.03.2002
@@ -37,7 +48,7 @@ template <typename _Graph, typename _Parameters>
 inline bool CGraphEngine::search(const _Graph& graph, const _index_type& start_node, const _index_type& dest_node,
     xr_vector<_index_type>* node_path, const _Parameters& parameters)
 {
-    const auto& level_graph = GEnv.AISpace->level_graph();
+    const auto& level_graph = ai().level_graph();
     const bool vertices_valid = level_graph.valid_vertex_id(start_node) && level_graph.valid_vertex_id(dest_node);
     VERIFY2(vertices_valid, make_string("start_node: %u, dest_node: %u", start_node, dest_node));
     if (!vertices_valid)

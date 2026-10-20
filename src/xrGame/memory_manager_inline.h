@@ -9,6 +9,7 @@
 #pragma once
 #include "../xrServerEntities/smart_cast.h"
 #include "../xrCore/_stl_extensions.h"
+#include "memory_manager.h"
 #include "./CustomMonster.h"
 #include "./entity_alive.h"
 

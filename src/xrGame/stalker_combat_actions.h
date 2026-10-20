@@ -9,14 +9,13 @@
 #pragma once
 
 #include "stalker_combat_action_base.h"
+#include "./ai_monster_space.h"
 #include "random32.h"
 
 class CCoverPoint;
 
 namespace MonsterSpace
 {
-	enum EBodyState : int;
-	enum EMovementType : int;
 }
 
 //////////////////////////////////////////////////////////////////////////

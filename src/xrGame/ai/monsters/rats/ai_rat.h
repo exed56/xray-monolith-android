@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../../../CustomMonster.h"
+#include "../../../../xrServerEntities/ai_sounds.h"
 #include "../../../eatable_item.h"
 #include "../../../seniority_hierarchy_holder.h"
 #include "../../../team_hierarchy_holder.h"
@@ -21,7 +22,6 @@
 
 class CBlend;
 class CPatrolPath;
-enum ESoundTypes : int;
 class rat_state_manager;
 
 namespace steering_behaviour

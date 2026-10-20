@@ -9,11 +9,11 @@
 #pragma once
 
 #include "InventoryOwner.h"
+#include "./ai_monster_space.h"
 #include "graph_engine_space.h"
 
 namespace MonsterSpace
 {
-	enum EObjectAction : int;
 }
 
 class CAI_Stalker;

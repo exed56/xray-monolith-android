@@ -9,6 +9,7 @@
 #pragma once
 
 #include "memory_space.h"
+#include "../xrServerEntities/ai_sounds.h"
 #include "../xrEngine/xr_object.h"
 #include "../xrSound/Sound.h"
 #include "./memory_manager.h"
@@ -22,7 +23,6 @@ namespace MemorySpace
 	struct CSoundObject;
 };
 
-enum ESoundTypes : int;
 
 class CCustomMonster;
 class CAI_Stalker;

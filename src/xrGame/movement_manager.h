@@ -9,6 +9,7 @@
 #pragma once
 
 #include "ai_monster_space.h"
+#include "./detail_path_manager_space.h"
 #include "graph_engine_space.h"
 #include "../xrServerEntities/game_graph_space.h"
 #include "../xrEngine/xr_object.h"
@@ -22,7 +23,6 @@ namespace MovementManager
 
 namespace DetailPathManager
 {
-	enum EDetailPathType : int;
 };
 
 template <

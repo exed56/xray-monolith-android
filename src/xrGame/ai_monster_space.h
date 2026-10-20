@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../xrServerEntities/xrServer_Space.h"
+#include "./script_game_object.h"
 
 namespace MonsterSpace
 {
@@ -32,7 +33,6 @@ namespace MonsterSpace
 		eMovementTypeRun,
 		eMovementTypeStand,
 	};
-
 	enum EMovementDirection
 	{
 		eMovementDirectionForward = 0,

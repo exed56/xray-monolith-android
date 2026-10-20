@@ -1,9 +1,7 @@
-////////////////////////////////////////////////////////////////////////////
-//	Module 		: patrol_path_params_inline.h
-//	Created 	: 30.09.2003
-//  Modified 	: 29.06.2004
-//	Author		: Dmitriy Iassenev
-//	Description : Patrol path parameters class inline functions
-////////////////////////////////////////////////////////////////////////////
-
 #pragma once
+
+// XR_MONOLITH_PORT: реализация перенесена в openxray
+// (xrAICore/Navigation/PatrolPath/patrol_path_params_inline.h). Здесь оставлена обёртка, иначе
+// определения классов дублировались бы.
+
+#include "PatrolPath/patrol_path_params_inline.h"
