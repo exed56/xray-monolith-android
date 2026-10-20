@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../../xrEngine/xr_object.h"
+
 class CMonsterSquad;
 class CEntity;
 
@@ -39,4 +41,3 @@ extern CMonsterSquadManager* g_monster_squad;
 
 #include "ai_monster_squad_manager_inline.h"
 #include "../../../xrCDB/ISpatial.h"
-#include "../../../xrEngine/xr_object.h"
