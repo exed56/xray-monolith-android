@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../cover_manager.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\

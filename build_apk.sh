@@ -20,9 +20,11 @@ JNILIBS="$ROOT/android/app/src/main/jniLibs/arm64-v8a"
 ABI=arm64-v8a
 
 NO_NATIVE=0
+ALLOW_PARTIAL=0
 for a in "$@"; do
     case "$a" in
         --no-native) NO_NATIVE=1 ;;
+        --allow-partial) ALLOW_PARTIAL=1 ;;
     esac
 done
 
@@ -55,13 +57,20 @@ collect libSDL2.so libopenal.so libogg.so libvorbis.so libtheora.so \
         libc++_shared.so
 
 if [ ! -f "$JNILIBS/libmain.so" ]; then
-    echo -e "${RED}Нет libmain.so — нативная часть не собрана${NC}"
-    exit 1
+    if [ "$ALLOW_PARTIAL" = "1" ]; then
+        echo -e "${YELLOW}Внимание: нет libmain.so — libxrEngine.so ещё не собран.${NC}"
+        echo -e "${YELLOW}APK получится неполным (без движка).${NC}"
+    else
+        echo -e "${RED}Нет libmain.so — нативная часть не собрана${NC}"
+        echo -e "${RED}(Для проверки упаковки: --allow-partial)${NC}"
+        exit 1
+    fi
 fi
 
 echo -e "${YELLOW}Сборка APK...${NC}"
 cd "$ROOT/android"
-./gradlew --offline assembleRelease "$@"
+# свои флаги (--no-native/--allow-partial) в gradle не передаём
+./gradlew --offline assembleRelease
 
 APK="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
 if [ -f "$APK" ]; then

@@ -1046,3 +1046,12 @@ inline void timeEndPeriod(DWORD ms) { (void)ms; }
 #ifndef interface
 #define interface struct
 #endif
+
+// XR_MONOLITH_PORT: _localtime64 — CRT MSVC. На других платформах —
+// localtime_r с 64-битным временем.
+#include <ctime>
+inline struct tm* _localtime64(const long long* timep)
+{
+    time_t t = (time_t)*timep;
+    return localtime(&t);
+}
