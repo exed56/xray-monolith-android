@@ -4,6 +4,7 @@
 
 
 #include "mixed_delegate.h"
+#include "StdAfx.h"
 #include "account_manager.h"
 #include "../xrServerEntities/script_export_space.h"
 #include "login_manager.h"

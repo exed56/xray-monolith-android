@@ -10,6 +10,7 @@
 #define INVENTORY_UPGRADE_H_INCLUDED
 
 #include "inventory_upgrade_base.h"
+#include "../xrServerEntities/pch_script.h"
 
 namespace inventory
 {
@@ -31,7 +32,7 @@ namespace inventory
 			{
 				IC return_type operator()() const
 				{
-					return functr(parameter);
+					return functr(this->parameter);
 				}
 			};
 
@@ -42,7 +43,7 @@ namespace inventory
 
 				IC return_type operator()() const
 				{
-					return functr(parameter, parameter2);
+					return functr(this->parameter, this->parameter2);
 				}
 			};
 
@@ -53,7 +54,7 @@ namespace inventory
 
 				IC return_type operator()() const
 				{
-					return functr(parameter, parameter2, parameter3);
+					return functr(this->parameter, this->parameter2, this->parameter3);
 				}
 			};
 
@@ -62,7 +63,7 @@ namespace inventory
 			{
 				IC void operator()() const
 				{
-					functr(parameter);
+					functr(this->parameter);
 				}
 			};
 
@@ -72,7 +73,7 @@ namespace inventory
 				LPCSTR parameter2;
 				IC void operator()() const
 				{
-					functr(parameter, parameter2);
+					functr(this->parameter, this->parameter2);
 				}
 			};
 
@@ -82,7 +83,7 @@ namespace inventory
 				int parameter3;
 				IC void operator()() const
 				{
-					functr(parameter, parameter2, parameter3);
+					functr(this->parameter, this->parameter2, this->parameter3);
 				}
 			};
 		} // namespace detail

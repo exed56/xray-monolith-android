@@ -1,14 +1,8 @@
 #pragma once
 
-#ifdef DEBUG
 
 #include "../../xrCore/xr_types.h"
 #include "DebugShader.h"
-
-// fwd. decl.
-template <class T> struct _vector3;
-using Fvector = _vector3<float>;
-struct Fmatrix;
 
 class IDebugRender
 {
@@ -50,4 +44,4 @@ public:
 #endif //	DEBUG
 };
 
-#endif // DEBUG
+

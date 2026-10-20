@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "../xrEngine/xr_object.h"
+
 // XR_MONOLITH_PORT: MotionID определён здесь.
 #include "../Include/xrRender/animation_motion.h"
 
@@ -34,5 +36,4 @@ public:
 };
 
 #include "stalker_animation_script_inline.h"
-#include "../xrEngine/xr_object.h"
 #include "../xrCDB/ISpatial.h"

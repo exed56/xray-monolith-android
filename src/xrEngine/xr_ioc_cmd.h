@@ -1,5 +1,6 @@
 #pragma once
 #include "Text_Console.h"
+#include "../Common/compat/d3d9.h"
 
 #define CMD0(cls) { static cls x##cls(); Console->AddCommand(&x##cls);}
 #define CMD1(cls,p1) { static cls x##cls(p1); Console->AddCommand(&x##cls);}

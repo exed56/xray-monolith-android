@@ -8,6 +8,9 @@
 
 #pragma once
 #include "../Include/xrRender/DebugRender.h"
+#include "debug_renderer.h"
+#include "../Include/xrAPI/xrAPI.h"
+#include "debug_renderer.h"
 
 IC void CDebugRenderer::render()
 {
