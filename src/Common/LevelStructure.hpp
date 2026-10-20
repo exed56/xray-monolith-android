@@ -2,6 +2,7 @@
 
 #include "GUID.hpp"
 #include "../xrCore/_fbox.h"
+#include "../xrCore/_types.h"
 
 constexpr cpcstr LEVEL_GRAPH_NAME = "level.ai";
 

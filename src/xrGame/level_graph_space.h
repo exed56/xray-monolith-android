@@ -7,53 +7,51 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
-#include "./level_graph.h"
 
 namespace LevelGraph
 {
-	class CHeader : private hdrNODES
-	{
-	private:
-		friend class CRenumbererConverter;
+class CHeader : private hdrNODES
+{
+private:
+    friend class CRenumbererConverter;
 
-	public:
-		ICF u32 version() const;
-		ICF u32 vertex_count() const;
-		ICF float cell_size() const;
-		ICF float factor_y() const;
-		ICF const Fbox& box() const;
-		ICF const xrGUID& guid() const;
-	};
+public:
+    ICF u32 version() const;
+    ICF u32 vertex_count() const;
+    ICF float cell_size() const;
+    ICF float factor_y() const;
+    ICF const Fbox& box() const;
+    ICF const xrGUID& guid() const;
+};
 
-	typedef NodePosition13 CPosition;
+typedef NodePosition CPosition;
 
-	class CVertex : private NodeCompressed13
-	{
-	private:
-		friend class CRenumbererConverter;
+class CLevelVertex : public NodeCompressed
+{
+private:
+    friend class CRenumbererConverter;
 
-	public:
-		ICF u32 link(int i) const;
-		ICF u16 high_cover(u8 index) const;
-		ICF u16 low_cover(u8 index) const;
-		ICF u16 plane() const;
-		ICF const CPosition& position() const;
-		ICF bool operator<(const LevelGraph::CVertex& vertex) const;
-		ICF bool operator>(const LevelGraph::CVertex& vertex) const;
-		ICF bool operator==(const LevelGraph::CVertex& vertex) const;
-		friend class CLevelGraph;
-	};
-	static_assert(sizeof(CVertex) == sizeof(NodeCompressed13), "Unexpected level graph vertex size");
+public:
+    ICF u32 link(int i) const;
+    ICF u16 high_cover(u8 index) const;
+    ICF u16 low_cover(u8 index) const;
+    ICF u16 plane() const;
+    ICF const CPosition& position() const;
+    ICF bool operator<(const LevelGraph::CLevelVertex& vertex) const;
+    ICF bool operator>(const LevelGraph::CLevelVertex& vertex) const;
+    ICF bool operator==(const LevelGraph::CLevelVertex& vertex) const;
+    friend class CLevelGraph;
+};
 
-	struct SSegment
-	{
-		Fvector v1;
-		Fvector v2;
-	};
+struct SSegment
+{
+    Fvector v1;
+    Fvector v2;
+};
 
-	struct SContour : public SSegment
-	{
-		Fvector v3;
-		Fvector v4;
-	};
+struct SContour : public SSegment
+{
+    Fvector v3;
+    Fvector v4;
+};
 };

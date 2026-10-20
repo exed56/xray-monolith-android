@@ -43,10 +43,9 @@
 #include "searchlight.h"
 #endif
 
-enum EPdaMsg;
+enum EPdaMsg; : int;
 enum ESoundTypes : int;
-enum ETaskState;
-
+enum ETaskState; : int;
 namespace ALife { enum ERelationType; }
 namespace ScriptEntity { enum EActionType; }
 namespace MovementManager { enum EPathType : u32; }
@@ -72,25 +71,25 @@ namespace MemorySpace {
 };
 
 namespace MonsterSpace {
-	enum EBodyState;
-	enum EMovementType;
-	enum EMovementDirection;
-	enum EDirectionType;
-	enum EPathState;
-	enum EObjectAction;
-	enum EMentalState;
-	enum EScriptMonsterMoveAction;
-	enum EScriptMonsterSpeedParam;
-	enum EScriptMonsterAnimAction;
-	enum EScriptMonsterGlobalAction;
-	enum EScriptSoundAnim;
-	enum EMonsterSounds;
-	enum EMonsterHeadAnimType;
+	enum EBodyState; : int;
+	enum EMovementType; : int;
+	enum EMovementDirection; : int;
+	enum EDirectionType; : int;
+	enum EPathState; : int;
+	enum EObjectAction; : int;
+	enum EMentalState; : int;
+	enum EScriptMonsterMoveAction; : int;
+	enum EScriptMonsterSpeedParam; : int;
+	enum EScriptMonsterAnimAction; : int;
+	enum EScriptMonsterGlobalAction; : int;
+	enum EScriptSoundAnim; : int;
+	enum EMonsterSounds; : int;
+	enum EMonsterHeadAnimType; : int;
 	struct SBoneRotation;
 };
 
 namespace GameObject {
-	enum ECallbackType;
+	enum ECallbackType; : int;
 };
 
 class CGameObject;
@@ -157,7 +156,7 @@ class CScriptGameObject;
 
 namespace SightManager
 {
-	enum ESightType;
+	enum ESightType; : int;
 }
 
 struct CSightParams

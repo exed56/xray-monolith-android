@@ -1,51 +1,51 @@
 ////////////////////////////////////////////////////////////////////////////
-//	Module 		: data_storage_binary_heap.h
-//	Created 	: 21.03.2002
-//  Modified 	: 26.02.2004
-//	Author		: Dmitriy Iassenev
-//	Description : Binary heap data storage
+//  Module      : data_storage_binary_heap.h
+//  Created     : 21.03.2002
+//  Modified    : 26.02.2004
+//  Author      : Dmitriy Iassenev
+//  Description : Binary heap data storage
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/xr_types.h"
 
 struct CDataStorageBinaryHeap
 {
-	template <
-		typename _data_storage,
-		template <typename _T> class _vertex = CEmptyClassTemplate
-	>
-	class CDataStorage : public _data_storage::template CDataStorage<_vertex>
-	{
-	public:
-		typedef typename _data_storage::template CDataStorage<_vertex> inherited;
-		typedef typename inherited::CGraphVertex CGraphVertex;
-		typedef typename CGraphVertex::_dist_type _dist_type;
-		typedef typename CGraphVertex::_index_type _index_type;
+    template <typename TCompoundVertex>
+    struct VertexData
+    {
+    };
 
-		struct CGraphNodePredicate
-		{
-			IC bool operator()(CGraphVertex* node1, CGraphVertex* node2)
-			{
-				return (node1->f() > node2->f());
-			};
-		};
+    template <typename TManagerDataStorage>
+    class CDataStorage : public TManagerDataStorage
+    {
+    public:
+        using Inherited = TManagerDataStorage;
+        using Vertex = typename Inherited::Vertex;
+        using Distance = typename Vertex::Distance;
+        using Index = typename Vertex::Index;
 
-	protected:
-		CGraphVertex** m_heap;
-		CGraphVertex** m_heap_head;
-		CGraphVertex** m_heap_tail;
+        struct VertexPredicate
+        {
+            bool operator()(Vertex* a, Vertex* b) { return a->f() > b->f(); }
+        };
 
-	public:
-		IC CDataStorage(const u32 vertex_count);
-		virtual ~CDataStorage();
-		IC void init();
-		IC bool is_opened_empty() const;
-		IC void add_opened(CGraphVertex& vertex);
-		IC void decrease_opened(CGraphVertex& vertex, const _dist_type value);
-		IC void remove_best_opened();
-		IC void add_best_closed();
-		IC CGraphVertex& get_best() const;
-	};
+    protected:
+        Vertex** m_heap;
+        Vertex** m_heap_head;
+        Vertex** m_heap_tail;
+
+    public:
+        inline CDataStorage(const u32 vertex_count);
+        inline virtual ~CDataStorage();
+        inline void init();
+        inline bool is_opened_empty() const;
+        inline void add_opened(Vertex& vertex);
+        inline void decrease_opened(Vertex& vertex, const Distance value);
+        inline void remove_best_opened();
+        inline void add_best_closed();
+        inline Vertex& get_best() const;
+    };
 };
 
 #include "data_storage_binary_heap_inline.h"

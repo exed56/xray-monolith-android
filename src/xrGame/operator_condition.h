@@ -7,34 +7,30 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "../xrCore/xr_types.h"
 
-// XR_MONOLITH_PORT: параметры шаблона переименованы — одноимённые с ними
-// typedef'ы перекрывали их, и MSVC такое прощал, а clang запрещает.
-template <
-	typename _TConditionType,
-	typename _TValueType
->
+template <typename _condition_type, typename _value_type>
 class COperatorConditionAbstract
 {
 public:
-	typedef _TConditionType _condition_type;
-	typedef _TValueType _value_type;
+    typedef _condition_type condition_type;
+    typedef _value_type value_type;
 
 protected:
-	typedef COperatorConditionAbstract<_TConditionType, _TValueType> COperatorCondition;
+    typedef COperatorConditionAbstract<_condition_type, _value_type> COperatorCondition;
 
 protected:
-	_condition_type m_condition;
-	u32 m_hash;
-	_value_type m_value;
+    _condition_type m_condition;
+    u32 m_hash;
+    _value_type m_value;
 
 public:
-	IC COperatorConditionAbstract(const _condition_type condition, const _value_type value);
-	IC const _condition_type& condition() const;
-	IC const _value_type& value() const;
-	IC const u32& hash_value() const;
-	IC bool operator<(const COperatorCondition& condition) const;
-	IC bool operator==(const COperatorCondition& condition) const;
+    IC COperatorConditionAbstract(const _condition_type condition, const _value_type value);
+    IC const _condition_type& condition() const;
+    IC const _value_type& value() const;
+    IC const u32& hash_value() const;
+    IC bool operator<(const COperatorCondition& condition) const;
+    IC bool operator==(const COperatorCondition& condition) const;
 };
 
 #include "operator_condition_inline.h"

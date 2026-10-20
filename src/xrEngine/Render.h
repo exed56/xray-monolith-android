@@ -370,10 +370,13 @@ public:
 
 	//virtual IDirect3DBaseTexture9* texture_load (LPCSTR fname, u32& msize) = 0;
 	void shader_option_skinning(s32 mode) { m_skinning = mode; }
+	// XR_MONOLITH_PORT: сигнатура как в openxray (с IReader*). GL-реализация
+	// (src/Layers/xrRenderPC_GL/rgl_shaders.cpp) переопределяет именно её;
+	// старая (с указателем на данные) осталась от D3D-рендереров, которые на
+	// Android не собираются.
 	virtual HRESULT shader_compile(
 		LPCSTR name,
-		DWORD const* pSrcData,
-		UINT SrcDataLen,
+		IReader* fs,
 		LPCSTR pFunctionName,
 		LPCSTR pTarget,
 		DWORD Flags,

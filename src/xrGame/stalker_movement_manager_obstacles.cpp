@@ -21,6 +21,7 @@
 #include "level_path_builder.h"
 #include "../xrEngine/device.h"
 #include "./level_graph.h"
+#include "../xrCore/_types.h"
 
 #ifndef MASTER_GOLD
 #	include "ai_debug.h"
@@ -127,7 +128,7 @@ bool stalker_movement_manager_obstacles::can_build_restricted_path(const obstacl
 			level_path().dest_vertex_id(),
 			&m_temp_path,
 			evaluator_type(
-				type_max(_dist_type),
+				type_max<_dist_type>,
 				_iteration_type(-1),
 				4096
 			)

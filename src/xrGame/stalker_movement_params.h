@@ -11,9 +11,9 @@
 
 namespace MonsterSpace
 {
-	enum EBodyState;
-	enum EMovementType;
-	enum EMentalState;
+	enum EBodyState; : int;
+	enum EMovementType; : int;
+	enum EMentalState; : int;
 	enum EPathType : u32;
 };
 
@@ -24,7 +24,7 @@ namespace MovementManager
 
 namespace DetailPathManager
 {
-	enum EDetailPathType;
+	enum EDetailPathType; : int;
 };
 
 namespace smart_cover

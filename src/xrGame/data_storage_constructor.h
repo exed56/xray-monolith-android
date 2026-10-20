@@ -1,70 +1,44 @@
 ////////////////////////////////////////////////////////////////////////////
-//	Module 		: data_storage_constructor.h
-//	Created 	: 21.03.2002
-//  Modified 	: 28.02.2004
-//	Author		: Dmitriy Iassenev
-//	Description : Data storage constructor
+//  Module      : data_storage_constructor.h
+//  Created     : 21.03.2002
+//  Modified    : 28.02.2004
+//  Author      : Dmitriy Iassenev
+//  Description : Data storage constructor
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
 
-template <typename T>
-class CEmptyClassTemplate
+struct EmptyVertexData
+{
+    template <typename TCompoundVertex> // result mixin type
+    struct VertexData
+    {
+    };
+};
+
+template <typename... Components>
+struct CompoundVertex : Components::template VertexData<CompoundVertex<Components...>>...
 {
 };
 
-template <typename T1, typename T2>
-class CEmptyClassTemplate2
+template <typename TPriorityQueuee, // CDataStorageBucketList|CDataStorageBinaryHeap
+    typename TVertexManager, // CVertexManagerFixed|CVertexManagerHashFixed
+    typename TPathBuilder, // CEdgePath|CVertexPath
+    typename TVertexAllocator, // CVertexAllocatorFixed
+    typename TCompoundVertex,
+    typename TManagerDataStorage =
+        typename TVertexManager::template CDataStorage<TPathBuilder, TVertexAllocator, TCompoundVertex>,
+    typename TDataStorageBase = typename TPriorityQueuee::template CDataStorage<TManagerDataStorage>>
+struct PriorityQueueConstructor : public TDataStorageBase
 {
-};
+    using Inherited = TDataStorageBase;
+    using Vertex = TCompoundVertex;
+    using Index = typename Vertex::Index;
 
-#include "manager_builder_allocator_constructor.h"
-
-template <
-	typename _algorithm,
-	typename _manager,
-	typename _builder,
-	typename _allocator,
-	template <typename _T> class _vertex = CEmptyClassTemplate,
-	template<typename T1,
-		typename T2
-	>class _builder_allocator_constructor = CBuilderAllocatorConstructor,
-	template <
-		typename _1,
-		typename _2,
-		typename _3,
-		template<typename T1,
-			typename T2
-		>class _4
-	>
-	class _manager_builder_allocator_constructor = CManagerBuilderAllocatorConstructor
->
-struct CDataStorageConstructor :
-	public _algorithm::template CDataStorage<
-		_manager_builder_allocator_constructor<
-			_manager,
-			_builder,
-			_allocator,
-			_builder_allocator_constructor
-		>,
-		_vertex
-	>
-{
-	typedef typename _algorithm::template CDataStorage<
-		_manager_builder_allocator_constructor<
-			_manager,
-			_builder,
-			_allocator,
-			_builder_allocator_constructor
-		>,
-		_vertex
-	> inherited;
-
-	typedef typename inherited::CGraphVertex CGraphVertex;
-	typedef typename CGraphVertex::_index_type _index_type;
-
-	IC CDataStorageConstructor(const u32 vertex_count) :
-		inherited(vertex_count)
-	{
-	}
+    PriorityQueueConstructor(const u32 vertex_count) : Inherited(vertex_count) {}
+    void init() { Inherited::init(); }
+    Vertex& create_vertex(const Index& vertex_id)
+    {
+        return Inherited::create_vertex(Inherited::CDataStorageAllocator::create_vertex(), vertex_id);
+    }
 };

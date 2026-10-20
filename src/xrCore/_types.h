@@ -1,6 +1,10 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+// XR_MONOLITH_PORT: type_max/type_min и подобные макросы используют
+// std::numeric_limits — нужен <limits>.
+#include <limits>
+
 // Type defs
 typedef signed char s8;
 typedef unsigned char u8;
@@ -38,29 +42,42 @@ typedef pcstr LPCSTR;
 #endif
 
 // Type limits
-#define type_max(T) (std::numeric_limits<T>::max())
-#define type_min(T) (-std::numeric_limits<T>::max())
-#define type_zero(T) (std::numeric_limits<T>::min())
-#define type_epsilon(T) (std::numeric_limits<T>::epsilon())
+// XR_MONOLITH_PORT: макросы заменены шаблонными функциями. Форма
+// «type_max<u8>» (как в openxray) макросом не поддерживается: макрос с
+// аргументом срабатывает только при вызове «type_max<...>».
+// XR_MONOLITH_PORT: это переменные-шаблоны, как в openxray
+// (src/xrCore/xr_types.h). Раньше здесь были макросы, из-за чего форма
+// «type_max<u8>» (без скобок) не работала.
+template <class T>
+constexpr T type_max = std::numeric_limits<T>::max();
 
-#define int_max type_max(int)
-#define int_min type_min(int)
-#define int_zero type_zero(int)
+template <class T>
+constexpr T type_min = -std::numeric_limits<T>::max();
 
-#define flt_max type_max(float)
-#define flt_min type_min(float)
+template <class T>
+constexpr T type_zero = std::numeric_limits<T>::min();
+
+template <class T>
+constexpr T type_epsilon = std::numeric_limits<T>::epsilon();
+
+#define int_max type_max<int>
+#define int_min type_min<int>
+#define int_zero type_zero<int>
+
+#define flt_max type_max<float>
+#define flt_min type_min<float>
 //#define FLT_MAX 3.402823466e+38F /* max value */
 //#define FLT_MIN 1.175494351e-38F /* min positive value */
 #define FLT_MAX flt_max
 #define FLT_MIN flt_min
 
-#define flt_zero type_zero(float)
-#define flt_eps type_epsilon(float)
+#define flt_zero type_zero<float>
+#define flt_eps type_epsilon<float>
 
-#define dbl_max type_max(double)
-#define dbl_min type_min(double)
-#define dbl_zero type_zero(double)
-#define dbl_eps type_epsilon(double)
+#define dbl_max type_max<double>
+#define dbl_min type_min<double>
+#define dbl_zero type_zero<double>
+#define dbl_eps type_epsilon<double>
 
 typedef char string16[16];
 typedef char string32[32];

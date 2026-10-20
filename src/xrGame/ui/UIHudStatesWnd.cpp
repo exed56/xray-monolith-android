@@ -25,6 +25,7 @@
 #include "../../xrEngine/device.h"
 #include "../../xrEngine/IGame_Level.h"
 #include "../../xrCore/xr_ini.h"
+#include "../../xrCore/_types.h"
 
 CUIHudStatesWnd::CUIHudStatesWnd()
 	: m_b_force_update(true),
