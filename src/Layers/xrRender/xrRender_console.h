@@ -63,7 +63,6 @@ extern ECORE_API int ps_r__tf_Anisotropic;
 extern ECORE_API float ps_r__tf_Mipbias;
 
 extern ECORE_API int ps_r__clear_models_on_unload;
-extern ECORE_API int ps_r__fast_dxt;
 
 enum
 {
@@ -98,10 +97,6 @@ enum
 // R2
 extern ECORE_API bool ps_r2_sun_static;
 extern ECORE_API bool ps_r2_advanced_pp; // advanced post process and effects
-// r2_static_lighting: -1 = decide from the command line (default on Android: baked
-// lightmaps only), 0 = dynamic lights allowed, 1 = force baked lightmaps only.
-extern ECORE_API int ps_r2_static_lighting;
-extern ECORE_API int ps_r2_complex_pp; // force the legacy always-on complex PP path
 
 extern ECORE_API float ps_r2_ssaLOD_A;
 extern ECORE_API float ps_r2_ssaLOD_B;

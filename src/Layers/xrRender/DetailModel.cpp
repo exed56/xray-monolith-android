@@ -1,10 +1,9 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 #include "DetailModel.h"
 
 #if !defined(_EDITOR) && defined(USE_DX11)
-#include "xrStripify.h"
-#include "../../xrCore/xr_ini.h"
+#include "xrstripify.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

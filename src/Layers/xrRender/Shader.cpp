@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "Shader.h"

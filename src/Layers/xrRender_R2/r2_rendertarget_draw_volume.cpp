@@ -1,7 +1,7 @@
-#include "../../xrCore/stdafx.h"
-#include "../xrRender/du_sphere_part.h"
-#include "../xrRender/du_cone.h"
-#include "../xrRender/du_sphere.h"
+#include "stdafx.h"
+#include "Layers/xrRender/du_sphere_part.h"
+#include "Layers/xrRender/du_cone.h"
+#include "Layers/xrRender/du_sphere.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,7 +1,6 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include <FlexibleVertexFormat.h>
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

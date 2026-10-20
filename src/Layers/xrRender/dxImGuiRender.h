@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Include/xrRender/ImGuiRender.h"
+#include "Include/xrRender/ImGuiRender.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -2,16 +2,15 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
-#include "../../xrCore/Threading/ParallelForEach.hpp"
+#include "xrCore/Threading/ParallelForEach.hpp"
 
 #include "ResourceManager.h"
 #include "tss.h"
 #include "Blender.h"
 #include "Blender_Recorder.h"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,4 +1,4 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "blender_light_direct.h"
@@ -111,7 +111,13 @@ void CBlender_accum_direct::Compile(CBlender_Compile& C)
     case SE_SUN_FAR: // far pass, only stencil clipping performed
         //	FVF::TL2uv
         //C.r_Pass			("null",			"accum_sun_far",	false,	TRUE,	FALSE,blend,D3DBLEND_ONE,dest);
-        C.r_Pass("accum_sun", "accum_sun_far_nomsaa", false, TRUE, FALSE, blend, D3DBLEND_ONE, dest);
+        // Android fix: the legacy accum_sun_far_nomsaa fade path assumes the old
+        // TSM far quad and produced ~no light with the cascade matrices -> hard
+        // "fixed light radius" halo at the middle cascade edge (~40 m). The FAR
+        // pass runs fullscreen (Z ALWAYS, stencil unrestricted), so reuse the
+        // proven cascade near/middle shader with the far cascade m_shadow.
+        Msg("[sun-blender] R_GL compile element %d -> accum_sun_near_nomsaa_nominmax", C.iElement);
+        C.r_Pass("accum_sun", "accum_sun_near_nomsaa_nominmax", false, TRUE, FALSE, blend, D3DBLEND_ONE, dest);
         C.r_CullMode(D3DCULL_NONE);
         C.r_Sampler_rtf("s_position", r2_RT_P);
         C.r_Sampler_rtf("s_normal", r2_RT_N);

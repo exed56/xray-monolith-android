@@ -2,14 +2,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "WallmarksEngine.h"
-#include "../../xrEngine/xr_object.h"
-#include "../../xrEngine/GameFont.h"
+#include "xrEngine/xr_object.h"
+#include "xrEngine/GameFont.h"
 #include "SkeletonCustom.h"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
-#include "../../xrEngine/IGame_Level.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

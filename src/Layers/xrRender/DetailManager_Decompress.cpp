@@ -1,4 +1,4 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 #include "DetailManager.h"
 #include "xrCDB/Intersect.hpp"
@@ -12,7 +12,6 @@
 #include "scene.h"
 #include "sceneobject.h"
 #include "utils/ETools/ETools.h"
-#include "../../xrEngine/IGame_Level.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

@@ -1,13 +1,12 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "dxEnvironmentRender.h"
 
 #include "Blender.h"
 #include "ResourceManager.h"
 
-#include "../../xrEngine/Environment.h"
-#include "../../xrEngine/xr_efflensflare.h"
-#include "../../xrEngine/device.h"
+#include "xrEngine/Environment.h"
+#include "xrEngine/xr_efflensflare.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -255,8 +254,19 @@ void dxEnvironmentRender::RenderSky(CEnvironment& env)
 #if defined(USE_DX11)
     RCache.set_Textures(&sky_r_textures);
 #elif defined(USE_OGL)
+#   if defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID)
+    // iOS/GL ES: glad loads only ES entry points (gladLoadGLES2), so the desktop
+    // flags feeding HW.Caps.geometry.bVTF (GLAD_GL_VERSION_3_0 /
+    // GLAD_GL_ARB_texture_float) stay 0 and bVTF is always false. The skybox
+    // blender binds s_sky0/s_sky1 to $null, so skipping this call leaves the sky
+    // cubemaps unbound — an unbound samplerCube samples as (0,0,0,1) on ES with
+    // no GL error, rendering the sky black. Bind the per-frame lerped sky
+    // textures unconditionally, exactly as the DX11 path does.
+    RCache.set_Textures(&sky_r_textures);
+#   else
     if (HW.Caps.geometry.bVTF)
         RCache.set_Textures(&sky_r_textures);
+#   endif
 #else
 #   error No graphics API selected or enabled!
 #endif
@@ -381,12 +391,9 @@ void dxEnvironmentRender::OnDeviceCreate()
             tclouds1_tstage = C->samp.index;
     }
 
-    // NOTE: don't warn/fail when the tonemap stage is absent. The GL shaders
-    // legitimately omit the s_tonemap sampler under USE_VTF (see sky2.ps and
-    // clouds.ps); lerp() already skips u32(-1) stages. Failing here would
-    // abort startup on any VTF-capable GLES device.
-    tonemap_tstage_2sky = sh_2sky->E[0]->passes[0]->T->find_texture_stage(r2_RT_luminance_cur, false);
-    tonemap_tstage_clouds = clouds_sh->E[0]->passes[0]->T->find_texture_stage(r2_RT_luminance_cur, false);
+    const bool r2 = RImplementation.GenerationIsR2OrHigher();
+    tonemap_tstage_2sky = sh_2sky->E[0]->passes[0]->T->find_texture_stage(r2_RT_luminance_cur, r2);
+    tonemap_tstage_clouds = clouds_sh->E[0]->passes[0]->T->find_texture_stage(r2_RT_luminance_cur, r2);
 }
 
 void dxEnvironmentRender::OnDeviceDestroy()

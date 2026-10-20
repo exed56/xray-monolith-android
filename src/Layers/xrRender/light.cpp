@@ -1,7 +1,5 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "light.h"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -332,6 +330,19 @@ void light::Export(light_Package& package)
         {
         case IRender_Light::POINT:
         {
+#if defined(XR_PLATFORM_ANDROID)
+            // Mobile: a shadowed point light spawns 6 shadowmap face renders
+            // each. Near lamp/torch clusters (39 shadowed lights measured at
+            // Skadovsk ~= 21 ms of the frame) that is prohibitive. Small
+            // dynamic lights lose shadows; sun/directional keeps them.
+            // Toggle: rs_light_shadow_fix (1 = on).
+            extern int ps_light_shadow_fix;
+            if (ps_light_shadow_fix && flags.bShadow && range < 30.f)
+            {
+                package.v_point.push_back(this);
+                break;
+            }
+#endif
             // tough: create/update 6 shadowed lights
             if (nullptr == omnipart[0])
                 for (auto& p_light : omnipart)

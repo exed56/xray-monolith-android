@@ -1,11 +1,11 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
-#include "../../xrCore/buffer_vector.h"
+#include "xrCore/buffer_vector.h"
 
 #include "ResourceManager.h"
 #ifdef _EDITOR
-#include "../../Include/xrAPI/xrAPI.h"
+#include "Include/xrAPI/xrAPI.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

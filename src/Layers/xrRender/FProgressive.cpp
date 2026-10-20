@@ -2,12 +2,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "xrCore/FMesh.hpp"
 #include "FProgressive.h"
-#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,7 +1,6 @@
 #include "stdafx.h"
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/Environment.h"
-#include "../../xrEngine/device.h"
+#include "xrEngine/IGame_Persistent.h"
+#include "xrEngine/Environment.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -51,6 +50,16 @@ void CRenderTarget::accum_direct(CBackend& cmd_list, u32 sub_phase)
     u32 uiElementIndex = sub_phase;
     if ((uiElementIndex == SE_SUN_NEAR) && use_minmax_sm_this_frame())
         uiElementIndex = SE_SUN_NEAR_MINMAX;
+
+    {
+        static int dbg_acc = 0;
+        if (dbg_acc < 15)
+        {
+            Msg("[sun-accum] enter sub_phase=%d element=%d sunfilter=%d", sub_phase, uiElementIndex,
+                RImplementation.o.sunfilter);
+            ++dbg_acc;
+        }
+    }
 
     //	TODO: DX11: Remove half pixe offset
     // *** assume accumulator setted up ***
@@ -541,7 +550,13 @@ void CRenderTarget::accum_direct_cascade(CBackend& cmd_list, u32 sub_phase, Fmat
             Fvector4* pv = (Fvector4*)RImplementation.Vertex.Lock(ver_count, g_combine_cuboid.stride(), Offset);
 
             Fmatrix inv_XDcombine;
-            if (/*ps_r2_ls_flags_ext.is(R2FLAGEXT_SUN_ZCULLING) &&*/ sub_phase == SE_SUN_FAR)
+            // Sun-accumulate coverage: FAR must rasterize over ITS OWN cascade box
+            // (160 m, m_sun_cascades[2]). Upstream always used xform_prev here (the
+            // 40 m middle box), so direct sun light stopped at a hard camera-anchored
+            // ~40 m boundary ("fixed light radius" halo). xform_prev is only needed
+            // together with NV depth-bounds culling (R2FLAGEXT_SUN_ZCULLING), which
+            // is unavailable on GL/Android anyway.
+            if (ps_r2_ls_flags_ext.is(R2FLAGEXT_SUN_ZCULLING) && sub_phase == SE_SUN_FAR)
                 inv_XDcombine.invert(xform_prev);
             else
                 inv_XDcombine.invert(xform);
@@ -639,6 +654,15 @@ void CRenderTarget::accum_direct_cascade(CBackend& cmd_list, u32 sub_phase, Fmat
             cmd_list.set_Stencil(TRUE, D3DCMP_LESSEQUAL, dwLightMarkerID, 0xff, st_mask,
                 D3DSTENCILOP_KEEP, st_pass, D3DSTENCILOP_KEEP);
             cmd_list.Render(D3DPT_TRIANGLELIST, Offset, 0, 8, 0, 16);
+            {
+                static int dbg_ren = 0;
+                if (dbg_ren < 15)
+                {
+                    Msg("[sun-accum] rendered sub_phase=%d stencil_ref=%u st_mask=0x%x", sub_phase,
+                        dwLightMarkerID, st_mask);
+                    ++dbg_ren;
+                }
+            }
         }
         else
         {

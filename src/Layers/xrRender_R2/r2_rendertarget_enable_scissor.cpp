@@ -1,7 +1,6 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "xrCDB/Intersect.hpp"
-#include "../xrRender/du_cone.h"
-#include "../../xrEngine/device.h"
+#include "Layers/xrRender/du_cone.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

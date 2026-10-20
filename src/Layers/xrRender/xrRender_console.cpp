@@ -1,13 +1,12 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "xrRender_console.h"
 #include "xrCore/xr_token.h"
 #include "xrCore/Animation/SkeletonMotions.hpp"
 
-#include "../../xrEngine/XR_IOConsole.h"
-#include "../../xrEngine/xr_ioc_cmd.h"
-#include "../../xrEngine/TextureStreamer.h"
+#include "xrEngine/XR_IOConsole.h"
+#include "xrEngine/xr_ioc_cmd.h"
 
 #if RENDER != R_R1
 #include "r__pixel_calculator.h"
@@ -37,27 +36,7 @@ const xr_token qpreset_token[] =
     { nullptr, 0 }
 };
 
-// Three sun cascades at 2048 means ~12.6M shadow pixels per frame, an order of
-// magnitude more than the main colour buffer even at a reduced internal
-// resolution -- and every shadow-casting spot light pays a full map clear on top
-// of that. Mobile tile GPUs choke on it, so start at 1024 there; the
-// r2_smap_size cvar still overrides this.
-#if defined(XR_PLATFORM_ANDROID)
-u32 ps_r2_smapsize = 1024;
-#else
 u32 ps_r2_smapsize = 2048;
-#endif
-
-// Texture streaming (Android / mobile): keeps the GPU texture set inside a
-// memory budget by unloading least-recently-used textures (see CTextureStreamer).
-int ps_rs_texture_streaming = 1;   // 1 = enabled
-int ps_rs_texture_budget_mb = 256; // GPU memory budget for streamed textures, MB
-
-// Level streaming (map chunking): skips static geometry of sectors that are
-// far away from the camera; their textures are then evicted by the streamer.
-int ps_rs_level_streaming = 0;     // 1 = draw only nearby sectors
-int ps_rs_streaming_radius = 60;   // sector streaming radius, game units
-
 const xr_token qsmapsize_token[] =
 {
 #if !defined(MASTER_GOLD) || RENDER == R_R1
@@ -169,7 +148,6 @@ float ps_r__ssaHZBvsTEX = 96.f; // RO
 
 int ps_r__tf_Anisotropic = 8;
 float ps_r__tf_Mipbias = 0.0f;
-int ps_r__fast_dxt = 1; // fast CPU DXT decode via bcdec (0 = legacy gli path)
 
 int ps_r__clear_models_on_unload = 0; // Alundaio
 
@@ -191,13 +169,6 @@ int ps_r1_SoftwareSkinning = 0; // r1-only
 // R2
 bool ps_r2_sun_static = false;
 bool ps_r2_advanced_pp = true; // advanced post process and effects
-int ps_r2_static_lighting = -1; // -1 = auto (see CRender::create)
-// Route the final combine through rt_Color and always run phase_pp, even when no
-// post-process parameter is active. That is what the engine used to do
-// unconditionally ("HOLGER - HACK"); it costs an extra full-resolution render
-// target plus a full-resolution fullscreen pass, which mobile GPUs cannot
-// afford. Off by default, set r2_complex_pp 1 to restore the old behaviour.
-int ps_r2_complex_pp = 0;
 
 float ps_r2_ssaLOD_A = 64.f;
 float ps_r2_ssaLOD_B = 48.f;
@@ -251,8 +222,13 @@ float ps_r2_sun_depth_far_bias = -0.00002f; // -0.0000f
 float ps_r2_sun_depth_near_scale = 1.0000f; // 1.00001f
 float ps_r2_sun_depth_near_bias = 0.00001f; // -0.00005f
 float ps_r2_sun_lumscale = 1.0f; // 1.0f
+#if defined(XR_PLATFORM_ANDROID)
+float ps_r2_sun_lumscale_hemi = 1.5f;
+float ps_r2_sun_lumscale_amb = 2.0f;
+#else
 float ps_r2_sun_lumscale_hemi = 1.0f; // 1.0f
 float ps_r2_sun_lumscale_amb = 1.0f;
+#endif
 float ps_r2_gmaterial = 2.2f; //
 float ps_r2_zfill = 0.25f; // .1f
 
@@ -292,8 +268,18 @@ float dm_current_fade = 47.5; //float(2*dm_current_size)-.5f;
 float ps_current_detail_density = 0.6f;
 float ps_current_detail_height = 1.f;
 
+#if defined(XR_PLATFORM_ANDROID)
+// MT calculate handoff (worker wakeup + little-core execution) costs ~15 ms
+// per frame on mobile schedulers; running inline is strictly faster here.
+int ps_r2_mt_calculate = 0;
+#else
 int ps_r2_mt_calculate = 1;
+#endif
 int ps_r2_mt_render = 1;
+
+// Mobile point-light shadow downgrade (see light::Export): small shadowed
+// point lights (torches, lamps < 30 m) become unshadowed. 1 = fix on.
+int ps_light_shadow_fix = 1;
 
 xr_token ext_quality_token[] = {{"qt_off", 0}, {"qt_low", 1}, {"qt_medium", 2},
     {"qt_high", 3}, {"qt_extreme", 4}, {nullptr, 0}};
@@ -601,22 +587,6 @@ public:
     }
 };
 
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-class CCC_TextureStreamStats final : public IConsole_Command
-{
-public:
-    CCC_TextureStreamStats(pcstr name) : IConsole_Command(name) { bEmptyArgsHandled = true; }
-
-    void Execute(pcstr /*args*/) override
-    {
-        if (g_texture_streamer)
-            g_texture_streamer->DumpStats();
-        else
-            Msg("* TextureStreamer: not initialized");
-    }
-};
-#endif
-
 #if RENDER != R_R1
 class CCC_BuildSSA : public IConsole_Command
 {
@@ -816,18 +786,6 @@ void xrRender_initconsole()
     CMD2(CCC_tf_MipBias, "r2_tf_mipbias", &ps_r__tf_Mipbias); // {-3 +3}
 
     CMD4(CCC_Integer, "r__clear_models_on_unload", &ps_r__clear_models_on_unload, 0, 1); // Alundaio
-    CMD4(CCC_Integer, "r__fast_dxt", &ps_r__fast_dxt, 0, 1); // Android: bcdec fast path
-
-    // ----- Texture streaming (Android / mobile) -----
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    CMD4(CCC_Integer, "rs_texture_streaming", &ps_rs_texture_streaming, 0, 1);
-    CMD4(CCC_Integer, "rs_texture_budget_mb", &ps_rs_texture_budget_mb, 32, 512);
-    CMD1(CCC_TextureStreamStats, "rs_streaming_stats");
-
-    // Level streaming
-    CMD4(CCC_Integer, "rs_level_streaming", &ps_rs_level_streaming, 0, 1);
-    CMD4(CCC_Integer, "rs_streaming_radius", &ps_rs_streaming_radius, 10, 200);
-#endif
 
     // R1
     CMD4(CCC_Float, "r1_ssa_lod_a", &ps_r1_ssaLOD_A, 16, 96);
@@ -946,9 +904,6 @@ void xrRender_initconsole()
 
     CMD4(CCC_Float, "r2_slight_fade", &ps_r2_slight_fade, .2f, 1.f);
     CMD3(CCC_Token, "r2_smap_size", &ps_r2_smapsize, qsmapsize_token);
-    CMD4(CCC_Integer, "r2_complex_pp", &ps_r2_complex_pp, 0, 1);
-    // -1 = auto: on Android baked lightmaps only unless -nodlights was omitted.
-    CMD4(CCC_Integer, "r2_static_lighting", &ps_r2_static_lighting, -1, 1);
 
     Fvector tw_min, tw_max;
     tw_min.set(0, 0, 0);
@@ -1027,41 +982,9 @@ void xrRender_initconsole()
     //CMD3(CCC_Mask, "r2_sun_ignore_portals", &ps_r2_ls_flags, R2FLAG_SUN_IGNORE_PORTALS);
 
     CMD4(CCC_Integer, "r2_mt_calculate",    &ps_r2_mt_calculate, 0, 1);
+    CMD4(CCC_Integer, "rs_light_shadow_fix", &ps_light_shadow_fix, 0, 1);
 #if RENDER == R_R4
     CMD4(CCC_Integer, "r2_mt_render",       &ps_r2_mt_render,    0, 1);
-#endif
-
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    // Command line overrides for the streaming cvars. The Android launcher
-    // passes -rs_texture_streaming / -rs_texture_budget_mb / -rs_level_streaming
-    // / -rs_streaming_radius on low-memory devices; apply them here because the
-    // renderer console is only registered during device creation.
-    if (Core.Params)
-    {
-        auto apply_int_arg = [](pcstr name, int& value, int lo, int hi)
-        {
-            pcstr arg = strstr(Core.Params, name);
-            if (!arg)
-                return;
-            int parsed = 0;
-            if (sscanf(arg + xr_strlen(name), "%d", &parsed) != 1)
-                return;
-            value = parsed < lo ? lo : (parsed > hi ? hi : parsed);
-        };
-
-        apply_int_arg("-rs_texture_streaming ", ps_rs_texture_streaming, 0, 1);
-        apply_int_arg("-rs_texture_budget_mb ", ps_rs_texture_budget_mb, 32, 512);
-        apply_int_arg("-rs_level_streaming ", ps_rs_level_streaming, 0, 1);
-        apply_int_arg("-rs_streaming_radius ", ps_rs_streaming_radius, 10, 200);
-    }
-
-    // Texture streaming manager. Always created so that rs_texture_streaming can
-    // be toggled at runtime; BeginFrame() keeps the budget in sync with cvars.
-    if (!g_texture_streamer)
-        g_texture_streamer = new CTextureStreamer();
-
-    g_texture_streamer->SetEnabled(ps_rs_texture_streaming != 0);
-    g_texture_streamer->SetBudgetGPUBytes((u64)ps_rs_texture_budget_mb * 1024 * 1024);
 #endif
 }
 } // namespace xray::render::RENDER_NAMESPACE

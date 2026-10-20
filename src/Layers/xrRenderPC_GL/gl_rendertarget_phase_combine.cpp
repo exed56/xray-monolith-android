@@ -1,9 +1,7 @@
 #include "stdafx.h"
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/Environment.h"
-#include "../xrRender/dxEnvironmentRender.h"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
+#include "xrEngine/IGame_Persistent.h"
+#include "xrEngine/Environment.h"
+#include "Layers/xrRender/dxEnvironmentRender.h"
 
 #define STENCIL_CULL 0
 
@@ -216,6 +214,7 @@ void CRenderTarget::phase_combine()
             }
             RCache.set_Stencil(FALSE, D3DCMP_EQUAL, 0x01, 0xff, 0);
         }
+
     }
 
     // Forward rendering
@@ -279,11 +278,8 @@ void CRenderTarget::phase_combine()
     if (_menu_pp)
         PP_Complex = FALSE;
 
-    // HOLGER - HACK: kept behind r2_complex_pp. Forcing this on costs an extra
-    // full-resolution LDR target (rt_Color) plus a full-resolution phase_pp
-    // pass on every single frame, which is pure fill-rate on a mobile GPU.
-    if (ps_r2_complex_pp)
-        PP_Complex = TRUE;
+    // HOLGER - HACK
+    PP_Complex = TRUE;
 
     // Combine everything + perform AA
     if (RImplementation.o.msaa)

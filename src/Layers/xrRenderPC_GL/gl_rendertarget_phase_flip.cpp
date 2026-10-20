@@ -1,5 +1,4 @@
 #include "stdafx.h"
-#include "../../xrEngine/device.h"
 
 #if 0 // kept for historical reasons
 namespace xray::render::RENDER_NAMESPACE

@@ -1,5 +1,4 @@
-#include "../../xrCore/stdafx.h"
-#include "../../xrEngine/device.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 namespace xray::render::RENDER_NAMESPACE

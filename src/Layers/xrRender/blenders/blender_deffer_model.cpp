@@ -1,7 +1,7 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
-#include "uber_deffer.h"
+#include "Layers/xrRender/blenders/uber_deffer.h"
 #include "blender_deffer_model.h"
 
 namespace xray::render::RENDER_NAMESPACE

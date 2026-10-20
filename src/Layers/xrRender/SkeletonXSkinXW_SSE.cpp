@@ -1,4 +1,4 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "xrCore/Animation/Bone.hpp"
 #include "SkeletonXVertRender.h"

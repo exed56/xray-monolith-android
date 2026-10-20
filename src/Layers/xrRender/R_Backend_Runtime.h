@@ -5,13 +5,13 @@
 #include "SH_Constant.h"
 #include "SH_RT.h"
 
-#include "Debug/dxPixEventWrapper.h"
+#include "Layers/xrRender/Debug/dxPixEventWrapper.h"
 
 #if defined(USE_DX11)
 #include "Layers/xrRenderDX11/dx11R_Backend_Runtime.h"
 #elif defined(USE_OGL)
-#include "../xrRenderGL/glR_Backend_Runtime.h"
-#include "../xrRenderGL/glState.h"
+#include "Layers/xrRenderGL/glR_Backend_Runtime.h"
+#include "Layers/xrRenderGL/glState.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

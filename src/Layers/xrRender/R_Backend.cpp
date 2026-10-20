@@ -1,4 +1,4 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 namespace xray::render::RENDER_NAMESPACE

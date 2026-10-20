@@ -4,7 +4,7 @@
 #if defined(XR_PLATFORM_WINDOWS)
 #include <d3d9types.h>
 #else
-#include "../../Common/d3d9compat.hpp"
+#include "Common/d3d9compat.hpp"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

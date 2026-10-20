@@ -1,8 +1,6 @@
 #pragma once
 
 #include "r__sector.h"
-// XR_MONOLITH_PORT: типы проходов и контекстов рендера.
-#include "r__dsgraph_types.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

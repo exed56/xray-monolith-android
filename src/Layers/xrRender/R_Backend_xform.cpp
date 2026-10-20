@@ -1,4 +1,4 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "R_Backend_xform.h"

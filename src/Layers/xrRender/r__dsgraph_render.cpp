@@ -1,13 +1,11 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
-#include "../../xrEngine/IRenderable.h"
-#include "../../xrEngine/CustomHUD.h"
+#include "xrEngine/IRenderable.h"
+#include "xrEngine/CustomHUD.h"
 
 #include "FBasicVisual.h"
 #include "SkeletonCustom.h"
 #include "FLOD.h"
-#include "../../xrEngine/device.h"
-#include "../../xrEngine/IGame_Level.h"
 
 extern ENGINE_API float psHUD_FOV;
 

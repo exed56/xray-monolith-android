@@ -1,4 +1,4 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "VertexCache.h"
 
 namespace xray::render::RENDER_NAMESPACE

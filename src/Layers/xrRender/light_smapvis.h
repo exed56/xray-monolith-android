@@ -1,5 +1,4 @@
 #pragma once
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

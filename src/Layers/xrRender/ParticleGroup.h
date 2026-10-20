@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dxParticleCustom.h"
+#include "Layers/xrRender/dxParticleCustom.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

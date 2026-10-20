@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Include/xrRender/LensFlareRender.h"
+#include "Include/xrRender/LensFlareRender.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

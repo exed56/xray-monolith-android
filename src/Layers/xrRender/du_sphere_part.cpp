@@ -1,5 +1,5 @@
 //---------------------------------------------------------------------------
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "du_sphere_part.h"

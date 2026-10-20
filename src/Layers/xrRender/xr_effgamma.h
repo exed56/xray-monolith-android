@@ -5,6 +5,14 @@
 //-----------------------------------------------------------------------------------------------------------
 namespace xray::render::RENDER_NAMESPACE
 {
+// Display-transform IP (gamma/brightness/contrast) currently in effect.
+// CGammaControl::Update() publishes it; on platforms where
+// SDL_SetWindowGammaRamp is a no-op (Android/GLES) the final present pass
+// in glHW.cpp applies it directly to the finished frame instead.
+extern float g_disp_ip_gamma;
+extern float g_disp_ip_brightness;
+extern float g_disp_ip_contrast;
+
 class CGammaControl
 {
     float fGamma;

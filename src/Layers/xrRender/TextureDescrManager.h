@@ -3,7 +3,7 @@
 #include <bitset>
 
 #include "ETextureParams.h"
-#include "../../xrCommon/xr_unordered_map.h"
+#include "xrCommon/xr_unordered_map.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

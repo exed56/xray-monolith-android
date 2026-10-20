@@ -1,7 +1,6 @@
 #pragma once
 
-#include "../../Include/xrRender/DrawUtils.h"
-#include "../../xrEngine/GameFont.h"
+#include "Include/xrRender/DrawUtils.h"
 
 #ifdef _EDITOR
 #define DU_DRAW_DIP EDevice.DIP

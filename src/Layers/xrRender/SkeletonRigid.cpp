@@ -1,9 +1,8 @@
 //---------------------------------------------------------------------------
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "SkeletonCustom.h"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

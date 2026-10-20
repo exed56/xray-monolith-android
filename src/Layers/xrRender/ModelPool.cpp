@@ -1,11 +1,11 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "ModelPool.h"
 
 #include "xrMaterialSystem/GameMtlLib.h"
 
 #ifndef _EDITOR
-#include "../../xrEngine/IGame_Persistent.h"
+#include "xrEngine/IGame_Persistent.h"
 #include "xrCore/FMesh.hpp"
 #include "FHierrarhyVisual.h"
 #include "SkeletonAnimated.h"
@@ -17,7 +17,7 @@
 #include "ParticleGroup.h"
 #include "ParticleEffect.h"
 #else
-#include "../../xrEngine/Fmesh.h"
+#include "FMesh.h"
 #include "FVisual.h"
 #include "FProgressive.h"
 #include "ParticleEffect.h"
@@ -25,7 +25,7 @@
 #include "FSkinned.h"
 #include "FHierrarhyVisual.h"
 #include "SkeletonAnimated.h"
-#include "../../xrEngine/IGame_Persistent.h"
+#include "IGame_Persistent.h"
 #endif
 
 extern bool ENGINE_API g_bRendering;

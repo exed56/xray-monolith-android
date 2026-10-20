@@ -1,7 +1,5 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "Light_Render_Direct.h"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,12 +1,11 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
 #include "LightTrack.h"
-#include "../../xrEngine/IRenderable.h"
+#include "xrEngine/IRenderable.h"
 
 #if defined(USE_DX11)
 #include <DirectXMath.h>
-#include "../../xrEngine/device.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE
@@ -39,6 +38,17 @@ void CBackend::OnFrameBegin()
 #endif
         set_RT(RImplementation.Target->get_base_rt());
         set_ZB(RImplementation.Target->get_base_zb());
+#if defined(USE_OGL) && defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID)
+        // iOS: the presented chain is ONE persistent texture (base RT -> pFB -> blit to the
+        // UIKit framebuffer in Present), and the menu/load-screen paths draw UI without any
+        // scene pass or fully-covering opaque background underneath — any pixel not repainted
+        // this frame still holds last frame's content, so loading tips and menu text visibly
+        // accumulate. Desktop hides this behind fully-covering menu art + an ephemeral swap
+        // chain. Start every frame from a known state; on a tiled GPU a full clear is free
+        // (it replaces the implicit load of previous tile contents).
+        ClearRT(get_RT(), color_rgba(0, 0, 0, 255));
+        ClearZB(get_ZB(), 1.0f, 0);
+#endif
 #endif
 
         ZeroMemory(&stat, sizeof(stat));
@@ -62,9 +72,6 @@ void CBackend::Invalidate()
     vb = 0;
     ib = 0;
     vb_stride = 0;
-#if defined(USE_OGL)
-    cached_baseV = 0;
-#endif
 
     state = nullptr;
     ps = 0;
@@ -507,6 +514,12 @@ void CBackend::apply_lmaterial()
 #endif
 
     CTexture* T = get_ActiveTexture(u32(C->samp.index));
+    if (!T)
+    {
+        Msg("! apply_lmaterial: active texture %u (sampler index of s_base) is null — skipping material apply",
+            u32(C->samp.index));
+        return;
+    }
     VERIFY(T);
     float mtl = T->m_material;
 #ifdef DEBUG

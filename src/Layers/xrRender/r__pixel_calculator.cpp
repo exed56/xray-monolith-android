@@ -1,8 +1,7 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "r__pixel_calculator.h"
-#include "FBasicVisual.h"
-#include "../../xrEngine/device.h"
+#include "Layers/xrRender/FBasicVisual.h"
 
 #if defined(USE_DX11)// XXX: support pixel calculator on OpenGL
 #   include <DirectXMath.h>

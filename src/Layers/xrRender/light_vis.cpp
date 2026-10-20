@@ -1,7 +1,6 @@
-#include "../../xrCore/stdafx.h"
-#include "light.h"
+#include "stdafx.h"
+#include "Layers/xrRender/light.h"
 #include "xrCDB/Intersect.hpp"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

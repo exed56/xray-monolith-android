@@ -6,7 +6,6 @@
 #include "FVisual.h"
 #include "FProgressive.h"
 #include "SkeletonX.h"
-#include "../../Include/xrRender/Kinematics.h"
 
 struct SEnumVerticesCallback;
 

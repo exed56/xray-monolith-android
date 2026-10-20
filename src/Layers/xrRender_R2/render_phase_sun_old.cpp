@@ -1,7 +1,5 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "r2_R_sun_support.h"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -32,7 +30,7 @@ void render_sun_old::init()
 
     const Fcolor sun_color = sun->color;
     o.active = ps_r2_ls_flags.test(R2FLAG_SUN) && (u_diffuse2s(sun_color.r, sun_color.g, sun_color.b) > EPS);
-    if (RImplementation.o.sunstatic || RImplementation.o.noshadows)
+    if (RImplementation.o.sunstatic)
         o.active = false;
 
     if (!o.active)

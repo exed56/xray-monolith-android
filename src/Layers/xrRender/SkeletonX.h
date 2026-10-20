@@ -7,7 +7,6 @@
 #include "SkeletonCustom.h"
 #include "SkeletonXVertRender.h"
 #include "xrCDB/Intersect.hpp"
-#include "../../Include/xrRender/Kinematics.h"
 
 struct SEnumVerticesCallback;
 

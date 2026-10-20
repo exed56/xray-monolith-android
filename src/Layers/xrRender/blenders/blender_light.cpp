@@ -1,6 +1,6 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 
-#include "blender_light.h"
+#include "Blender_light.h"
 
 #if RENDER != R_R1
 #error "The blender can't be used in this renderer generation"

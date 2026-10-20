@@ -4,10 +4,9 @@
 
 #pragma once
 
-#include "../../xrCore/xrPool.h"
+#include "xrCore/xrPool.h"
 #include "DetailFormat.h"
 #include "DetailModel.h"
-#include "xrCore/Threading/Task.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

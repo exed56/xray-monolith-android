@@ -1,8 +1,6 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "SH_Matrix.h"
-#include "../../xrEngine/device.h"
-#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

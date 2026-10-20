@@ -1,9 +1,7 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "r2_R_sun_support.h"
-#include "../../xrCore/Threading/ParallelFor.hpp"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
+#include "xrCore/Threading/ParallelFor.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -31,8 +29,16 @@ void render_sun::init()
 
     const Fcolor sun_color = sun->color;
     o.active = ps_r2_ls_flags.test(R2FLAG_SUN) && (u_diffuse2s(sun_color.r, sun_color.g, sun_color.b) > EPS);
-    if (RImplementation.o.sunstatic || RImplementation.o.noshadows)
+    if (RImplementation.o.sunstatic)
         o.active = false;
+
+#if defined(XR_PLATFORM_ANDROID)
+    static u32 s_sunLogFrames = 0;
+    if ((++s_sunLogFrames % 150) == 0)
+        Msg("* sunDBG active=%d flag_sun=%d sunstatic=%d sun_color=(%.3f,%.3f,%.3f) diffuse2s=%.4f eps=%.4f",
+            int(o.active), int(ps_r2_ls_flags.test(R2FLAG_SUN)), int(RImplementation.o.sunstatic),
+            sun_color.r, sun_color.g, sun_color.b, double(u_diffuse2s(sun_color.r, sun_color.g, sun_color.b)), double(EPS));
+#endif
 
     if (!o.active)
         return;
@@ -374,6 +380,17 @@ void render_sun::accumulate_cascade(u32 cascade_ind)
 #if defined(USE_DX11)
     //TracyD3D11Zone(HW.profiler_ctx, "render_sun::accumulate_cascade");
 #endif
+
+    {
+        static int dbg_ac = 0;
+        if (dbg_ac < 15)
+        {
+            Msg("[sun-phase] accumulate_cascade ind=%u smap_empty=%d", cascade_ind,
+                RImplementation.get_context(contexts_ids[cascade_ind]).mapNormalPasses[0][0].empty() &&
+                    RImplementation.get_context(contexts_ids[cascade_ind]).mapMatrixPasses[0][0].empty());
+            ++dbg_ac;
+        }
+    }
 
     auto* target  = RImplementation.Target;
     auto& dsgraph = RImplementation.get_context(contexts_ids[cascade_ind]);

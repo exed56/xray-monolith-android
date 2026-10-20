@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Include/xrRender/WallMarkArray.h"
+#include "Include/xrRender/WallMarkArray.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

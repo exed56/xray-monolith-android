@@ -1,5 +1,5 @@
-#include "../../xrCore/stdafx.h"
-#include "../xrRender/BufferUtils.h"
+#include "stdafx.h"
+#include "Layers/xrRender/BufferUtils.h"
 
 #include <FlexibleVertexFormat.h>
 
@@ -62,8 +62,8 @@ const GLsizei VertexSizeList[] =
     4, // D3DDECLTYPE_SHORT4N
     2, // D3DDECLTYPE_USHORT2N
     4, // D3DDECLTYPE_USHORT4N
-    4, // D3DDECLTYPE_UDEC3
-    4, // D3DDECLTYPE_DEC3N
+    1, // D3DDECLTYPE_UDEC3
+    1, // D3DDECLTYPE_DEC3N
     2, // D3DDECLTYPE_FLOAT16_2
     4 // D3DDECLTYPE_FLOAT16_4
 };
@@ -83,7 +83,7 @@ const GLenum VertexTypeList[] =
     GL_SHORT, // D3DDECLTYPE_SHORT4N
     GL_UNSIGNED_SHORT, // D3DDECLTYPE_USHORT2N
     GL_UNSIGNED_SHORT, // D3DDECLTYPE_USHORT4N
-    GL_UNSIGNED_INT_2_10_10_10_REV, // D3DDECLTYPE_UDEC3
+    GL_INT_2_10_10_10_REV, // D3DDECLTYPE_UDEC3
     GL_INT_2_10_10_10_REV, // D3DDECLTYPE_DEC3N
     GL_HALF_FLOAT, // D3DDECLTYPE_FLOAT16_2
     GL_HALF_FLOAT // D3DDECLTYPE_FLOAT16_4
@@ -153,7 +153,7 @@ void IterVertexDeclaration(const VertexElement* dxdecl, F&& callback)
     }
 }
 
-void SetVertexDeclaration(const VertexElement* dxdecl, size_t base_offset = 0)
+void SetVertexDeclaration(const VertexElement* dxdecl, intptr_t base_offset = 0)
 {
     auto stride = GetDeclVertexSize(dxdecl, 0);
     IterVertexDeclaration(dxdecl,
@@ -179,10 +179,13 @@ void ConvertVertexDeclaration(const VertexElement* dxdecl, SDeclaration* decl)
     });
 }
 
-void SetGLVertexPointer(SDeclaration* decl, size_t base_offset)
+void SetGLVertexPointer(SDeclaration* decl)
 {
-    if (!decl)
-        return;
+    SetVertexDeclaration(decl->dcl_code.data());
+}
+
+void SetGLVertexPointerBase(SDeclaration* decl, intptr_t base_offset)
+{
     SetVertexDeclaration(decl->dcl_code.data(), base_offset);
 }
 

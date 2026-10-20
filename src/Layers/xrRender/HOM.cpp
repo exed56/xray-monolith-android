@@ -2,15 +2,14 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
-#include "../../xrCore/Threading/ParallelFor.hpp"
+#include "xrCore/Threading/ParallelFor.hpp"
 
 #include "HOM.h"
 #include "occRasterizer.h"
-#include "../../xrEngine/GameFont.h"
+#include "xrEngine/GameFont.h"
 #include "xrEngine/PerformanceAlert.hpp"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

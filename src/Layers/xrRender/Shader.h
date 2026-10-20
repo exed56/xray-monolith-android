@@ -5,7 +5,7 @@
 #pragma once
 
 #include "r_constants.h"
-#include "../../xrCore/xr_resource.h"
+#include "xrCore/xr_resource.h"
 
 #include "SH_Atomic.h"
 #include "SH_Texture.h"

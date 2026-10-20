@@ -1,4 +1,4 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "dx11RainBlender.h"
 
 namespace xray::render::RENDER_NAMESPACE

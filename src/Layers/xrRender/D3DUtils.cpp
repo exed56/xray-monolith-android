@@ -1,16 +1,14 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
-#include "../../xrEngine/GameFont.h"
+#include "xrEngine/GameFont.h"
 #include "D3DUtils.h"
 #include "du_box.h"
 #include "du_sphere.h"
 #include "du_sphere_part.h"
 #include "du_cone.h"
 #include "du_cylinder.h"
-#include "../../xrCore/_obb.h"
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
+#include "xrCore/_obb.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

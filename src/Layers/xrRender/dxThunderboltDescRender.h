@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Include/xrRender/ThunderboltDescRender.h"
+#include "Include/xrRender/ThunderboltDescRender.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

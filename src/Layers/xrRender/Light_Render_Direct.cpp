@@ -1,2 +1,2 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "Light_Render_Direct.h"

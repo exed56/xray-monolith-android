@@ -1,7 +1,6 @@
-#include "../../xrCore/stdafx.h"
-#include "light.h"
-#include "FBasicVisual.h"
-#include "../../xrEngine/device.h"
+#include "stdafx.h"
+#include "Layers/xrRender/light.h"
+#include "Layers/xrRender/FBasicVisual.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

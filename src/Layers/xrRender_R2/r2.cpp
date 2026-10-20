@@ -1,21 +1,18 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "xrCore/PostProcess/PPInfo.hpp"
 
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/GameFont.h"
+#include "xrEngine/IGame_Persistent.h"
+#include "xrEngine/GameFont.h"
 #include "xrEngine/PerformanceAlert.hpp"
 
-#include "../xrRender/FBasicVisual.h"
-#include "../xrRender/SkeletonCustom.h"
-#include "../xrRender/dxWallMarkArray.h"
-#include "../xrRender/dxUIShader.h"
+#include "Layers/xrRender/FBasicVisual.h"
+#include "Layers/xrRender/SkeletonCustom.h"
+#include "Layers/xrRender/dxWallMarkArray.h"
+#include "Layers/xrRender/dxUIShader.h"
 
 #if defined(USE_DX11)
 #include "Layers/xrRenderDX11/3DFluid/dx113DFluidManager.h"
-#include "../../xrEngine/device.h"
-#include "../../Include/xrRender/RenderVisual.h"
-#include "../../Include/xrRender/Kinematics.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE
@@ -295,14 +292,8 @@ void CRender::create()
         Msg("* HWDST/PCF supported and used");
     }
 
-    // Half-float accumulator. Ask the driver rather than assuming: blending into
-    // an RGBA16F target needs EXT_float_blend or GLES 3.2, and several Mali and
-    // Adreno parts report neither. The old hardcoded "true" left the blend state
-    // on against an unsupported target, and now at least the mismatch is
-    // reported at startup instead of showing up as a corrupt or missing image.
-    o.fp16_filter = HW.Caps.bColorBufferHalfFloat;
-    o.fp16_blend = HW.Caps.bColorBufferHalfFloat && HW.Caps.bFloatBlend;
-    Msg("* fp16 filter=%s, fp16 blend=%s", o.fp16_filter ? "yes" : "no", o.fp16_blend ? "yes" : "no");
+    o.fp16_filter = true;
+    o.fp16_blend = true;
 
     // emulate ATI-R4xx series
     if (strstr(Core.Params, "-r4xx"))
@@ -367,22 +358,8 @@ void CRender::create()
     // options
     o.bug = (strstr(Core.Params, "-bug")) ? TRUE : FALSE;
     o.sunfilter = (strstr(Core.Params, "-sunfilter")) ? TRUE : FALSE;
-    // Lighting model. A mobile GPU cannot afford the deferred light pass, so baked
-    // lightmaps only ("static lighting") is the Android default: it removes the
-    // sun pass, all dynamic lights and their shadow maps from every frame.
-    //
-    // It is a default, not a mandate. Call of Pripyat and Clear Sky rely on the
-    // torch, muzzle flashes and anomaly glow, and the launcher exposes a
-    // "dynamic lights" switch that simply omits -nodlights, so honour that:
-    // if -nodlights is absent the player asked for dynamic lights and gets
-    // them, on every game version.
-    o.static_lighting = strstr(Core.Params, "-static_lighting") ? TRUE : FALSE;
-#if defined(XR_PLATFORM_ANDROID)
-    o.static_lighting = strstr(Core.Params, "-nodlights") ? TRUE : FALSE;
-#endif
-    if (ps_r2_static_lighting >= 0)
-        o.static_lighting = ps_r2_static_lighting ? TRUE : FALSE;
-    o.sunstatic = (o.static_lighting || strstr(Core.Params, "-sunstatic")) ? TRUE : ps_r2_sun_static;
+    //.	o.sunstatic			= (strstr(Core.Params,"-sunstatic"))?	TRUE	:FALSE	;
+    o.sunstatic = ps_r2_sun_static;
     o.advancedpp = ps_r2_advanced_pp;
 #if defined(USE_DX11)
     o.volumetricfog = ps_r2_ls_flags.test(R3FLAG_VOLUMETRIC_SMOKE);
@@ -393,8 +370,6 @@ void CRender::create()
     o.sjitter = (strstr(Core.Params, "-sjitter")) ? TRUE : FALSE;
     o.depth16 = (strstr(Core.Params, "-depth16")) ? TRUE : FALSE;
     o.noshadows = (strstr(Core.Params, "-noshadows")) ? TRUE : FALSE;
-    if (o.noshadows)
-        o.sunstatic = TRUE;
     o.Tshadows = (strstr(Core.Params, "-tsh")) ? TRUE : FALSE;
     o.oldshadowcascades = must_enable_old_cascades() || ps_r2_ls_flags_ext.test(R2FLAGEXT_SUN_OLD);
     o.mblur = (strstr(Core.Params, "-mblur")) ? TRUE : FALSE;

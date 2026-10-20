@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../xrCore/xr_resource.h"
+#include "xrCore/xr_resource.h"
 
 class CAviPlayerCustom;
 class ENGINE_API CTheoraSurface;
@@ -13,8 +13,8 @@ public:
     enum	MaxTextures
     {
         //	Actually these values are 128
-        mtMaxPixelShaderTextures = 32,
-        mtMaxVertexShaderTextures = 16,
+        mtMaxPixelShaderTextures = 16,
+        mtMaxVertexShaderTextures = 4,
         mtMaxGeometryShaderTextures = 16,
 #ifdef USE_DX11
         mtMaxHullShaderTextures = 16,
@@ -176,9 +176,6 @@ public: //	Public class members (must be encapsulated further)
     int curr_slice{ -1 };
     int last_slice{ -1 };
 
-    // Texture streaming: last frame this texture was bound for drawing
-    mutable u32 stream_last_visible_frame{ u32(-1) };
-
 private:
 #if defined(USE_DX11)
     ID3DBaseTexture* pSurface{};
@@ -201,6 +198,11 @@ private:
     GLint m_height;
     GLuint desc_cache;
     GLenum desc;
+    // One-shot latch for the iOS "first decoded video frame" log in glSH_Texture.cpp's
+    // apply_theora. Intentionally NOT wrapped in #if XR_PLATFORM_APPLE_IOS: a conditionally
+    // present data member is an ODR hazard if the macro is not visible in every TU that
+    // includes this header. One bool is cheaper than that risk.
+    bool m_video_first_frame_logged{ false };
 #else
 #   error No graphics API selected or enabled!
 #endif

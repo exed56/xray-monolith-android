@@ -1,9 +1,8 @@
 #include "stdafx.h"
-#include "../xrRender_R2/r2.h"
+#include "r2.h"
 
-#include "../xrRender/ShaderResourceTraits.h"
+#include "Layers/xrRender/ShaderResourceTraits.h"
 #include "xrCore/FileCRC32.h"
-#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -138,91 +137,17 @@ public:
     }
 
 private:
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    static void replaceAll(xr_string& str, const xr_string& from, const xr_string& to)
-    {
-        if (from.empty())
-            return;
-        size_t start_pos = 0;
-        while ((start_pos = str.find(from, start_pos)) != xr_string::npos)
-        {
-            str.replace(start_pos, from.length(), to);
-            start_pos += to.length();
-        }
-    }
-#endif
-
     // TODO: OGL: make ignore commented includes
     void load_includes(IReader* file)
     {
         cpcstr sourceData = static_cast<cpcstr>(file->pointer());
         const size_t dataLength = file->length();
 
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-        xr_string content(sourceData, dataLength);
-
-        // Reserved built-in inputs on OpenGL ES
-        replaceAll(content, "in vec4 gl_FragCoord;", "");
-
-        // Floating point literal conversions required by GLSL ES
-        replaceAll(content, "( 1 - ", "(1.0 - ");
-        replaceAll(content, "(1 - ", "(1.0 - ");
-        replaceAll(content, " 1 - ", " 1.0 - ");
-        replaceAll(content, "1-w", "1.0-w");
-        replaceAll(content, "1-def_aref", "1.0-def_aref");
-        replaceAll(content, "1-fDiff", "1.0-fDiff");
-        replaceAll(content, "1-dist", "1.0-dist");
-        replaceAll(content, "1-w0-w1", "1.0-w0-w1");
-        replaceAll(content, "1-w[0]", "1.0-w[0]");
-        replaceAll(content, "(1+0.3)", "(1.0+0.3)");
-        replaceAll(content, "(1+0.2)", "(1.0+0.2)");
-        replaceAll(content, "8*abs(", "8.0*abs(");
-        replaceAll(content, "water.y = 0;", "water.y = 0.0;");
-        replaceAll(content, "vPos.w = 1;", "vPos.w = 1.0;");
-        replaceAll(content, "minmax < 0 )", "minmax < 0.0 )");
-        replaceAll(content, "minmax < 0)", "minmax < 0.0)");
-        replaceAll(content, "minmax < 0 ", "minmax < 0.0 ");
-        replaceAll(content, "textureLod( s_water, tc1, 0 )", "textureLod( s_water, tc1, 0.0 )");
-        replaceAll(content, "textureLod( s_water, tc1, 0)", "textureLod( s_water, tc1, 0.0)");
-        replaceAll(content, "textureLod(s_half_depth,tap,0)", "textureLod(s_half_depth,tap,0.0)");
-        replaceAll(content, "textureLod( s_bumpX, vTexCurrentOffset.xy, 0 )", "textureLod( s_bumpX, vTexCurrentOffset.xy, 0.0 )");
-        replaceAll(content, "textureLod( s_smap_minmax, t.xy, 0 )", "textureLod( s_smap_minmax, t.xy, 0.0 )");
-        replaceAll(content, "step( -dot( tc_f, view_shadow_proj.xy ), 0 )", "step( -dot( tc_f, view_shadow_proj.xy ), 0.0 )");
-        replaceAll(content, "RAY_SAMPLES - 1.0*J0.x", "float(RAY_SAMPLES) - 1.0*J0.x");
-        replaceAll(content, "direction = P/RAY_SAMPLES;", "direction = P/float(RAY_SAMPLES);");
-        replaceAll(content, "lerp( 1, occ_factor", "lerp( 1.0, occ_factor");
-        replaceAll(content, "lerp( 1, occ", "lerp( 1.0, occ");
-        replaceAll(content, "lerp(1, occ", "lerp(1.0, occ");
-        replaceAll(content, "layout(location = TEXCOORD5)\tin float2\tp_aa_AA_sun_RB", "layout(location = TEXCOORD5)\tin float4\tp_aa_AA_sun_RB");
-        replaceAll(content, "I.RB\t\t= p_aa_AA_sun_RB;", "I.RB\t\t= p_aa_AA_sun_RB.xy;");
-        replaceAll(content, "step\t\t(0,nd);", "step(0.0, nd);");
-        replaceAll(content, "step(0,nd)", "step(0.0, nd)");
-        replaceAll(content, "step(0, nd)", "step(0.0, nd)");
-        replaceAll(content, "2*dc.z-dd", "2.0*dc.z - dd");
-        replaceAll(content, "step\t\t(dd,int4(0));", "step(dd, float4(0.0));");
-        replaceAll(content, "step(dd,int4(0))", "step(dd, float4(0.0))");
-        replaceAll(content, "step(dd, int4(0))", "step(dd, float4(0.0))");
-        replaceAll(content, "c_brightness.rgb)*2;", "c_brightness.rgb)*2.0;");
-        replaceAll(content, "v.dir.xy*2-1", "v.dir.xy*2.0-1.0");
-        replaceAll(content, "v.dir.wz*2-1", "v.dir.wz*2.0-1.0");
-        replaceAll(content, "pow\t\t(v.p.y,25);", "pow(v.p.y, 25.0);");
-        replaceAll(content, "pow(v.p.y,25)", "pow(v.p.y, 25.0)");
-        replaceAll(content, "pow(v.p.y, 25)", "pow(v.p.y, 25.0)");
-        replaceAll(content, "(2*0.05)", "(2.0*0.05)");
-        replaceAll(content, "(2*0.025)", "(2.0*0.025)");
-
-        // Copy sanitized string into allocated buffer
-        cpstr data = xr_alloc<char>(content.length() + 2);
-        CopyMemory(data, content.c_str(), content.length());
-        data[content.length()] = '\n';
-        data[content.length() + 1] = '\0';
-#else
         // Copy source file data into a null-terminated buffer
         cpstr data = xr_alloc<char>(dataLength + 2);
         CopyMemory(data, sourceData, dataLength);
         data[dataLength] = '\n';
         data[dataLength + 1] = '\0';
-#endif
         m_includes.push_back(data);
         m_source.push_back(data);
 
@@ -299,26 +224,15 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sh_name.append(option);
     };
 
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    // OpenGL ES drivers may not expose the newest GLSL ES version (e.g. Mesa
-    // Panfrost on Mali-G31 only supports up to OpenGL ES 3.1 / GLSL ES 3.10).
-    // Use the version that matches the context that was actually created.
-    if (HW.ESVersion >= 32)
-        options.add("#version 320 es");
-    else if (HW.ESVersion >= 31)
-        options.add("#version 310 es");
-    else
-        options.add("#version 300 es");
-    // Must precede every non-preprocessor token (including the precision
-    // statements below), so it goes right after #version.
-    if (HW.ClipCullDistanceSupported)
-        options.add("#extension GL_EXT_clip_cull_distance : require");
+#if defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID)
+    // Mobile runs OpenGL ES. Use GLSL ES 3.00 on ALL mobile targets (even when the
+    // Android context is 3.1/3.2): the shaders were written for ES 3.00, varyings are
+    // linked by name in the monolithic program, and GLSL ES 3.10's explicit varying
+    // locations collide with the fragment-output locations on Adreno ("Output
+    // SV_Target1 location or component exceeds max allowed").
+    options.add("#version 300 es");
     options.add("precision highp float;");
     options.add("precision highp int;");
-    options.add("precision lowp sampler2D;");
-    options.add("precision lowp sampler3D;");
-    options.add("precision lowp samplerCube;");
-    options.add("precision lowp sampler2DShadow;");
 #else
     options.add("#version 410");
     options.add("#extension GL_ARB_separate_shader_objects : enable");
@@ -362,11 +276,6 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
 
     // Branching
     appendShaderOption(HW.Caps.raster_major >= 3, "USE_BRANCHING", "1");
-
-    // Hardware gl_ClipDistance for the volumetric light bounds. Desktop GL has it
-    // in core, GLES needs GL_EXT_clip_cull_distance. When it is missing the
-    // volumetric shaders clip in the fragment shader instead.
-    appendShaderOption(HW.ClipCullDistanceSupported, "USE_CLIP_DISTANCE", "1");
 
     // Vertex texture fetch
     appendShaderOption(HW.Caps.geometry.bVTF, "USE_VTF", "1");
@@ -460,9 +369,6 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
     }
     else
     {
-        // Must stay defined: shaders use "#if SSR_QUALITY > 0" which strict
-        // drivers reject for undefined identifiers.
-        options.add("SSR_QUALITY", "0");
         sh_name.append(static_cast<u32>(0));
     }
 
@@ -486,11 +392,7 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sh_name.append(ps_r_sun_shafts);
     }
     else
-    {
-        // Must stay defined: shaders use "#if SUN_SHAFTS_QUALITY==1".
-        options.add("SUN_SHAFTS_QUALITY", "0");
         sh_name.append(static_cast<u32>(0));
-    }
 
     if (RImplementation.o.advancedpp && ps_r_ssao)
     {
@@ -499,11 +401,7 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sh_name.append(ps_r_ssao);
     }
     else
-    {
-        // Must stay defined: shaders use "#if SSAO_QUALITY ...".
-        options.add("SSAO_QUALITY", "0");
         sh_name.append(static_cast<u32>(0));
-    }
 
     // Sun quality
     if (RImplementation.o.advancedpp && ps_r_sun_quality)
@@ -513,11 +411,7 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sh_name.append(ps_r_sun_quality);
     }
     else
-    {
-        // Must stay defined: shaders use "#if SUN_QUALITY ...".
-        options.add("SUN_QUALITY", "0");
         sh_name.append(static_cast<u32>(0));
-    }
 
     // Steep parallax
     {
@@ -529,11 +423,14 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
     appendShaderOption(o.gbuffer_opt, "GBUFFER_OPTIMIZATION", "1");
 
     // Shader Model 4.1
-#ifndef XR_PLATFORM_APPLE
+#if !defined(XR_PLATFORM_APPLE) && !defined(XR_PLATFORM_ANDROID)
     appendShaderOption(o.dx11_sm4_1, "SM_4_1", "1");
     // Despite the fact that glsl 4.1 is claimed to be supported on macOS,
     // the issue is that gatherTextureOffset requires compile-time constant offset argument.
     // So it is more handy to disable its use for mac as for now.
+    // On Android (GLES 3.1/3.2) textureGatherOffset's offset must be a compile-time
+    // constant (no GL_EXT_gpu_shader5), so SM_4_1's dynamic-offset gather is unusable;
+    // shadow.h's SM_4_1==0 path (textureLodOffset) is used instead.
 #endif
 
     // Minmax SM
@@ -591,11 +488,6 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
     }
     else
     {
-        // Must stay defined: sload.h, common_functions.h and ssao_hdao_new.ps use
-        // "#if MSAA_SAMPLES == 2", and GLSL ES rejects an undefined identifier in
-        // a preprocessor expression (desktop GLSL just treats it as 0).
-        options.add("MSAA_SAMPLES", "1");
-
         sh_name.append(static_cast<u32>(0)); // MSAA off
         sh_name.append(static_cast<u32>(0)); // No MSAA samples
         sh_name.append(static_cast<u32>(0)); // No MSAA ISAMPLE
@@ -605,11 +497,6 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         sh_name.append(static_cast<u32>(0)); // DX10_1_NATIVE off
     }
 
-    // Same reasoning as MSAA_SAMPLES above: fxaa.ps tests these in #if but only
-    // self-defines FXAA_HLSL_3, so the other two have to come from here.
-    options.add("FXAA_360", "0");
-    options.add("FXAA_PS3", "0");
-
     // finish
     options.finish();
     sh_name.finish();
@@ -617,10 +504,25 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
     char extension[3];
     strncpy_s(extension, pTarget, 2);
 
+    // Program binary cache. Desktop uses GL_ARB_get_program_binary +
+    // GL_ARB_separate_shader_objects; mobile ES 3.0 has GL_OES_get_program_binary
+    // (monolithic programs — no separability needed). Checking the ARB entries on
+    // ES silently disabled the cache there and every launch recompiled all shaders.
+#if defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID)
+    // glGetProgramBinary is core in ES 3.0, so it is loaded regardless of the
+    // OES extension string (drivers often omit GL_OES_get_program_binary even
+    // though the core function works).
+    const bool haveProgramBinary = glGetProgramBinary != nullptr;
+    const bool haveSeparable = true; // monolithic link path on ES
+#else
+    const bool haveProgramBinary = GLAD_GL_ARB_get_program_binary != 0;
+    const bool haveSeparable = GLAD_GL_ARB_separate_shader_objects != 0;
+#endif
+
     u32 fileCrc = 0;
     string_path filename, full_path{};
     strconcat(sizeof(filename), filename, "gl" DELIMITER, name, ".", extension, DELIMITER, sh_name.c_str());
-    if (GLAD_GL_ARB_get_program_binary && GLAD_GL_ARB_separate_shader_objects)
+    if (haveProgramBinary && haveSeparable)
     {
         string_path file;
         strconcat(sizeof(file), file, "shaders_cache_oxr" DELIMITER, filename);
@@ -634,12 +536,7 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
     }
 
     GLuint program = 0;
-    // NOTE: the desktop GLAD_GL_ARB_get_program_binary flag is not set by the
-    // Android GLES loader; program binaries are core since OpenGL ES 3.0, so
-    // gate the cache on the ES version as well.
-    const bool binaryCacheEnabled =
-        (GLAD_GL_ARB_get_program_binary || GLAD_GL_ES_VERSION_3_0) && GLAD_GL_ARB_separate_shader_objects;
-    if (binaryCacheEnabled && FS.exist(full_path))
+    if (haveProgramBinary && haveSeparable && FS.exist(full_path))
     {
         IReader* file = FS.r_open(full_path);
         if (file->length() > 8)
@@ -686,23 +583,26 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         // Compile the shader from sources
         program = create_shader(pTarget, sources.get(), sources.length(), filename, result, nullptr);
 
-        if (binaryCacheEnabled && program)
+        if (haveProgramBinary && haveSeparable && program)
         {
             GLint binaryLength{};
             GLenum binaryFormat{};
             CHK_GL(glGetProgramiv(program, GL_PROGRAM_BINARY_LENGTH, &binaryLength));
+
+            static bool s_bin_logged = false;
+            if (!s_bin_logged)
+            {
+                s_bin_logged = true;
+                GLint fmtCount = 0;
+                glGetIntegerv(GL_PROGRAM_BINARY_FORMATS, &fmtCount);
+                Msg("* shader binary: len=%d formats=%d file=%s", int(binaryLength), int(fmtCount), full_path);
+            }
 
             GLvoid* binary = binaryLength ? xr_malloc(binaryLength) : nullptr;
             if (binary)
             {
                 CHK_GL(glGetProgramBinary(program, binaryLength, nullptr, &binaryFormat, binary));
                 IWriter* file = FS.w_open(full_path);
-                if (!file)
-                {
-                    Log("- Failed to open shader cache for writing:", filename);
-                    xr_free(binary);
-                    return S_OK; // fall back to in-memory program
-                }
 
                 file->w_string(HW.AdapterName);
                 file->w_string(HW.OpenGLVersionString);

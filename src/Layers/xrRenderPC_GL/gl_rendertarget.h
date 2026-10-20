@@ -1,7 +1,6 @@
 #pragma once
 
-#include "../xrRender/ColorMapManager.h"
-#include "../../xrCore/_std_extensions.h"
+#include "Layers/xrRender/ColorMapManager.h"
 
 class light;
 

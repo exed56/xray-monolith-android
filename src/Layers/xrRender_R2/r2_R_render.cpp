@@ -1,24 +1,15 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
-#include "../../xrCore/Threading/TaskManager.hpp"
+#include "xrCore/Threading/TaskManager.hpp"
 
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/CustomHUD.h"
-#include "../../xrEngine/xr_object.h"
-#include "../../xrEngine/TextureStreamer.h"
+#include "xrEngine/IGame_Persistent.h"
+#include "xrEngine/CustomHUD.h"
+#include "xrEngine/xr_object.h"
 
-#include "../xrRender/FBasicVisual.h"
-#include "../../xrEngine/device.h"
-#include "../../xrEngine/IGame_Level.h"
+#include "Layers/xrRender/FBasicVisual.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-// Texture streaming console variables (defined in xrRender_console.cpp)
-extern int ps_rs_texture_streaming;
-extern int ps_rs_texture_budget_mb;
-#endif
-
 void CRender::RenderMenu()
 {
 #if defined(USE_DX11)
@@ -33,6 +24,17 @@ void CRender::RenderMenu()
     // Main Render
     {
         Target->u_setrt(RCache, Target->rt_Generic_0, nullptr, nullptr, Target->rt_Base_Depth); // LDR RT
+#if defined(XR_PLATFORM_APPLE_IOS) || defined(XR_PLATFORM_ANDROID)
+        // iOS: rt_Generic_0 is deliberately left uncleared on desktop so the frozen scene
+        // shows behind the pause menu, and the menu's opaque background repaints the text
+        // area every frame anyway. On iOS the menu background video texture never creates
+        // (ES formats) and the 19.5:9 drawable exceeds the area the menu art repaints, so
+        // each frame's UI text piles up on the previous frame's in this RT (the shniaga
+        // wheel animates text positions -> visible stacking). Clear it: menus composite on
+        // black. iOS-only cost: the in-game pause menu backdrop is black instead of the
+        // frozen scene.
+        RCache.ClearRT(Target->rt_Generic_0, color_rgba(0, 0, 0, 255));
+#endif
         g_pGamePersistent->OnRenderPPUI_main(); // PP-UI
     }
     // Distort
@@ -88,23 +90,31 @@ void CRender::Render()
 {
     ZoneScoped;
 #if defined(USE_DX11)
-    TracyD3D11Zone(HW.profiler_ctx, "Render");
+    TracyD3DZone(HW.profiler_ctx, "Render");
 #endif
     PIX_EVENT(CRender_Render);
 
-    g_r = 1;
-
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    // Texture streaming: sync the streamer with its console variables (so they
-    // can be tuned at runtime) and start a new streaming frame.
-    if (g_texture_streamer)
+#if defined(XR_PLATFORM_ANDROID)
+    // Release-build render-phase timers (the BasicStats ones are DEBUG-only).
+    struct RpScope
     {
-        g_texture_streamer->SetEnabled(ps_rs_texture_streaming != 0);
-        g_texture_streamer->SetBudgetGPUBytes((u64)ps_rs_texture_budget_mb * 1024 * 1024);
-        if (g_texture_streamer->IsEnabled())
-            g_texture_streamer->BeginFrame();
-    }
+        u64& acc;
+        u64 t0;
+        RpScope(u64& a) : acc(a) { t0 = CPU::QPC() * 1000000ull / (CPU::qpc_freq ? CPU::qpc_freq : 1); }
+        ~RpScope() { acc += CPU::QPC() * 1000000ull / (CPU::qpc_freq ? CPU::qpc_freq : 1) - t0; }
+    };
+    static u64 s_rpGraphUs = 0, s_rpDetailsUs = 0, s_rpTotalUs = 0;
+    static u64 s_rpLightsUs = 0, s_rpCombineUs = 0, s_rpMiscUs = 0;
+    static u64 s_rpSyncUs = 0, s_rpPrepUs = 0;
+    static u64 s_rpSunUs = 0, s_rpSkyUs = 0, s_rpHudUs = 0, s_rpWmUs = 0, s_rpRainUs = 0;
+    static u64 s_rpWaitUs = 0, s_rpLodsUs = 0, s_rpOccqUs = 0;
+    static u64 s_rpFlushOccUs = 0, s_rpLightVisUs = 0, s_rpAccumUs = 0;
+    static u64 s_callsAcc = 0, s_statesAcc = 0, s_texAcc = 0;
+    static u32 s_rpFrames = 0;
+    RpScope rpTotal(s_rpTotalUs);
 #endif
+
+    g_r = 1;
 
     rmNormal(RCache);
 
@@ -165,24 +175,43 @@ void CRender::Render()
     // Sync point
     BasicStats.WaitS.Begin();
     {
+#if defined(XR_PLATFORM_ANDROID)
+        RpScope rp(s_rpWaitUs);
+#endif
         q_sync_point.Wait(ps_r2_wait_sleep, ps_r2_wait_timeout);
     }
     BasicStats.WaitS.End();
     q_sync_point.End();
 
+#if defined(XR_PLATFORM_ANDROID)
+    { RpScope rp(s_rpSyncUs); r_main.sync(); }
+#else
     r_main.sync();
+#endif
 
     if (ps_r2_ls_flags.test(R2FLAG_ZFILL))
     {
         // flush
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpPrepUs); Target->phase_scene_prepare(); }
+#else
         Target->phase_scene_prepare();
+#endif
         dsgraph.cmd_list.set_ColorWriteEnable(FALSE);
+        #if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpGraphUs); dsgraph.render_graph(0); }
+#else
         dsgraph.render_graph(0);
+#endif
         dsgraph.cmd_list.set_ColorWriteEnable();
     }
     else
     {
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpPrepUs); Target->phase_scene_prepare(); }
+#else
         Target->phase_scene_prepare();
+#endif
     }
 
     BOOL split_the_scene_to_minimize_wait = FALSE;
@@ -199,11 +228,27 @@ void CRender::Render()
         PIX_EVENT(DEFER_PART0_NO_SPLIT);
         // level, DO NOT SPLIT
         Target->phase_scene_begin();
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpHudUs); dsgraph.render_hud(); }
+#else
         dsgraph.render_hud();
+#endif
+        #if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpGraphUs); dsgraph.render_graph(0); }
+#else
         dsgraph.render_graph(0);
+#endif
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpLodsUs); dsgraph.render_lods(true, true); }
+#else
         dsgraph.render_lods(true, true);
+#endif
         if (Details)
-            Details->Render(dsgraph.cmd_list);
+            #if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpDetailsUs); Details->Render(dsgraph.cmd_list); }
+#else
+        Details->Render(dsgraph.cmd_list);
+#endif
         Target->phase_scene_end();
     }
     else
@@ -211,7 +256,11 @@ void CRender::Render()
         PIX_EVENT(DEFER_PART0_SPLIT);
         // level, SPLIT
         Target->phase_scene_begin();
+        #if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpGraphUs); dsgraph.render_graph(0); }
+#else
         dsgraph.render_graph(0);
+#endif
         Target->disable_aniso();
     }
 #ifdef USE_OGL
@@ -220,7 +269,11 @@ void CRender::Render()
 #endif
 
     //******* Occlusion testing of volume-limited light-sources
+#if defined(XR_PLATFORM_ANDROID)
+    { RpScope rp(s_rpOccqUs); Target->phase_occq(); }
+#else
     Target->phase_occq();
+#endif
     LP_normal.clear();
     LP_pending.clear();
     if (o.msaa)
@@ -245,6 +298,9 @@ void CRender::Render()
         count = _max(count, LP.v_point.size());
         count = _max(count, LP.v_spot.size());
         count = _max(count, LP.v_shadowed.size());
+#if defined(XR_PLATFORM_ANDROID)
+        RpScope rpLightVis(s_rpLightVisUs);
+#endif
         for (size_t it = 0; it < count; it++)
         {
             if (it < LP.v_point.size())
@@ -293,23 +349,35 @@ void CRender::Render()
             // draw skybox
             dsgraph.cmd_list.set_ColorWriteEnable();
             dsgraph.cmd_list.set_Z(false);
-            g_pGamePersistent->Environment().RenderSky();
+            { RpScope rp(s_rpSkyUs); g_pGamePersistent->Environment().RenderSky(); }
             dsgraph.cmd_list.set_Z(true);
         }
 
         // level
         Target->phase_scene_begin();
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpHudUs); dsgraph.render_hud(); }
+#else
         dsgraph.render_hud();
+#endif
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpLodsUs); dsgraph.render_lods(true, true); }
+#else
         dsgraph.render_lods(true, true);
+#endif
         if (Details)
-            Details->Render(dsgraph.cmd_list);
+            #if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpDetailsUs); Details->Render(dsgraph.cmd_list); }
+#else
+        Details->Render(dsgraph.cmd_list);
+#endif
         Target->phase_scene_end();
     }
 
     if (g_pGameLevel->pHUD && g_pGameLevel->pHUD->RenderActiveItemUIQuery())
     {
         Target->phase_wallmarks();
-        dsgraph.render_hud_ui();
+        { RpScope rp(s_rpHudUs); dsgraph.render_hud_ui(); }
     }
 
     // Wall marks
@@ -318,12 +386,15 @@ void CRender::Render()
         PIX_EVENT(DEFER_WALLMARKS);
         Target->phase_wallmarks();
         g_r = 0;
-        Wallmarks->Render(); // wallmarks has priority as normal geometry
+        { RpScope rp(s_rpWmUs); Wallmarks->Render(); } // wallmarks has priority as normal geometry
     }
 
     // Update incremental shadowmap-visibility solver
     {
         PIX_EVENT(DEFER_FLUSH_OCCLUSION);
+#if defined(XR_PLATFORM_ANDROID)
+        RpScope rpFlush(s_rpFlushOccUs);
+#endif
         u32 it = 0;
         for (it = 0; it < Lights_LastFrame.size(); it++)
         {
@@ -349,7 +420,11 @@ void CRender::Render()
         Target->mark_msaa_edges();
     }
 
+#if defined(XR_PLATFORM_ANDROID)
+    { RpScope rp(s_rpRainUs); r_rain.sync(); }
+#else
     r_rain.sync();
+#endif
 
     // Directional light - fucking sun
     {
@@ -364,7 +439,11 @@ void CRender::Render()
 
     {
         PIX_EVENT(DEFER_SELF_ILLUM);
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpAccumUs); Target->phase_accumulator(dsgraph.cmd_list); }
+#else
         Target->phase_accumulator(dsgraph.cmd_list);
+#endif
         // Render emissive geometry, stencil - write 0x0 at pixel pos
         dsgraph.cmd_list.set_xform_project(Device.mProject);
         dsgraph.cmd_list.set_xform_view(Device.mView);
@@ -387,26 +466,71 @@ void CRender::Render()
     // Lighting, non dependant on OCCQ
     {
         PIX_EVENT(DEFER_LIGHT_NO_OCCQ);
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpLightsUs); render_lights(LP_normal); }
+#else
         render_lights(LP_normal);
+#endif
     }
 
     // Lighting, dependant on OCCQ
     {
         PIX_EVENT(DEFER_LIGHT_OCCQ);
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpLightsUs); render_lights(LP_pending); }
+#else
         render_lights(LP_pending);
+#endif
     }
 
     // Postprocess
     {
         PIX_EVENT(DEFER_LIGHT_COMBINE);
+#if defined(XR_PLATFORM_ANDROID)
+        { RpScope rp(s_rpCombineUs); Target->phase_combine(); }
+#else
         Target->phase_combine();
+#endif
     }
 
     VERIFY(dsgraph.mapDistort.empty());
-
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-    if (g_texture_streamer && g_texture_streamer->IsEnabled())
-        g_texture_streamer->EndFrame();
+#if defined(XR_PLATFORM_ANDROID)
+    s_callsAcc += RCache.stat.render.calls;
+    s_statesAcc += RCache.stat.states;
+    s_texAcc += RCache.stat.textures;
+    if ((++s_rpFrames % 150) == 0)
+    {
+        const u64 avgCalls = s_callsAcc / 150, avgStates = s_statesAcc / 150, avgTex = s_texAcc / 150;
+        s_callsAcc = s_statesAcc = s_texAcc = 0;
+        const double mMisc = double(s_rpMiscUs) / 1000.0 / 150.0;
+        Msg("* rrender: total=%.1f graph=%.1f details=%.1f lights=%.1f combine=%.1f sky=%.1f hud=%.1f wm=%.1f wait=%.1f lods=%.1f occq=%.1f flushocc=%.1f lightvis=%.1f accum=%.1f rainsync=%.1f sync=%.1f prep=%.1f misc=%.1f rest=%.1f calls=%u states=%u tex=%u",
+            double(s_rpTotalUs) / 1000.0 / 150.0,
+            double(s_rpGraphUs) / 1000.0 / 150.0,
+            double(s_rpDetailsUs) / 1000.0 / 150.0,
+            double(s_rpLightsUs) / 1000.0 / 150.0,
+            double(s_rpCombineUs) / 1000.0 / 150.0,
+            double(s_rpSkyUs) / 1000.0 / 150.0,
+            double(s_rpHudUs) / 1000.0 / 150.0,
+            double(s_rpWmUs) / 1000.0 / 150.0,
+            double(s_rpWaitUs) / 1000.0 / 150.0,
+            double(s_rpLodsUs) / 1000.0 / 150.0,
+            double(s_rpOccqUs) / 1000.0 / 150.0,
+            double(s_rpFlushOccUs) / 1000.0 / 150.0,
+            double(s_rpLightVisUs) / 1000.0 / 150.0,
+            double(s_rpAccumUs) / 1000.0 / 150.0,
+            double(s_rpRainUs) / 1000.0 / 150.0,
+            double(s_rpSyncUs) / 1000.0 / 150.0,
+            double(s_rpPrepUs) / 1000.0 / 150.0,
+            mMisc,
+            (double(s_rpTotalUs) - double(s_rpGraphUs) - double(s_rpDetailsUs)) / 1000.0 / 150.0,
+            (u32)avgCalls, (u32)avgStates, (u32)avgTex);
+        s_rpTotalUs = s_rpGraphUs = s_rpDetailsUs = s_rpLightsUs = s_rpCombineUs = 0;
+        s_rpMiscUs = 0;
+        s_rpSyncUs = s_rpPrepUs = 0;
+        s_rpSkyUs = s_rpHudUs = s_rpWmUs = s_rpRainUs = 0;
+        s_rpWaitUs = s_rpLodsUs = s_rpOccqUs = 0;
+        s_rpHudUs = s_rpFlushOccUs = s_rpLightVisUs = s_rpAccumUs = s_rpRainUs = 0;
+    }
 #endif
 }
 

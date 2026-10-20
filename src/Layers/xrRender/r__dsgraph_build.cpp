@@ -1,26 +1,20 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "FHierrarhyVisual.h"
 #include "SkeletonCustom.h"
-#include "../../xrCore/Threading/ParallelFor.hpp"
-#include "../../xrEngine/CustomHUD.h"
-#include "../../xrEngine/IRenderable.h"
-#include "../../xrEngine/xr_object.h"
+#include "xrCore/Threading/ParallelFor.hpp"
+#include "xrEngine/CustomHUD.h"
+#include "xrEngine/IRenderable.h"
+#include "xrEngine/xr_object.h"
 
 #include "FLOD.h"
 #include "LightTrack.h"
 #include "ParticleGroup.h"
 #include "FTreeVisual.h"
-#include "../../xrEngine/device.h"
-#include "../../xrEngine/IGame_Level.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
 using namespace R_dsgraph;
-
-// Texture/level streaming console variables (defined in xrRender_console.cpp)
-extern int ps_rs_level_streaming;
-extern int ps_rs_streaming_radius;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Scene graph actual insertion and sorting ////////////////////////////////////////////////////////
@@ -760,27 +754,6 @@ void R_dsgraph_structure::build_subspace()
         {
             CSector* sector = PortalTraverser.r_sectors[s_it];
             dxRender_Visual* root = sector->root();
-
-#if defined(XR_PLATFORM_ANDROID) || defined(XRAY_USE_GLES)
-            // Level streaming: skip static geometry of sectors far away from the
-            // camera. Their textures stop being marked as visible, so the texture
-            // streamer can reclaim their GPU memory until the player comes back.
-            // Only the main colour pass is culled: shadow passes traverse the
-            // same sectors from the sun position and must see everything.
-            if (ps_rs_level_streaming && o.phase == CRender::PHASE_NORMAL)
-            {
-                const bool is_start_sector =
-                    (o.sector_id < Sectors.size()) && (sector == Sectors[o.sector_id]);
-
-                if (!is_start_sector && sector->DistanceTo(o.view_pos) > float(ps_rs_streaming_radius))
-                {
-                    sector->SetStreamedIn(false);
-                    continue;
-                }
-            }
-            sector->SetStreamedIn(true);
-#endif
-
             //VERIFY(root->getType() == MT_HIERRARHY);
 
             const auto &children = static_cast<FHierrarhyVisual*>(root)->children;

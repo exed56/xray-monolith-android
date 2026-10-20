@@ -6,7 +6,6 @@
 #pragma once
 
 #include "FBasicVisual.h"
-#include "../../Include/xrRender/RenderVisual.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

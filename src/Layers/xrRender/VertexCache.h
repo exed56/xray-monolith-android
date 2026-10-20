@@ -1,7 +1,7 @@
 #pragma once
 
-#include"../../xrCore/xr_types.h"
-//#include"../../xrCore/_stl_extensions.h"
+#include"xrCore/xr_types.h"
+//#include"xrCore/_stl_extensions.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

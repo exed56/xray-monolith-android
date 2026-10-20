@@ -1,14 +1,13 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "FLOD.h"
-#include "../../xrCommon/xr_array.h"
+#include "xrCommon/xr_array.h"
 
 #ifdef _EDITOR
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/Environment.h"
+#include "IGame_Persistent.h"
+#include "Environment.h"
 #else
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/Environment.h"
-#include "../../xrEngine/device.h"
+#include "xrEngine/IGame_Persistent.h"
+#include "xrEngine/Environment.h"
 #endif
 
 namespace xray::render::RENDER_NAMESPACE

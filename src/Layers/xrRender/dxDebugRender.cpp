@@ -1,10 +1,9 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #ifdef DEBUG
 
 #include "dxDebugRender.h"
 #include "dxUIShader.h"
-#include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

@@ -1,4 +1,4 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 #include "uber_deffer.h"
 
 namespace xray::render::RENDER_NAMESPACE

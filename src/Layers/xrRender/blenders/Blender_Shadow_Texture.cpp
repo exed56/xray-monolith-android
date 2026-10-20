@@ -1,4 +1,4 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 
 #include "Blender_Shadow_Texture.h"
 

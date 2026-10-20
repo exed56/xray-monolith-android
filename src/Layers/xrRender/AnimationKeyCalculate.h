@@ -1,6 +1,4 @@
 #pragma once
-#include "../../xrCore/_std_extensions.h"
-#include "../../xrEngine/device.h"
 
 //------------------------------------------------------------------------------
 // calculate

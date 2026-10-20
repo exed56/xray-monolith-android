@@ -1,7 +1,7 @@
-#include "../../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 
-#include "Blender_LaEmB.h"
+#include "blender_LaEmB.h"
 
 /*
  * TODO: Seems there is no use for this blender even in R1.

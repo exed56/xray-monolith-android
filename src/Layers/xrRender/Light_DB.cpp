@@ -1,12 +1,10 @@
-#include "../../xrCore/stdafx.h"
-#include "../../Common/_d3d_extensions.h"
-#include "../../Common/LevelStructure.hpp"
-#include "../../xrEngine/IGame_Persistent.h"
-#include "../../xrEngine/Environment.h"
+#include "stdafx.h"
+#include "Common/_d3d_extensions.h"
+#include "Common/LevelStructure.hpp"
+#include "xrEngine/IGame_Persistent.h"
+#include "xrEngine/Environment.h"
 #include "utils/xrLC_Light/R_light.h"
 #include "Light_DB.h"
-#include "../../xrEngine/device.h"
-#include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -161,8 +159,6 @@ void CLight_DB::add_light(light* L)
     if (ps_r1_flags.test(R1FLAG_DLIGHTS))
         RImplementation.L_Dynamic->add(L);
 #else
-    if (RImplementation.o.static_lighting || strstr(Core.Params, "-nodlights"))
-        return;
     if (RImplementation.o.noshadows)
         L->flags.bShadow = FALSE;
     if (L->flags.bStatic && !ps_r2_ls_flags.test(R2FLAG_R1LIGHTS))
@@ -224,6 +220,24 @@ void CLight_DB::Update()
         sun->set_position(pos);
         sun->set_color(E.sun_color.x * ps_r2_sun_lumscale, E.sun_color.y * ps_r2_sun_lumscale, E.sun_color.z * ps_r2_sun_lumscale);
         sun->set_range(600.f);
+
+#if defined(XR_PLATFORM_ANDROID)
+        static u32 s_envLogFrames = 0;
+        if ((++s_envLogFrames % 150) == 0)
+        {
+            u32 h = 0, m = 0, s = 0;
+            g_pGamePersistent->Environment().GetGameTime(h, m, s);
+            Msg("* envDBG flag_sun=%d weather=%s time=%02u:%02u:%02u sun_color=(%.3f,%.3f,%.3f) sun_dir.y=%.3f ambient=(%.3f,%.3f,%.3f) env_color=(%.3f,%.3f,%.3f) fog_color=(%.3f,%.3f,%.3f) lumscale=%.2f sunstatic=%d",
+                int(ps_r2_ls_flags.test(R2FLAG_SUN)),
+                g_pGamePersistent->Environment().GetWeather().c_str(),
+                h, m, s,
+                E.sun_color.x, E.sun_color.y, E.sun_color.z, E.sun_dir.y,
+                E.ambient.x, E.ambient.y, E.ambient.z,
+                E.env_color.x, E.env_color.y, E.env_color.z,
+                E.fog_color.x, E.fog_color.y, E.fog_color.z,
+                ps_r2_sun_lumscale, int(RImplementation.is_sun_static()));
+        }
+#endif
     }
     // Clear selection
     package.clear();

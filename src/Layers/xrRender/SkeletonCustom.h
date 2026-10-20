@@ -2,8 +2,7 @@
 
 #include "FHierrarhyVisual.h"
 #include "xrCore/Animation/Bone.hpp"
-#include "../../Include/xrRender/Kinematics.h"
-#include "../../Include/xrRender/RenderVisual.h"
+#include "Include/xrRender/Kinematics.h"
 
 class CInifile;
 class CBoneData;

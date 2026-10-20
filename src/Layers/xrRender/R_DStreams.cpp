@@ -1,4 +1,4 @@
-#include "../../xrCore/stdafx.h"
+#include "stdafx.h"
 #pragma hdrstop
 #include "ResourceManager.h"
 #include "R_DStreams.h"
@@ -41,23 +41,9 @@ void* _VertexStream::Lock(u32 vl_Count, u32 Stride, u32& vOffset)
     dbg_lock++;
 #endif
 
-    // A zero-length batch is legal: an empty LOD, a freshly (re)built device and
-    // several renderers ask for an empty stream. Falling through the normal path
-    // is not survivable -- glMapBufferRange() rejects a zero-size range (NULL +
-    // GL_INVALID_VALUE) and the accompanying assert raised DEBUG_BREAK, which on
-    // Android killed the process the moment a settings change rebuilt the
-    // vertex stream. Hand back a valid pointer instead, without flushing the
-    // stream or moving the cursor, and map a single byte so the pointer really
-    // is mappable. Nothing is written: there are zero vertices.
-    if (vl_Count == 0 || Stride == 0)
-    {
-        vOffset = 0;
-        return pVB.Map(mPosition < mSize ? mPosition : 0, 1, false);
-    }
-
     // Ensure there is enough space in the VB for this data
     const u32 bytes_need = vl_Count * Stride;
-    R_ASSERT2(bytes_need <= mSize,
+    R_ASSERT2((bytes_need <= mSize) && vl_Count,
         make_string("bytes_need = %d, mSize = %d, vl_Count = %d", bytes_need, mSize, vl_Count));
 
     // Vertex-local info
@@ -134,14 +120,8 @@ u16* _IndexStream::Lock(u32 Count, u32& vOffset)
     PGO(Msg("PGO:IB_LOCK:%d", Count));
     vOffset = 0;
 
-    // Same empty-batch case as _VertexStream::Lock: a zero index count must not
-    // reach glMapBufferRange() (which rejects a zero-size range) nor the assert.
-    // Nothing is written, so hand back a valid pointer and leave the cursor be.
-    if (Count == 0)
-        return static_cast<u16*>(pIB.Map((mPosition * 2) < mSize ? mPosition * sizeof(u16) : 0, sizeof(u16), false));
-
     // Ensure there is enough space in the VB for this data
-    R_ASSERT(2 * Count <= mSize);
+    R_ASSERT((2 * Count <= mSize) && Count);
 
     // If either user forced us to flush,
     // or there is not enough space for the index data,

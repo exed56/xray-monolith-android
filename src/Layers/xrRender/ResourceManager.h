@@ -8,9 +8,7 @@
 #include "tss_def.h"
 #include "TextureDescrManager.h"
 
-// XR_MONOLITH_PORT: в openxray скриптовый движок вынесен в отдельный
-// модуль xrScriptEngine; в монолите он живёт в xrServerEntities.
-#include "../xrServerEntities/script_engine.h"
+#include "xrScriptEngine/script_engine.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {
