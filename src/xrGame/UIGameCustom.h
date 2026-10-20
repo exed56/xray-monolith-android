@@ -6,7 +6,6 @@
 #include "../xrServerEntities/gametype_chooser.h"
 #include "UIDialogHolder.h"
 #include "../xrEngine/CustomHUD.h"
-#include "script_game_object.h"
 #include "./GameObject.h"
 
 // refs
@@ -154,3 +153,9 @@ DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 extern CUIGameCustom* CurrentGameUI();
+
+// XR_MONOLITH_PORT: подключение перенесено в конец файла: script_game_object.h
+// включает game_location_selector.h -> ... -> UIGameCTA.h -> UIGameMP.h ->
+// UIGameCustom.h, и при включении раньше класс CUIGameCustom оказывался
+// необъявленным.
+#include "script_game_object.h"
