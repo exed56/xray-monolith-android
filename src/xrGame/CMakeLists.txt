@@ -22,6 +22,11 @@ if (ANDROID)
     list(FILTER XRGAME_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
 endif()
 
+# XR_MONOLITH_PORT: в исходниках монолита нет класса CCharacterPhysicsSupport
+# (только предварительное объявление), поэтому фича «сканирование» там же не
+# дописана и никогда не компилировалась. Исключаем её из сборки.
+list(FILTER XRGAME_SOURCES EXCLUDE REGEX ".*scanning_ability.*")
+
 add_library(xrGame_obj OBJECT ${XRGAME_SOURCES} ${XRGAME_HEADERS})
 
 target_include_directories(xrGame_obj PUBLIC

@@ -1,5 +1,8 @@
 #pragma once
 
+#include "../../xrSound/Sound.h"
+#include "../../xrEngine/xr_object.h"
+
 template <typename _Object>
 class CScanningAbility
 {

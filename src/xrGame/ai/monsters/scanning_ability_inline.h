@@ -1,5 +1,6 @@
 #pragma once
 #include "ai_monster_effector.h"
+#include "../character_physics_support.h"
 #include "scanning_ability.h"
 #include "../../../xrServerEntities/smart_cast.h"
 #include "../../../xrEngine/device.h"

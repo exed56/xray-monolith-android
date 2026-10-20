@@ -11,7 +11,7 @@
 #include "wrapper_abstract.h"
 #include "./GameObject.h"
 
-//#include "script_game_object.h"
+#include "script_game_object.h"
 class CScriptGameObject;
 
 #define TEMPLATE_SPECIALIZATION \
