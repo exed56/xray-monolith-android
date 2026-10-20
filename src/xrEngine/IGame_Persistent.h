@@ -12,6 +12,7 @@
 #include "GameFont.h"
 #include "pure.h"
 #include "../Include/xrRender/RenderVisual.h"
+#include "EngineAPI.h"
 
 class IRenderVisual;
 class IMainMenu;

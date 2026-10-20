@@ -1,6 +1,7 @@
 #pragma once
 #include "../xrEngine/dedicated_server_only.h"
 #include "../xrEngine/no_single.h"
+#include "../xrEngine/pure.h"
 
 class CUIDialogWnd;
 class CUIWindow;

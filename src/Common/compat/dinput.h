@@ -41,6 +41,18 @@ typedef long HRESULT;
 // XR_MONOLITH_PORT: типы-«ручки» DirectInput. Ввод на Android идёт через
 // SDL2, но объявления нужны, чтобы собирались заголовки xrInput.
 typedef void* DIDEVICEINSTANCE;
+struct DIDATAFORMAT
+{
+    u32 dwSize;
+    u32 dwFlags;
+    u32 dwX;
+    u32 dwY;
+    u32 cx;
+    u32 cy;
+    u32 dwDataOffset;
+    u32 dwReserved1;
+    u32 dwReserved2;
+};
 typedef void* LPDIRECTINPUT8;
 typedef void* LPDIRECTINPUTDEVICE8;
 typedef long DIDEVICEOBJECTDATA_DUMMY;

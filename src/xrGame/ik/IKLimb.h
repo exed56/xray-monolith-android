@@ -14,7 +14,6 @@
 #include "../../Include/xrRender/Kinematics.h"
 
 class IKinematics;
-class CDB::TRI;
 struct SCalculateData;
 struct SIKCollideData;
 class CGameObject;

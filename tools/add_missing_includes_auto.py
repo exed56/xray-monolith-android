@@ -83,6 +83,7 @@ def add_include(path, header):
     for i, l in enumerate(lines[:40]):
         if l.startswith('#include'):
             idx = i
+            break
     if idx is None:
         for i, l in enumerate(lines[:40]):
             if l.startswith('#pragma once'):

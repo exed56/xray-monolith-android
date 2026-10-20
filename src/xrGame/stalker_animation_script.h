@@ -8,6 +8,9 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: MotionID определён здесь.
+#include "../Include/xrRender/animation_motion.h"
+
 class CStalkerAnimationScript
 {
 private:
