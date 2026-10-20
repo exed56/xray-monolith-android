@@ -513,7 +513,9 @@ public:
 		xr_sprintf(S, sizeof(S), "%dx%d", psCurrentVidMode[0], psCurrentVidMode[1]);
 	}
 
-	virtual xr_token* GetToken() { return vid_mode_token; }
+	// XR_MONOLITH_PORT: vid_mode_token — карта «монитор → список режимов»,
+// а базовый класс ждёт плоский массив токенов. Отдаём список мониторов.
+	virtual xr_token* GetToken() { return vid_monitor_token.data(); }
 
 	virtual void Info(TInfo& I)
 	{

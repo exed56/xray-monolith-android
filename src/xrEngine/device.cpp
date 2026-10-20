@@ -11,8 +11,6 @@
 #include "IGame_Level.h"
 #include "IGame_Persistent.h"
 
-#include "xrScriptEngine/script_space.hpp"
-
 #include <SDL.h>
 #include "./device.h"
 

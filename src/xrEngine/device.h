@@ -10,6 +10,9 @@
 //class ENGINE_API CGammaControl;
 
 #include "pure.h"
+
+// XR_MONOLITH_PORT: SDL2 — окно приложения и видеорежимы (Device_mode.cpp)
+#include <SDL.h>
 //#include "../Layers/xrRender/HW.h"
 #include "../xrCore/FTimer.h"
 #include "Stats.h"
@@ -42,6 +45,16 @@ class engine_impl;
 class IRenderDevice
 {
 public:
+	// XR_MONOLITH_PORT: управление окном и видеорежимами (SDL2). Реализация
+	// — в Device_mode.cpp; в апстримной версии движка этих методов нет.
+	void UpdateWindowProps();
+	void UpdateWindowRects();
+	void SelectResolution(bool windowed);
+	void FillVideoModes();
+	void CleanupVideoModes();
+	void SetWindowDraggable(bool draggable);
+	void OnErrorDialog(bool beforeDialog);
+	void OnFatalError();
 	virtual CStatsPhysics* _BCL StatPhysics() = 0;
 	virtual void _BCL AddSeqFrame(pureFrame* f, bool mt) = 0;
 	virtual void _BCL RemoveSeqFrame(pureFrame* f) = 0;
@@ -126,6 +139,14 @@ class ENGINE_API CRenderDeviceBase :
 	public IRenderDevice,
 	public CRenderDeviceData
 {
+public:
+	// XR_MONOLITH_PORT: главное окно приложения (SDL2). Нужно
+	// Device_mode.cpp и коду обработки событий окна.
+	SDL_Window* m_sdlWnd{};
+	// XR_MONOLITH_PORT: окно можно перетаскивать (оконный режим)
+	bool m_allowWindowDrag{};
+	bool IsWindowDraggable() const { return m_allowWindowDrag; }
+
 public:
 };
 

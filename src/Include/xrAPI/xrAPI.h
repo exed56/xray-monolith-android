@@ -2,6 +2,7 @@
 #define	xrApi_included
 #pragma once
 
+
 #ifdef XRAPI_EXPORTS
 #define XRAPI_API
 //__declspec(dllexport)
@@ -57,6 +58,5 @@ inline IRenderFactory*& RenderFactory() { return GEnv.RenderFactory; }
 extern XRAPI_API CGameMtlLibrary* PGMLib;
 #endif
 
-extern XRAPI_API xr_token* vid_mode_token;
 
 #endif	//	xrApi_included

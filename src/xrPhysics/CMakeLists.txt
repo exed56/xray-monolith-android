@@ -19,6 +19,12 @@ if (ANDROID)
     list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX ".*dcTriListCollider\\.cpp$")
 endif()
 
+# XR_MONOLITH_PORT: вариант коллайдера для Windows. В монолите он
+# тоже не собирался (использует GMLibrary(), которого нет в движке),
+# поэтому на Android исключаем.
+list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX "knoopc")
+list(FILTER XRPHYSICS_HEADERS EXCLUDE REGEX "knoopc")
+
 add_library(xrPhysics_obj OBJECT ${XRPHYSICS_SOURCES} ${XRPHYSICS_HEADERS})
 
 target_include_directories(xrPhysics_obj PUBLIC

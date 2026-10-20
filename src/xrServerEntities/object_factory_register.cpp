@@ -19,7 +19,7 @@
 // client entities includes
 #ifndef NO_XR_GAME
 #	include "../xrEngine/std_classes.h"
-#	include "../xrGame/level.h"
+#	include "../xrGame/Level.h"
 #	include "../xrGame/gamepersistent.h"
 #	include "../xrGame/hudmanager.h"
 #	include "../xrGame/actor.h"

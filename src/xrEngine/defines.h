@@ -12,6 +12,20 @@ ENGINE_API extern BOOL bDebug;
 // инициализация устройства и шейдеры GL. Определения и выбор режима —
 // в src/xrEngine/game_mode.cpp.
 ENGINE_API extern bool ShadowOfChernobylMode;
+struct DeviceMode
+{
+    u32 Monitor;
+    u32 WindowStyle;
+    u32 Width;
+    u32 Height;
+    u32 RefreshRate;
+    u32 BitsPerPixel;
+};
+
+// XR_MONOLITH_PORT: тип и переменные режима устройства из openxray-android
+// (нужны коду устройства и Device_mode.cpp).
+ENGINE_API extern DeviceMode psDeviceMode;
+
 ENGINE_API extern bool ClearSkyMode;
 ENGINE_API extern bool CallOfPripyatMode;
 
@@ -31,6 +45,9 @@ ENGINE_API extern int psTextureLOD;
 enum
 {
 	rsFullscreen = (1ul << 0ul),
+	// XR_MONOLITH_PORT: режимы окна (из openxray-android)
+	rsWindowed = (1ul << 6ul),
+	rsWindowedBorderless = (1ul << 7ul),
 	rsClearBB = (1ul << 1ul),
 	rsVSync = (1ul << 2ul),
 	rsWireframe = (1ul << 3ul),

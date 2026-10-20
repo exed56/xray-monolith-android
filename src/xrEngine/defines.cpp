@@ -16,3 +16,14 @@ Flags32 psDeviceFlags = {
 
 // textures
 int psTextureLOD = 1;
+
+// XR_MONOLITH_PORT: см. defines.h
+DeviceMode psDeviceMode =
+{
+    .Monitor      = 0,
+    .WindowStyle  = rsWindowedBorderless,
+    .Width        = 0,
+    .Height       = 0,
+    .RefreshRate  = 0,
+    .BitsPerPixel = 32
+};

@@ -93,12 +93,9 @@ constexpr u32 strhash(const std::string_view data) noexcept
     return h;
 }
 
-// token type definition
-struct XRCORE_API xr_token
-{
-	LPCSTR name;
-	int id;
-};
+// XR_MONOLITH_PORT: тип xr_token определён в xrCore/xr_token.h (версия
+// openxray с выравниванием под ARM). Здесь только объявления функций.
+#include "xr_token.h"
 
 IC LPCSTR get_token_name(xr_token* tokens, int key)
 {

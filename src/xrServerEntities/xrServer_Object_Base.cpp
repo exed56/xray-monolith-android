@@ -188,12 +188,12 @@ CInifile& CSE_Abstract::spawn_ini()
 #pragma warning(disable:4238)
 		// XR_MONOLITH_PORT: &IReader(...) — адрес временного объекта. Заводим
 	// именованную переменную (clang это отвергает).
-	IReader ini_reader(
+	IReader reader(
 				(void*)(*(m_ini_string)),
 				m_ini_string.size()
 			);
 	m_ini_file = xr_new<CInifile>(
-			&ini_reader,
+			&reader,
 			FS.get_path("$game_config$")->m_Path
 		);
 #pragma warning(pop)
