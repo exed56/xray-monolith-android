@@ -387,7 +387,7 @@ public:
 
 	virtual LPCSTR getShaderPath() = 0;
 	// virtual ref_shader getShader (int id) = 0;
-	virtual IRender_Sector* getSector(int id) = 0;
+	virtual IRender_Sector* getSector(int id) { }
 	virtual IRenderVisual* getVisual(int id) = 0;
 
 	// Main
@@ -397,24 +397,35 @@ public:
 		View = O;
 	}
 
-	virtual BOOL get_CamAttached() = 0;
-	virtual void flush() = 0;
-	virtual void add_Occluder(Fbox2& bb_screenspace) = 0; // mask screen region as oclluded (-1..1, -1..1)
-	virtual void add_Visual(IRenderVisual* V) = 0; // add visual leaf (no culling performed at all)
-	virtual void add_Geometry(IRenderVisual* V) = 0; // add visual(s) (all culling performed)
+	virtual BOOL get_CamAttached() { }
+	virtual void flush() { }
+	virtual void add_Occluder(Fbox2& bb_screenspace) { } // mask screen region as oclluded (-1..1, -1..1)
+	virtual void add_Visual(IRenderVisual* V) { } // add visual leaf (no culling performed at all)
+	// XR_MONOLITH_PORT: вариант openxray — с контекстом и корневым объектом.
+	virtual void add_Visual(u32 context_id, IRenderable* root, IRenderVisual* V, Fmatrix& m) = 0;
+	virtual void add_Geometry(IRenderVisual* V) { } // add visual(s) (all culling performed)
 	// virtual void add_StaticWallmark (ref_shader& S, const Fvector& P, float s, CDB::TRI* T, Fvector* V)=0;
 	virtual void add_StaticWallmark(const wm_shader& S, const Fvector& P, float s, CDB::TRI* T, Fvector* V) = 0;
 	// Prefer this function when possible
-	virtual void add_StaticWallmark(IWallMarkArray* pArray, const Fvector& P, float s, CDB::TRI* T, Fvector* V, float ttl = 0.f, bool ignore_opt = false, bool random_rotation = true) = 0;
+	// XR_MONOLITH_PORT: вариант без дополнительных параметров — как в openxray
+	// (его переопределяет слой рендера). Значения по умолчанию убраны, иначе
+	// он перекрывал бы вариант с ttl/ignore_opt.
+	virtual void add_StaticWallmark(IWallMarkArray* pArray, const Fvector& P, float s, CDB::TRI* T, Fvector* V) = 0;
+	virtual void add_StaticWallmark(IWallMarkArray* pArray, const Fvector& P, float s, CDB::TRI* T, Fvector* V, float ttl, bool ignore_opt, bool random_rotation) { }
 
 	// demonized: add user defined rotation to wallmark
-	virtual void add_StaticWallmark(IWallMarkArray* pArray, const Fvector& P, float s, CDB::TRI* T, Fvector* V, float ttl, bool ignore_opt, float rotation) = 0;
+	virtual void add_StaticWallmark(IWallMarkArray* pArray, const Fvector& P, float s, CDB::TRI* T, Fvector* V, float ttl, bool ignore_opt, float rotation) { }
 	virtual void clear_static_wallmarks() = 0;
 	//virtual void add_SkeletonWallmark (intrusive_ptr<CSkeletonWallmark> wm) = 0;
 	//virtual void add_SkeletonWallmark (const Fmatrix* xf, CKinematics* obj, ref_shader& sh, const Fvector& start, const Fvector& dir, float size)=0;
 	// Prefer this function when possible
+	// XR_MONOLITH_PORT: вариант openxray (без ttl/ignore_opt) и вариант
+	// Anomaly. Значения по умолчанию убраны, иначе короткий вариант
+	// перекрывался бы длинным.
 	virtual void add_SkeletonWallmark(const Fmatrix* xf, IKinematics* obj, IWallMarkArray* pArray, const Fvector& start,
-	                                  const Fvector& dir, float size, float ttl = 0.f, bool ignore_opt = false) = 0;
+	                                  const Fvector& dir, float size) = 0;
+	virtual void add_SkeletonWallmark(const Fmatrix* xf, IKinematics* obj, IWallMarkArray* pArray, const Fvector& start,
+	                                  const Fvector& dir, float size, float ttl, bool ignore_opt) { }
 
 	//virtual IBlender* blender_create (CLASS_ID cls) = 0;
 	//virtual void blender_destroy (IBlender* &) = 0;
@@ -437,29 +448,31 @@ public:
 	virtual IRenderVisual* model_CreateChild(LPCSTR name, IReader* data) = 0;
 	virtual IRenderVisual* model_Duplicate(IRenderVisual* V) = 0;
 	//virtual void model_Delete (IRenderVisual* & V, BOOL bDiscard=FALSE) = 0;
-	virtual void model_Delete(IRenderVisual*& V, BOOL bDiscard = FALSE) = 0;
+	virtual void model_Delete(IRenderVisual*& V, bool bDiscard = false) = 0;
 	// virtual void model_Delete (IRender_DetailModel* & F) = 0;
-	virtual void model_Logging(BOOL bEnable) = 0;
+	virtual void model_Logging(bool bEnable) = 0;
 	virtual void models_Prefetch() = 0;
-	virtual void models_Clear(BOOL b_complete) = 0; 
+	virtual void models_Clear(bool b_complete) = 0; 
 	
 	//  antglobes: Sun Values
-	virtual BOOL occ_visible(Fbox& B) = 0;
-	virtual BOOL occ_visible(sPoly& P) = 0;
+	// XR_MONOLITH_PORT: вариант openxray — по данным видимости.
+	virtual bool occ_visible(vis_data& V) = 0;
+	virtual bool occ_visible(Fbox& B) = 0;
+	virtual bool occ_visible(sPoly& P) = 0;
 
 	// Main
 	virtual void Calculate() = 0;
 	virtual void Render() = 0;
 
-	virtual void Screenshot(ScreenshotMode mode = SM_NORMAL, LPCSTR name = 0) = 0;
-	virtual void Screenshot(ScreenshotMode mode, CMemoryWriter& memory_writer) = 0;
+	virtual void Screenshot(ScreenshotMode mode = SM_NORMAL, LPCSTR name = 0) { }
+	virtual void Screenshot(ScreenshotMode mode, CMemoryWriter& memory_writer) { }
 
 	// Particles
-	virtual void RenderToTarget(RRT target) = 0;
+	virtual void RenderToTarget(RRT target) { }
 	// Constructor/destructor
 	virtual ~IRender();
 protected:
-	virtual void ScreenshotImpl(ScreenshotMode mode, LPCSTR name, CMemoryWriter* memory_writer) = 0;
+	virtual void ScreenshotImpl(ScreenshotMode mode, LPCSTR name, CMemoryWriter* memory_writer) { }
 
 public:
 	// ---------------------------------------------------------------------
