@@ -95,9 +95,7 @@ final class GameProfileBinder {
             } else {
                 sb.append("\nУстановка не найдена — укажите путь вручную.");
             }
-            if (profile.needsOtherEngine) {
-                sb.append("\n⚠ Нужна отдельная сборка движка: игровая логика другой сборки.");
-            }
+            sb.append("\nДвижок: ").append(profile.engine);
             info.setText(sb.toString());
         }
 

@@ -55,7 +55,10 @@ collect() {
 }
 
 # библиотеки движка
-collect libxrCore.so libxrEngine.so libxrLuabind.so libxrLuaJIT.so libxrODE.so \
+# libxrEngine.so     — Monolith (Anomaly, GAMMA)
+# libxrEngine_oxr.so — openxray (CoP, CS, SoC, Gunslinger, Lost Alpha);
+#                       собирается скриптом build_oxr_engine.sh
+collect libxrCore.so libxrEngine.so libxrEngine_oxr.so libxrLuabind.so libxrLuaJIT.so libxrODE.so \
         libtexprep.so libmain.so
 # сторонние
 collect libSDL2.so libopenal.so libogg.so libvorbis.so libtheora.so \

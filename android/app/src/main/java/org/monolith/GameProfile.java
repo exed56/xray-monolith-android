@@ -7,39 +7,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Профили игр/сборок, которые умеет запускать лаунчер.
+ * Профили игр, которые умеет запускать лаунчер.
  *
- * <p>Всего в серии X-Ray три оригинальные сборки, и они различаются не
- * только контентом, но и движком:
- *
- * <ul>
- *   <li><b>Тень Чернобыля</b> (SoC, X-Ray 1.0) — движок поддерживается
- *       частично (в openxray — «в подготовке»);</li>
- *   <li><b>Чистое небо</b> (CS, X-Ray 1.5) — поддерживается в тестовом
- *       режиме, работают статический (R1) и OpenGL-рендеры;</li>
- *   <li><b>Зов Припяти</b> (CoP, X-Ray 1.6) — базовая сборка, на её
- *       движке построены все моды ниже.</li>
- * </ul>
- *
- * <p>Порт собран на движке Monolith (xray-monolith) — это X-Ray 1.6 с
- * доработками CoC, то есть база Зова Припяти. Поэтому непосредственно
- * запускаются профили на базе CoP:
+ * <p>В серии X-Ray три оригинальные сборки, и у каждой свой движок:
  *
  * <ul>
- *   <li><b>Anomaly</b> — отдельная (standalone) модификация 1.5.3;</li>
- *   <li><b>GAMMA</b> — модпак на Anomaly, лежит в {@code mods/gamma/};</li>
- *   <li><b>Gunslinger</b> — есть две версии: оригинальная (инжектор,
- *       собственные риги, только под оригинальный движок — наш порт не
- *       совместим) и {@code OpenXRay Gunslinger} (переосмысление на
- *       openxray, база CoP — совместима, если тот же движок);</li>
- *   <li><b>Lost Alpha</b> — standalone-мод на базе Тени Чернобыля
- *       (1.4002/1.3003) со своим исходником движка; требует сборки
- *       движка под SoC-ветку.</li>
+ *   <li><b>Тень Чернобыля</b> (SoC, X-Ray 1.0);</li>
+ *   <li><b>Чистое небо</b> (CS, X-Ray 1.5) — в openxray поддерживается в
+ *       тестовом режиме, работают статический (R1) и OpenGL-рендеры;</li>
+ *   <li><b>Зов Припяти</b> (CoP, X-Ray 1.6) — базовая сборка.</li>
  * </ul>
  *
- * <p>Профили CS/SoC помечены как требующие отдельной сборки движка:
- * игровая логика у них другая, обычный запуск с ключом не переключит
- * игровую часть.
+ * <p>Плюс standalone-модификации:
+ *
+ * <ul>
+ *   <li><b>Anomaly</b> 1.5.3 — на движке Monolith (X-Ray 1.6 + правки CoC);</li>
+ *   <li><b>GAMMA</b> — модпак поверх Anomaly (mods/gamma/);</li>
+ *   <li><b>Gunslinger</b> — совместимый вариант OpenXRay Gunslinger
+ *       (переосмысление мода на openxray, база CoP). Оригинальный Gunslinger
+ *       с инжектором под наш движок не заработает;</li>
+ *   <li><b>Lost Alpha</b> — standalone-мод на базе Тени Чернобыля со своим
+ *       исходником движка; запускается движком openxray.</li>
+ * </ul>
+ *
+ * <p>В APK едут два движка:
+ * <ul>
+ *   <li>{@code libxrEngine.so} — Monolith (Anomaly, GAMMA);</li>
+ *   <li>{@code libxrEngine_oxr.so} — openxray (CoP, CS, SoC, Gunslinger,
+ *       Lost Alpha).</li>
+ * </ul>
+ * Лаунчер передаёт движку ключ «-engine <имя>», движок выбирается
+ * динамически в libmain.so (src/xr_3da/main.cpp).
  */
 final class GameProfile {
 
@@ -47,58 +45,54 @@ final class GameProfile {
     final String id;
     /** Название для интерфейса. */
     final String label;
-    /** Ключ режима движка: cop / cs / soc / null (определяется по умолчанию). */
+    /** Имя движка: "monolith" или "oxr". */
+    final String engine;
+    /** Ключ режима движка: cop / cs / soc (пусто — определяется по умолчанию). */
     final String engineMode;
     /** Имена каталогов установки в /sdcard (в порядке приоритета). */
     final String[] folders;
-    /** Требуется отдельная сборка движка (не монолит). */
-    final boolean needsOtherEngine;
     /** Короткое пояснение для пользователя. */
     final String note;
 
-    private GameProfile(String id, String label, String engineMode, String[] folders,
-                        boolean needsOtherEngine, String note) {
+    private GameProfile(String id, String label, String engine, String engineMode,
+                        String[] folders, String note) {
         this.id = id;
         this.label = label;
+        this.engine = engine;
         this.engineMode = engineMode;
         this.folders = folders;
-        this.needsOtherEngine = needsOtherEngine;
         this.note = note;
     }
 
     static final List<GameProfile> ALL = new ArrayList<>();
 
     static {
-        // --- Сборки на базе Зова Припяти (движок Monolith) ---
-        ALL.add(new GameProfile("anomaly", "S.T.A.L.K.E.R. Anomaly 1.5.3", "cop",
+        // --- Anomaly и модпаки поверх него: движок Monolith ---
+        ALL.add(new GameProfile("anomaly", "S.T.A.L.K.E.R. Anomaly 1.5.3", "monolith", "cop",
                 new String[]{"Anomaly", "S.T.A.L.K.E.R. Anomaly", "STALKER Anomaly"},
-                false,
                 "Standalone-мод на движке Monolith. Базовый профиль."));
-        ALL.add(new GameProfile("gamma", "GAMMA (модпак на Anomaly)", "cop",
+        ALL.add(new GameProfile("gamma", "GAMMA (модпак на Anomaly)", "monolith", "cop",
                 new String[]{"Anomaly", "S.T.A.L.K.E.R. Anomaly"},
-                false,
                 "Модпак на Anomaly. Кладётся в mods/gamma/ рядом с gamedata."));
-        ALL.add(new GameProfile("gunslinger", "Gunslinger (OpenXRay Gunslinger)", "cop",
+
+        // --- Оригинальные сборки трилогии: движок openxray ---
+        ALL.add(new GameProfile("cop", "S.T.A.L.K.E.R. Зов Припяти 1.6", "oxr", "cop",
+                new String[]{"S.T.A.L.K.E.R. Call of Pripyat", "Call of Pripyat", "CoP", "Зов Припяти"},
+                "Оригинальный CoP — база X-Ray 1.6."));
+        ALL.add(new GameProfile("cs", "S.T.A.L.K.E.R. Чистое небо 1.5", "oxr", "cs",
+                new String[]{"S.T.A.L.K.E.R. Clear Sky", "Clear Sky", "CS", "Чистое небо"},
+                "Другая игровая логика: движок openxray, режим -cs."));
+        ALL.add(new GameProfile("soc", "S.T.A.L.K.EР. Тень Чернобыля 1.0", "oxr", "soc",
+                new String[]{"S.T.A.L.K.E.R. Shadow of Chernobyl", "Shadow of Chernobyl", "SoC", "Тень Чернобыля"},
+                "Другая игровая логика: движок openxray, режим -soc."));
+
+        // --- Моды, требующие openxray ---
+        ALL.add(new GameProfile("gunslinger", "Gunslinger (OpenXRay Gunslinger)", "oxr", "cop",
                 new String[]{"Gunslinger", "Gunslinger Mod", "S.T.A.L.K.E.R. Gunslinger"},
-                false,
                 "OpenXRay Gunslinger — база CoP. Оригинальный Gunslinger с инжектором не совместим."));
-        ALL.add(new GameProfile("lost_alpha", "S.T.A.L.K.E.R. Lost Alpha", null,
+        ALL.add(new GameProfile("lost_alpha", "S.T.A.L.K.EР. Lost Alpha", "oxr", "soc",
                 new String[]{"Lost Alpha", "S.T.A.L.K.E.R. Lost Alpha", "STALKER Lost Alpha"},
-                true,
-                "Standalone-мод на базе Тени Чернобыля со своим движком — нужна сборка под SoC."));
-        // --- Оригинальные сборки трилогии ---
-        ALL.add(new GameProfile("cop", "S.T.A.L.K.E.R. Зов Припяти 1.6", "cop",
-                new String[]{"S.T.A.L.K.E.R. Call of Pripyat", "Call of Pripyat", "CoP"},
-                false,
-                "Оригинальный CoP. Работает базовая игровая логика."));
-        ALL.add(new GameProfile("cs", "S.T.A.L.K.E.R. Чистое небо 1.5", "cs",
-                new String[]{"S.T.A.L.K.E.R. Clear Sky", "Clear Sky", "CS"},
-                true,
-                "Другая игровая логика: нужна сборка движка с поддержкой CS."));
-        ALL.add(new GameProfile("soc", "S.T.A.L.K.E.R. Тень Чернобыля 1.0", "soc",
-                new String[]{"S.T.A.L.K.E.R. Shadow of Chernobyl", "Shadow of Chernobyl", "SoC"},
-                true,
-                "Другая игровая логика: нужна сборка движка с поддержкой SoC."));
+                "Standalone-мод на базе Тени Чернобыля: движок openxray, режим -soc."));
     }
 
     /** Каталог установки для профиля, если он найден. */
@@ -115,16 +109,12 @@ final class GameProfile {
 
     /** Аргументы движка для профиля (пустая строка, если ничего не нужно). */
     String engineArgs() {
-        if (engineMode == null) {
-            return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("-engine ").append(engine).append(' ');
+        if (engineMode != null) {
+            sb.append('-').append(engineMode).append(' ');
         }
-        if ("cop".equals(engineMode)) {
-            return "-cop ";
-        }
-        if ("cs".equals(engineMode)) {
-            return "-cs ";
-        }
-        return "-soc ";
+        return sb.toString();
     }
 
     @Override

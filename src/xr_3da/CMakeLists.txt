@@ -5,9 +5,12 @@ add_library(main SHARED
     main.cpp
 )
 
+# XR_MONOLITH_PORT: движок подгружается динамически (dlopen) — лаунчер
+# выбирает его по игре (Monolith для Anomaly/модов, openxray для CS/SoC).
+# Поэтому статической связи с xrEngine нет, только ${CMAKE_DL_LIBS}.
 target_link_libraries(main
     PRIVATE
-    xrEngine
+    ${CMAKE_DL_LIBS}
     SDL2::SDL2
 )
 
