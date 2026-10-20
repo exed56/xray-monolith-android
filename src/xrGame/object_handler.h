@@ -13,7 +13,7 @@
 
 namespace MonsterSpace
 {
-	enum EObjectAction; : int;
+	enum EObjectAction : int;
 }
 
 class CAI_Stalker;

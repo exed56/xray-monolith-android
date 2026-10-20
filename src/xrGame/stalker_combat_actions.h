@@ -15,8 +15,8 @@ class CCoverPoint;
 
 namespace MonsterSpace
 {
-	enum EBodyState; : int;
-	enum EMovementType; : int;
+	enum EBodyState : int;
+	enum EMovementType : int;
 }
 
 //////////////////////////////////////////////////////////////////////////

@@ -43,12 +43,12 @@
 
 namespace MonsterSpace
 {
-	enum EMovementDirection; : int;
+	enum EMovementDirection : int;
 };
 
 namespace StalkerSpace
 {
-	enum EBodyAction; : int;
+	enum EBodyAction : int;
 };
 
 namespace smart_cover
@@ -62,7 +62,7 @@ namespace smart_cover
 	};
 };
 
-enum ECriticalWoundType; : int;
+enum ECriticalWoundType : int;
 class CALifeSimulator;
 class CCharacterPhysicsSupport;
 class CWeapon;

@@ -7,7 +7,7 @@ class CAI_Trader;
 
 namespace MonsterSpace
 {
-	enum EMonsterHeadAnimType; : int;
+	enum EMonsterHeadAnimType : int;
 };
 
 class CTraderAnimation

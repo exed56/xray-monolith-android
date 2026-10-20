@@ -12,7 +12,7 @@
 
 namespace MonsterSpace
 {
-	enum EBodyState; : int;
+	enum EBodyState : int;
 }; // namespace MonsterSpace
 
 namespace smart_cover

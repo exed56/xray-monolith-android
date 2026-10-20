@@ -43,9 +43,9 @@
 #include "searchlight.h"
 #endif
 
-enum EPdaMsg; : int;
+enum EPdaMsg : int;
 enum ESoundTypes : int;
-enum ETaskState; : int;
+enum ETaskState : int;
 namespace ALife { enum ERelationType; }
 namespace ScriptEntity { enum EActionType; }
 namespace MovementManager { enum EPathType : u32; }
@@ -71,25 +71,25 @@ namespace MemorySpace {
 };
 
 namespace MonsterSpace {
-	enum EBodyState; : int;
-	enum EMovementType; : int;
-	enum EMovementDirection; : int;
-	enum EDirectionType; : int;
-	enum EPathState; : int;
-	enum EObjectAction; : int;
-	enum EMentalState; : int;
-	enum EScriptMonsterMoveAction; : int;
-	enum EScriptMonsterSpeedParam; : int;
-	enum EScriptMonsterAnimAction; : int;
-	enum EScriptMonsterGlobalAction; : int;
-	enum EScriptSoundAnim; : int;
-	enum EMonsterSounds; : int;
-	enum EMonsterHeadAnimType; : int;
+	enum EBodyState : int;
+	enum EMovementType : int;
+	enum EMovementDirection : int;
+	enum EDirectionType : int;
+	enum EPathState : int;
+	enum EObjectAction : int;
+	enum EMentalState : int;
+	enum EScriptMonsterMoveAction : int;
+	enum EScriptMonsterSpeedParam : int;
+	enum EScriptMonsterAnimAction : int;
+	enum EScriptMonsterGlobalAction : int;
+	enum EScriptSoundAnim : int;
+	enum EMonsterSounds : int;
+	enum EMonsterHeadAnimType : int;
 	struct SBoneRotation;
 };
 
 namespace GameObject {
-	enum ECallbackType; : int;
+	enum ECallbackType : int;
 };
 
 class CGameObject;
@@ -156,7 +156,7 @@ class CScriptGameObject;
 
 namespace SightManager
 {
-	enum ESightType; : int;
+	enum ESightType : int;
 }
 
 struct CSightParams
