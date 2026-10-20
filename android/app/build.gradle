@@ -22,14 +22,10 @@ android {
             abiFilters 'arm64-v8a'
         }
 
-        externalNativeBuild {
-            cmake {
-                arguments "-DANDROID_STL=c++_shared",
-                          "-DBUILD_SHARED_LIBS=ON",
-                          "-DXRAY_USE_LUAJIT=ON"
-                cppFlags "-std=c++17 -frtti -fexceptions"
-            }
-        }
+        // XR_MONOLITH_PORT: нативная часть собирается скриптом
+        // build_android.sh (свой CMake-конфиг: OBJECT-библиотеки и единая
+        // libxrEngine.so), а в APK попадает готовый результат из
+        // app/src/main/jniLibs/arm64-v8a.
     }
 
     signingConfigs {
@@ -52,45 +48,16 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
-            externalNativeBuild {
-                cmake {
-                    // The NDK toolchain compiles Release with -O3 -flto=thin, but
-                    // it does not add LTO flags to the link line, so without them
-                    // no LTO is performed and every cross-library call goes
-                    // through a real (unoptimised) call with a PLT/GOT lookup.
-                    //
-                    // The link mode must match the compile mode: plain -flto
-                    // means *full* LTO, and when both -flto=thin and -flto are
-                    // passed clang keeps the last one - so the link silently
-                    // became full LTO, which the linker cannot handle on a
-                    // low-RAM build host (OOM kill). Use -flto=thin, cap the
-                    // parallel LTO backends and serialize links via a job pool
-                    // so only one memory-hungry LTO link runs at a time.
-                    arguments "-DCMAKE_BUILD_TYPE=Release",
-                              "-DCMAKE_SHARED_LINKER_FLAGS=-flto=thin -O2 -Wl,--thinlto-jobs=2",
-                              "-DCMAKE_EXE_LINKER_FLAGS=-flto=thin -O2 -Wl,--thinlto-jobs=2",
-                              "-DCMAKE_JOB_POOLS=link=1",
-                              "-DCMAKE_JOB_POOL_LINK=link"
-                }
-            }
+
         }
         debug {
             debuggable true
             jniDebuggable true
-            externalNativeBuild {
-                cmake {
-                    arguments "-DCMAKE_BUILD_TYPE=Debug"
-                }
-            }
+
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path file("../../CMakeLists.txt")
-            version "3.22.1"
-        }
-    }
+
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

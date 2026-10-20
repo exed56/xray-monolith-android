@@ -346,3 +346,16 @@ public:
 // Main configuration file
 extern XRCORE_API CInifile const* pSettings;
 extern XRCORE_API CInifile const* pSettingsAuth;
+
+// XR_MONOLITH_PORT: макрос чтения параметра конфигурации с запасным
+// значением. Раньше он жил в xrEngine/stdafx.h, но игровой код (xrGame)
+// использует его, не подключая этот заголовок.
+#ifndef READ_IF_EXISTS
+#define READ_IF_EXISTS(ltx,method,section,name,default_value)\
+ (((ltx)->line_exist(section, name)) ? ((ltx)->method(section, name)) : (default_value))
+#endif
+
+// XR_MONOLITH_PORT: глобальный конфиг. Объявление перенесено из
+// xrEngine/stdafx.h — игровой код (xrGame) обращается к pGameIni, не
+// подключая xrEngine/stdafx.h.
+extern XRCORE_API CInifile* pGameIni;

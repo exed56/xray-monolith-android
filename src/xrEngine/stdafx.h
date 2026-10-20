@@ -119,8 +119,12 @@ extern ENGINE_API CInifile* pGameIni;
 
 #define LUABIND_DONT_COPY_STRINGS
 
+// XR_MONOLITH_PORT: макрос перенесён в src/xrCore/xr_ini.h — игровой код
+// (xrGame) пользуется им, но не включает xrEngine/stdafx.h.
+#ifndef READ_IF_EXISTS
 #define READ_IF_EXISTS(ltx,method,section,name,default_value)\
  (((ltx)->line_exist(section, name)) ? ((ltx)->method(section, name)) : (default_value))
+#endif
 
 #endif // !M_BORLAND
 #endif // !defined STDAFX_3DA
