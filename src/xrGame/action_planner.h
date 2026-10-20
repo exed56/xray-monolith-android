@@ -54,7 +54,10 @@ public:
 	using CConditionEvaluator = typename inherited::CConditionEvaluator;
 	using _value_type = typename inherited::_value_type;
 	using _edge_type = typename inherited::_edge_type;
-	using _operator_ptr = typename inherited::_operator_ptr;
+	// XR_MONOLITH_PORT: шаблонный параметр нельзя получить через
+	// «Класс::параметр», поэтому публикуем под другим именем.
+	using world_operator_type = _world_operator;
+	using _operator_ptr = typename inherited::operator_ptr;
 
 	typedef GraphEngineSpace::CWorldProperty CWorldProperty;
 	typedef GraphEngineSpace::CWorldState CWorldState;

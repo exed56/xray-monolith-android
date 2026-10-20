@@ -38,6 +38,11 @@ public:
     typedef typename _operator::edge_value_type edge_value_type;
     typedef CState _index_type;
     typedef _operator_id_type edge_type;
+    // XR_MONOLITH_PORT: псевдонимы для кода монолита (в openxray эти члены
+    // называются без подчёркивания).
+    using _edge_type = edge_type;
+    using _condition_type = condition_type;
+    using _value_type = value_type;
 
     struct SOperator
     {
