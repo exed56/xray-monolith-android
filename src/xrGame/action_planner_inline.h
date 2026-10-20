@@ -438,7 +438,7 @@ IC void CPlanner::load(IReader& packet)
 		{
 			packet.r(&condition, sizeof(condition));
 			packet.r(&value, sizeof(value));
-			m_storage.set_property(condition, this->value);
+			m_storage.set_property(condition, value);
 		}
 	}
 	m_loaded = true;
