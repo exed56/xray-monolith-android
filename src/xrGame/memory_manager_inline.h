@@ -8,6 +8,8 @@
 
 #pragma once
 #include "../xrServerEntities/smart_cast.h"
+#include "visual_memory_manager.h"
+#include "enemy_manager.h"
 #include "../xrCore/_stl_extensions.h"
 #include "memory_manager.h"
 #include "./CustomMonster.h"
@@ -16,8 +18,8 @@
 template <typename T, typename _predicate>
 IC void CMemoryManager::fill_enemies(const xr_vector<T>& objects, const _predicate& predicate) const
 {
-	xr_vector<T>::const_iterator I = objects.begin();
-	xr_vector<T>::const_iterator E = objects.end();
+	typename xr_vector<T>::const_iterator I = objects.begin();
+	typename xr_vector<T>::const_iterator E = objects.end();
 	for (; I != E; ++I)
 	{
 		if (!(*I).m_enabled)

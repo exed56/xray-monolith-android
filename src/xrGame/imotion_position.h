@@ -1,9 +1,9 @@
 #pragma once
 
 #include "interactive_motion.h"
+#include "../xrPhysics/PhysicsShell.h"
 #include "../Include/xrRender/Kinematics.h"
 class imotion_position;
-enum motion_history_state : int;
 class imotion_position :
 	public interactive_motion
 {

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "script_abstract_action.h"
+#include "patrol_path_manager_space.h"
 #include "./ai_monster_space.h"
 #include "./detail_path_manager_space.h"
 #include "../xrServerEntities/script_export_space.h"
@@ -24,8 +25,6 @@ namespace MonsterSpace
 
 namespace PatrolPathManager
 {
-	enum EPatrolStartType : u32;
-	enum EPatrolRouteType : u32;
 };
 
 class CPatrolPath;

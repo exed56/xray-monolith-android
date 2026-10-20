@@ -11,12 +11,10 @@
 
 namespace MonsterSpace
 {
-	enum EPathType : u32;
 };
 
 namespace MovementManager
 {
-	enum EPathType : u32;
 };
 
 namespace DetailPathManager
@@ -118,6 +116,7 @@ private:
 }; // class stalker_movement_params
 
 #include "stalker_movement_params_inline.h"
+#include "movement_manager_space.h"
 #include "./ai_monster_space.h"
 #include "./detail_path_manager_space.h"
 

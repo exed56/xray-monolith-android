@@ -12,16 +12,17 @@
 #include "level_graph.h"
 #include "./level_graph.h"
 
+// XR_MONOLITH_PORT: в оригинале объявление специализации содержало два
+// шаблонных параметра, а передавались три. MSVC такое принимал, clang —
+// нет: класс считался необъявленным, и его члены (m_graph, m_failed) —
+// необъявленными идентификаторами.
 template <
 	typename _VertexEvaluator,
 	typename _vertex_id_type
 >
-class
-	CBaseLocationSelector<
-		CLevelGraph,
-		_VertexEvaluator,
-		_vertex_id_type
-	> :
+class CBaseLocationSelector<CLevelGraph,
+	_VertexEvaluator,
+	_vertex_id_type> :
 	public CAbstractLocationSelector<
 		CLevelGraph,
 		_VertexEvaluator,
@@ -30,7 +31,7 @@ class
 {
 	typedef CLevelGraph _Graph;
 	typedef CAbstractLocationSelector<
-		_Graph,
+		CLevelGraph,
 		_VertexEvaluator,
 		_vertex_id_type
 	> inherited;

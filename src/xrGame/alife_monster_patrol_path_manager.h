@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../xrServerEntities/game_graph_space.h"
+#include "patrol_path_manager_space.h"
 #include "../xrServerEntities/script_export_space.h"
 
 class CMovementManagerHolder;
@@ -16,8 +17,6 @@ class CPatrolPath;
 
 namespace PatrolPathManager
 {
-	enum EPatrolStartType : u32;
-	enum EPatrolRouteType : u32;
 };
 
 class CALifeMonsterPatrolPathManager

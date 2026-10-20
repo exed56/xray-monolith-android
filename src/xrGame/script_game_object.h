@@ -9,6 +9,13 @@
 #pragma once
 
 #include "../xrServerEntities/script_space_forward.h"
+#include "movement_manager_space.h"
+#include "patrol_path_manager_space.h"
+#include "sight_manager_space.h"
+#include "ai_monster_space.h"
+#include "movement_manager.h"
+#include "detail_path_manager.h"
+#include "game_object_space.h"
 #include "./GameTaskDefs.h"
 #include "./pda_space.h"
 #include "../xrServerEntities/ai_sounds.h"
@@ -59,8 +66,6 @@ class NET_Packet;
 class CGameTask;
 
 namespace PatrolPathManager {
-	enum EPatrolStartType : u32;
-	enum EPatrolRouteType : u32;
 };
 
 namespace MemorySpace {
@@ -72,18 +77,11 @@ namespace MemorySpace {
 };
 
 namespace MonsterSpace {
-	enum EDirectionType : int;
-	enum EPathState : int;
-	enum EScriptMonsterAnimAction : int;
-	enum EScriptMonsterGlobalAction : int;
-	enum EScriptSoundAnim : int;
 	enum EMonsterSounds : int;
-	enum EMonsterHeadAnimType : int;
 	struct SBoneRotation;
 };
 
 namespace GameObject {
-	enum ECallbackType : int;
 };
 
 class CGameObject;
@@ -150,7 +148,6 @@ class CScriptGameObject;
 
 namespace SightManager
 {
-	enum ESightType : int;
 }
 
 struct CSightParams

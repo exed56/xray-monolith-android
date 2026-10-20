@@ -13,8 +13,6 @@
 // было добавлено автоматически и создавало цикл: тот, в свою
 // очередь, включает этот файл, и базовый класс оказывался
 // необъявленным.
-#include "./detail_path_manager.h"
-#include "./level_graph.h"
 
 template <
 	typename _Graph,
@@ -59,8 +57,9 @@ public:
 	IC void set_dest_vertex(_vertex_id_type& vertex_id);
 };
 
-#include "abstract_location_selector_inline.h"
-
+// XR_MONOLITH_PORT: основной шаблон объявлен до включения inline-файла:
+// тот включает game_location_selector.h с частичной специализацией,
+// и без этого порядка класс считался необъявленным.
 template <
 	typename _Graph,
 	typename _VertexEvaluator,
@@ -75,3 +74,13 @@ class
 	>
 {
 };
+
+#include "abstract_location_selector_inline.h"
+
+// XR_MONOLITH_PORT: эти заголовки подключаются в конце файла:
+// detail_path_manager.h -> abstract_path_manager.h ->
+// game_location_selector.h (частичная специализация
+// CBaseLocationSelector), и при включении раньше базового класса
+// он ещё не был объявлен.
+#include "./detail_path_manager.h"
+#include "./level_graph.h"

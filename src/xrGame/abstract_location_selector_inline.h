@@ -11,7 +11,6 @@
 #include "../xrCore/profiler.h"
 #include "../xrEngine/device.h"
 #include "ai_space.h"
-#include "./game_location_selector.h"
 #include "./detail_path_manager.h"
 #include "./level_graph.h"
 // XR_MONOLITH_PORT: CGraphEngine нужен здесь.

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../../CustomMonster.h"
+#include "stalker_animation_names.h"
 #include "./ai_stalker_space.h"
 #include "../../ai_monster_space.h"
 #include "../../object_handler.h"
@@ -62,7 +63,6 @@ namespace smart_cover
 	};
 };
 
-enum ECriticalWoundType : int;
 class CALifeSimulator;
 class CCharacterPhysicsSupport;
 class CWeapon;
