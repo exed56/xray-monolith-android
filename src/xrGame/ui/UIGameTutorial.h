@@ -1,4 +1,6 @@
 #pragma once
+
+#include "../../xrEngine/xr_object.h"
 #include "../xr_level_controller.h"
 #include "../../xrSound/Sound.h"
 #include "../../xrEngine/IInputReceiver.h"

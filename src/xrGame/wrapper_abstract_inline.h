@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrServerEntities/smart_cast.h"
+#include "wrapper_abstract.h"
 #include "./GameObject.h"
 
 //#include "script_game_object.h"

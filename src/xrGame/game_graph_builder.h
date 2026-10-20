@@ -7,6 +7,7 @@
 #pragma once
 
 #include "game_graph.h"
+#include "game_graph_space.h"
 
 class CGameGraphBuilder
 {
@@ -19,7 +20,7 @@ public:
 
 	struct SVertex
 	{
-		GameGraph::CVertex data;
+		SVertex data;
 		xr_vector<SEdge> edges;
 		xr_vector<GameGraph::CLevelPoint> points;
 	};

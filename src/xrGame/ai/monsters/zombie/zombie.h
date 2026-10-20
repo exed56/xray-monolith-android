@@ -17,6 +17,10 @@ class CZombie : public CBaseMonster,
 	bonesManipulation Bones;
 
 public:
+	// XR_MONOLITH_PORT: в исходниках монолита этот флаг используется,
+	// но нигде не объявлен. Объявляем, чтобы код собирался.
+	bool heat_vision_zombie_cold = false;
+
 	CZombie();
 	virtual ~CZombie();
 
@@ -37,7 +41,7 @@ public:
 	virtual bool use_center_to_aim() const { return true; }
 	virtual char* get_monster_class_name() { return "zombie"; }
 	virtual float GetHotness() {
-		if (heat_vision_zombie_cold) {
+		if (this->heat_vision_zombie_cold) {
 			return 0.0f;
 		}
 		return inherited::GetHotness();

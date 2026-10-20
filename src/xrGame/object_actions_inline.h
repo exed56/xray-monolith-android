@@ -9,6 +9,7 @@
 #pragma once
 
 #include "object_handler.h"
+#include "object_handler_space.h"
 #include "../xrServerEntities/smart_cast.h"
 #include "./Actor.h"
 
@@ -86,6 +87,6 @@ template <typename _item_type>
 void CObjectActionMember<_item_type>::execute()
 {
 	inherited::execute();
-	if (completed())
+	if (this->completed())
 		set_property(m_condition_id, m_value);
 }
