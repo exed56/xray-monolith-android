@@ -4,6 +4,7 @@
 #include "../xrServerEntities/alife_space.h"
 #include "../xrServerEntities/gametype_chooser.h"
 #include "player_account.h"
+#include "../xrEngine/EngineAPI.h"
 
 #pragma pack(push,1)
 

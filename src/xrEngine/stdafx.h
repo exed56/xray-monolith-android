@@ -31,6 +31,15 @@
 
 // you must define ENGINE_BUILD then building the engine itself
 // and not define it if you are about to build DLL
+// XR_MONOLITH_PORT: ENGINE_API/DLL_API объявляются здесь, но используются
+// и в других заголовках xrEngine, подключаемых по отдельности.
+#ifndef ENGINE_API
+#define ENGINE_API
+#endif
+#ifndef DLL_API
+#define DLL_API
+#endif
+
 #ifndef NO_ENGINE_API
 #ifdef ENGINE_BUILD
 #define DLL_API

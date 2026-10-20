@@ -215,9 +215,10 @@
 #pragma warning (disable : 4100 ) // unreferenced formal parameter
 
 // Our headers
-//#ifdef XRCORE_STATIC
-//# define XRCORE_API
-//#else
+// XR_MONOLITH_PORT: определение защищено #ifndef — заголовки xrCore
+// (_std_extensions.h и др.) подключаются по отдельности и используют
+// XRCORE_API раньше, чем xrCore.h.
+#ifndef XRCORE_API
 # ifdef XRCORE_EXPORTS
 # define XRCORE_API
 //__declspec(dllexport)
@@ -225,7 +226,7 @@
 # define XRCORE_API
 //__declspec(dllimport)
 # endif
-//#endif
+#endif
 
 #include "xrDebug.h"
 #include "vector.h"

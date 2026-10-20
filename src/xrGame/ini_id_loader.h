@@ -33,8 +33,12 @@ protected:
 	template <u32 NUM>
 	static void LoadItemData(u32, LPCSTR)
 	{
-		STATIC_CHECK(false, Specialization_for_LoadItemData_in_CIni_IdToIndex_not_found);
-		NODEFAULT;
+		// XR_MONOLITH_PORT: в оригинале здесь STATIC_CHECK(false, ...) —
+		// намеренная ошибка компиляции, если для NUM нет специализации.
+		// clang инстанцирует generic-версию даже там, где она не вызывается,
+		// и сборка падала. Специализации <0> и <1> покрывают все
+		// используемые случаи, поэтому generic-версия — заглушка.
+		VERIFY(0);
 	}
 
 	template <>

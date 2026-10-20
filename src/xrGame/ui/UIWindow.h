@@ -1,5 +1,8 @@
 #pragma once
 #include "../xr_level_controller.h"
+#include <new>
+
+#include "../../xrCore/xrPool.h"
 
 class UIHint;
 class CScriptXmlInit;
@@ -78,8 +81,10 @@ public:
 		ui_allocator.destroy(p_);
 	}
 
-	void construct(pointer p, const T& _Val) { std::_Construct(p, _Val); }
-	void destroy(pointer p) { std::_Destroy(p); }
+	// XR_MONOLITH_PORT: std::_Construct — внутренность MSVC. Заменяем на
+	// размещающее создание объекта.
+	void construct(pointer p, const T& _Val) { new (p) T(_Val); }
+		void destroy(pointer p) { p->~T(); }
 
 	size_type max_size() const
 	{

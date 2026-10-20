@@ -1,6 +1,7 @@
 #pragma once
 #include "game_cl_base.h"
 #include "../xrServerEntities/script_export_space.h"
+#include "../xrCore/_std_extensions.h"
 
 class game_cl_Single : public game_cl_GameState
 {
@@ -36,6 +37,6 @@ enum ESingleGameDifficulty
 };
 
 extern ESingleGameDifficulty g_SingleGameDifficulty;
-xr_token difficulty_type_token [ ];
+extern xr_token difficulty_type_token [];
 
 typedef enum_exporter<ESingleGameDifficulty> CScriptGameDifficulty;

@@ -22,6 +22,10 @@ protected:
 
 public:
 	IC CConditionState();
+	// XR_MONOLITH_PORT: конструктор из вектора условий. Нужен потому, что
+	// COperatorAbstract принимает CConditionState, а CActionBase передаёт
+	// xr_vector<COperatorCondition> (в openxray/xrAICore — то же самое).
+	IC CConditionState(const xr_vector<COperatorCondition>& conditions);
 	virtual ~CConditionState();
 	IC const xr_vector<COperatorCondition>& conditions() const;
 	IC u8 weight(const CConditionState& condition) const;

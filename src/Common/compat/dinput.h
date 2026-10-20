@@ -37,6 +37,15 @@
 
 struct GUID;
 typedef long HRESULT;
+
+// XR_MONOLITH_PORT: типы-«ручки» DirectInput. Ввод на Android идёт через
+// SDL2, но объявления нужны, чтобы собирались заголовки xrInput.
+typedef void* DIDEVICEINSTANCE;
+typedef void* LPDIRECTINPUT8;
+typedef void* LPDIRECTINPUTDEVICE8;
+typedef long DIDEVICEOBJECTDATA_DUMMY;
+typedef void* DIDEVICEOBJECTINSTANCE;
+struct DIDEVICEINSTANCE_DUMMY { int unused; };
 typedef unsigned long ULONG;
 
 // XR_MONOLITH_PORT: STDMETHODCALLTYPE — соглашение о вызове COM-методов.

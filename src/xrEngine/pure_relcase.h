@@ -1,6 +1,13 @@
 #ifndef pure_relcaseH
 #define pure_relcaseH
 
+#include "xr_object.h"
+#include "../xrCore/xrDebug.h"
+
+// XR_MONOLITH_PORT: нужен полный тип IGame_Level (обращение к Objects).
+// IGame_Level.h этот файл не включает, поэтому цикла нет.
+#include "IGame_Level.h"
+
 class ENGINE_API pure_relcase
 {
 private:

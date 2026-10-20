@@ -10,6 +10,7 @@
 
 #include "Level.h"
 #include "../xrEngine/device.h"
+#include "action_base.h"
 
 #define TEMPLATE_SPECIALIZATION template <typename _object_type>
 #define CBaseAction				CActionBase<_object_type>

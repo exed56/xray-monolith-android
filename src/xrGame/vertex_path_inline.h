@@ -8,6 +8,8 @@
 
 #pragma once
 #include "../xrCore/_stl_extensions.h"
+// XR_MONOLITH_PORT: шаблон CVertexPath объявлен здесь.
+#include "vertex_path.h"
 
 #define TEMPLATE_SPECIALIZATION \
 	template<bool bEuclidianHeuristics>\
@@ -63,7 +65,8 @@ IC void CVertexPathBuilder::get_node_path(xr_vector<_index_type>& path, CGraphVe
 	path[--i] = best->index();
 	t2 = t1->back();
 
-	xr_vector<_index_type>::reverse_iterator I = path.rbegin();
+	// XR_MONOLITH_PORT: зависимое имя — нужен typename.
+	typename xr_vector<_index_type>::reverse_iterator I = path.rbegin();
 	//xr_vector<_index_type>::reverse_iterator	E = path.rend();
 	for (++I; t2; t2 = t2->back(), ++I)
 		*I = t2->index();

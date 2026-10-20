@@ -3,6 +3,7 @@
 
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
+#include "pure.h"
 
 class ENGINE_API IInputReceiver;
 

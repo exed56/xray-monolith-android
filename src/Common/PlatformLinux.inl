@@ -1055,3 +1055,19 @@ inline struct tm* _localtime64(const long long* timep)
     time_t t = (time_t)*timep;
     return localtime(&t);
 }
+
+// XR_MONOLITH_PORT: SYSTEMTIME — структура времени Windows. Используется в
+// коде сетевой части (game_cl_mp.h).
+#ifndef SYSTEMTIME
+typedef struct _SYSTEMTIME
+{
+    WORD wYear;
+    WORD wMonth;
+    WORD wDayOfWeek;
+    WORD wDay;
+    WORD wHour;
+    WORD wMinute;
+    WORD wSecond;
+    WORD wMilliseconds;
+} SYSTEMTIME;
+#endif

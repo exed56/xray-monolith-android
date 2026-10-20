@@ -52,8 +52,10 @@ private:
 	template <typename T_CONVERT_ITEM>
 	T_ITEM convert(LPCSTR)
 	{
-		STATIC_CHECK(false, Specialization_for_convert_in_CIni_Table_not_found);
-		NODEFAULT;
+		// XR_MONOLITH_PORT: STATIC_CHECK(false, ...) — намеренная ошибка
+		// компиляции, если для NUM нет специализации. clang инстанцирует
+		// generic-версию даже там, где она не вызывается.
+		VERIFY(0);
 	}
 
 	template <>
@@ -117,9 +119,9 @@ typename CSIni_Table::ITEM_TABLE& CSIni_Table::table()
 
 	for (CInifile::SectCIt i = table_ini.Data.begin(); table_ini.Data.end() != i; ++i)
 	{
-		typename T_INI_LOADER::index_type cur_index = T_INI_LOADER::IdToIndex((*i).first, type_max(T_INI_LOADER::index_type));
+		typename T_INI_LOADER::index_type cur_index = T_INI_LOADER::IdToIndex((*i).first, type_max(typename T_INI_LOADER::index_type));
 
-		if (type_max(T_INI_LOADER::index_type) == cur_index)
+		if (type_max(typename T_INI_LOADER::index_type) == cur_index)
 			Debug.fatal(DEBUG_INFO, "wrong community %s in section [%s]", (*i).first, table_sect);
 
 		(*m_pTable)[cur_index].resize(cur_table_width);
