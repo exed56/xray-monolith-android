@@ -2,7 +2,6 @@
 
 #include "xrCore/xr_types.h"
 #include "xrCore/_vector2.h"
-#include "xrCore/Text/StringConversion.hpp"
 
 class XR_NOVTABLE IGameFont
 {
