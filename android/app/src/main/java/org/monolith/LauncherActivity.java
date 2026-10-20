@@ -42,7 +42,7 @@ import java.util.Locale;
 
 public class LauncherActivity extends AppCompatActivity {
 
-    private static final String PREFS_NAME = "monolith_launcher_prefs";
+    static final String PREFS_NAME = "monolith_launcher_prefs";
     private static final int PERMISSION_REQUEST_CODE = 2001;
     private static final int BROWSE_FOLDER_REQUEST_CODE = 2002;
     private static final int IMPORT_ZIP_REQUEST_CODE = 2003;
@@ -114,6 +114,7 @@ public class LauncherActivity extends AppCompatActivity {
     private Button mBtnStartGame;
 
     private SharedPreferences mPrefs;
+    private GameProfileBinder mGameProfileBinder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -145,6 +146,8 @@ public class LauncherActivity extends AppCompatActivity {
     }
 
     private void initViews() {
+        mGameProfileBinder = new GameProfileBinder(this);
+        mGameProfileBinder.bind();
         mEditGamePath = findViewById(R.id.edit_game_path);
         mBtnBrowsePath = findViewById(R.id.btn_browse_path);
         mBtnCheckPath = findViewById(R.id.btn_check_path);
@@ -695,6 +698,11 @@ public class LauncherActivity extends AppCompatActivity {
         // Anomaly is a single, CoP-engine based install: no -soc/-cs/-cop flag.
         // OpenGL (-rgl) is always enabled.
         argsBuilder.append("-rgl ");
+        // Ключ режима движка (-cop / -cs / -soc) из выбранного профиля.
+        String profileArgs = profileEngineArgs();
+        if (!profileArgs.isEmpty()) {
+            argsBuilder.append(profileArgs);
+        }
         if (mCheckNoIntro.isChecked()) {
             argsBuilder.append("-nointro ");
         }
@@ -2138,5 +2146,22 @@ public class LauncherActivity extends AppCompatActivity {
                 mTextRenderBackendStatus.setVisibility(View.GONE);
             }
         }
+    }
+
+    // --- профиль игры (Anomaly / GAMMA / Gunslinger / Lost Alpha / CoP / CS / SoC) ---
+
+    String gamePathText() {
+        return mEditGamePath != null ? mEditGamePath.getText().toString() : "";
+    }
+
+    void setGamePathText(String path) {
+        if (mEditGamePath != null) {
+            mEditGamePath.setText(path);
+        }
+    }
+
+    /** Аргументы движка, зависящие от выбранного профиля игры. */
+    String profileEngineArgs() {
+        return mGameProfileBinder != null ? mGameProfileBinder.current().engineArgs() : "";
     }
 }
