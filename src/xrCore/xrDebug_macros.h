@@ -23,6 +23,13 @@
 
 # define CHECK_OR_EXIT(expr,message) do {if (!(expr)) ::Debug.do_exit(message);} while (0)
 
+// XR_MONOLITH_PORT: макрос есть в монолите, в openxray — нет. Проверка с
+// «лечащим» блоком: если условие не выполнено, выполняется блок (обычно
+// return).
+#ifndef R_ASSERT1_CURE
+# define R_ASSERT1_CURE(expr, cure) do { if (!(expr)) { cure; } } while(0)
+#endif
+
 # define R_ASSERT(expr) do {static bool ignore_always = false; if (!ignore_always && !(expr)) ::Debug.fail(_TRE(#expr),DEBUG_INFO,ignore_always);} while(0)
 # define R_ASSERT2(expr,e2) do {static bool ignore_always = false; if (!ignore_always && !(expr)) ::Debug.fail(_TRE(#expr),_TRE(e2),DEBUG_INFO,ignore_always);} while(0)
 # define R_ASSERT3(expr,e2,e3) do {static bool ignore_always = false; if (!ignore_always && !(expr)) ::Debug.fail(_TRE(#expr),_TRE(e2),_TRE(e3),DEBUG_INFO,ignore_always);} while(0)
