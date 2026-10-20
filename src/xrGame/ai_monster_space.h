@@ -9,7 +9,6 @@
 #pragma once
 
 #include "../xrServerEntities/xrServer_Space.h"
-#include "./script_game_object.h"
 
 namespace MonsterSpace
 {
@@ -142,3 +141,8 @@ namespace MonsterSpace
 		eHeadAnimNone = u32(-1),
 	};
 };
+
+// XR_MONOLITH_PORT: подключение перенесено в конец файла: script_game_object.h
+// включает этот файл, и при включении раньше перечисления MonsterSpace
+// оказывались необъявленными.
+#include "./script_game_object.h"
