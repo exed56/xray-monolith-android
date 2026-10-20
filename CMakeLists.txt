@@ -42,6 +42,14 @@ endif()
 # прочее) нужен не только модулям движка, но и внешним (xrLuaFix, texprep).
 # include_directories в src/CMakeLists.txt на них не распространяется, поэтому
 # задаём путь на уровне корня.
+# XR_MONOLITH_PORT: в дереве есть старая копия gli в примерах optick
+# (src/3rd party/optick-git/samples/WindowsVulkan/gli). Каталог src/3rd party
+# в include-путях идёт раньше Externals/gli, и подключается именно старая
+# копия — она не собирается clang'ом (неявные int->enum в таблице
+# форматов). Поэтому пути к gli задаём раньше src/3rd party.
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Externals/gli")
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Externals/gli/external")
+
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/3rd party")
 
 # XR_MONOLITH_PORT: imgui и tracy нужны заголовками, которые подключаются

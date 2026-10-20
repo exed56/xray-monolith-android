@@ -176,6 +176,8 @@ CScriptDebugger::CScriptDebugger()
 	ZeroMemory(m_curr_connected_mslot, sizeof(m_curr_connected_mslot));
 	//	m_pDebugger					= this;
 	m_nLevel = 0;
+	// XR_MONOLITH_PORT: mailslot — механизм Windows. На POSIX его нет,
+	// канал отладки не работает, но код должен собираться.
 	m_mailSlot = CreateMailSlotByName(DEBUGGER_MAIL_SLOT);
 
 	if (m_mailSlot == INVALID_HANDLE_VALUE)
@@ -206,6 +208,7 @@ CScriptDebugger::~CScriptDebugger()
 	if (Active())
 		_SendMessage(DMSG_CLOSE_CONNECTION, 0, 0);
 
+	// XR_MONOLITH_PORT: на POSIX канала нет — закрывать нечего.
 	CloseHandle(m_mailSlot);
 
 	xr_delete(m_threads);

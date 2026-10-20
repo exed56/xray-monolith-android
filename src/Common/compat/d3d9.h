@@ -1,5 +1,53 @@
 #pragma once
 
+// XR_MONOLITH_PORT: константы D3D, которые раньше были макросами.
+// Макросы конфликтуют с библиотекой gli (там есть члены с теми же
+// именами: D3DFormat, DDPixelFormat, DXGIFormat, D3DFMT_* и т.д.).
+// Константы дают те же значения, но не подставляются в текст.
+constexpr int D3DUSAGE_IMMUTABLE = 4;
+constexpr int D3DUSAGE_QUERY_VERTEXTEXTURE = 8;
+constexpr int D3D10_RESOURCE_DIMENSION_BUFFER = 16482;
+constexpr int D3D10_RESOURCE_DIMENSION_TEXTURE1D = 16483;
+constexpr int D3D10_RESOURCE_DIMENSION_TEXTURE2D = 16484;
+constexpr int D3D10_RESOURCE_DIMENSION_TEXTURE3D = 16485;
+constexpr int D3D10_RESOURCE_DIMENSION_UNKNOWN = 16486;
+constexpr int D3D10_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS = 16487;
+constexpr int D3D10_RESOURCE_MISC_BUFFER_STRUCTURED = 16488;
+constexpr int D3D10_RESOURCE_MISC_DRAWINDIRECT_ARGS = 16489;
+constexpr int D3D10_RESOURCE_MISC_GDI_COMPATIBLE = 16490;
+constexpr int D3D10_RESOURCE_MISC_GENERATE_MIPS = 16491;
+constexpr int D3D10_RESOURCE_MISC_RESOURCE_CLAMP = 16492;
+constexpr int D3D10_RESOURCE_MISC_SHARED = 16493;
+constexpr int D3D10_RESOURCE_MISC_SHARED_KEYEDMUTEX = 16494;
+constexpr int D3D10_RESOURCE_MISC_TEXTURECUBE = 16495;
+constexpr int D3DFormat = 16747;
+constexpr int D3DUSAGE_QUERY_FILTER = 16768;
+constexpr int D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING = 16769;
+
+// XR_MONOLITH_PORT: макросы D3DFMT_* заменены константами —
+// в gli такие же имена у элементов перечисления dx::d3dfmt,
+// и макрос ломает его разбор. Константы в глобальной области
+// видимости: имена совпадают, но область действия другая.
+constexpr int D3DFMT_A4 = 30;
+constexpr int D3DFMT_D32_LOCKABLE = 84;
+constexpr int D3DFMT_R3G3B3 = 27;
+constexpr int D3DFMT_R8 = 39;
+constexpr int D3DFMT_AT1N = 16730;
+constexpr int D3DFMT_AT2N = 16731;
+constexpr int D3DFMT_ATI1 = 16732;
+constexpr int D3DFMT_ATI2 = 16733;
+constexpr int D3DFMT_BC4S = 16734;
+constexpr int D3DFMT_BC4U = 16735;
+constexpr int D3DFMT_BC5S = 16736;
+constexpr int D3DFMT_BC5U = 16737;
+constexpr int D3DFMT_DX10 = 16738;
+constexpr int D3DFMT_GLI1 = 16739;
+constexpr int D3DFMT_S1D15 = 16740;
+constexpr int D3DFMT_S8D24 = 16741;
+constexpr int D3DFMT_W11V11U10 = 16742;
+constexpr int D3DFMT_X4S4D24 = 16743;
+constexpr int D3DFMT_X8D24 = 16744;
+
 // XR_MONOLITH_PORT: макросы сборки цвета D3D. В d3d9compat.hpp их нет,
 // а код (xr_ioc_cmd.h) их использует.
 #ifndef D3DCOLOR_RGBA
@@ -1123,10 +1171,10 @@ struct D3D_VIEWPORT
 #define D3DERR_DEVICELOST                              2289434632
 #define D3DERR_DEVICENOTRESET                          2289434631
 #define D3DFFILL_SOLID                                 2
-#define D3DFMT_A4                                      30
-#define D3DFMT_D32_LOCKABLE                            84
-#define D3DFMT_R3G3B3                                  27
-#define D3DFMT_R8                                      39
+
+
+
+
 #define D3DFOG                                         1
 #define D3DGETDATA_FLUSH                               0
 #define D3DISSUE_BEGIN                                 0
@@ -1181,8 +1229,8 @@ struct D3D_VIEWPORT
 #define D3DTSS_TEXTURE6                                8
 #define D3DTSS_TEXTURE7                                9
 #define D3DTSS_VIEW                                    0
-#define D3DUSAGE_IMMUTABLE                             4
-#define D3DUSAGE_QUERY_VERTEXTEXTURE                   8
+
+
 #define D3DVERTEXBUFFER_DESC                           1
 #define D3DZB_FALSE                                    0
 #define D3DZB_TRUE                                     1
@@ -1309,20 +1357,20 @@ struct D3D_VIEWPORT
 #define D3D10_QUERY_TIMESTAMP                          16479
 #define D3D10_QUERY_TIMESTAMP_DISJOINT                 16480
 #define D3D10_REQ_TEXTURE2D_U_OR_V_DIMENSION           16481
-#define D3D10_RESOURCE_DIMENSION_BUFFER                16482
-#define D3D10_RESOURCE_DIMENSION_TEXTURE1D             16483
-#define D3D10_RESOURCE_DIMENSION_TEXTURE2D             16484
-#define D3D10_RESOURCE_DIMENSION_TEXTURE3D             16485
-#define D3D10_RESOURCE_DIMENSION_UNKNOWN               16486
-#define D3D10_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS     16487
-#define D3D10_RESOURCE_MISC_BUFFER_STRUCTURED          16488
-#define D3D10_RESOURCE_MISC_DRAWINDIRECT_ARGS          16489
-#define D3D10_RESOURCE_MISC_GDI_COMPATIBLE             16490
-#define D3D10_RESOURCE_MISC_GENERATE_MIPS              16491
-#define D3D10_RESOURCE_MISC_RESOURCE_CLAMP             16492
-#define D3D10_RESOURCE_MISC_SHARED                     16493
-#define D3D10_RESOURCE_MISC_SHARED_KEYEDMUTEX          16494
-#define D3D10_RESOURCE_MISC_TEXTURECUBE                16495
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #define D3D10_RTV_DIMENSION_BUFFER                     16496
 #define D3D10_RTV_DIMENSION_TEXTURE1D                  16497
 #define D3D10_RTV_DIMENSION_TEXTURE1DARRAY             16498
@@ -1557,24 +1605,24 @@ struct D3D_VIEWPORT
 #define D3DCompiler                                    16727
 #define D3DDECLTYPED3DCOLOR                            16728
 #define D3DDisassemble                                 16729
-#define D3DFMT_AT1N                                    16730
-#define D3DFMT_AT2N                                    16731
-#define D3DFMT_ATI1                                    16732
-#define D3DFMT_ATI2                                    16733
-#define D3DFMT_BC4S                                    16734
-#define D3DFMT_BC4U                                    16735
-#define D3DFMT_BC5S                                    16736
-#define D3DFMT_BC5U                                    16737
-#define D3DFMT_DX10                                    16738
-#define D3DFMT_GLI1                                    16739
-#define D3DFMT_S1D15                                   16740
-#define D3DFMT_S8D24                                   16741
-#define D3DFMT_W11V11U10                               16742
-#define D3DFMT_X4S4D24                                 16743
-#define D3DFMT_X8D24                                   16744
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #define D3DFOG_LINEAR                                  16745
 #define D3DFOG_NONE                                    16746
-#define D3DFormat                                      16747
+
 #define D3DGetInputSignatureBlob                       16748
 #define D3DHLSL                                        16749
 #define D3DINDEXBUFFER_DESC                            16750
@@ -1595,8 +1643,8 @@ struct D3D_VIEWPORT
 #define D3DTEXTUREFILTER                               16765
 #define D3DTOP_                                        16766
 #define D3DTSS_                                        16767
-#define D3DUSAGE_QUERY_FILTER                          16768
-#define D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING        16769
+
+
 #define D3DUtils                                       16770
 #define D3DUtilsH                                      16771
 #define D3DVERTEXTEXTURESAMPLER0                       16772

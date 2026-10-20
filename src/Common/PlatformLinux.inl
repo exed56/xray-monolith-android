@@ -1039,6 +1039,14 @@ inline void timeEndPeriod(DWORD ms) { (void)ms; }
 // (HANDLE)(LONG_PTR)-1, на других платформах — -1.
 #ifndef INVALID_HANDLE_VALUE
 #define INVALID_HANDLE_VALUE (-1)
+
+// XR_MONOLITH_PORT: CloseHandle — Windows-API. В POSIX эквивалент — close(),
+// но дескрипторы в движке не всегда файловые, поэтому ограничиваемся
+// заглушкой: реальные вызовы идут только из Windows-специфичного кода
+// ( mailslot в отладчике скриптов), который на Android не используется.
+#ifndef CloseHandle
+#define CloseHandle(handle) ((void)(handle))
+#endif
 #endif
 
 // XR_MONOLITH_PORT: «interface» — ключевое слово MSVC, в коде движка

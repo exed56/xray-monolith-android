@@ -756,6 +756,11 @@ bool CScriptStorage::load_buffer(lua_State* L, LPCSTR caBuffer, size_t tSize, LP
 #endif //#ifdef DEBUG
 			dynamic_allocation = true;
 		};
+#else
+		// XR_MONOLITH_PORT: без SEH (MSVC) — выделяем память в куче.
+		script = (LPSTR)Memory.mem_alloc(total_size);
+		dynamic_allocation = true;
+#endif // defined(_MSC_VER)
 
 		xr_strcpy(script, total_size, insert);
 		CopyMemory(script + str_len, caBuffer, u32(tSize));

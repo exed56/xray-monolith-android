@@ -7,9 +7,19 @@ ENGINE_API extern BOOL bDebug;
 #define bDebug 0
 #endif
 
-// XR_MONOLITH_PORT: признак режима «Shadow of Chernobyl». В openxray он
-// объявлен здесь же; слой частиц (xrParticles) на него ссылается.
+// XR_MONOLITH_PORT: признаки режима игровой сборки. В openxray они
+// объявлены здесь же; на них ссылаются слой частиц (xrParticles),
+// инициализация устройства и шейдеры GL. Определения и выбор режима —
+// в src/xrEngine/game_mode.cpp.
 ENGINE_API extern bool ShadowOfChernobylMode;
+ENGINE_API extern bool ClearSkyMode;
+ENGINE_API extern bool CallOfPripyatMode;
+
+ENGINE_API void set_soc_mode();
+ENGINE_API void set_cs_mode();
+ENGINE_API void set_cop_mode();
+ENGINE_API void set_free_mode();
+ENGINE_API void init_game_mode();
 
 #define _RELEASE(x) { if(x) { (x)->Release(); (x)=NULL; } }
 #define _SHOW_REF(msg, x) { if(x) { x->AddRef(); Log(msg,u32(x->Release()));}}

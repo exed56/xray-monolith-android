@@ -176,6 +176,9 @@ ENGINE_API string_path g_sLaunchWorkingFolder;
 // startup point
 void InitEngine()
 {
+	// XR_MONOLITH_PORT: режим игровой сборки (-soc / -cs / -cop) должен быть
+	// известен до инициализации устройства и загрузки конфигов.
+	init_game_mode();
 	Engine.Initialize();
 	while (!g_bIntroFinished) Sleep(100);
 	Device.Initialize();
