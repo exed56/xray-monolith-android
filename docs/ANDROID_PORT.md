@@ -1,166 +1,178 @@
-# Android-порт X-Ray Monolith (Anomaly)
+# Android-порт X-Ray Monolith (Anomaly 1.5.3) — состояние
 
-## Статус: в разработке
+Дата: 20 октября 2026. Репозиторий: `lesad710/xray-monolith-android`.
 
-Порт движка X-Ray Monolith (X-Ray 1.6, Modded Exes Edition) под Android
-(`arm64-v8a`, OpenGL ES 3.x через SDL2). Цель — чтобы в Anomaly (и в
-модпаке GAMMA) можно было играть с телефона.
+## Коротко
 
-Репозиторий самостоятельный, история не связана с форком
-`themrdemonized/xray-monolith`.
+Движок переведён на Android (arm64-v8a, NDK 27, API 24) на базе
+готового GLES-порта из `openxray-android`. Собранное ядро, скриптовый
+движок, физика и конвертер текстур. Слой рендера заменён на GL-версию
+openxray; Anomaly-специфика рендера (9 блендеров, 10 фаз пост-обработки)
+требует переноса на GL — это задача коллеги.
 
----
+Упаковка APK работает: `build_apk.sh` собирает подписанный APK.
 
-## Отличия от openxray-android
+## Что собрано и проверено
 
-| | openxray-android (X-Ray 16) | xray-monolith-android (X-Ray 1.6) |
+| модуль | состояние | артефакт |
 |---|---|---|
-| Сборка | CMake + Gradle + NDK | CMake + Gradle + NDK (то же) |
-| Рендер | `xrRenderGL` (OpenGL ES) + DX | `xrRender` (общий) + `xrRenderGL` (GLES) — **в работе** |
-| Окно/ввод | SDL2 | SDL2 |
-| Платформа | `src/Common/Platform.hpp` (мультиплатформа) | `src/Common/Platform.hpp` + `src/Common/compat/` |
-| Скрипты | LuaJIT 2.1 + luabind (апстрим) | **LuaJIT 2.1** (не 2.0.4!) + **luabind-форк ForserX** |
-| Игра | SoC/CS/CoP по отдельности | Anomaly 1.5.3 (один набор данных) |
-| Побочное | — | Discord RPC, ReShade, NVTT, DXERR, StackWalker, ICU, CxImage → **исключены** |
-| Циклы зависимостей | нет (openxray их разорвал) | **есть** → весь движок слит в один `.so` |
+| `xrCore` | ✅ собран | `libxrCore.so` (7.6 МБ) |
+| `xrLuabind` | ✅ собран | `libxrLuabind.so` |
+| `xrLuaJIT` | ✅ собран | `libxrLuaJIT.so` |
+| `xrODE` (физика) | ✅ собран | `libxrODE.so` |
+| `texprep` | ✅ собран | `libtexprep.so` (конвертер текстур DXT→ASTC) |
+| APK | ✅ собирается | `android/app/build/outputs/apk/release/app-release.apk` |
+| `xrEngine` (весь движок) | ⏳ не линкуется | 697 .o, 1775 файлов с ошибками |
+| `xrGame` | ⏳ частично | 152 .o собрано |
+| слой рендера (GL) | ⏳ | 15 .o, 217 файлов с ошибками |
 
----
-
-## Что уже сделано
-
-### Фундамент
-- [x] Отдельный репозиторий без общей истории с форком.
-- [x] `docs/ANDROID_PORT.md` — этот план.
-- [x] `android/` — Gradle-проект (лаунчер, touch-оверлей, texprep, ZIP-импорт, менеджер модов).
-- [x] POSIX-слой: `src/Common/Platform.hpp` + `PlatformLinux.inl` + `src/Common/compat/`.
-- [x] CMake-сборка под NDK 27 / arm64-v8a: `./build_android.sh`.
-
-### Слой совместимости (`src/Common/compat/`)
-- [x] `windows.h`, `windowsx.h` — тянут `xrCore_platform.h`, поднимающий типы Win32.
-- [x] `d3d9types.h` — заглушка ради пары типов.
-- [x] `xmmintrin.h` / `emmintrin.h` / `mmintrin.h` / `pmmintrin.h` / `tmmintrin.h` /
-      `smmintrin.h` / `immintrin.h` — sse2neon (OPCODE целиком на `_mm_*`).
-- [x] `tbb/{blocked_range,parallel_for,parallel_for_each}.h` — своя реализация на
-      `std::thread` (Intel oneTBB в дереве есть только заголовками).
-
-### Платформенный слой (`src/Common/PlatformLinux.inl`)
-- [x] CRT-шимы MSVC: `_alloca`, `_strlwr`, `_splitpath_s`, `_strtoui64`,
-      `_i64toa_s`/`_ui64toa_s` (порядок аргументов value-first, как в вызовах
-      monolith), `_msize`, `_expand`, `_tzset`, `_strdate`/`_strtime`, `__int64`.
-- [x] `QueryPerformanceCounter`/`Frequency` через `CLOCK_MONOTONIC`,
-      `timeBeginPeriod`, `GetCurrentThreadId`.
-- [x] Типы Win32, которых нет в Bionic: `VOID`, `PVOID`, `BOOLEAN`, `HDC`, `HWND`,
-      `HMONITOR`, `UINT8/16/32`, `WAVEFORMATEX`, `WAVE_FORMAT_*`.
-- [x] Ключевые слова MSVC: `__w64`, `__forceinline`, `__assume`, `__pragma`, `__int8`.
-- [x] `using std::type_info` — luabind использует `type_info` без `std::`.
-- [x] `ENGINE_API` / `DLL_API` / `ECORE_API` — объявлены глобально.
-
-### Сборка
-- [x] `xrCore` собирается под arm64 → `libxrCore.so` (7.3 МБ).
-- [x] GLOB-ы переписаны с `CONFIGURE_DEPENDS` — старые `file(GLOB "*.cpp")` молча
-      теряли **342 файла** (`xrGame/ui`, `ai/monsters`, `ik/`, `xrPhysics/tri-colliderknoopc`).
-- [x] Весь движок слит в `libxrEngine.so` (см. «Важные решения»).
-- [x] `luabind` — форк из `src/3rd party` (ForserX), не openxray-версия.
-- [x] `LuaJIT` — `Externals/LuaJIT` (v2.1, есть ARM64), не вендоренный 2.0.4.
-- [x] `Externals/OPCODE` отключён — дублирует вендоренную копию в `src/xrCDB`.
-- [x] LZO: `lzo-2.10` не экспортирует include-каталоги из target — пробрасываем вручную.
-- [x] Глобалы `Render`/`DU`/`UIRender`/`DRender` перенесены в `xrCore`, чтобы
-      разорвать цикл `xrRender → xrCDB → xrRender`.
-
-### Адаптация исходников
-- [x] Регистр в include-путях: ~2900 директив (`ispatial.h` → `ISpatial.h`,
-      `xrcore/…` → `xrCore/…`, `isheduled.h` → `ISheduled.h`, …).
-- [x] Обратные слэши в путях → прямые (158 мест).
-- [x] `#pragma comment(lib,…)` — на ELF попадает в `.drectve`, `ld.lld` ищет `*.lib`.
-- [x] `__declspec(thread)` → `thread_local`; MMX-ассемблер `xrMemory_pso_*` — только x86.
-- [x] SEH (`__try/__except`) — под `#if XR_PLATFORM_WINDOWS`.
-- [x] Чисто виртуальные деструкторы получили определения; тело у `= 0 { }` убрано.
-- [x] Суффиксы литералов MSVC: `1ui64` → `1ULL`, `0x80000000ui32` → `…U`.
-- [x] Токен-пастинг `spoint##[0]` → `spoint[0]`.
-- [x] `enum EHitType` получил фиксированный базовый тип.
-- [x] `xrDebug`: монолитовский API реализован поверх openxray-API
-      (`xrDebug_monolith.cpp`) — сохраняются и проверки `VERIFY`, и
-      Android-поведение диалогов.
-- [x] Память: `mem_usage`/`vminfo` через `/proc/self/statm` вместо `_heapwalk`.
-- [x] `thread_spawn` через `pthread` с detached-атрибутом.
-- [x] `cpuid.cpp`: POSIX-реализация через `sysconf`/`getauxval`.
-- [x] ODE: `Externals/ode/include` сделан `PUBLIC`.
-- [x] DirectSound (`NotificationClient`), WASAPI, ACM — выключены.
-
----
-
-## Что осталось
-
-### Фаза B. Слинковка и ядро
-- [ ] `libxrEngine.so` — слинковать (сейчас компилируется, не собирается в `.so`).
-- [ ] Разобрать оставшиеся межмодульные символы (`CConsole::Execute`,
-      `g_actor_allow_ladder`, `SPHNetState::net_Export`, `typeinfo for CObject`).
-- [ ] Точка входа: `main()` → `SDL_main` (замена `WinMain` в `x_ray.cpp`).
-- [ ] SDL2-цикл вместо WinAPI-цикла `Device_wndproc`.
-
-### Фаза C. Рендер GLES
-- [ ] Связать `Layers/xrRenderGL` из openxray-android с монолитовскими
-      `xrRender`/`xrRender_R2`.
-- [ ] GL-реализации для монолитовских блендеров, которых нет в openxray:
-      `blender_dof`, `blender_lut`, `blender_nightvision`, `blender_pp_bloom`,
-      `blender_smaa`, `blender_sunshafts`, `blender_gasmask_dudv`,
-      `blender_gasmask_drops`, `rendertarget_phase_{dof,lut,nightvision,pp_bloom,smaa,sunshafts,blur}`.
-- [ ] `Blender_Lm(EbB)` вместо `Blender_LaEmB`.
-- [ ] Хуки стриминга `BeginFrame`/`EndFrame` в `CRender::Render`.
-- [ ] Оптимизации под мобильные GPU.
-
-### Фаза D. Игровой слой
-- [ ] `xrGame` под LuaJIT 2.1 (форк monolith) — замена `#ifdef` на Windows.
-- [ ] UI-скрипты диалогов Load/Save/Options.
-- [ ] Бюджеты планировщика/скриптов/физики под мобильные CPU.
-
-### Фаза E. Память и APK
-- [ ] `TextureStreamer` (бюджет GPU + LRU) — перенос из openxray-android.
-- [ ] Стриминг секторов (`CSector`, `build_subspace`).
-- [ ] `libtexprep.so` — конвертация текстур в ASTC на устройстве.
-- [ ] Сборка APK, установка, запуск игры.
-
----
-
-## Важные решения
-
-**Весь движок — одна библиотека.** Модули X-Ray образуют циклические
-зависимости (`xrEngine` ↔ `xrGame`, `xrPhysics` ↔ `xrServerEntities`,
-`xrSound` → `xrEngine`). На Windows это работало за счёт импортов между DLL;
-в ELF с `-Wl,--no-undefined` — нет: линкер требует определения каждого
-символа, а CMake отказывается строить цикл между shared-библиотеками.
-Поэтому на Android всё слито в `libxrEngine.so`, а `libxrCore.so` остаётся
-отдельной базовой библиотекой (циклических ссылок у него нет).
-
-**CRC32C нельзя подменять.** `crc32.cpp` считает CRC32C (полином Кастаньоли)
-через ARM ACLE (`-march=armv8-a+crc`), а не табличным fallback с полиномом
-IEEE. Полином участвует в валидации `.db`-архивов и сейвов — подмена
-сломала бы совместимость с уже существующими сохранениями.
-
-**LuaJIT 2.1, а не 2.0.4.** Вендоренный в monolith LuaJIT 2.0.4 не имеет
-бэкенда ARM64 вовсе (`lj_arch.h`: x86, x64, arm, ppc, mips) — на телефоне он
-работал бы только интерпретатором. Взят форк OpenXRay (ветка `v2.1`).
-
-**luabind — форк monolith.** `src/3rd party/luabind` (ForserX/luabind-latest)
-добавляет `luabind::functor` и другое API, на котором написан весь скриптовый
-слой. OpenXRay-версия из `Externals/luabind` не подходит.
-
----
-
-## Сборка
+Команды:
 
 ```bash
-git submodule update --init --recursive
-./build_android.sh xrCore    # один модуль
-./build_android.sh           # всё
+./build_android.sh            # нативная часть (по умолчанию — xrCore)
+./build_android.sh xrEngine   # конкретный таргет
+./build_apk.sh                # нативная часть + APK
+./tools/errs.sh               # текущие ошибки, сгруппированные
 ```
 
-Требуется NDK 27.0.12077973 в `$ANDROID_SDK_ROOT/ndk/`.
+## Как устроен порт
 
----
+### Слой рендера — из openxray-android
 
-## Ссылки
+Это главное решение, и оно перечеркнуло прежний подход «чинить D3D-слой
+monolith». В openxray-android уже есть работающая реализация GLES 3.2 на
+SDL2, и она перенесена целиком:
 
-- X-Ray Monolith: <https://github.com/themrdemonized/xray-monolith>
-- OpenXRay Android (предыдущий опыт): <https://github.com/lesad710/openxray-android>
-- Документация по моддингу Anomaly: <https://anomaly-modding-book.netlify.app>
+* `src/Layers/xrRender` — 104 файла общего слоя (DS-graph, сектора, шейдеры);
+* `src/Layers/xrRenderGL` — 22 GL-замены D3D-файлов;
+* `src/Layers/xrRenderPC_GL` — 13 файлов точки входа GL-рендера;
+* `src/Layers/xrRender_R2` — 35 файлов R2-рендерера;
+* `src/Include/xrRender` — публичный API рендера.
+
+Anomaly-специфика рендера (в отличие от openxray) осталась в D3D-виде и
+требует переноса на GL — см. `docs/TASK_RENDERER.md`.
+
+### xrCDB и xrParticles — тоже из openxray
+
+Слой рендера openxray рассчитан на API xrCDB openxray (`SpatialData` с
+номером сектора вместо указателя, `SpatialBase`, `xrXRC` с именем,
+`xr_fixed_map`). Поэтому `src/xrCDB` и `src/xrParticles` заменены на
+версии openxray. Старый OPC-код (22 файла) удалён.
+
+Мост между API: в `src/xrCDB/ISpatial.h` добавлены `GetSpatialData()`,
+`sector_id`, `SpatialBase`, `spatial_updatesector()`; старый API монолита
+продолжает работать.
+
+### Интерфейс рендера сведён в один
+
+`monolith IRender_interface` (63 метода) + `openxray IRender` (76) →
+единый `IRender` (104 метода) в `src/xrEngine/Render.h`. 28 методов,
+которых нет в GL-реализации openxray, сделаны заглушками.
+
+### Глобалы — через GEnv
+
+`Render`, `DU`, `UIRender`, `DRender`, `RenderFactory` живут в
+`EngineGlobalEnvironment` (как в openxray). Код переведён механически
+(`tools/migrate_to_genv.py`).
+
+### Сборка — одним таргетом
+
+Модули X-Ray образуют циклы зависимостей (`xrEngine ↔ xrGame`,
+`xrPhysics ↔ xrServerEntities`); в ELF с `--no-undefined` цикл не
+линкуется. Все модули собраны в одну `libxrEngine.so`; `libxrCore.so`
+осталась отдельной (базовый модуль, циклов нет).
+
+### Слой совместимости Win32 → POSIX
+
+`src/Common/PlatformLinux.inl` — CRT-шимы MSVC (`_alloca`, `_strlwr`,
+`_splitpath_s`, `_i64toa_s` с порядком аргументов value-first, `_msize`,
+`_expand`, `_tzset`, `_strdate`/`_strtime`, `__int64`), `QueryPerformanceCounter`
+через `CLOCK_MONOTONIC`, типы Win32, `__fastcall`/`_stdcall`/`interface`.
+
+`src/Common/compat/` — заглушки `windows.h`, `dinput.h`, `ddraw.h`, `vfw.h`,
+`shellapi.h`, `process.h`, `mmsystem.h`, `cfgmgr32.h`, `initguid.h`, `dxerr.h`,
+`intrin.h`, `tbb/*` (на `std::thread`), `sse2neon`.
+
+`src/Common/d3d9compat.hpp` (штатная заглушка монолита) + сгенерированная
+`src/Common/compat/d3d9.h` (константы D3D9, генератор
+`tools/gen_d3d_compat.py`).
+
+## Инструменты
+
+| файл | что делает |
+|---|---|
+| `tools/errs.sh` | текущие ошибки, сгруппированные по причинам |
+| `tools/add_missing_includes_auto.py` | доставляет include по сообщениям компилятора |
+| `tools/fix_typename.py` | добавляет/убирает `typename` по ошибкам clang |
+| `tools/gen_d3d_compat.py` | генерирует заглушку D3D9 (1432 константы) |
+| `tools/gen_gl_render_cmake.py` | генерирует CMake-списки слоя рендера |
+| `tools/merge_render_interface.py` | слияние интерфейсов рендера |
+| `tools/migrate_to_genv.py` | перевод глобалов на `GEnv` |
+| `tools/fix_batch_*.py` | точечные правки по конкретным ошибкам |
+| `tools/resolve_merge_conflicts.py` | разрешение конфликтов трёхстороннего слияния |
+
+## Что осталось (по убыванию влияния)
+
+### 1. Anomaly-специфика рендера на GL — 217 файлов (задача коллеги)
+
+Файлы `src/Layers/xrRender/blenders/Blender_Lm(EbB).cpp`,
+`Blender_Model_EbB.cpp`, `Blender_detail_still.cpp`, `Blender_Blur.cpp`,
+`Blender_tree.cpp` и 10 фаз `rendertarget_phase_*.cpp` написаны под D3D9.
+Нужны GL-версии. Подробности и приоритеты — в `docs/TASK_RENDERER.md`.
+
+### 2. Код ИИ и навигации — 494 файла (xrGame/ai)
+
+Старый код X-Ray 1.6 написан с допущениями MSVC: `typedef X X;` (перекрытие
+параметра шаблона), обращения к членам зависимого базового класса,
+независимые циклы инстанцирования. Часть исправлена (граф, селекторы
+локаций), осталось ~490 файлов.
+
+**Рекомендация:** перенести `src/xrAICore` из openxray (там ИИ-модуль
+переписан) и адаптировать Anomaly-правки поверх — это дешевле, чем
+чинить поштучно.
+
+### 3. UI игры — 119 файлов (xrGame/ui)
+
+Тот же класс проблем: старые шаблоны, `IUnknown`, конфликты типов с
+openxray-API.
+
+### 4. Прочее
+
+* `xrNetServer` (38 файлов) — сетевой код, для одиночной игры не нужен;
+  можно исключить из сборки.
+* `xrEngine` — собирается на 56 .o, блокируется слоем рендера.
+
+## Известные подводные камни
+
+* **Регистр имён.** Windows не различает регистр, Linux — различает.
+  В дереве десятки `#include "xrmessages.h"` при файле `xrMessages.h`.
+  Скрипт `tools/fix_include_case.py` приводит регистр к фактическому.
+* **Циклы инстанцирования шаблонов.** Главная ловушка. `CVertex` требует
+  `CGraphAbstract::CEdge`, а `CEdge` — `CVertex`; MSVC разрывал цикл
+  лениво, clang — нет. Решается передачей типа по параметру шаблона.
+* **Имена из зависимого базового класса** при разборе шаблона не ищутся —
+  нужен `using inherited::member;`.
+* **`typedef X X;`** — запрещено стандартом ([temp.local]/6).
+* **Предварительное объявление `enum X;`** без базового типа — запрещено.
+* **Неявные преобразования указателей** на базовый класс — MSVC прощал.
+* **Дублирующиеся заголовки.** `src/Common/object_*.h` и
+  `src/xrServerEntities/object_*.h` — две копии; оставлена одна.
+  `src/xrCommon/*.h` — прокси на `src/xrCore/_stl_extensions.h`.
+* **Генератор D3D-заглушки** не должен определять имена классов как макросы
+  (`D3DXRenderBase` превращался в число — из-за этого ломался весь слой
+  рендера). Учтено.
+* **`interface`** — ключевое слово MSVC, в коде движка используется как
+  объявление чистого интерфейса.
+
+## Данные игры
+
+См. `docs/ANDROID_ASSETS.md`: игра кладётся в `/sdcard/Anomaly/`
+(`gamedata/`, `db0`…`db5`, `mods/`, `patches/`).
+
+## Требования к окружению
+
+* NDK 27.0.12077973, CMake 3.22+, Ninja, JDK 17, Android SDK
+  (build-tools 34+, platform 34).
+* Сеть для первой загрузки зависимостей (ogg, vorbis, lzo, openal-soft,
+  SDL2) — дальше используется кэш `../oxr_deps`.
+* `sudo` не требуется.
