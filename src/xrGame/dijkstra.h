@@ -19,20 +19,16 @@ template <
 	bool euclidian_heuristics = true,
 	typename _data_storage_base = CVertexPath<euclidian_heuristics>,
 	template <typename _T> class _vertex = CEmptyClassTemplate,
-	template <
-		typename _1,
-		typename _2
-	>
-	class _builder_allocator_constructor = CBuilderAllocatorConstructor,
+	template<typename T1,
+		typename T2
+	>class _builder_allocator_constructor = CBuilderAllocatorConstructor,
 	template <
 		typename _1,
 		typename _2,
 		typename _3,
-		template <
-			typename _1,
-			typename _2
-		>
-		class _4
+		template<typename T1,
+			typename T2
+		>class _4
 	>
 	class _manager_builder_allocator_constructor = CManagerBuilderAllocatorConstructor,
 	template <
@@ -41,20 +37,16 @@ template <
 		typename _builder,
 		typename _allocator,
 		template <typename _T> class _vertex,
-		template <
-			typename _1,
-			typename _2
-		>
-		class _builder_allocator_constructor = CBuilderAllocatorConstructor,
+		template<typename T1,
+			typename T2
+		>class _builder_allocator_constructor = CBuilderAllocatorConstructor,
 		template <
 			typename _1,
 			typename _2,
 			typename _3,
-			template <
-				typename _1,
-				typename _2
-			>
-			class _4
+			template<typename T1,
+				typename T2
+			>class _4
 		>
 		class _manager_builder_allocator_constructor = CManagerBuilderAllocatorConstructor
 	>

@@ -14,9 +14,6 @@ template <
 	typename _manager,
 	typename _builder,
 	typename _allocator,
-	// XR_MONOLITH_PORT: имена внутренних параметров шаблона переименованы
-	// (T_builder/T_allocator) — иначе они перекрывают одноимённые внешние
-	// параметры, что запрещено стандартом.
 	template <
 		typename T_builder,
 		typename T_allocator

@@ -1,6 +1,4 @@
 #pragma once
-// XR_MONOLITH_PORT: базовые классы состояний и объект.
-#include "monsters_base.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Object\
