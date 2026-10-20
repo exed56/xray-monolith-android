@@ -433,11 +433,11 @@ IC void CPlanner::load(IReader& packet)
 	{
 		u32 count = packet.r_u32();
 		GraphEngineSpace::_solver_condition_type condition;
-		GraphEngineSpace::_solver_value_type this->value;
+		GraphEngineSpace::_solver_value_type value;
 		for (u32 i = 0; i < count; ++i)
 		{
 			packet.r(&condition, sizeof(condition));
-			packet.r(&this->value, sizeof(this->value));
+			packet.r(&value, sizeof(value));
 			m_storage.set_property(condition, this->value);
 		}
 	}

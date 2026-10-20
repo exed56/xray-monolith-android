@@ -1,3 +1,4 @@
+#include "ai_space.h"
 // XR_MONOLITH_PORT: определение функции поиска для решателя (см.
 // problem_solver_inline.h). Здесь CGraphEngine уже определён.
 template <typename _Solver, typename _State, typename _Solution>

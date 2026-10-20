@@ -20,13 +20,16 @@ class CScriptGameObject;
 template <typename _object_type>
 class CActionBase : public GraphEngineSpace::CWorldOperator
 {
-protected:
+public:
+	// XR_MONOLITH_PORT: типы нужны производным классам (CActionPlannerAction
+	// использует их в сигнатурах), поэтому вынесены в публичную секцию.
 	typedef GraphEngineSpace::CWorldOperator inherited;
 	typedef GraphEngineSpace::CWorldProperty COperatorCondition;
 	typedef GraphEngineSpace::_solver_condition_type _condition_type;
 	typedef GraphEngineSpace::_solver_value_type _value_type;
-	// XR_MONOLITH_PORT: в openxray — edge_value_type.
 	typedef GraphEngineSpace::_edge_value_type _edge_value_type;
+
+protected:
 
 protected:
 	enum EActionStates
