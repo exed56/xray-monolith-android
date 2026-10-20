@@ -22,9 +22,11 @@ openxray; Anomaly-специфика рендера (9 блендеров, 10 ф
 | `xrODE` (физика) | ✅ собран | `libxrODE.so` |
 | `texprep` | ✅ собран | `libtexprep.so` (конвертер текстур DXT→ASTC) |
 | APK | ✅ собирается | `android/app/build/outputs/apk/release/app-release.apk` |
-| `xrEngine` (весь движок) | ⏳ не линкуется | 894 .o, ~1940 файлов с ошибками |
-| `xrGame` | ⏳ частично | ~190 .o собрано |
-| слой рендера (GL) | ⏳ | 15 .o, 217 файлов с ошибками |
+| `xrEngine` (весь движок) | ⏳ не линкуется | **1459 .o** собрано, ~1850 строк ошибок |
+| `xrGame` | ⏳ частично | **791 .o** собрано (было 190) |
+| слой рендера (GL) | ⏳ | 96 .o в `xrRender`, 9 в `xrRenderGL`, 5 в `xrRenderPC_GL` |
+
+Динамика по `.o` за эту сессию: 702 → 1065 → 1189 → 1335 → **1459**.
 
 Команды:
 
@@ -82,8 +84,38 @@ Anomaly-специфика рендера (в отличие от openxray) ос
 линкуется. Все модули собраны в одну `libxrEngine.so`; `libxrCore.so`
 осталась отдельной (базовый модуль, циклов нет).
 
-### Слой совместимости Win32 → POSIX
+### Стек ИИ и навигации — из openxray (xrAICore)
 
+Это второе по значимости решение порта. Старый код X-Ray 1.6 в `xrGame/ai`
+написан так, что clang его не собирает: `typedef X X;` (перекрытие
+параметра шаблона), циклы инстанцирования, обращения к членам зависимого
+базового класса без `this->`. Починка каждого файла стоила дороже, чем
+перенос современзированного стека.
+
+Перенесено из `openxray-android/src/xrAICore`:
+
+* `Navigation/` — 39 файлов верхнего уровня (`a_star`, `dijkstra`,
+  `vertex_path`, `edge_path`, `game_graph`, `graph_abstract`, `graph_engine`,
+  `level_graph`, `vertex_manager_*`, `data_storage_*`) + подкаталоги
+  `PathManagers/` и `PatrolPath/`;
+* `Components/` — 8 файлов (`condition_state`, `operator_abstract`,
+  `operator_condition`, `problem_solver`).
+
+Файлы верхнего уровня в `src/xrGame` заменены обёртками на копии из
+подкаталогов, чтобы определения классов не дублировались.
+
+Следствия, которые пришлось учесть:
+
+* формат вершин графа теперь openxray-овский (версия 18) — старый
+  `xrEngine/xrLevel.h` очищен и заменён обёрткой над
+  `Common/LevelStructure.hpp`;
+* `ai()` в монолите возвращает ссылку, в openxray — указатель: код
+  переведён на `ai().` (скрипт `tools/fix_ai_call_style.py`);
+* порядок параметров шаблона в `CProblemSolver` различался между
+  объявлением и inline-файлом (в том числе в самом openxray) — исправлено;
+* `GEnv.AISpace` заменён на `ai()`.
+
+### Слой совместимости Win32 → POSIX
 `src/Common/PlatformLinux.inl` — CRT-шимы MSVC (`_alloca`, `_strlwr`,
 `_splitpath_s`, `_i64toa_s` с порядком аргументов value-first, `_msize`,
 `_expand`, `_tzset`, `_strdate`/`_strtime`, `__int64`), `QueryPerformanceCounter`
@@ -112,28 +144,34 @@ Anomaly-специфика рендера (в отличие от openxray) ос
 | `tools/compile_header.sh` | быстрая проверка одного заголовка (быстрее полной сборки) |
 | `tools/fix_msvc_leniency.py` | типовые расхождения MSVC → clang |
 | `tools/resolve_merge_conflicts.py` | разрешение конфликтов трёхстороннего слияния |
+| `tools/top_blockers.sh` | ранжирование заголовков по числу заблокированных файлов |
+| `tools/sync_xraicore_navigation.py` | доставка файлов из `xrAICore/Navigation` в `src/xrGame` |
+| `tools/sync_xraicore_subdirs.py` | то же для `PathManagers/` и `PatrolPath/` |
+| `tools/remove_opaque_enum_decls.py` | убирает прямые объявления `enum X : type;` |
+| `tools/fix_enum_duplicates.py` | убирает повторные объявления enum |
+| `tools/fix_dependent_base_members.py` | добавляет `this->` к членам зависимого базового класса |
+| `tools/fix_ai_call_style.py` | `ai()->` → `ai().` (в монолите `ai()` — ссылка) |
+| `tools/fix_*_cycle.py` | разрывы циклов включений (см. список в `tools/`) |
 
 ## Что осталось (по убыванию влияния)
 
-### 1. Anomaly-специфика рендера на GL — 217 файлов (задача коллеги)
+### 1. Anomaly-специфика рендера на GL — ~75 файлов (задача коллеги)
 
 Файлы `src/Layers/xrRender/blenders/Blender_Lm(EbB).cpp`,
 `Blender_Model_EbB.cpp`, `Blender_detail_still.cpp`, `Blender_Blur.cpp`,
 `Blender_tree.cpp` и 10 фаз `rendertarget_phase_*.cpp` написаны под D3D9.
 Нужны GL-версии. Подробности и приоритеты — в `docs/TASK_RENDERER.md`.
+DX11/DX10-блендеры исключены из сборки (на Android не нужны).
 
-### 2. Код ИИ и навигации — ~700 файлов (xrGame/ai)
+### 2. Стыковка игрового кода с ИИ из openxray — основная работа
 
-Старый код X-Ray 1.6 написан с допущениями MSVC: `typedef X X;` (перекрытие
-параметра шаблона), обращения к членам зависимого базового класса,
-независимые циклы инстанцирования. Часть исправлена (граф, селекторы
-локаций), осталось ~490 файлов.
+Стек навигации и ИИ перенесён из openxray (`src/xrAICore` → `src/xrGame`),
+поэтому API графа и решателя отличается от monolith-овского. Осталось
+дописать адаптацию игрового кода (`level_graph*`, `game_graph*`,
+`spawn_*`, `alife_*`): формат вершин графа теперь openxray-овский
+(версия 18), а не Anomaly-овский (10/13).
 
-**Рекомендация:** перенести `src/xrAICore` из openxray (там ИИ-модуль
-переписан) и адаптировать Anomaly-правки поверх — это дешевле, чем
-чинить поштучно.
-
-### 3. UI игры — 119 файлов (xrGame/ui)
+### 3. UI игры — ~94 файла (xrGame/ui)
 
 Тот же класс проблем: старые шаблоны, `IUnknown`, конфликты типов с
 openxray-API.
@@ -142,7 +180,8 @@ openxray-API.
 
 * `xrNetServer` (38 файлов) — сетевой код, для одиночной игры не нужен;
   можно исключить из сборки.
-* `xrEngine` — собирается на 56 .o, блокируется слоем рендера.
+* `xrEngine` — 57 .o, блокируется слоем рендера и игровым кодом.
+
 
 ## Известные подводные камни
 
