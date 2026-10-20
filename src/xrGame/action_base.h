@@ -25,6 +25,8 @@ protected:
 	typedef GraphEngineSpace::CWorldProperty COperatorCondition;
 	typedef GraphEngineSpace::_solver_condition_type _condition_type;
 	typedef GraphEngineSpace::_solver_value_type _value_type;
+	// XR_MONOLITH_PORT: в openxray — edge_value_type.
+	typedef GraphEngineSpace::_edge_value_type _edge_value_type;
 
 protected:
 	enum EActionStates

@@ -18,6 +18,19 @@ IC CConditionStateAbstract::CConditionState()
     m_hash = 0;
 }
 
+// XR_MONOLITH_PORT: построение состояния из готового вектора условий.
+TEMPLATE_SPECIALIZATION
+IC CConditionStateAbstract::CConditionState(const xr_vector<_world_property>& conditions)
+{
+    m_hash = 0;
+    m_conditions.reserve(conditions.size());
+    for (auto& c : conditions)
+    {
+        m_conditions.push_back(c);
+        m_hash ^= c.hash_value();
+    }
+}
+
 TEMPLATE_SPECIALIZATION
 CConditionStateAbstract::~CConditionState() {}
 TEMPLATE_SPECIALIZATION

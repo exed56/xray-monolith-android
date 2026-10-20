@@ -22,6 +22,10 @@ protected:
 
 public:
     IC CConditionState();
+    // XR_MONOLITH_PORT: построение состояния из готового вектора условий.
+    // Нужен потому, что COperatorAbstract принимает CConditionState,
+    // а CActionBase передаёт xr_vector<COperatorCondition>.
+    IC CConditionState(const xr_vector<_world_property>& conditions);
     IC virtual ~CConditionState();
     IC const xr_vector<_world_property>& conditions() const;
     IC u8 weight(const _world_property& condition) const;
