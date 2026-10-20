@@ -9,6 +9,7 @@
 #pragma once
 
 #include "level_graph.h"
+#include "game_graph.h"
 #include "ai_space.h"
 #include "ai_object_location.h"
 

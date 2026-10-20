@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "action_planner_action.h"
+
 #define TEMPLATE_SPECIALIZATION template <typename _object_type>
 #define CPlanner				CActionPlannerAction<_object_type>
 

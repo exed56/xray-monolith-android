@@ -1,5 +1,6 @@
 #pragma once
 #include "PhysicsExternalCommon.h"
+#include "../xrCDB/xrCDB.h"
 #include "iphysics_scripted.h"
 class CPhysicsShell;
 
