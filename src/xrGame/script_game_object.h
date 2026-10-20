@@ -44,7 +44,7 @@
 #endif
 
 enum EPdaMsg;
-enum ESoundTypes;
+enum ESoundTypes : int;
 enum ETaskState;
 
 namespace ALife { enum ERelationType; }

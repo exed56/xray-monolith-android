@@ -8,6 +8,8 @@
 
 #pragma once
 #include "./movement_manager.h"
+// XR_MONOLITH_PORT: CRestrictedObject — нужен полный тип.
+#include "restricted_object.h"
 
 IC bool CMovementManager::actual() const
 {

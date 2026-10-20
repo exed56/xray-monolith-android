@@ -7,11 +7,14 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+
+#include <queue>
 #include <type_traits>
 #include "../xrCore/xrstring.h"
 #include "../xrCommon/xr_string.h"
 #include "../xrServerEntities/object_interfaces.h"
 #include "object_type_traits.h"
+#include "object_interfaces.h"
 
 template <class M, typename P>
 struct CSaver

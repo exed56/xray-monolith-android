@@ -9,6 +9,14 @@
 #ifndef AIMERS_BASE_INLINE_H_INCLUDED
 #define AIMERS_BASE_INLINE_H_INCLUDED
 
+// XR_MONOLITH_PORT: namespace aimers::base объявлен здесь.
+#include "aimers_base.h"
+#include "../../xrEngine/bone.h"
+#include "./GameObject.h"
+#include "./CustomMonster.h"
+#include "../xrEngine/SkeletonMotions.h"
+#include "./animation_movement_controller.h"
+
 template <u32 bone_count0, u32 bone_count1>
 inline void aimers::base::fill_bones(
 	u32 const (&bones) [bone_count0],

@@ -7,6 +7,8 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+
+#include <queue>
 #include "../xrCore/xrMemory.h" // xr_strdup
 // XR_MONOLITH_PORT: ISerializable объявлен в object_interfaces.h.
 #include "object_interfaces.h"

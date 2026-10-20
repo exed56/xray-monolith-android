@@ -15,10 +15,13 @@
 #include "../../../squad_hierarchy_holder.h"
 #include "../../../group_hierarchy_holder.h"
 #include "../../../../xrServerEntities/game_graph_space.h"
+// XR_MONOLITH_PORT: CGameObject нужен полным для приведения
+// указателя this в cast_game_object().
+#include "GameObject.h"
 
 class CBlend;
 class CPatrolPath;
-enum ESoundTypes;
+enum ESoundTypes : int;
 class rat_state_manager;
 
 namespace steering_behaviour
