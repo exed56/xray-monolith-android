@@ -193,7 +193,8 @@ typedef struct tagPOINT {
 
 #define TRUE true
 #define FALSE false
-#define NONE 0
+// XR_MONOLITH_PORT: макрос NONE убран — он конфликтует со значением
+// перечисления NONE в game_sv_artefacthunt.h.
 #define CONST const
 
 typedef dirent DirEntryType;

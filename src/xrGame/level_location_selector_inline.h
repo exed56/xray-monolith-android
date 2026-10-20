@@ -8,6 +8,7 @@
 
 #pragma once
 #include "game_location_selector.h"
+#include "level_location_selector.h"
 #include "./level_graph.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
@@ -19,7 +20,7 @@
 
 TEMPLATE_SPECIALIZATION
 IC CLevelLocationSelector::CBaseLocationSelector(CRestrictedObject* object) :
-	inherited(object, selector_manager)
+	inherited(object)
 {
 }
 
