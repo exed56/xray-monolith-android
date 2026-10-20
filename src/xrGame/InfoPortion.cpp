@@ -12,7 +12,6 @@
 #include "alife_story_registry.h"
 #include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../xrServerEntities/script_engine.h"
-#include "ui"
 
 void INFO_DATA::load (IReader& stream) 
 {

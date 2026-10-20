@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../xrServerEntities/script_export_space.h"
-#include "ui"
 
 class CUIWindow;
 class CUIFrameWindow;

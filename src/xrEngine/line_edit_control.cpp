@@ -13,6 +13,7 @@
 #include "xr_input.h"
 
 #include "edit_actions.h"
+#include "./device.h"
 
 ENGINE_API float g_console_sensitive = 0.15f;
 

@@ -20,6 +20,7 @@
 #include "file_stream_reader.h"
 #include "Threading/Lock.hpp"
 #include "Crypto/trivial_encryptor.h"
+#include "./xr_ini.h"
 
 constexpr size_t VFS_STANDARD_FILE = std::numeric_limits<size_t>::max();
 

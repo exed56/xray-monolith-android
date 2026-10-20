@@ -5,6 +5,7 @@
 #include "IRenderable.h"
 #include "XR_IOConsole.h"
 #include "xr_ioc_cmd.h"
+#include "./device.h"
 
 struct bus_legacy_row
 {

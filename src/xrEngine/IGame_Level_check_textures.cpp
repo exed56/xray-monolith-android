@@ -1,6 +1,7 @@
 #include "stdafx.h"
 //#include "../Layers/xrRender/ResourceManager.h"
 #include "IGame_Level.h"
+#include "./device.h"
 
 void IGame_Level::LL_CheckTextures()
 {

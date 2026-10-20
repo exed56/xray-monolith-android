@@ -9,6 +9,8 @@
 #include "animation_blend.h"
 #include "../../Layers/xrRender/KinematicAnimatedDefs.h"
 #include "../../Layers/xrRender/KinematicsAddBoneTransform.hpp" //--#SM+#--
+#include "./RenderVisual.h"
+#include "./Kinematics.h"
 
 class IKinematics;
 class CBlend;

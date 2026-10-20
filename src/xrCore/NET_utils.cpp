@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #pragma hdrstop
 #include "net_utils.h"
+#include "./xr_ini.h"
 
 
 // ---NET_Packet

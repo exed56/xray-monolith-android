@@ -2,6 +2,7 @@
 #include "xr_object.h"
 #ifdef DEBUG
 #include "ObjectDump.h"
+#include "./device.h"
 
 ENGINE_API std::string dbg_object_base_dump_string(const CObject* obj)
 {

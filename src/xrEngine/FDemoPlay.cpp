@@ -11,6 +11,7 @@
 #include "CameraManager.h"
 
 #include "xrSASH.h"
+#include "./device.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction

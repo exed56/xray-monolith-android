@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <sstream>
 #include "mezz_stringbuffer.h"
+#include "./xr_ini.h"
 
 XRCORE_API CInifile const* pSettings = NULL;
 XRCORE_API CInifile const* pSettingsAuth = NULL;

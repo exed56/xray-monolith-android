@@ -31,6 +31,7 @@
 #include "../Include/xrRender/RainRender.h"
 #include "../Include/xrRender/ThunderboltRender.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction

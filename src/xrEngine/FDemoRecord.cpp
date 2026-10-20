@@ -13,6 +13,7 @@
 #include "../xrGame/UICursor.h"
 #include "../xrCore/_std_extensions.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 extern BOOL g_bDisableRedText;
 static Flags32 s_hud_flag = {0};
 static Flags32 s_dev_flags = {0};

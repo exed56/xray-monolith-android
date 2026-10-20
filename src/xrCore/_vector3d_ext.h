@@ -2,6 +2,7 @@
 #define VECTOR3D_EXT_INCLUDED
 
 #include "_vector3d.h"
+#include "./_std_extensions.h"
 
 inline
 Fvector cr_fvector3(float f)

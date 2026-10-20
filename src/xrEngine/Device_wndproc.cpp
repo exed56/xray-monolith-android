@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "MonitorList.h"
+#include "./device.h"
 
 bool CRenderDevice::on_message(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT& result)
 {

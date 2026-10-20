@@ -10,6 +10,7 @@
 #include "EventAPI.h"
 #include "../xrSound/Sound.h"
 #include "EngineAPI.h"
+#include "./IGame_Level.h"
 
 // refs
 class ENGINE_API CCameraManager;

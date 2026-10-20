@@ -11,6 +11,7 @@
 
 #include "Render.h"
 #include "../xrGame/UICursor.h"
+#include "./device.h"
 
 namespace xr_imgui
 {

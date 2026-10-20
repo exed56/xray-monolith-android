@@ -11,6 +11,8 @@
 #include "../xrCore/profiler.h"
 #include "../xrEngine/device.h"
 #include "ai_space.h"
+#include "./game_location_selector.h"
+#include "./detail_path_manager.h"
 
 #define TEMPLATE_SPECIALIZATION template <\
 	typename _Graph,\

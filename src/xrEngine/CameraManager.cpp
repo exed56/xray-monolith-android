@@ -15,6 +15,7 @@
 #include "x_ray.h"
 #include "GameFont.h"
 #include "Render.h"
+#include "./device.h"
 
 float psCamInert = 0.f;
 float psCamSlideInert = 0.25f;

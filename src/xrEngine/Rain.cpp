@@ -14,6 +14,7 @@
 #include "IGame_Level.h"
 #include "../xrCDB/xr_area.h"
 #include "xr_object.h"
+#include "./device.h"
 #endif
 
 // Warning: duplicated in dxRainRender

@@ -25,6 +25,15 @@ public:
 			T x1, y1, z1;
 			T x2, y2, z2;
 		};
+
+		// XR_MONOLITH_PORT: имена полей из openxray (там _box3 modernization
+		// назвала их vMin/vMax). Слой xrCDB, перенесённый из openxray,
+		// использует именно эти имена.
+		struct
+		{
+			Tvector vMin;
+			Tvector vMax;
+		};
 	};
 
 	IC BOOL is_valid() { return (x2 >= x1) && (y2 >= y1) && (z2 >= z1); }

@@ -1130,7 +1130,6 @@ float CActor::currentFOV()
 	}
 }
 
-#include "ui"
 
 void CActor::UpdateCL()
 {

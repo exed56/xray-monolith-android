@@ -69,7 +69,7 @@ IC CSGraphEdge::CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex) :
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const typename CSGraphEdge::_vertex_id_type& vertex_id) const
+IC bool CSGraphEdge::operator==(const _vertex_id_type& vertex_id) const
 {
 	return (vertex()->vertex_id() == vertex_id);
 }
@@ -117,7 +117,7 @@ IC CSGraphEdge::CEdge(const T_edge_weight_type& weight, T_vertex_type* vertex) :
 }
 
 TEMPLATE_SPECIALIZATION
-IC bool CSGraphEdge::operator==(const typename CSGraphEdge::_vertex_id_type& vertex_id) const
+IC bool CSGraphEdge::operator==(const _vertex_id_type& vertex_id) const
 {
 	return (vertex()->vertex_id() == vertex_id);
 }

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../xrServerEntities/associative_vector.h"
+#include "./detail_path_manager.h"
 
 template <
 	typename _operator_condition,

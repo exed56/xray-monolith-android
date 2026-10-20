@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <cstring>
+#include "./_std_extensions.h"
 
 #ifndef _MSC_VER
 typedef int errno_t; // GCC/Clang: MSVC-CRT type

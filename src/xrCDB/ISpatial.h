@@ -107,6 +107,8 @@ namespace Feel
 
 class IRenderable;
 class IRender_Light;
+class CObject;
+class SpatialBase;
 
 class XRCDB_API ISpatial
 {
@@ -121,6 +123,9 @@ public:
 		float node_radius; // Cached node bounds for TBV optimization
 		ISpatial_NODE* node_ptr; // Cached parent node for "empty-members" optimization
 		IRender_Sector* sector;
+		// XR_MONOLITH_PORT: слой рендера (из openxray) работает с сектором
+		// как с целым числом — sector_id. Значение держится в sync с sector.
+		IRender_Sector::sector_id_t sector_id;
 		ISpatial_DB* space; // allow different spaces
 
 		_spatial() : type(0)
@@ -129,6 +134,23 @@ public:
 	} spatial;
 
 public:
+	// XR_MONOLITH_PORT: доступ к данным пространства в виде, который ожидает
+	// слой рендера openxray (SpatialData). Возвращаем _spatial — набор полей
+	// совпадает, различается только представление сектора.
+	ICF _spatial& GetSpatialData() { return spatial; }
+	ICF const _spatial& GetSpatialData() const { return spatial; }
+
+	// XR_MONOLITH_PORT: слой рендера вызывает spatial_updatesector с номером
+	// сектора (в openxray сектор — целое число).
+	virtual void spatial_updatesector(IRender_Sector::sector_id_t sector_id)
+	{
+		spatial.sector_id = sector_id;
+	}
+
+	// XR_MONOLITH_PORT: базовый класс пространственных объектов (в openxray
+	// он есть, в монолите — нет).
+	virtual SpatialBase* dcast_SpatialBase() { return nullptr; }
+
 	BOOL spatial_inside();
 	void spatial_updatesector_internal();
 public:
@@ -154,6 +176,16 @@ public:
 	ISpatial(ISpatial_DB* space);
 	virtual ~ISpatial();
 };
+
+//////////////////////////////////////////////////////////////////////////
+// XR_MONOLITH_PORT: SpatialBase — базовый класс пространственных объектов.
+// В openxray (откуда взят слой рендера) он есть, в монолите — нет.
+class XRCDB_API SpatialBase : public ISpatial
+{
+public:
+	virtual SpatialBase* dcast_SpatialBase() override { return this; }
+};
+
 
 //////////////////////////////////////////////////////////////////////////
 //class ISpatial_NODE;

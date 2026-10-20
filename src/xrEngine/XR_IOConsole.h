@@ -6,6 +6,7 @@
 
 #include "../Include/xrRender/FactoryPtr.h"
 #include "../Include/xrRender/UIShader.h"
+#include "./GameFont.h"
 
 //refs
 class ENGINE_API CGameFont;

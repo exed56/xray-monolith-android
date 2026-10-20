@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "xrTheora_Surface.h"
 #include "xrTheora_Stream.h"
+#include "./device.h"
 
 CTheoraSurface::CTheoraSurface()
 {

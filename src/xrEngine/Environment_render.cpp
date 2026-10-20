@@ -8,6 +8,8 @@
 #include "xr_efflensflare.h"
 #include "Rain.h"
 #include "thunderbolt.h"
+#include "./device.h"
+#include "./IGame_Level.h"
 
 #ifndef _EDITOR
 # include "igame_level.h"

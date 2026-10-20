@@ -15,6 +15,7 @@
 
 #include "../xrCore/profiler.h"
 #include "../xrCore/_std_extensions.h"
+#include "./device.h"
 
 //#include "securom_api.h"
 

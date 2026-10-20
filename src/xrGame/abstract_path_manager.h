@@ -9,6 +9,8 @@
 #pragma once
 
 #include "restricted_object.h"
+#include "./game_location_selector.h"
+#include "./detail_path_manager.h"
 
 template <
 	typename _Graph,

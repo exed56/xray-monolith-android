@@ -14,6 +14,7 @@
 #include "../xrCore/_std_extensions.h"
 #include "../xrEngine/IGame_Level.h"
 #include "../xrCore/xr_ini.h"
+#include "./smart_cast.h"
 
 
 #ifndef AI_COMPILER

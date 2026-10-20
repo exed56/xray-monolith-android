@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "CustomHUD.h"
+#include "./device.h"
 
 Flags32 psHUD_Flags = {
 	HUD_CROSSHAIR_RT | HUD_WEAPON_RT | HUD_WEAPON_RT2 | HUD_CROSSHAIR_DYNAMIC | HUD_CROSSHAIR_RT2 | HUD_DRAW_RT |

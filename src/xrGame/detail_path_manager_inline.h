@@ -8,6 +8,7 @@
 
 #pragma once
 #include "../xrCore/_std_extensions.h"
+#include "./detail_path_manager.h"
 
 IC bool CDetailPathManager::actual() const
 {

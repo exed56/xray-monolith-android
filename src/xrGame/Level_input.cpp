@@ -21,7 +21,6 @@
 #include "ui/UIDialogWnd.h"
 #include "../xrEngine/xr_input.h"
 #include "saved_game_wrapper.h"
-#include "ui"
 
 #include "../Include/xrRender/DebugRender.h"
 
@@ -155,7 +154,6 @@ extern bool g_block_all_except_movement;
 #include <luabind/functor.hpp>
 #include "../xrServerEntities/script_engine.h"
 #include "ai_space.h"
-#include "ui"
 
 extern string_path g_last_saved_game;
 

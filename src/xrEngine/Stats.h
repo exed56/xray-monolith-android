@@ -10,6 +10,7 @@ class ENGINE_API CGameFont;
 
 #include "../Include/xrRender/FactoryPtr.h"
 #include "../Include/xrRender/StatsRender.h"
+#include "./GameFont.h"
 
 DECLARE_MESSAGE(Stats);
 

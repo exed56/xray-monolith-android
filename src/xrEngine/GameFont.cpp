@@ -17,6 +17,7 @@ ENGINE_API Fvector2 g_current_font_scale = {1.0f, 1.0f};
 #include "../Include/xrRender/RenderFactory.h"
 #include "../Include/xrRender/FontRender.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 
 struct FontRung
 {

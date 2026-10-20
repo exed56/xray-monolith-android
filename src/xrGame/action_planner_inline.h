@@ -9,6 +9,7 @@
 #pragma once
 #include "../xrEngine/device.h"
 #include "../xrCore/xr_ini.h"
+#include "./detail_path_manager.h"
 
 #define TEMPLATE_SPECIALIZATION \
 	template <\

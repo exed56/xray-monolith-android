@@ -16,6 +16,7 @@
 #include "xr_object.h"
 #include "MonitorList.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 
 xr_token* vid_quality_token = NULL;
 

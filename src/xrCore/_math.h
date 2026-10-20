@@ -15,6 +15,16 @@ namespace FPU
 
 namespace CPU
 {
+	// XR_MONOLITH_PORT: признаки поддержки SIMD. В openxray они есть в
+	// namespace CPU, в монолите — нет; их использует xrCDB (перенесённый
+	// из openxray) для выбора пути обработки запросов.
+	XRCORE_API extern bool HasSSE;
+	XRCORE_API extern bool HasSSE2;
+	XRCORE_API extern bool HasSSE42;
+	XRCORE_API extern bool HasAVX;
+	XRCORE_API extern bool HasAVX2;
+	XRCORE_API extern bool HasAVX512F;
+
 	XRCORE_API extern u64 clk_per_second;
 	XRCORE_API extern u64 clk_per_milisec;
 	XRCORE_API extern u64 clk_per_microsec;

@@ -17,6 +17,9 @@ extern	XRCDB_API	CStatTimer	*cdb_clFRUSTUM;			// total: frustum query
 class XRCDB_API xrXRC
 {
 	CDB::COLLIDER CL;
+	// XR_MONOLITH_PORT: имя для диагностики; в openxray конструктор
+	// принимает его (слой рендера его использует).
+	const char* m_name;
 public:
 	IC void ray_options(u32 f)
 	{
@@ -73,7 +76,8 @@ public:
 	IC void r_clear() { CL.r_clear(); };
 	IC void r_clear_compact() { CL.r_clear_compact(); };
 
-	xrXRC();
+	// XR_MONOLITH_PORT: имя передаётся конструктором (как в openxray).
+	xrXRC(const char* name = "<unknown>") : m_name(name) {}
 	~xrXRC();
 };
 

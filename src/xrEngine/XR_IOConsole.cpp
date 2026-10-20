@@ -14,6 +14,7 @@
 #include "GameFont.h"
 
 #include "../Include/xrRender/UIRender.h"
+#include "./device.h"
 
 //#include "securom_api.h"
 

@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "EngineAPI.h"
 #include "../xrCDB/xrXRC.h"
+#include "./device.h"
 
 //#include "securom_api.h"
 

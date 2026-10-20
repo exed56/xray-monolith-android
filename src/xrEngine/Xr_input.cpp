@@ -3,6 +3,7 @@
 
 #include "xr_input.h"
 #include "IInputReceiver.h"
+#include "./device.h"
 //#include "../include/editor/ide.hpp"
 
 #ifndef _EDITOR

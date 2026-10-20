@@ -19,6 +19,7 @@ struct SEnumVerticesCallback;
 // заново нельзя, это конфликт типов.
 #include "../../xrCore/_fbox.h"
 #include "../../xrCore/_obb.h"
+#include "./Kinematics.h"
 
 // Fbox3/Fobb — см. xrCore/_fbox.h и xrCore/_obb.h выше.
 

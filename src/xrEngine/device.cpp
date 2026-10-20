@@ -14,6 +14,7 @@
 #include "xrScriptEngine/script_space.hpp"
 
 #include <SDL.h>
+#include "./device.h"
 
 ENGINE_API CRenderDevice Device;
 ENGINE_API CLoadScreenRenderer load_screen_renderer;

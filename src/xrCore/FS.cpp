@@ -13,6 +13,7 @@
 #include <Common/Platform.hpp>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include "./xr_ini.h"
 #endif
 #pragma warning(default:4995)
 

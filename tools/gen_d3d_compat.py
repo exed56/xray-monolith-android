@@ -769,7 +769,9 @@ def main():
             types.add(_m.group(1))
         # объявления перечислений и структур: enum D3D_XXX { / struct D3D_XXX {
         # Их объявляет сам исходник — заглушка не должна дублировать.
-        for _m in re.finditer(r"\b(?:enum|struct|class)\s+(D3D[A-Za-z_0-9]+)\s*[\{;]", _txt):
+        # Важно: после имени может идти базовый список («class D3DXRenderBase :
+        # public IRender»), поэтому границу «имя» ищем по \b, а не по «{».
+        for _m in re.finditer(r"\b(?:enum|struct|class)\s+(D3D[A-Za-z_0-9]+)\b", _txt):
             defined_in_source.add(_m.group(1))
         # члены перечислений: enum D3D_XXX { D3D_YYY = 1, ... };
         # их тоже объявляет исходник, и макрос с таким именем ломает разбор.

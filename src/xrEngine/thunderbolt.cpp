@@ -15,6 +15,7 @@
 #include "../xrCDB/xr_area.h"
 #include "xr_object.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 #endif
 
 SThunderboltDesc::SThunderboltDesc() :

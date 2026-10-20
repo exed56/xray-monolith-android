@@ -1,6 +1,7 @@
 #pragma once
 
 #include <fastdelegate/fastdelegate.h>
+#include "./xr_ini.h"
 
 // refs
 class CInifile;

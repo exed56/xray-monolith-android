@@ -30,6 +30,7 @@
 // подключался math.h/другой источник FLT_MAX, на Linux — нет, и код вида
 // FLT_MAX в физике переставал компилироваться. Возвращаем макрос.
 #include "_types.h"
+#include "./vector.h"
 #ifndef FLT_MAX
 #define FLT_MAX flt_max
 #endif

@@ -14,6 +14,7 @@
 #include "patrol_path.h"
 #include "patrol_path_manager_space.h"
 #include "script_callback_ex.h"
+#include "./detail_path_manager.h"
 
 template <typename _return_type>
 class CScriptCallbackEx;

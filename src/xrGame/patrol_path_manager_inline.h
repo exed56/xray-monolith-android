@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #pragma once
+#include "./detail_path_manager.h"
 
 IC CPatrolPathManager::CPatrolPathManager(CRestrictedObject* object, CGameObject* game_object)
 {

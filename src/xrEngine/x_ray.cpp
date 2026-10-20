@@ -33,6 +33,7 @@
 #include "xrSASH.h"
 #include "MonitorList.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 
 extern "C" void XR_EARLY_INIT();
 

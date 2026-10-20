@@ -18,6 +18,7 @@
 #include "script_callback_ex.h"
 #include "game_object_space.h"
 #include "level_graph.h"
+#include "./detail_path_manager.h"
 
 #if 1//def DEBUG
 #	include "space_restriction_manager.h"

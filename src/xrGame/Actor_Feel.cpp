@@ -17,7 +17,6 @@
 #include "Level.h"
 #include "../xrServerEntities/clsid_game.h"
 #include "HUDManager.h"
-#include "ui"
 #include "../xrServerEntities/smart_cast.h"
 #include "../xrEngine/device.h"
 #include "../xrEngine/IGame_Level.h"

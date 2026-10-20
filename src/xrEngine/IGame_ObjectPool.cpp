@@ -3,6 +3,7 @@
 #include "IGame_Persistent.h"
 #include "IGame_ObjectPool.h"
 #include "xr_object.h"
+#include "./device.h"
 
 IGame_ObjectPool::IGame_ObjectPool(void)
 {

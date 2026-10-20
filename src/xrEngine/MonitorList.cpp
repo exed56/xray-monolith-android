@@ -17,6 +17,7 @@
 #include <cfgmgr32.h>
 #include <initguid.h>
 #include <devpkey.h>
+#include "./device.h"
 
 
 ENGINE_API xr_token* vid_monitor_token = nullptr;

@@ -253,6 +253,12 @@ public:
     void SetBulletCheckVisual(bool value) { BulletCheckVisual = value; }
 #endif
 };
+// XR_MONOLITH_PORT: в openxray игровой объект доступен через интерфейс
+// IGameObject (xrEngine/xr_object.h). Слой рендера, перенесённый из
+// openxray, пользуется именно этим именем. В монолите тот же объект —
+// CObject, поэтому просто даём ему второе имя.
+typedef CObject IGameObject;
+
 
 #pragma pack(pop)
 

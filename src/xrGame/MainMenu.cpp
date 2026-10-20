@@ -7,10 +7,7 @@
 #include "../xrEngine/CameraManager.h"
 #include "../xrEngine/xr_input.h"
 #include "xr_level_controller.h"
-#include "ui"
-#include "ui"
 #include <dinput.h>
-#include "ui"
 #include "UICursor.h"
 #include "gamespy/CdkeyDecode/cdkeydecode.h"
 #include "string_table.h"

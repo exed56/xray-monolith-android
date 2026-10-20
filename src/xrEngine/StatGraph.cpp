@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "StatGraph.h"
+#include "./device.h"
 //---------------------------------------------
 
 CStatGraph::CStatGraph()

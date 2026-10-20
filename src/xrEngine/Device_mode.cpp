@@ -2,6 +2,7 @@
 
 #include "xrCore/xr_token.h"
 #include "xr_input.h"
+#include "./device.h"
 
 xr_vector<xr_token> vid_monitor_token;
 xr_map<u32, xr_vector<xr_token>> vid_mode_token;

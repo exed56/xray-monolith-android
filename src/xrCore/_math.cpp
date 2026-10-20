@@ -172,6 +172,14 @@ void initialize()
 
 namespace CPU
 {
+	// XR_MONOLITH_PORT: признаки поддержки SIMD (в openxray — там же).
+	bool HasSSE = true;
+	bool HasSSE2 = true;
+	bool HasSSE42 = true;
+	bool HasAVX = false;
+	bool HasAVX2 = false;
+	bool HasAVX512F = false;
+
 	XRCORE_API u64 clk_per_second;
 	XRCORE_API u64 clk_per_milisec;
 	XRCORE_API u64 clk_per_microsec;

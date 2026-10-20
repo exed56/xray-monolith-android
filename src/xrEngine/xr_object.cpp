@@ -18,6 +18,7 @@
 #pragma warning(push)
 #pragma warning(disable:4995)
 #include <intrin.h>
+#include "./device.h"
 #pragma warning(pop)
 
 #pragma intrinsic(_InterlockedCompareExchange)

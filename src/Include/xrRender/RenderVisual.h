@@ -1,6 +1,8 @@
 #ifndef RenderVisual_included
 #define RenderVisual_included
 #pragma once
+#include "./RenderVisual.h"
+#include "./Kinematics.h"
 
 class IKinematics;
 class IKinematicsAnimated;

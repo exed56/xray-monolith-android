@@ -3,6 +3,8 @@
 #pragma once
 
 #include "client_id.h"
+#include "./vector.h"
+#include "./xr_ini.h"
 
 #pragma pack(push,1)
 

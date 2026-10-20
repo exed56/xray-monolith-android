@@ -6,6 +6,7 @@ class ENGINE_API CGameFont;
 
 #include "../Include/xrRender/FactoryPtr.h"
 #include "../Include/xrRender/ApplicationRender.h"
+#include "./GameFont.h"
 
 // definition
 class ENGINE_API CApplication :

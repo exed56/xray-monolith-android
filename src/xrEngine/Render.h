@@ -14,6 +14,7 @@
 #include "../Include/xrRender/FactoryPtr.h"
 #include "../Include/xrRender/RenderVisual.h"
 #include "../Include/xrRender/Kinematics.h"
+#include "./GameFont.h"
 class IUIShader;
 typedef FactoryPtr<IUIShader> wm_shader;
 //#include "../Include/xrRender/WallMarkArray.h"
@@ -68,8 +69,10 @@ public:
 	virtual void set_indirect(bool)
 	{
 	};
-	virtual void set_position(const Fvector& P, const float eps = EPS) = 0;
-	virtual void set_rotation(const Fvector& D, const Fvector& R, const float eps = EPS) = 0;
+	// XR_MONOLITH_PORT: сигнатура как в openxray (без eps) — слой рендера
+	// переопределяет эти методы.
+	virtual void set_position(const Fvector& P) = 0;
+		virtual void set_rotation(const Fvector& D, const Fvector& R) = 0;
 	virtual void set_cone(float angle) = 0;
 	virtual void set_range(float R) = 0;
 	virtual void set_virtual_size(float R) = 0;
@@ -78,7 +81,9 @@ public:
 	virtual void set_color(float r, float g, float b) = 0;
 	virtual void set_hud_mode(bool b) = 0;
 	virtual bool get_hud_mode() = 0;
-	virtual void set_is_playerlight(bool b) = 0;
+		// XR_MONOLITH_PORT: расширение Anomaly, в слое рендера openxray его
+	// нет — оставляем необязательным.
+	virtual void set_is_playerlight(bool b) {}
 	virtual ~IRender_Light();
 };
 

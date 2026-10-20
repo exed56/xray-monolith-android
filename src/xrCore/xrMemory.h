@@ -155,3 +155,58 @@ XRCORE_API void vminfo(size_t* _free, size_t* reserved, size_t* committed);
 XRCORE_API void log_vminfo();
 
 #endif // xrMemoryH
+
+// XR_MONOLITH_PORT: small_buffer — небольшой буфер на стеке; в openxray
+// он есть в xrCore/xrMemory.h, в монолите — нет. Используется в xrCDB
+// (перенесённом из openxray).
+class small_buffer final
+{
+    void* m_ptr;
+    size_t m_size;
+
+public:
+    // XR_MONOLITH_PORT: в openxray здесь используется «малый» аллокатор
+    // xrMemory (small_alloc/small_free). В монолите его нет — выделяем
+    // обычным xr_malloc.
+    explicit small_buffer(size_t size)
+        : m_ptr(size ? xr_malloc(size) : nullptr), m_size(size)
+    {
+    }
+
+    ~small_buffer()
+    {
+        if (m_ptr)
+            xr_free(m_ptr);
+    }
+
+    // movable
+    small_buffer(small_buffer&& other) noexcept
+        : m_ptr(other.m_ptr), m_size(other.m_size)
+    {
+        other.m_ptr = nullptr;
+        other.m_size = 0;
+    }
+    small_buffer& operator=(small_buffer&& other) noexcept
+    {
+        if (this != &other)
+        {
+            if (m_ptr)
+                xr_free(m_ptr);
+            m_ptr = other.m_ptr;
+            m_size = other.m_size;
+            other.m_ptr = nullptr;
+            other.m_size = 0;
+        }
+        return *this;
+    }
+
+    // noncopyable
+    small_buffer(const small_buffer&) = delete;
+    small_buffer& operator=(const small_buffer&) = delete;
+
+    [[nodiscard]]
+    void* get() const { return m_ptr; }
+
+    [[nodiscard]]
+    size_t size() const { return m_size; }
+};

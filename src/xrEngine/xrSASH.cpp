@@ -3,6 +3,7 @@
 
 #include "XR_IOConsole.h"
 #include "xr_ioc_cmd.h"
+#include "./device.h"
 
 xrSASH ENGINE_API g_SASH;
 

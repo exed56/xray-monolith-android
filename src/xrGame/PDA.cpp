@@ -14,7 +14,6 @@
 
 #include "player_hud.h"
 #include "UIGameCustom.h"
-#include "ui"
 #include "../xrServerEntities/ai_sounds.h"
 #include "Inventory.h"
 #include "../xrServerEntities/smart_cast.h"

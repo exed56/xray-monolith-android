@@ -5,6 +5,7 @@
 
 #include "WaveForm.h"
 #include "gametype_chooser.h"
+#include "./smart_cast.h"
 
 #ifdef __BORLANDC__
 #	include "ElTree.hpp"

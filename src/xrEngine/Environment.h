@@ -228,6 +228,22 @@ public:
 	shared_str m_identifier;
 };
 
+// XR_MONOLITH_PORT: интерфейса IEnvDescriptorMixerRender в GL-слое нет —
+// openxray смешивает дескрипторы окружения внутри CEnvDescriptorMixer
+// (src/Layers/xrRender_R2/r2.h). Коду Anomaly нужны три вызова
+// (Destroy/Clear/lerp), поэтому оставляем заглушку с той же семантикой:
+// вызовы не приводят к падению, реальное смешивание делает GL-рендерер.
+class IEnvDescriptorRender;
+
+class CEnvDescriptorMixerStub
+{
+public:
+	void Destroy() {}
+	void Clear() {}
+	void lerp(const IEnvDescriptorRender* A, const IEnvDescriptorRender* B) {}
+	IEnvDescriptorRender* operator*() const { return nullptr; }
+};
+
 class ENGINE_API CEnvDescriptorMixer : public CEnvDescriptor
 {
 public:

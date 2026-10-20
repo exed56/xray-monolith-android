@@ -7,6 +7,7 @@
 #include "../xrCore/ModuleLookup.hpp"
 
 #include <SDL.h>
+#include "./device.h"
 #ifdef IMGUI_ENABLE_VIEWPORTS
 #   include <SDL_syswm.h>
 #endif

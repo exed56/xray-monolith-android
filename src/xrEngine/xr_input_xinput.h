@@ -1,6 +1,7 @@
 #pragma once
 /*
 #include <xinput.h>
+#include "./device.h"
 
 struct DXUT_GAMEPAD;
 

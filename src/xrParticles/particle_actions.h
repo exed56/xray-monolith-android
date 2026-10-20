@@ -1,84 +1,87 @@
-//---------------------------------------------------------------------------
-#ifndef particle_actionsH
-#define particle_actionsH
-
+#pragma once
 
 namespace PAPI
 {
-	// refs
-	struct ParticleEffect;
+// refs
+struct ParticleEffect;
 
-	struct PARTICLES_API ParticleAction
-	{
-		enum
-		{
-			ALLOW_ROTATE = (1 << 1)
-		};
+struct PARTICLES_API ParticleAction
+{
+    enum
+    {
+        ALLOW_ROTATE = 1 << 1
+    };
 
-		Flags32 m_Flags;
-		PActionEnum type; // Type field
-		ParticleAction() { m_Flags.zero(); }
+    Flags32 m_Flags;
+    PActionEnum type; // Type field
+    ParticleAction() { m_Flags.zero(); }
+    virtual ~ParticleAction() = default;
+    virtual void Execute(ParticleEffect* pe, const float dt, float& m_max) = 0;
+    virtual void Transform(const Fmatrix& m) = 0;
 
-		virtual void Execute(ParticleEffect* pe, const float dt, float& m_max) = 0;
-		virtual void Transform(const Fmatrix& m) = 0;
-
-		virtual void Load(IReader& F) =0;
-		virtual void Save(IWriter& F) =0;
-	};
-
-	DEFINE_VECTOR(ParticleAction*, PAVec, PAVecIt);
-
-	class ParticleActions
-	{
-		PAVec actions;
-		bool m_bLocked;
-	public:
-		ParticleActions()
-		{
-			actions.reserve(4);
-			m_bLocked = false;
-		}
-
-		~ParticleActions() { clear(); }
-		IC void clear()
-		{
-			R_ASSERT(!m_bLocked);
-			for (PAVecIt it = actions.begin(); it != actions.end(); it++)
-				xr_delete(*it);
-			actions.clear();
-		}
-
-		IC void append(ParticleAction* pa)
-		{
-			R_ASSERT(!m_bLocked);
-			actions.push_back(pa);
-		}
-
-		IC bool empty() { return actions.empty(); }
-		IC PAVecIt begin() { return actions.begin(); }
-		IC PAVecIt end() { return actions.end(); }
-		IC int size() { return actions.size(); }
-		IC void resize(int cnt)
-		{
-			R_ASSERT(!m_bLocked);
-			actions.resize(cnt);
-		}
-
-		void copy(ParticleActions* src);
-
-		void lock()
-		{
-			R_ASSERT(!m_bLocked);
-			m_bLocked = true;
-		}
-
-		void unlock()
-		{
-			R_ASSERT(m_bLocked);
-			m_bLocked = false;
-		}
-	};
+    virtual void Load(IReader& F) = 0;
+    virtual void Save(IWriter& F) = 0;
 };
 
-//---------------------------------------------------------------------------
-#endif
+using PAVec = xr_vector<ParticleAction*>;
+using PAVecIt = PAVec::iterator;
+
+class ParticleActions
+{
+    PAVec actions;
+    bool m_bLocked;
+
+public:
+    Lock pa_lock;
+
+    ParticleActions()
+    {
+        actions.reserve(4);
+        m_bLocked = false;
+    }
+
+    ~ParticleActions() { clear(); }
+
+    void clear()
+    {
+        ScopeLock lock{ &pa_lock };
+        R_ASSERT(!m_bLocked);
+        for (auto& it : actions)
+            xr_delete(it);
+        actions.clear();
+    }
+
+    void append(ParticleAction* pa)
+    {
+        ScopeLock lock{ &pa_lock };
+        R_ASSERT(!m_bLocked);
+        actions.push_back(pa);
+    }
+
+    bool empty() const { return actions.empty(); }
+    PAVecIt begin() { return actions.begin(); }
+    PAVecIt end() { return actions.end(); }
+    size_t size() const { return actions.size(); }
+
+    void resize(int cnt)
+    {
+        ScopeLock lock{ &pa_lock };
+        R_ASSERT(!m_bLocked);
+        actions.resize(cnt);
+    }
+
+    void lock()
+    {
+        pa_lock.Enter();
+        R_ASSERT(!m_bLocked);
+        m_bLocked = true;
+    }
+
+    void unlock()
+    {
+        R_ASSERT(m_bLocked);
+        m_bLocked = false;
+        pa_lock.Leave();
+    }
+};
+} // namespace PAPI

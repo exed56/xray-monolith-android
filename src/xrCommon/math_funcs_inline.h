@@ -1,55 +1,44 @@
 #pragma once
+
+// XR_MONOLITH_PORT: заголовок математических помощников.
+//
+// В openxray это xrCommon/math_funcs_inline.h — набор inline-функций
+// (fis_zero, deg2rad, clamp, snapto и т.д.). В монолите те же функции
+// объявлены в xrCore/vector.h, но с другими сигнатурами (без noexcept) и
+// другими типами возврата, поэтому объявление повторно давало:
+//   «functions that differ only in their return type cannot be overloaded»
+//   «exception specification in declaration does not match previous declaration».
+//
+// Поэтому здесь только те функции, которых в монолите нет, а остальное
+// берётся из xrCore/vector.h.
+
 #include <math.h>
+
 #include "xrCore/math_constants.h"
 #include "../xrCore/_bitwise.h" // iFloor
+#include "../xrCore/vector.h"    // _abs, fis_zero, fsimilar, clamp, snapto
 #include "../xrCore/_std_extensions.h"
 
-inline float _abs(float x) noexcept { return fabsf(x); }
-inline float _sqrt(float x) noexcept { return sqrtf(x); }
-inline float _sin(float x) noexcept { return sinf(x); }
-inline float _cos(float x) noexcept { return cosf(x); }
-inline double _abs(double x) noexcept { return fabs(x); }
-inline double _sqrt(double x) noexcept { return sqrt(x); }
-inline double _sin(double x) noexcept { return sin(x); }
-inline double _cos(double x) noexcept { return cos(x); }
-
-// comparisions
-inline bool fsimilar(float a, float b, float cmp = EPS) { return _abs(a-b)<cmp; }
-inline bool dsimilar(double a, double b, double cmp = EPS) { return _abs(a-b)<cmp; }
-
-inline bool fis_zero(float val, float cmp = EPS_S) noexcept { return _abs(val) < cmp; }
-inline bool dis_zero(double val, double cmp = EPS_S) noexcept { return _abs(val) < cmp; }
-
-// degree to radians and vice-versa
-constexpr float  deg2rad(float  val) noexcept { return val*M_PI / 180; }
-constexpr double deg2rad(double val) noexcept { return val*M_PI / 180; }
-constexpr float  rad2deg(float  val) noexcept { return val*180 / M_PI; }
-constexpr double rad2deg(double val) noexcept { return val*180 / M_PI;}
-
-// clamping/snapping
-template <class T>
-constexpr void clamp(T& val, const T& _low, const T& _high) noexcept
+// XR_MONOLITH_PORT: deg2rad/rad2deg в монолите объявлены макросами в
+// xrCore/vector.h — здесь только перегрузки для double.
+#ifndef deg2rad
+inline float deg2rad(float val)
 {
-    if (val<_low)
-        val = _low;
-    else if (val>_high)
-        val = _high;
+	return val * static_cast<float>(M_PI) / 180.f;
 }
-
-// XXX: Check usages and provide overloads for native types where arguments are NOT references.
-template <class T>
-constexpr T clampr(const T& val, const T& _low, const T& _high) noexcept
+inline double deg2rad(double val)
 {
-    if (val < _low)
-        return _low;
-    if (val > _high)
-        return _high;
-    return val;
+	return val * M_PI / 180.0;
 }
+#endif
 
-inline float snapto(float value, float snap)
+#ifndef rad2deg
+inline float rad2deg(float val)
 {
-    if (snap <= 0.f)
-        return value;
-    return float(iFloor((value + (snap*0.5f)) / snap)) * snap;
+	return val * 180.f / static_cast<float>(M_PI);
 }
+inline double rad2deg(double val)
+{
+	return val * 180.0 / M_PI;
+}
+#endif

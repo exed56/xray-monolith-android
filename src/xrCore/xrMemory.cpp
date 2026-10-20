@@ -5,6 +5,8 @@
 #include "xrMemory_pure.h"
 
 #include <malloc.h>
+#include "./_std_extensions.h"
+#include "./xr_ini.h"
 
 xrMemory Memory;
 BOOL mem_initialized = FALSE;

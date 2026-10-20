@@ -29,6 +29,7 @@
 #include "../Include/xrRender/FactoryPtr.h"
 #include "../Include/xrRender/RenderDeviceRender.h"
 #include "imgui_base.h"
+#include "./device.h"
 
 #ifdef INGAME_EDITOR
 # include "../Include/editor/interfaces.hpp"

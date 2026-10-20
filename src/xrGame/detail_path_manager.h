@@ -11,6 +11,7 @@
 #include "restricted_object.h"
 #include "detail_path_manager_space.h"
 #include "../xrServerEntities/associative_vector.h"
+#include "./detail_path_manager.h"
 
 using namespace DetailPathManager;
 

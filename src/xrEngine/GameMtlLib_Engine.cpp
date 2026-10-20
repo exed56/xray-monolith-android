@@ -4,6 +4,7 @@
 
 #include "GameMtlLib.h"
 #include "../xrCore/xr_ini.h"
+#include "./device.h"
 
 void DestroySounds(SoundVec& lst)
 {

@@ -12,6 +12,7 @@
 #include "specific_character.h"
 #include "../xrGame/InventoryOwner.h"
 #include "../xrEngine/IGame_Level.h"
+#include "./smart_cast.h"
 
 using namespace luabind;
 

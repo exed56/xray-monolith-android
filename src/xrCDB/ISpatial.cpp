@@ -123,7 +123,12 @@ void ISpatial::spatial_updatesector_internal()
 	last_sector_point = spatial_sector_point();
 	IRender_Sector* S = ::GEnv.Render->detectSector(last_sector_point);
 	spatial.type &= ~STYPEFLAG_INVALIDSECTOR;
-	if (S) spatial.sector = S;
+	if (S)
+	{
+		spatial.sector = S;
+		// XR_MONOLITH_PORT: слой рендера (openxray) оперирует номером сектора.
+		spatial.sector_id = S->unique_id;
+	}
 }
 
 //////////////////////////////////////////////////////////////////////////

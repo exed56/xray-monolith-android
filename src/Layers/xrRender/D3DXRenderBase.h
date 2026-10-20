@@ -1,6 +1,11 @@
 #pragma once
 
 #include "../../xrEngine/Render.h"
+// XR_MONOLITH_PORT: pureFrame (базовый класс рендерера) объявлен
+// в xrEngine/pure.h; в openxray он приходил из общего PCH.
+// xrCore.h нужен ради ENGINE_API и RP_FUNC, которые использует pure.h.
+#include "../../xrCore/xrCore.h"
+#include "../../xrEngine/pure.h"
 #include "../../xrCDB/ISpatial.h"
 #include "r__dsgraph_types.h"
 #include "r__dsgraph_structure.h"

@@ -2,6 +2,7 @@
 #include "IGame_Level.h"
 #include "Feel_Touch.h"
 #include "xr_object.h"
+#include "./device.h"
 using namespace Feel;
 
 Touch::Touch() : pure_relcase(&Touch::feel_touch_relcase)

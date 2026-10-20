@@ -21,6 +21,7 @@ IC float DET(const Fmatrix& a)
 }
 #include "ObjectDump.h"
 #include "../Include/xrRender/RenderVisual.h"
+#include "./device.h"
 #endif
 using namespace collide;
 //----------------------------------------------------------------------

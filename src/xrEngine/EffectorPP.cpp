@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "EffectorPP.h"
 #include "CameraManager.h"
+#include "./device.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
