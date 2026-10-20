@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../../xrCore/stdafx.h"
+#include "r_constants.h"
 #pragma hdrstop
 
 #include "Blender_detail_still.h"

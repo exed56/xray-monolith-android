@@ -3,7 +3,8 @@
 #define StatGraphH
 
 #include "../Include/xrRender/FactoryPtr.h"
-#include "../Include/xrRender/StatGraphRender.h"
+
+#include "xr_object.h"#include "../Include/xrRender/StatGraphRender.h"
 
 //---------------------------------------------------------------------------
 class ENGINE_API CStatGraph : public pureRender

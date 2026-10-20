@@ -30,7 +30,9 @@
 
  */
 #include "stdafx.h"
-//#include <math.h>
+
+#include "../../xrCore/vector.h"
+#include "../../xrCore/_std_extensions.h"//#include <math.h>
 #include "aint.h"
 
 

@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "ui/UIXmlInit.h"
 
 #include "UITeamState.h"
 #include "UITeamPanels.h"

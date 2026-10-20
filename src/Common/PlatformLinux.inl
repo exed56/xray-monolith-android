@@ -1071,3 +1071,30 @@ typedef struct _SYSTEMTIME
     WORD wMilliseconds;
 } SYSTEMTIME;
 #endif
+
+// XR_MONOLITH_PORT: «boolean» — тип Windows (в MSVC — typedef int).
+// Используется в коде телепортов и консоли.
+#ifndef boolean
+typedef int boolean;
+#endif
+
+// HBITMAP — дескриптор растрового изображения Windows.
+#ifndef HBITMAP
+typedef void* HBITMAP;
+#endif
+
+// XR_MONOLITH_PORT: GetTickCount/GetTickCount64 — счётчик миллисекунд
+// в Windows. Здесь — на основе CLOCK_MONOTONIC.
+#include <ctime>
+inline unsigned long GetTickCount()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (unsigned long)(ts.tv_sec * 1000ULL + ts.tv_nsec / 1000000ULL);
+}
+inline unsigned long long GetTickCount64()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (unsigned long long)ts.tv_sec * 1000ULL + ts.tv_nsec / 1000000ULL;
+}

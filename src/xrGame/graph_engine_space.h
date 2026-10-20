@@ -9,7 +9,6 @@
 #pragma once
 
 #include "../xrCore/xrCore.h"
-#include "xrScriptEngine/ScriptExporter.hpp"
 
 template <typename _condition_type, typename _value_type>
 class COperatorConditionAbstract;

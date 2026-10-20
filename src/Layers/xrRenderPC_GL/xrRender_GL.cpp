@@ -1,5 +1,6 @@
 #include "stdafx.h"
 
+#include "../../xrCore/xrstring.h"
 #include "../xrRender/dxRenderFactory.h"
 #include "../xrRender/dxUIRender.h"
 #include "../xrRender/dxDebugRender.h"

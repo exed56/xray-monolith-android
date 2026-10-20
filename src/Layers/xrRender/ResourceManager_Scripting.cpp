@@ -5,8 +5,6 @@
 #include "tss.h"
 #include "Blender.h"
 #include "Blender_Recorder.h"
-#include "xrScriptEngine/script_engine.hpp"
-#include "xrScriptEngine/script_space.hpp"
 #include "../../xrCore/Threading/ScopeLock.hpp"
 
 #ifdef DEBUG

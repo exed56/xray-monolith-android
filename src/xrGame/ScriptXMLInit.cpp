@@ -1,4 +1,6 @@
 #include "../xrServerEntities/pch_script.h"
+
+#include "ui/UIXmlInit.h"
 #include "ScriptXMLInit.h"
 #include "./HudItem.h"
 #include "./PhraseScript.h"

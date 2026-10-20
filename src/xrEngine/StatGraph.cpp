@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Include/xrRender/RenderFactory.h"
 #pragma hdrstop
 
 #include "StatGraph.h"

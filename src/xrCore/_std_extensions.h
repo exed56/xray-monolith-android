@@ -1,3 +1,4 @@
+#include <string_view>
 #ifndef _STD_EXT_internal
 #define _STD_EXT_internal
 
@@ -78,6 +79,19 @@ IC int xr_sprintf(char* dest, size_t sizeOfBuffer, const char* format, ...)
     return sz;
 }
 #endif
+
+// XR_MONOLITH_PORT: хеш строки (в openxray — xrCore/_std_extensions.h).
+constexpr u32 strhash(const std::string_view data) noexcept
+{
+    // FNV-1a
+    u32 h = 2166136261u;
+    for (const char c : data)
+    {
+        h ^= static_cast<u8>(c);
+        h *= 16777619u;
+    }
+    return h;
+}
 
 // token type definition
 struct XRCORE_API xr_token

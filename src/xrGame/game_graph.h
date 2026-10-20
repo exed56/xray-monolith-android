@@ -11,7 +11,6 @@
 #include "game_graph_space.h"
 #include "game_level_cross_table.h"
 
-#include "xrScriptEngine/ScriptExporter.hpp"
 
 constexpr cpcstr GRAPH_NAME = "game.graph";
 

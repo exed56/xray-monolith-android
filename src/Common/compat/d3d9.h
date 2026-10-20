@@ -1,5 +1,11 @@
 #pragma once
 
+// XR_MONOLITH_PORT: макросы сборки цвета D3D. В d3d9compat.hpp их нет,
+// а код (xr_ioc_cmd.h) их использует.
+#ifndef D3DCOLOR_RGBA
+#define D3DCOLOR_RGBA(r, g, b, a) ((((a) << 24) | ((r) << 16) | ((g) << 8) | (b)))
+#endif
+
 // XR_MONOLITH_PORT: штатная заглушка D3D9 из дерева monolith.
 // Здесь объявляются только те имена, которых в ней нет.
 #include "../d3d9compat.hpp"

@@ -6,8 +6,6 @@
 #include "../xrRender/Blender.h"
 #include "../xrRender/Blender_Recorder.h"
 //	adopt_compiler don't have = operator And it can't have = operator
-#include "xrScriptEngine/script_engine.hpp"
-#include "xrScriptEngine/script_space.hpp"
 #include "../../xrCore/Threading/ScopeLock.hpp"
 
 #ifdef	DEBUG
