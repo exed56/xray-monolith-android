@@ -77,7 +77,7 @@ public:
     IC const _GRAPH_ID& current_level_vertex() const;
 
 private:
-    DECLARE_SCRIPT_REGISTER_FUNCTION();
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 #include "game_graph_inline.h"

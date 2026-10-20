@@ -10,6 +10,9 @@
 
 #include "../xrCore/xrCore.h"
 #include "../xrServerEntities/script_export_space.h"
+#include "operator_abstract.h"
+#include "operator_condition.h"
+#include "condition_state.h"
 
 template <typename _condition_type, typename _value_type>
 class COperatorConditionAbstract;
@@ -69,6 +72,10 @@ using CWorldState = CConditionState<CWorldProperty>;
 
 using CWorldOperator = COperatorAbstract<CWorldProperty, _solver_dist_type>;
 
+// XR_MONOLITH_PORT: в openxray вес ребра оператора называется edge_value_type,
+// в монолите — _edge_value_type. Псевдоним для совместимости.
+using _edge_value_type = typename CWorldOperator::edge_value_type;
+
 using _solver_index_type = CWorldState;
 using _solver_edge_type = u32;
 
@@ -88,11 +95,11 @@ using CGameVertexParams = SGameVertex<_dist_type, _index_type, _iteration_type>;
 
 class ENGINE_API CScriptWorldProperty
 {
-    DECLARE_SCRIPT_REGISTER_FUNCTION();
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 
 class ENGINE_API CScriptWorldState
 {
-    DECLARE_SCRIPT_REGISTER_FUNCTION();
+    DECLARE_SCRIPT_REGISTER_FUNCTION
 };
 } // namespace GraphEngineSpace

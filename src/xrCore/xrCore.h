@@ -225,7 +225,14 @@
 # else
 # define XRCORE_API
 //__declspec(dllimport)
+
 # endif
+#endif
+
+// XR_MONOLITH_PORT: в openxray слой ИИ (xrAICore) — отдельная
+// библиотека. В монолите всё в одной, поэтому макрос пустой.
+#ifndef XRAICORE_API
+#define XRAICORE_API
 #endif
 
 #include "xrDebug.h"

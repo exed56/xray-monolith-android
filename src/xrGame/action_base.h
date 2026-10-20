@@ -12,6 +12,7 @@
 #include "property_storage.h"
 #include "../xrServerEntities/script_export_space.h"
 #include "operator_abstract.h"
+#include "graph_engine_space.h"
 #include "../xrServerEntities/alife_space.h"
 
 class CScriptGameObject;

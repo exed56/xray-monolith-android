@@ -29,9 +29,10 @@
   MODIFICATIONS.
 
  */
+#include "../../xrCore/vector.h"
+
 #include "stdafx.h"
 
-#include "../../xrCore/_std_extensions.h"
 #include "eqn.h"
 
 
