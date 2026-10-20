@@ -25,11 +25,11 @@ openxray; Anomaly-специфика рендера (9 блендеров, 10 ф
 | `xrODE` (физика) | ✅ собран | `libxrODE.so` |
 | `texprep` | ✅ собран | `libtexprep.so` (конвертер текстур DXT→ASTC) |
 | APK | ✅ собирается | `android/app/build/outputs/apk/release/app-release.apk` |
-| `xrEngine` (весь движок) | ⏳ не линкуется | **1523 .o** собрано, ~2300 строк ошибок |
-| `xrGame` | ⏳ частично | **855 .o** собрано (было 190) |
-| слой рендера (GL) | ⏳ | 96 .o в `xrRender`, 9 в `xrRenderGL`, 5 в `xrRenderPC_GL` |
+| `xrEngine` (весь движок) | ⏳ не линкуется | **1634 .o** собрано, ~1960 строк ошибок |
+| `xrGame` | ⏳ частично | **954 .o** собрано (было 190) |
+| слой рендера (GL) | ⏳ | 102 .o в `xrRender`, 10 в `xrRenderGL`, 6 в `xrRenderPC_GL` |
 
-Динамика по `.o` за эту сессию: 702 → 1065 → 1189 → 1335 → 1459 → **1523**.
+Динамика по `.o` за сессию: 702 → 1065 → 1189 → 1335 → 1459 → **1634**.
 
 Команды:
 
@@ -118,8 +118,21 @@ Anomaly-специфика рендера (в отличие от openxray) ос
   объявлением и inline-файлом (в том числе в самом openxray) — исправлено;
 * `GEnv.AISpace` заменён на `ai()`.
 
-### Слой совместимости Win32 → POSIX
-`src/Common/PlatformLinux.inl` — CRT-шимы MSVC (`_alloca`, `_strlwr`,
+### Режим игровой сборки и лаунчер
+
+Движок умеет переключаться между оригинальными сборками трилогии —
+ключами `-soc` / `-cs` / `-cop` (или секцией `[compatibility] game_mode`
+в `openxray.ltx`). Реализация: `src/xrEngine/game_mode.cpp`, признаки
+`ShadowOfChernobylMode` / `ClearSkyMode` / `CallOfPripyatMode` — в
+`src/xrEngine/defines.h` (их используют слой частиц, инициализация
+устройства и шейдеры GL).
+
+В лаунчере добавлен выбор профиля игры: Anomaly, GAMMA, Gunslinger,
+Lost Alpha и оригинальные сборки — с подстановкой каталога установки и
+нужного ключа движка. Подробности, что совместимо с портом, — в
+`docs/GAME_BUILDS.md`.
+
+### Слой совместимости Win32 → POSIX`src/Common/PlatformLinux.inl` — CRT-шимы MSVC (`_alloca`, `_strlwr`,
 `_splitpath_s`, `_i64toa_s` с порядком аргументов value-first, `_msize`,
 `_expand`, `_tzset`, `_strdate`/`_strtime`, `__int64`), `QueryPerformanceCounter`
 через `CLOCK_MONOTONIC`, типы Win32, `__fastcall`/`_stdcall`/`interface`.
