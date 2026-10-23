@@ -1,5 +1,6 @@
 #ifndef _RENDER_H_
 #define _RENDER_H_
+#include "../xrCore/xr_resource.h"
 
 #include "../xrCDB/Frustum.h"
 // XR_MONOLITH_PORT: IRender_Portal / IRender_Sector.
@@ -23,6 +24,9 @@ typedef FactoryPtr<IUIShader> wm_shader;
 //. #error you cant include this file in borland
 #endif
 // refs
+// XR_MONOLITH_PORT: доступ к данным отрисовки (dsgraph) — из монолита.
+struct dsRenderData;
+
 class ENGINE_API IRenderable;
 //class ENGINE_API IRenderVisual;
 
@@ -344,6 +348,12 @@ public:
 	bool hud_loading;
 	s32 m_skinning;
 	s32 m_MSAASample;
+	// XR_MONOLITH_PORT: признак «качественного» скиннинга (выбирается по
+	// наличию в шейдере параметров sbones_array/skinning_0). Без него
+	// скелет рисуется в низком качестве.
+	bool m_hq_skinning = false;
+	// XR_MONOLITH_PORT: размер карты теней (openxray) — используется рендером.
+	u32 m_SMAPSize = 0;
 
 	BENCH_SEC_SCRAMBLEMEMBER1
 
@@ -508,6 +518,11 @@ public:
 	virtual void ResourcesDestroyNecessaryTextures() = 0;
 	virtual void ResourcesStoreNecessaryTextures() = 0;
 	virtual void ResourcesDumpMemoryUsage() = 0;
+	// XR_MONOLITH_PORT: предзагрузка текстуры в менеджер ресурсов.
+	// В монолите это был метод IRenderDeviceRender (D3D-класс
+	// dxRenderDeviceRender), но в Android-сборке слоя рендера того класса нет,
+	// а вызывается он из игрового кода (IGame_Persistent, level_script).
+	virtual void ResourcesPrefetchCreateTexture(LPCSTR name) = 0;
 	virtual bool HWSupportsShaderYUV2RGB() = 0;
 	virtual DeviceState GetDeviceState() = 0;
 	virtual bool GetForceGPU_REF() = 0;
@@ -559,6 +574,6 @@ public:
 //extern ENGINE_API IRender* Render;
 // XR_MONOLITH_PORT: старое имя интерфейса оставлено как псевдоним,
 // его использует код движка Anomaly.
-typedef IRender IRender_interface;
+typedef IRender IRender;
 
 #endif

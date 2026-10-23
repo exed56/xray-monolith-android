@@ -1,4 +1,8 @@
 #pragma once
+
+// XR_MONOLITH_PORT: collide::rq_results объявлен в xr_collide_defs.h
+#include "../../../xrCDB/xr_collide_defs.h"
+
 class CBaseMonster;
 class CEntityAlive;
 

@@ -87,6 +87,13 @@ public class LauncherActivity extends AppCompatActivity {
     private TextView mTextRenderBackendStatus;
     private java.util.List<RenderBackendItem> mRenderBackendList = new java.util.ArrayList<>();
     private ArrayAdapter<RenderBackendItem> mRenderBackendAdapter;
+
+    // Выбор движка: "auto" (сначала Monolith, потом openxray), "monolith",
+    // "oxr". Передаётся нативному лаунчеру ключом "-engine <имя>".
+    private Spinner mSpinnerEngine;
+    private TextView mTextEngineStatus;
+    private java.util.List<EngineItem> mEngineList = new java.util.ArrayList<>();
+    private ArrayAdapter<EngineItem> mEngineAdapter;
     private EditText mEditCustomArgs;
 
     private TextView mLabelLookSens;
@@ -179,6 +186,9 @@ public class LauncherActivity extends AppCompatActivity {
         mSpinnerRenderBackend = findViewById(R.id.spinner_render_backend);
         mTextRenderBackendStatus = findViewById(R.id.text_render_backend_status);
         setupRenderBackendSpinner();
+        mSpinnerEngine = findViewById(R.id.spinner_engine);
+        mTextEngineStatus = findViewById(R.id.text_engine_status);
+        setupEngineSpinner();
         mEditCustomArgs = findViewById(R.id.edit_custom_args);
 
         mLabelLookSens = findViewById(R.id.label_look_sens);
@@ -408,6 +418,21 @@ public class LauncherActivity extends AppCompatActivity {
             updateRenderBackendStatus();
         }
 
+        // Выбор движка (авто / Monolith / openxray)
+        String savedEngine = mPrefs.getString("engine_choice", "auto");
+        int engineIndex = 0;
+        for (int i = 0; i < mEngineList.size(); i++) {
+            EngineItem item = mEngineList.get(i);
+            if (item.id.equals(savedEngine)) {
+                engineIndex = i;
+                break;
+            }
+        }
+        if (mSpinnerEngine != null) {
+            mSpinnerEngine.setSelection(engineIndex);
+            updateEngineStatus();
+        }
+
         String diff = mPrefs.getString("difficulty", "gd_novice");
         if ("gd_stalker".equals(diff)) mRadioDiffStalker.setChecked(true);
         else if ("gd_veteran".equals(diff)) mRadioDiffVeteran.setChecked(true);
@@ -562,6 +587,13 @@ public class LauncherActivity extends AppCompatActivity {
                 .apply();
         }
 
+        if (mSpinnerEngine != null && mSpinnerEngine.getSelectedItem() instanceof EngineItem) {
+            EngineItem item = (EngineItem) mSpinnerEngine.getSelectedItem();
+            mPrefs.edit()
+                .putString("engine_choice", item.id)
+                .apply();
+        }
+
         if (mSpinnerGraphicsPreset != null && mSpinnerGraphicsPreset.getSelectedItem() instanceof GraphicsPresetItem) {
             GraphicsPresetItem item = (GraphicsPresetItem) mSpinnerGraphicsPreset.getSelectedItem();
             mPrefs.edit()
@@ -622,6 +654,71 @@ public class LauncherActivity extends AppCompatActivity {
         return " · mods: " + db + " archive(s), " + folders + " folder(s)";
     }
 
+    // Возвращает каталог, который реально содержит fsgame.ltx.
+    // Движок получает его в -game_path и делает туда chdir (LocatorAPI.cpp),
+    // поэтому путь обязан указывать на папку с fsgame.ltx, а не на её родителя.
+    //
+    // Поддерживаемые раскладки:
+    //   /sdcard/OpenXRay/anom   — Anomaly: fsgame.ltx лежит прямо здесь
+    //   /sdcard/OpenXRay/cop    — CoP: fsgame.ltx прямо здесь
+    //   /sdcard/OpenXRay        — корень установки, игры в подпапках
+    //   /sdcard/OpenXRay/soc    — legacy-путь, сохранённый прошлой версией
+    private String resolveGameRoot(String basePath) {
+        if (basePath == null) return "";
+        String trimmed = basePath.trim();
+        while (trimmed.length() > 1 && trimmed.endsWith(File.separator)) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+        }
+        if (trimmed.isEmpty()) return trimmed;
+
+        final File base = new File(trimmed);
+        if (hasFsgame(base)) {
+            AppLog.i("Launcher", "Game root: " + base.getAbsolutePath() + " (fsgame.ltx found)");
+            return base.getAbsolutePath();
+        }
+
+        // Путь может быть корнем установки, где каждая игра лежит в отдельной
+        // подпапке, а fsgame.ltx — внутри неё.
+        final String[] known = { "anom", "anomaly", "cop", "cs", "soc", "shoc" };
+        for (String name : known) {
+            File candidate = new File(base, name);
+            if (hasFsgame(candidate)) {
+                AppLog.i("Launcher", "Game root: " + candidate.getAbsolutePath()
+                        + " (found under configured path)");
+                return candidate.getAbsolutePath();
+            }
+        }
+        File[] subs = base.listFiles();
+        if (subs != null) {
+            java.util.Arrays.sort(subs, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+            for (File sub : subs) {
+                if (sub.isDirectory() && hasFsgame(sub)) {
+                    AppLog.i("Launcher", "Game root: " + sub.getAbsolutePath()
+                            + " (auto-detected subfolder)");
+                    return sub.getAbsolutePath();
+                }
+            }
+        }
+
+        // Старая раскладка: сохранён путь .../cop, а fsgame.ltx — уровнем выше.
+        File parent = base.getParentFile();
+        if (hasFsgame(parent)) {
+            AppLog.i("Launcher", "Game root: " + parent.getAbsolutePath()
+                    + " (legacy mode folder stripped)");
+            return parent.getAbsolutePath();
+        }
+
+        // Ничего не нашли — оставляем введённый путь, чтобы ошибка была видна
+        // в логе аудита, а не подменялась молча чужим каталогом.
+        AppLog.w("Launcher", "fsgame.ltx not found near " + base.getAbsolutePath()
+                + "; using the configured path as-is");
+        return base.getAbsolutePath();
+    }
+
+    private static boolean hasFsgame(File dir) {
+        return dir != null && dir.isDirectory() && new File(dir, "fsgame.ltx").isFile();
+    }
+
     // Called right before the game starts: make sure the mod mount points exist
     // so the user can copy something in, and never fail if storage is read-only.
     private void prepareModFolders(File gameDir) {
@@ -666,25 +763,8 @@ public class LauncherActivity extends AppCompatActivity {
         savePreferences();
 
         String basePath = mEditGamePath.getText().toString().trim();
+        String pathStr = resolveGameRoot(basePath);
 
-        // Single game: the configured path IS the game folder (no soc/cs/cop
-        // subfolder). A path saved by an older, three-mode install may still end
-        // with one of those folder names -- strip it so the archives are looked
-        // for in the folder that actually holds them instead of one level deeper.
-        String pathStr = basePath;
-        if (!basePath.isEmpty()) {
-            final String trimmed = basePath.endsWith(File.separator)
-                    ? basePath.substring(0, basePath.length() - 1)
-                    : basePath;
-            final String last = trimmed.substring(trimmed.lastIndexOf(File.separatorChar) + 1).toLowerCase(java.util.Locale.US);
-            final boolean legacyMode = "soc".equals(last) || "shoc".equals(last)
-                    || "cs".equals(last) || "cop".equals(last);
-            pathStr = legacyMode ? trimmed.substring(0, trimmed.lastIndexOf(File.separatorChar)) : trimmed;
-            if (legacyMode) {
-                AppLog.i("Launcher", "Path ended with the legacy game folder \'" + last
-                        + "\': using its parent instead.");
-            }
-        }
         File dir = new File(pathStr);
         if (!pathStr.isEmpty() && !dir.exists()) {
             try {
@@ -694,6 +774,17 @@ public class LauncherActivity extends AppCompatActivity {
 
         // Build args string
         StringBuilder argsBuilder = new StringBuilder();
+
+        // Ключ выбора движка: "-engine monolith" / "-engine oxr".
+        // "auto" — не передаём ничего, нативный лаунчер сам берёт Monolith,
+        // а если его нет — openxray.
+        String engineChoice = "auto";
+        if (mSpinnerEngine != null && mSpinnerEngine.getSelectedItem() instanceof EngineItem) {
+            engineChoice = ((EngineItem) mSpinnerEngine.getSelectedItem()).id;
+        }
+        if (!"auto".equals(engineChoice)) {
+            argsBuilder.append("-engine ").append(engineChoice).append(" ");
+        }
 
         // Anomaly is a single, CoP-engine based install: no -soc/-cs/-cop flag.
         // OpenGL (-rgl) is always enabled.
@@ -2084,8 +2175,88 @@ public class LauncherActivity extends AppCompatActivity {
         }
     }
 
-    private void setupRenderBackendSpinner() {
-        mRenderBackendList.clear();
+    /** Пункт списка выбора движка. */
+    public static class EngineItem {
+        public final String title;
+        public final String id;
+
+        public EngineItem(String title, String id) {
+            this.title = title;
+            this.id = id;
+        }
+
+        @Override
+        public String toString() {
+            return title;
+        }
+    }
+
+    private void setupEngineSpinner() {
+        mEngineList.clear();
+        mEngineList.add(new EngineItem("Auto (Monolith, then openxray)", "auto"));
+        mEngineList.add(new EngineItem("Monolith (Anomaly / CoP / CS / SoC)", "monolith"));
+        mEngineList.add(new EngineItem("OpenXray (CoS / SoC)", "oxr"));
+
+        mEngineAdapter = new ArrayAdapter<>(
+            this,
+            R.layout.item_resolution_spinner,
+            mEngineList
+        );
+        mEngineAdapter.setDropDownViewResource(R.layout.item_resolution_dropdown);
+        if (mSpinnerEngine != null) {
+            mSpinnerEngine.setAdapter(mEngineAdapter);
+            mSpinnerEngine.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                    updateEngineStatus();
+                }
+                @Override
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+            });
+        }
+    }
+
+    /**
+     * Показывает, какие движки реально лежат в APK: если выбран движок,
+     * которого нет, лаунчер предупредит пользователя до запуска.
+     */
+    private void updateEngineStatus() {
+        if (mTextEngineStatus == null || mSpinnerEngine == null) return;
+        Object selected = mSpinnerEngine.getSelectedItem();
+        if (!(selected instanceof EngineItem)) return;
+        EngineItem item = (EngineItem) selected;
+        if ("auto".equals(item.id)) {
+            mTextEngineStatus.setVisibility(View.GONE);
+            return;
+        }
+        boolean found = engineLibraryPresent(item.id);
+        String libName = "monolith".equals(item.id) ? "libxrEngine.so" : "libxrEngine_" + item.id + ".so";
+        mTextEngineStatus.setVisibility(View.VISIBLE);
+        if (found) {
+            mTextEngineStatus.setText("\u2713 " + libName + " найден в APK");
+        } else {
+            mTextEngineStatus.setText("\u26a0 " + libName + " нет в APK — движок не запустится");
+        }
+    }
+
+    /**
+     * Проверяет, есть ли в APK библиотека выбранного движка.
+     * Имена: монолитный движок — libxrEngine.so, openxray — libxrEngine_oxr.so
+     * (см. src/xr_3da/main.cpp: kEngineNames).
+     */
+    private boolean engineLibraryPresent(String engineId) {
+        String libName = "monolith".equals(engineId) ? "libxrEngine.so" : "libxrEngine_" + engineId + ".so";
+        try {
+            String appLibDir = getApplicationInfo().nativeLibraryDir;
+            if (appLibDir != null) {
+                File f = new File(appLibDir, libName);
+                if (f.exists()) return true;
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    private void setupRenderBackendSpinner() {        mRenderBackendList.clear();
         mRenderBackendList.add(new RenderBackendItem("Native OpenGL ES", "native"));
         mRenderBackendList.add(new RenderBackendItem("OpenGL ES -> Vulkan (ANGLE)", "angle_vulkan"));
         mRenderBackendList.add(new RenderBackendItem("OpenGL ES -> OpenGL ES (ANGLE)", "angle_gles"));

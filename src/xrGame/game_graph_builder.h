@@ -20,7 +20,7 @@ public:
 
 	struct SVertex
 	{
-		SVertex data;
+		GameGraph::CGameVertex data;
 		xr_vector<SEdge> edges;
 		xr_vector<GameGraph::CLevelPoint> points;
 	};

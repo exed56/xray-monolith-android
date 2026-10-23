@@ -2,7 +2,11 @@
 #include "UIMainIngameWnd.h"
 #include "UIMotionIcon.h"
 #include "UIXmlInit.h"
-#include "../Actor.cpp"
+// XR_MONOLITH_PORT: монолит здесь включает "../Actor.cpp" целиком — на ELF
+// это даёт дубли символов (CActor и т.д.). Нужна только декларация
+// GetActorVisibility(), она живёт в script_game_object.h.
+#include "../script_game_object.h"
+#include "../Actor.h"
 
 const LPCSTR MOTION_ICON_XML = "motion_icon.xml";
 

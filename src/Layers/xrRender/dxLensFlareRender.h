@@ -2,8 +2,11 @@
 
 #include "../../Include/xrRender/LensFlareRender.h"
 
-namespace xray::render::RENDER_NAMESPACE
-{
+// XR_MONOLITH_PORT: классы намеренно объявлены в глобальном namespace.
+// В монолитном CLensFlare (src/xrEngine/xr_efflensflare.h) объявлен
+// «friend class dxLensFlareRender», и только друг может обращаться к
+// protected членам (vecX, vecY, vecAxis, vecDir, vecCenter, fBlend,
+// m_StateBlend). В openxray класс лежал в namespace рендера.
 class dxFlareRender : public IFlareRender
 {
 public:
@@ -14,7 +17,7 @@ public:
 
     // private:
 public:
-    ref_shader hShader;
+    xray::render::RENDER_NAMESPACE::ref_shader hShader;
 };
 
 class dxLensFlareRender : public ILensFlareRender
@@ -28,6 +31,5 @@ public:
     virtual void OnDeviceDestroy();
 
 private:
-    ref_geom hGeom;
+    xray::render::RENDER_NAMESPACE::ref_geom hGeom;
 };
-} // namespace xray::render::RENDER_NAMESPACE

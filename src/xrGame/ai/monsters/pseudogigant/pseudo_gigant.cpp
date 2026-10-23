@@ -19,7 +19,7 @@
 
 #include "../../../script_hit.h"
 #include "../../../../xrServerEntities/pch_script.h"
-#include "../../script_game_object.h"
+#include "../../../script_game_object.h"
 #include "../../../../xrServerEntities/smart_cast.h"
 #include "../../../../xrCore/xr_ini.h"
 #include "../../../../Include/xrRender/Kinematics.h"

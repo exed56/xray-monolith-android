@@ -5,6 +5,9 @@
 #include "../../Include/xrRender/StatsRender.h"
 #include "../../xrEngine/GameFont.h"
 
+// XR_MONOLITH_PORT: реализация в общем слое рендера. Исходный вариант
+// (R2) печатал данные RCache, которых в общем слое нет, поэтому здесь
+// выводится только то, что доступно.
 class dxStatsRender : public IStatsRender
 {
 public:

@@ -1,4 +1,6 @@
 #include "stdafx.h"
+// XR_MONOLITH_PORT: интерфейс рендера статистики (openxray).
+#include "../Include/xrRender/StatGraphRender.h"
 #include "../Include/xrRender/RenderFactory.h"
 #pragma hdrstop
 

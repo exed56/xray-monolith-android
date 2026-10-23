@@ -7,7 +7,11 @@ using namespace luabind;
 
 void BoosterForEach(CActorCondition* conditions, const ::luabind::functor<bool> &funct)
 {
-	CEntityCondition::BOOSTER_MAP& cur_booster_influences = conditions->GetCurBoosterInfluences();
+	// XR_MONOLITH_PORT: GetCurBoosterInfluences() возвращает карту по значению —
+	// в MSVC её можно было привязать к неконстантной ссылке, clang — нет.
+	CEntityCondition::BOOSTER_MAP cur_booster_influences = conditions->GetCurBoosterInfluences();
+	// XR_MONOLITH_PORT: begin()/end() возвращают временные итераторы — их
+	// нельзя хранить в константной ссылке, поэтому копируем.
 	CEntityCondition::BOOSTER_MAP::const_iterator it = cur_booster_influences.begin();
 	CEntityCondition::BOOSTER_MAP::const_iterator it_e = cur_booster_influences.end();
 	for (; it != it_e; ++it)
@@ -24,7 +28,11 @@ bool ApplyBooster_script(CActorCondition* cond, const SBooster& B, LPCSTR sect)
 
 void ClearAllBoosters(CActorCondition* conditions)
 {
-	CEntityCondition::BOOSTER_MAP& cur_booster_influences = conditions->GetCurBoosterInfluences();
+	// XR_MONOLITH_PORT: GetCurBoosterInfluences() возвращает карту по значению —
+	// в MSVC её можно было привязать к неконстантной ссылке, clang — нет.
+	CEntityCondition::BOOSTER_MAP cur_booster_influences = conditions->GetCurBoosterInfluences();
+	// XR_MONOLITH_PORT: begin()/end() возвращают временные итераторы — их
+	// нельзя хранить в константной ссылке, поэтому копируем.
 	CEntityCondition::BOOSTER_MAP::const_iterator it = cur_booster_influences.begin();
 	CEntityCondition::BOOSTER_MAP::const_iterator it_e = cur_booster_influences.end();
 	for (; it != it_e; ++it)

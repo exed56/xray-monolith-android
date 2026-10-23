@@ -182,6 +182,15 @@ public class TouchOverlayView extends View {
     private float mUiLastCursorX = 0;
     private float mUiLastCursorY = 0;
     /**
+     * Положение курсора движка в пикселях экрана. При открытии диалога
+     * CDialogHolder::StartDialog() ставит его в центр, а относительные
+     * движения мыши перемещают его один-в-один с пальцем. Без учёта этого
+     * положения тап мог только «кликнуть там, где курсор уже стоял», а не
+     * в точке касания.
+     */
+    private float mUiCursorScreenX = 0;
+    private float mUiCursorScreenY = 0;
+    /**
      * Отличаем тап от перетаскивания: тап должен стать кликом по кнопке,
      * а перетаскивание — движением курсора. Если не разделять, любое касание
      * либо не работает вовсе, либо уводит курсор вместо нажатия.
@@ -228,6 +237,13 @@ public class TouchOverlayView extends View {
         resetJoystickKeys();
         mLookPointerId = -1;
         updateUiCursorSensitivity();
+
+        if (dialogMode) {
+            // CDialogHolder::StartDialog() центрирует курсор при показе
+            // диалога, поэтому отсчёт начинаем с центра экрана.
+            mUiCursorScreenX = getWidth() * 0.5f;
+            mUiCursorScreenY = getHeight() * 0.5f;
+        }
 
         buildUiButtons();
         invalidate();
@@ -451,6 +467,12 @@ public class TouchOverlayView extends View {
         // on rotation like the gameplay buttons are. Without this a rotation while
         // a menu is open leaves it drawing at the old screen's coordinates.
         buildUiButtons();
+
+        if (mUiDialogMode) {
+            // После смены размера движок снова центрирует диалог.
+            mUiCursorScreenX = w * 0.5f;
+            mUiCursorScreenY = h * 0.5f;
+        }
     }
 
     public void setLookSensitivity(float sens) {
@@ -650,14 +672,18 @@ public class TouchOverlayView extends View {
 
                     // Курсор в меню двигает только перетаскивание — в отличие от камеры.
                     if (pId == mUiCursorPointerId) {
-                        float dx = (x - mUiLastCursorX) * mUiCursorSensitivity;
-                        float dy = (y - mUiLastCursorY) * mUiCursorSensitivity;
-                        if (Math.abs(x - mUiLastCursorX) > UI_TAP_SLOP_PX
-                                || Math.abs(y - mUiLastCursorY) > UI_TAP_SLOP_PX) {
+                        float rawDx = x - mUiLastCursorX;
+                        float rawDy = y - mUiLastCursorY;
+                        float dx = rawDx * mUiCursorSensitivity;
+                        float dy = rawDy * mUiCursorSensitivity;
+                        if (Math.abs(rawDx) > UI_TAP_SLOP_PX
+                                || Math.abs(rawDy) > UI_TAP_SLOP_PX) {
                             mUiCursorMoved = true;
                         }
                         mUiLastCursorX = x;
                         mUiLastCursorY = y;
+                        mUiCursorScreenX = clamp(mUiCursorScreenX + rawDx, 0, getWidth());
+                        mUiCursorScreenY = clamp(mUiCursorScreenY + rawDy, 0, getHeight());
                         if (Math.abs(dx) > 0.01f || Math.abs(dy) > 0.01f) {
                             SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, dx, dy, true);
                         }
@@ -804,15 +830,26 @@ public class TouchOverlayView extends View {
      * ждать события, которого не будет.
      */
     private void sendUiClick(float x, float y) {
-        float dx = x - mUiLastCursorX;
-        float dy = y - mUiLastCursorY;
+        // Сначала переводим курсор из его текущего положения в точку тапа.
+        // Движок ждёт относительное смещение в единицах UI (1024x768), а
+        // mUiCursorScreenX/Y хранится в пикселях экрана.
+        float rawDx = x - mUiCursorScreenX;
+        float rawDy = y - mUiCursorScreenY;
+        float dx = rawDx * mUiCursorSensitivity;
+        float dy = rawDy * mUiCursorSensitivity;
         if (Math.abs(dx) > 0.01f || Math.abs(dy) > 0.01f) {
             SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, dx, dy, true);
         }
+        mUiCursorScreenX = clamp(x, 0, getWidth());
+        mUiCursorScreenY = clamp(y, 0, getHeight());
         mCurrentMouseButtonState |= MotionEvent.BUTTON_PRIMARY;
         SDLActivity.onNativeMouse(mCurrentMouseButtonState, MotionEvent.ACTION_DOWN, 0, 0, true);
         mCurrentMouseButtonState &= ~MotionEvent.BUTTON_PRIMARY;
         SDLActivity.onNativeMouse(mCurrentMouseButtonState, MotionEvent.ACTION_UP, 0, 0, true);
+    }
+
+    private static float clamp(float value, float min, float max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private void sendButtonEvent(TouchButton btn, boolean pressed) {

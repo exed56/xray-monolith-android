@@ -146,7 +146,7 @@ float CObjectAnimator::GetLength()
 
 #ifdef _EDITOR
 
-#include "../ECORE/editor/d3dutils.h"
+#include "../Layers/xrRender/D3DUtils.h"
 #include "envelope.h"
 
 static FvectorVec path_points;

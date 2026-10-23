@@ -1,6 +1,6 @@
 #pragma once
 #include "../xrCore/stdafx.h"
-#include "../3rd party/imgui/imgui.h"
+#include <imgui.h>
 #include "../xrEngine/device.h"
 
 static bool ugly_hack = false;
@@ -13,147 +13,194 @@ IC LPCSTR ImGui_GetVersion()
 
 IC void ImGui_SetNextWindowPos(Fvector2& pos)
 {
-	ImGui::SetNextWindowPos(*(ImVec2*)&pos, 0, *(ImVec2*)&Fvector2().set(0, 0));
+	// XR_MONOLITH_PORT: pivot должен быть нулевым (в апстриме Fvector2().set(0,0)),
+	// иначе в окно уходит неинициализированное значение.
+	Fvector2 Fvector2_tmp = Fvector2().set(0.f, 0.f);
+	ImGui::SetNextWindowPos(*(ImVec2*)&pos, 0, *(ImVec2*)&Fvector2_tmp);
 }
 
 IC void ImGui_SetNextWindowPos(Fvector2& pos, ImGuiCond cond)
 {
-	ImGui::SetNextWindowPos(*(ImVec2*)&pos, cond, *(ImVec2*)&Fvector2().set(0,0));
+	Fvector2 Fvector2_tmp = Fvector2().set(0.f, 0.f);
+	ImGui::SetNextWindowPos(*(ImVec2*)&pos, cond, *(ImVec2*)&Fvector2_tmp);
 }
 
 IC void ImGui_SetNextWindowPos(Fvector2& pos, ImGuiCond cond, Fvector2& pivot)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetNextWindowPos(*(ImVec2*)&pos, cond, *(ImVec2*)&pivot);
 }
 
 IC void ImGui_SetNextWindowSize(Fvector2& size, ImGuiCond cond = 0)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetNextWindowSize(*(ImVec2*)&size, cond);
 }
 
 IC void ImGui_SetNextWindowSizeConstraints(Fvector2& size_min, Fvector2& size_max)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetNextWindowSizeConstraints(*(ImVec2*)&size_min, *(ImVec2*)&size_max);
 }
 
 IC void ImGui_SetNextWindowContentSize(Fvector2& size)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetNextWindowContentSize(*(ImVec2*)&size);
 }
 
 IC void ImGui_SetNextWindowScroll(Fvector2& scroll)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetNextWindowScroll(*(ImVec2*)&scroll);
 }
 
 IC Fvector2 ImGui_GetWindowPos()
 {
-	return *(Fvector2*)&ImGui::GetWindowPos();
+	{
+        const ImVec2 p = ImGui::GetWindowPos();
+        return *(Fvector2*)&p;
+    }
 }
 
 IC Fvector2 ImGui_GetWindowSize()
 {
-	return *(Fvector2*)&ImGui::GetWindowSize();
+	{
+        const ImVec2 s = ImGui::GetWindowSize();
+        return *(Fvector2*)&s;
+    }
 }
 
 IC void ImGui_SetWindowPos(Fvector2& pos, ImGuiCond cond = 0)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetWindowPos(*(ImVec2*)&pos, cond);
 }
 
 IC void ImGui_SetWindowSize(Fvector2& size, ImGuiCond cond = 0)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetWindowSize(*(ImVec2*)&size, cond);
 }
 
 IC void ImGui_SetWindowCollapsed(bool collapsed)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetWindowCollapsed(collapsed);
 }
 
 IC void ImGui_SetScrollFromPosX(float pos)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetScrollFromPosX(pos);
 }
 
 IC void ImGui_SetScrollFromPosY(float pos)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetScrollFromPosY(pos);
 }
 
 IC Fvector2 ImGui_GetCursorScreenPos()
 {
-	return *(Fvector2*)&ImGui::GetCursorScreenPos();
+	{
+        const ImVec2 v = ImGui::GetCursorScreenPos();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC void ImGui_SetCursorScreenPos(Fvector2& pos)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetCursorScreenPos(*(ImVec2*)&pos);
 }
 
 IC Fvector2 ImGui_GetContentRegionAvail()
 {
-	return *(Fvector2*)&ImGui::GetContentRegionAvail();
+	{
+        const ImVec2 v = ImGui::GetContentRegionAvail();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC Fvector2 ImGui_GetCursorPos()
 {
-	return *(Fvector2*)&ImGui::GetCursorPos();
+	{
+        const ImVec2 v = ImGui::GetCursorPos();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC void ImGui_SetCursorPos(Fvector2& pos)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetCursorPos(*(ImVec2*)&pos);
 }
 
 IC Fvector2 ImGui_GetCursorStartPos()
 {
-	return *(Fvector2*)&ImGui::GetCursorStartPos();
+	{
+        const ImVec2 v = ImGui::GetCursorStartPos();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC void ImGui_SameLine()
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SameLine();
 }
 
 IC void ImGui_SameLine(float offset)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SameLine(offset);
 }
 
 IC void ImGui_Dummy(Fvector2& size)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::Dummy(*(ImVec2*)&size);
 }
 
 IC void ImGui_TextDisabled(LPCSTR text)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::TextDisabled(text, 0);
 }
 
 IC void ImGui_TextWrapped(LPCSTR text)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::TextWrapped(text, 0);
 }
 
 IC void ImGui_TextColored(Fcolor& col, LPCSTR text)
 {
-	ImGui::TextColoredV(ImVec4{ col.r, col.g, col.b, col.a }, text, 0);
+	Fvector2 Fvector2_tmp;
+	// XR_MONOLITH_PORT: TextColoredV принимает va_list — обычный вызов
+	// ImGui::TextColored эквивалентен и безопаснее (text не трактуется как
+	// форматная строка).
+	ImGui::TextColored(ImVec4{ col.r, col.g, col.b, col.a }, "%s", text);
 }
 
 IC void ImGui_LabelText(LPCSTR label, LPCSTR text)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::LabelText(label, text, 0);
 }
 
 IC void ImGui_BulletText(LPCSTR text)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::BulletText(text, 0);
 }
 
 IC bool ImGui_Button(LPCSTR label)
 {
-	return ImGui::Button(label, *(ImVec2*)&Fvector2().set(80,22));
+	Fvector2 Fvector2_tmp;
+	Fvector2_tmp.set(80, 22);
+	return ImGui::Button(label, *(ImVec2*)&Fvector2_tmp);
 }
 
 IC bool ImGui_Button(LPCSTR label, Fvector2 size)
@@ -163,7 +210,9 @@ IC bool ImGui_Button(LPCSTR label, Fvector2 size)
 
 IC bool ImGui_InvisibleButton(LPCSTR label)
 {
-	return ImGui::InvisibleButton(label, *(ImVec2*)&Fvector2().set(80,22), 0);
+	Fvector2 Fvector2_tmp;
+	Fvector2_tmp.set(80, 22);
+	return ImGui::InvisibleButton(label, *(ImVec2*)&Fvector2_tmp, 0);
 }
 
 IC bool ImGui_InvisibleButton(LPCSTR label, Fvector2 size)
@@ -178,6 +227,7 @@ IC bool ImGui_InvisibleButton(LPCSTR label, Fvector2 size, ImGuiButtonFlags flag
 
 IC void ImGui_ProgressBar(float fraction, Fvector2 size = Fvector2{FLT_MAX,0}, LPCSTR overlay = 0)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::ProgressBar(fraction, *(ImVec2*)&size, overlay);
 }
 
@@ -309,21 +359,25 @@ IC bool ImGui_BeginListBox(LPCSTR name, Fvector2 size = Fvector2{ 0,0 })
 
 IC void ImGui_SetTooltip(LPCSTR text)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetTooltip(text, 0);
 }
 
 IC void ImGui_SetItemTooltip(LPCSTR text)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::SetItemTooltip(text, 0);
 }
 
 IC void ImGui_OpenPopup(LPCSTR name)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::OpenPopup(name);
 }
 
 IC void ImGui_OpenPopup(ImGuiID id)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::OpenPopup(id);
 }
 
@@ -339,32 +393,44 @@ IC bool ImGui_BeginTable(LPCSTR name, int colums, ImGuiTableFlags flags = 0, Fve
 
 IC void ImGui_TableSetBgColor(ImGuiTableBgTarget target, Fcolor& color, int column_n = -1)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::TableSetBgColor(target, color.get(), column_n);
 }
 
 IC void ImGui_BeginDisabled()
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::BeginDisabled(true);
 }
 
 IC void ImGui_PushClipRect(Fvector2 min, Fvector2 max, bool intersect)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::PushClipRect(*(ImVec2*)&min, *(ImVec2*)&max, intersect);
 }
 
 IC Fvector2 ImGui_GetItemRectMin()
 {
-	return *(Fvector2*)&ImGui::GetItemRectMin();
+	{
+        const ImVec2 v = ImGui::GetItemRectMin();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC Fvector2 ImGui_GetItemRectMax()
 {
-	return *(Fvector2*)&ImGui::GetItemRectMax();
+	{
+        const ImVec2 v = ImGui::GetItemRectMax();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC Fvector2 ImGui_GetItemRectSize()
 {
-	return *(Fvector2*)&ImGui::GetItemRectSize();
+	{
+        const ImVec2 v = ImGui::GetItemRectSize();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC bool ImGui_IsKeyPressed(ImGuiKey key)
@@ -384,7 +450,9 @@ IC bool ImGui_Shortcut(ImGuiKeyChord keys)
 
 IC Fvector2 ImGui_CalcTextSize(LPCSTR text, bool hide_after_double_hash = false, float wrap_width = -1.f)
 {
-	return *(Fvector2*)&ImGui::CalcTextSize(text, 0, hide_after_double_hash, wrap_width);
+	// XR_MONOLITH_PORT: нельзя брать адрес временного объекта (clang).
+	const ImVec2 size = ImGui::CalcTextSize(text, 0, hide_after_double_hash, wrap_width);
+	return *(Fvector2*)&size;
 }
 
 IC bool ImGui_IsMouseHoveringRect(Fvector2 min, Fvector2 max)
@@ -404,17 +472,25 @@ IC bool ImGui_IsMousePosValid(Fvector2 pos = {0,0})
 
 IC Fvector2 ImGui_GetMousePos()
 {
-	return *(Fvector2*)&ImGui::GetMousePos();
+	{
+        const ImVec2 v = ImGui::GetMousePos();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC Fvector2 ImGui_GetMousePosOnOpeningCurrentPopup()
 {
-	return *(Fvector2*)&ImGui::GetMousePosOnOpeningCurrentPopup();
+	{
+        const ImVec2 v = ImGui::GetMousePosOnOpeningCurrentPopup();
+        return *(Fvector2*)&v;
+    }
 }
 
 IC Fvector2 ImGui_GetMouseDragDelta(ImGuiMouseButton button = 0, float lock_treshold = -1.f)
 {
-	return *(Fvector2*)&ImGui::GetMouseDragDelta(button, lock_treshold);
+	// XR_MONOLITH_PORT: нельзя брать адрес временного объекта (clang).
+	const ImVec2 delta = ImGui::GetMouseDragDelta(button, lock_treshold);
+	return *(Fvector2*)&delta;
 }
 
 IC LPCSTR ImGui_GetClipboardText()
@@ -429,25 +505,31 @@ IC Fcolor ImGui_GetStyleColorVec4(ImGuiCol idx)
 
 IC void ImGui_PushStyleVar(ImGuiStyleVar var,Fvector2 val)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::PushStyleVar(var, *(ImVec2*)&val);
 }
 
 IC void ImGui_PopStyleVar()
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::PopStyleVar(1);
 }
 
 IC void ImGui_PushStyleColor(ImGuiCol idx, Fcolor& col)
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::PushStyleColor(idx, *(ImVec4*)&col);
 }
 
 IC void ImGui_PopStyleColor()
 {
+	Fvector2 Fvector2_tmp;
 	ImGui::PopStyleColor(1);
 }
 
 IC void ImGui_PushFont(LPCSTR name)
 {
-	ImGui::PushFont(Device.imgui().GetFont(name));
+	Fvector2 Fvector2_tmp;
+	// XR_MONOLITH_PORT: в imgui 1.92 PushFont принимает размер шрифта.
+	ImGui::PushFont(Device.imgui().GetFont(name), 0.f);
 }

@@ -31,6 +31,15 @@ extern XRCORE_API void dump_phase ();
 class XRCORE_API xrMemory
 {
 public:
+    // XR_MONOLITH_PORT: отчёты по памяти с метками этапов (из openxray-android):
+    // нужны для диагностики потребления памяти при загрузке уровня.
+    static size_t current_rss();
+    static size_t peak_rss();
+    static std::string memory_stage(const char* stage);
+    static void memory_stage_begin(const char* stage);
+    static void memory_mark(const char* tag);
+
+public:
 	struct mdbg
 	{
 		void* _p;

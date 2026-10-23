@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/windows.h"
 #include "UICursor.h"
 
 #include "ui/UIStatic.h"

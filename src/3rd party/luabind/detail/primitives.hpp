@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <type_traits>
+
 #include <luabind/config.hpp>
 
 namespace luabind { namespace detail
@@ -64,11 +66,14 @@ namespace luabind { namespace detail
 		aligned<sizeof(Derived)> obj;
 		Derived* ptr = reinterpret_cast<Derived*>(&obj);
 
-		// XR_MONOLITH_PORT: static_cast<Base*>(Derived*) требует, чтобы Base был
-		// базой Derived; в вызовах из игрового кода это не всегда так, и MSVC
-		// такое пропускал. Для вычисления смещения хватает reinterpret_cast.
-		return ptrdiff_t(reinterpret_cast<char*>(reinterpret_cast<void*>(reinterpret_cast<Base*>(ptr)))
-			- reinterpret_cast<char*>(reinterpret_cast<void*>(ptr)));
+		// XR_MONOLITH_PORT: для реальной базы нужен static_cast — только он
+		// учитывает смещение при множественном наследовании. В части вызовов
+		// из игрового кода Base не является базой Derived (MSVC это пропускал),
+		// для них оставляем reinterpret_cast, иначе компиляция не пройдёт.
+		if constexpr (std::is_convertible_v<Derived*, Base*>)
+			return ptrdiff_t(reinterpret_cast<char*>(static_cast<Base*>(ptr)) - reinterpret_cast<char*>(ptr));
+		else
+			return ptrdiff_t(reinterpret_cast<char*>(reinterpret_cast<Base*>(ptr)) - reinterpret_cast<char*>(ptr));
 	}
 
 }}

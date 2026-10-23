@@ -83,9 +83,8 @@ void CFontManager::InitializeFont(CGameFont*& F, LPCSTR section, u32 flags)
 	else
 		F->Initialize(sh_name, font_tex_name);
 
-#ifdef DEBUG
+	// XR_MONOLITH_PORT: имя шрифта нужно и в релизной сборке.
     F->m_font_name = section;
-#endif
 }
 
 CFontManager::~CFontManager()

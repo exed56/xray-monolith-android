@@ -25,3 +25,11 @@ XRCORE_API xr_map<u32, xr_vector<xr_token>> vid_mode_token;
 #ifndef _EDITOR
 XRCORE_API CGameMtlLibrary* PGMLib = nullptr;
 #endif
+
+// XR_MONOLITH_PORT: глобальные указатели-алиасы (монолитный синтаксис
+// Render->...). Ссылка привязывается к постоянному адресу поля GEnv.
+XRAPI_API IRender*& Render = GEnv.Render;
+XRAPI_API IDebugRender*& DRender = GEnv.DRender;
+XRAPI_API CDUInterface*& DU = GEnv.DU;
+XRAPI_API IUIRender*& UIRender = GEnv.UIRender;
+XRAPI_API IRenderFactory*& RenderFactory = GEnv.RenderFactory;

@@ -921,4 +921,7 @@ IC CActorCondition& CActor::conditions() const
 
 extern CActor* g_actor;
 CActor* Actor();
+// XR_MONOLITH_PORT: глобальная функция видимости актёра (определена в
+// Actor.cpp); в монолите была доступна через #include "../actor.cpp".
+float GetActorVisibility();
 extern const float s_fFallTime;

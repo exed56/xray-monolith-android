@@ -22,13 +22,36 @@ int ROR(int a, int n)
     return t1 | t2;
 }
 
+// XR_MONOLITH_PORT: MSVC-функция _itoa в Bionic отсутствует. Переносимый
+// аналог: пишет представление числа в buf (с завершающим '\0') и возвращает
+// количество записанных символов.
+static int luaext_itoa(char *buf, unsigned long long value, int base)
+{
+    static const char digits[] = "0123456789abcdef";
+    char tmp[72];
+    int i = 0;
+    int len = 0;
+    do
+    {
+        tmp[i++] = digits[value % (unsigned long long)base];
+        value /= (unsigned long long)base;
+    } while (value != 0 && i < (int)sizeof(tmp));
+    while (i > 0)
+        buf[len++] = tmp[--i];
+    buf[len] = '\0';
+    return len;
+}
+
 int bit_tobit(lua_State *L)
 {
     LUA_INTEGER n = luaL_checkinteger(L, 1);
+    // XR_MONOLITH_PORT: для двоичной записи 64-битного числа нужно 64
+    // символа (в оригинале было sizeof(n)*2 — с переполнением буфера).
     BYTE len = sizeof(n) * 8;
     char *s = new char[len + 1];
-    _itoa(n, s, 2);
-    lua_pushfstring(L, s);
+    luaext_itoa(s, (unsigned long long)n, 2);
+    lua_pushstring(L, s);
+    delete[] s;
     return 1;
 }
 
@@ -37,8 +60,9 @@ int bit_tohex(lua_State *L)
     LUA_INTEGER n = luaL_checkinteger(L, 1);
     BYTE len = sizeof(n) * 2;
     char *s = new char[len + 1];
-    _itoa(n, s, 16);
-    lua_pushfstring(L, s);
+    luaext_itoa(s, (unsigned long long)n, 16);
+    lua_pushstring(L, s);
+    delete[] s;
     return 1;
 }
 
@@ -198,11 +222,13 @@ int open_string(lua_State *L)
 /******************** MATH ********************/
 std::random_device ndrng;
 std::mt19937 intgen;
-std::uniform_real<float> float_random_01;
+// XR_MONOLITH_PORT: MSVC-имена std::uniform_real / std::uniform_int — это
+// старые расширения, в стандартном C++11 имена другие.
+std::uniform_real_distribution<float> float_random_01;
 
 int gen_random_in_range(int a1, int a2)
 {	//unsigned?
-    std::uniform_int<> dist(a1, a2);
+    std::uniform_int_distribution<> dist(a1, a2);
     return dist(intgen);
 }
 

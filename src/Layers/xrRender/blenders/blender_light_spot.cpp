@@ -2,6 +2,7 @@
 #pragma hdrstop
 
 #include "blender_light_spot.h"
+#include "../../../Common/FSMacros.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

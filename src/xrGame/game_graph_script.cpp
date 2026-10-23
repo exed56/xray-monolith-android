@@ -33,13 +33,15 @@ void get_accessible2(const CGameGraph* self, const u32& vertex_id, bool value)
 	self->accessible(vertex_id, value);
 }
 
-Fvector CVertex__level_point(const CGameGraph::CVertex* vertex)
+// XR_MONOLITH_PORT: в монолите вершина графа называется GameGraph::CVertex,
+// здесь — GameGraph::CGameVertex (как в openxray).
+Fvector CVertex__level_point(const CGameGraph::CGameVertex* vertex)
 {
 	THROW(vertex);
 	return (vertex->level_point());
 }
 
-Fvector CVertex__game_point(const CGameGraph::CVertex* vertex)
+Fvector CVertex__game_point(const CGameGraph::CGameVertex* vertex)
 {
 	THROW(vertex);
 	return (vertex->game_point());
@@ -112,10 +114,10 @@ void CGameGraph::script_register(lua_State* L)
 		.def("level_neighbours", &get_level_neighbours, raw<1>())
 		.def("nearest_vertex", &get_nearest_vertex, raw<1>()),
 
-		class_<CVertex>("GameGraph__CVertex")
+		class_<GameGraph::CGameVertex>("GameGraph__CVertex")
 		.def("level_point", &CVertex__level_point)
 		.def("game_point", &CVertex__game_point)
-		.def("level_id", &CVertex::level_id)
-		.def("level_vertex_id", &CVertex::level_vertex_id)
+		.def("level_id", &GameGraph::CGameVertex::level_id)
+		.def("level_vertex_id", &GameGraph::CGameVertex::level_vertex_id)
 	];
 }

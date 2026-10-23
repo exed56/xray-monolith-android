@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/windows.h"
 #include "Level.h"
 #include "UIGameDM.h"
 #include "xrServer.h"

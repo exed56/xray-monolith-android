@@ -2,6 +2,10 @@
 
 #include "NET_Common.h"
 
+// XR_MONOLITH_PORT: NET_Server.cpp (выделенный сервер) на Android не
+// собирается, а глобальный флаг используется и клиентом, и игрой.
+XRNETSERVER_API BOOL psNET_direct_connect = FALSE;
+
 /*#ifdef DEBUG
 void PrintParsedPacket(const char* message, u16 message_type, const void* packet_data, u32 packet_size)
 {

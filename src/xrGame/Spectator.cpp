@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "Spectator.h"
 #include "EffectorFall.h"
 #include "cameralook.h"

@@ -191,18 +191,22 @@ void CCustomDevice::OnStateSwitch(u32 S, u32 oldState)
 	{
 		m_bZoomed = true;
 
-		HudAnimationExist(m_bOldZoom ? "anm_zoom_in" : "anm_zoom")
-			? PlayHUDMotion(m_bOldZoom ? "anm_zoom_in" : "anm_zoom", TRUE, this, GetState())
-			: SwitchState(eIdleZoom);
+		// XR_MONOLITH_PORT: PlayHUDMotion() возвращает void, а SwitchState() —
+		// u32, поэтому результат тернарного оператора отбрасываем.
+		if (HudAnimationExist(m_bOldZoom ? "anm_zoom_in" : "anm_zoom"))
+			PlayHUDMotion(m_bOldZoom ? "anm_zoom_in" : "anm_zoom", TRUE, this, GetState());
+		else
+			SwitchState(eIdleZoom);
 		SetPending(FALSE);
 	}
 	break;
 	case eIdleZoomOut:
 	{
 		m_bZoomed = false;
-		HudAnimationExist(m_bOldZoom ? "anm_zoom_out" : "anm_zoom")
-			? PlayHUDMotion(m_bOldZoom ? "anm_zoom_out" : "anm_zoom", TRUE, this, GetState())
-			: SwitchState(eIdle);
+		if (HudAnimationExist(m_bOldZoom ? "anm_zoom_out" : "anm_zoom"))
+		PlayHUDMotion(m_bOldZoom ? "anm_zoom_out" : "anm_zoom", TRUE, this, GetState());
+	else
+		SwitchState(eIdle);
 		SetPending(FALSE);
 	}
 	break;

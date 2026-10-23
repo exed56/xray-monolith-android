@@ -24,7 +24,7 @@ void CScriptWorldStateWrapper::script_register(lua_State* L)
 		     (void (CScriptWorldState::*)(const CScriptWorldState::COperatorCondition&))(&CScriptWorldState::
 			     add_condition))
 		.def("remove_property",
-		     (void (CScriptWorldState::*)(const CScriptWorldState::COperatorCondition::_condition_type&))(&
+		     (void (CScriptWorldState::*)(const CScriptWorldState::COperatorCondition::condition_type&))(&
 			     CScriptWorldState::remove_condition))
 		.def("clear", &CScriptWorldState::clear)
 		.def("includes", &CScriptWorldState::includes)

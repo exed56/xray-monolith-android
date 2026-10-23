@@ -60,6 +60,13 @@ if (ANDROID)
 
     add_library(xrEngine SHARED)
     target_link_libraries(xrEngine PRIVATE
+        glad
+        xrGifLib
+        # XR_MONOLITH_PORT: расширения Lua (lua_extensions + LuaSocket +
+        # LuaPanda). Даёт luaopen_lua_extensions / luaopen_socket_core_init /
+        # pdebug_init_init, на которые ссылается
+        # src/xrServerEntities/script_storage.cpp.
+        xrLuaExtensions
         xrCDB_obj
         xrParticles_obj
         xrSound_obj

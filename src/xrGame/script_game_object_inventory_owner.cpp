@@ -2042,7 +2042,8 @@ LPCSTR CScriptGameObject::aim_bone_id() const
 	{
 		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError,
 		                                "CAI_Stalker : cannot access class member aim_bone_id!");
-		return (false);
+		// XR_MONOLITH_PORT: bool -> указатель в C++11 запрещён, возвращаем nullptr.
+		return (nullptr);
 	}
 
 	return (stalker->aim_bone_id().c_str());

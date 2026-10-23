@@ -155,7 +155,7 @@ LPCSTR CUICDkey::GetText()
 
 void CUICDkey::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
+
 	string512 CDKeyStr;
 	CDKeyStr[0] = 0;
 	GetCDKey_FromRegistry(CDKeyStr);
@@ -164,7 +164,7 @@ void CUICDkey::SetCurrentOptValue()
 
 void CUICDkey::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
+
 
 	xr_strcpy(gsCDKey, sizeof(gsCDKey), AddHyphens(inherited::GetText()));
 	WriteCDKey_ToRegistry(gsCDKey);

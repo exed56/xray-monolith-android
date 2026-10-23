@@ -2,7 +2,7 @@
 
 #include "../xrRender/ResourceManager.h"
 #include "../xrRender/FBasicVisual.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "../../Common/LevelStructure.hpp"
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrCore/stream_reader.h"
@@ -25,7 +25,8 @@ void CRender::level_Load(IReader* fs)
     R_ASSERT(!b_loaded);
 
     // Begin
-    g_pGamePersistent->LoadBegin();
+    // XR_MONOLITH_PORT: в монолитном IGame_Persistent нет LoadBegin/LoadEnd
+    // (в openxray они управляют счётчиком загрузки и флагом loaded).
     Resources->DeferredLoad(TRUE);
     IReader* chunk;
 
@@ -115,7 +116,6 @@ void CRender::level_Load(IReader* fs)
     Memory.memory_mark("render.level_Load: after Lights");
 
     // End
-    g_pGamePersistent->LoadEnd();
 
     // signal loaded
     b_loaded = TRUE;
@@ -140,7 +140,9 @@ void CRender::level_Unload()
     // 1.
     xr_delete(rmPortals);
     last_sector_id = IRender_Sector::INVALID_SECTOR_ID;
-    Device.vCameraPositionSaved.set(0, 0, 0);
+    // XR_MONOLITH_PORT: в монолите CRenderDevice поле называется
+    // vCameraPosition_saved.
+    Device.vCameraPosition_saved.set(0, 0, 0);
 
     // 2.
     cleanup_contexts();
@@ -377,37 +379,15 @@ void CRender::LoadSectors(IReader* fs)
     // load portals
     if (portals_count)
     {
-        static const bool use_cache = !strstr(Core.Params, "-no_cdb_cache");
-        static const bool skip_crc32_check = strstr(Core.Params, "-skip_cdb_cache_crc32_check");
-
         ZoneScopedN("Load portals");
 
         // build portal model
-        bool do_rebuild = true;
-        const auto chunk_size = fs->find_chunk(fsL_PORTALS);
+        // XR_MONOLITH_PORT: в монолитном CDB::MODEL нет serialize/deserialize
+        // и set_model_crc32 (в openxray они есть — кэш порталов в файле
+        // cdb_cache). Модель всегда строится заново.
+        fs->find_chunk(fsL_PORTALS);
 
         rmPortals = xr_new<CDB::MODEL>();
-        if (use_cache)
-            rmPortals->set_model_crc32(crc32(fs->pointer(), chunk_size));
-
-        string_path file_name;
-        strconcat(file_name, "cdb_cache" DELIMITER, FS.get_path("$level$")->m_Add, "portals.bin");
-        FS.update_path(file_name, "$app_data_root$", file_name);
-
-        if (use_cache && FS.exist(file_name) && rmPortals->deserialize(file_name, skip_crc32_check))
-        {
-#ifndef MASTER_GOLD
-            Msg("* Loaded portals cache (%s)...", file_name);
-#endif
-            do_rebuild = false;
-        }
-        else
-        {
-#ifndef MASTER_GOLD
-            Msg("* Portals cache for '%s' was not loaded. "
-                "Building the model from scratch..", file_name);
-#endif
-        }
 
         CDB::Collector CL;
         for (u32 i = 0; i < portals_count; i++)
@@ -416,27 +396,19 @@ void CRender::LoadSectors(IReader* fs)
             auto &P = portals_data[i];
             fs->r(&P, sizeof(P));
 
-            if (do_rebuild)
-            {
-                for (u32 j = 2; j < P.vertices.size(); j++)
-                    CL.add_face_packed_D(P.vertices[0], P.vertices[j - 1], P.vertices[j], u32(i));
-            }
+            for (u32 j = 2; j < P.vertices.size(); j++)
+                CL.add_face_packed_D(P.vertices[0], P.vertices[j - 1], P.vertices[j], u32(i));
         }
 
-        if (do_rebuild)
+        if (CL.getTS() < 2)
         {
-            if (CL.getTS() < 2)
-            {
-                Fvector v1, v2, v3;
-                v1.set(-20000.f, -20000.f, -20000.f);
-                v2.set(-20001.f, -20001.f, -20001.f);
-                v3.set(-20002.f, -20002.f, -20002.f);
-                CL.add_face_packed_D(v1, v2, v3, 0);
-            }
-            rmPortals->build(CL.getV(), CL.getVS(), CL.getT(), CL.getTS());
-            if (use_cache)
-                rmPortals->serialize(file_name);
+            Fvector v1, v2, v3;
+            v1.set(-20000.f, -20000.f, -20000.f);
+            v2.set(-20001.f, -20001.f, -20001.f);
+            v3.set(-20002.f, -20002.f, -20002.f);
+            CL.add_face_packed_D(v1, v2, v3, 0);
         }
+        rmPortals->build(CL.getV(), CL.getVS(), CL.getT(), CL.getTS());
     }
     else
     {

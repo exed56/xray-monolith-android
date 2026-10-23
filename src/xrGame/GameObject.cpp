@@ -349,11 +349,14 @@ BOOL CGameObject::net_Spawn(CSE_Abstract* DC)
 	{
 #pragma warning(push)
 #pragma warning(disable:4238)
-		m_ini_file = xr_new<CInifile>(
-			&IReader(
+		// XR_MONOLITH_PORT: &IReader(...) — адрес временного объекта, clang
+		// такое отвергает. Заводим именованную переменную.
+		IReader reader(
 				(void*)(*(O->m_ini_string)),
 				O->m_ini_string.size()
-			),
+			);
+		m_ini_file = xr_new<CInifile>(
+			&reader,
 			FS.get_path("$game_config$")->m_Path
 		);
 #pragma warning(pop)
@@ -888,7 +891,7 @@ script_attachment* CGameObject::get_attachment(LPCSTR name)
 {
 	if (m_script_attachments.size())
 	{
-		auto& att = m_script_attachments.find(name);
+		auto att = m_script_attachments.find(name);
 		if (att != m_script_attachments.end())
 			return att->second;
 	}

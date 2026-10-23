@@ -18,8 +18,8 @@
 extern bool shared_str_initialized;
 
 #ifdef __BORLANDC__
-# include "d3d9.h"
-# include "d3dx9.h"
+# include "../Common/compat/d3d9.h"
+# include "../Common/compat/d3dx9.h"
 # include "D3DX_Wrapper.h"
 	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в .drectve,
 	// и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.

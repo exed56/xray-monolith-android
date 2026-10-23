@@ -4,8 +4,18 @@
 
 #include "stdafx.h"
 #include "EngineAPI.h"
+// XR_MONOLITH_PORT: CConsole (глобальный Console->Execute) — для выбора
+// режима рендера в SelectRenderer().
+#include "XR_IOConsole.h"
 #include "../xrCDB/xrXRC.h"
 #include "./device.h"
+
+// XR_MONOLITH_PORT: объявление функции модуля рендера продублировано здесь,
+// чтобы не включать xrRender.h — он сам включает EngineAPI.h (цикл).
+namespace xray { namespace render { namespace render_gl {
+	RendererModule* GetRendererModule();
+} } }
+
 
 //#include "securom_api.h"
 
@@ -15,6 +25,20 @@
 //#define STATIC_RENDERER_R4
 
 extern xr_token* vid_quality_token;
+
+// XR_MONOLITH_PORT: какие пары «режим -> модуль» доступны.
+// Заполняется в CreateRendererList(modules) — так же, как в openxray-android
+// (там это xr_map renderModes в CEngineAPI).
+namespace
+{
+struct s_render_mode_entry
+{
+	std::string mode;
+	RendererModule* module;
+};
+
+xr_vector<s_render_mode_entry> g_render_modes;
+}
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -50,7 +74,9 @@ void __cdecl dummy(void)
 	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
 	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
-#if !defined(STATIC_RENDERER_R1) && !defined(STATIC_RENDERER_R2) && !defined(STATIC_RENDERER_R3) && !defined(STATIC_RENDERER_R4)
+// XR_MONOLITH_PORT: на Android рендер подключается модулем (RendererModule),
+// см. CEngineAPI::InitializeRendererModule(). Выбор R1..R4 — только для Windows.
+#if !defined(XR_PLATFORM_ANDROID) && !defined(STATIC_RENDERER_R1) && !defined(STATIC_RENDERER_R2) && !defined(STATIC_RENDERER_R3) && !defined(STATIC_RENDERER_R4)
 	#error Select one of the renderers R1, R2, R3, or R4
 #endif
 
@@ -234,6 +260,27 @@ void __cdecl xrFactory_Destroy(DLL_Pure* O);
 
 void CEngineAPI::Initialize(void)
 {
+#ifdef XR_PLATFORM_ANDROID
+	// XR_MONOLITH_PORT: на Android рендера подключаем модулем (RendererModule):
+	// слой рендера не может быть прямой зависимостью xrEngine, поэтому
+	// инициализация идёт через объявленную в xrRender.h функцию.
+	InitializeRendererModule();
+
+	// игровой модуль собран в ту же библиотеку, но его DllMain всё равно должен
+	// выполниться: там регистрируются консольные команды (в т.ч. main_menu) и
+	// привязки клавиш. Без этого Console->Execute("main_menu on") ничего не делает.
+	DllMainXrGame(NULL, 1 /* DLL_PROCESS_ATTACH */, NULL);
+	Msg("~ CEngineAPI::Initialize after DllMainXrGame console=%p", Console);
+	if (Console)
+		Msg("~ CEngineAPI: console commands=%u main_menu=%d", (u32)Console->Commands.size(),
+			(int)(Console->Commands.find("main_menu") != Console->Commands.end()));
+
+	pCreate = xrFactory_Create;
+	pDestroy = xrFactory_Destroy;
+	R_ASSERT(pCreate);
+	R_ASSERT(pDestroy);
+	return;
+#else
 	//////////////////////////////////////////////////////////////////////////
 	// render
 	LPCSTR r1_name = "xrRender_R1.dll";
@@ -295,10 +342,19 @@ void CEngineAPI::Initialize(void)
 		tune_resume = (VTResume*)GetProcAddress(hTuner, "VTResume");
 		R_ASSERT(tune_resume);
 	}
+#endif // #else (Windows-путь Initialize)
 }
 
 void CEngineAPI::Destroy(void)
 {
+#ifdef XR_PLATFORM_ANDROID
+	// XR_MONOLITH_PORT: на Android модуль рендера очищается вместе с движком.
+	DllMainXrGame(NULL, 0 /* DLL_PROCESS_DETACH */, NULL);
+	pCreate = 0;
+	pDestroy = 0;
+	Engine.Event._destroy();
+	XRC.r_clear_compact();
+#else
 	//if (hGame) { FreeLibrary(hGame); hGame = 0; }
 	DllMainXrGame(NULL, DLL_PROCESS_DETACH, NULL);
 	//if (hRender) { FreeLibrary(hRender); hRender = 0; }
@@ -307,6 +363,7 @@ void CEngineAPI::Destroy(void)
 	pDestroy = 0;
 	Engine.Event._destroy();
 	XRC.r_clear_compact();
+#endif
 }
 
 extern "C" {
@@ -460,4 +517,157 @@ void CEngineAPI::CreateRendererList()
 		//#endif // DEBUG
 	}
 #endif //#ifndef DEDICATED_SERVER
+}
+
+// XR_MONOLITH_PORT: список режимов рендера через модули (openxray-android).
+// На Windows монолит перечисляет R1..R4 статически, на Android единственный
+// бэкенд — GL, и он сообщает свои режимы сам.
+// XR_MONOLITH_PORT: инициализация рендера на Android. Слой рендера не может
+// быть прямой зависимостью xrEngine (иначе получается цикл), поэтому он
+// отдаёт модуль через функцию GetRendererModule(), объявленную в xrRender.h.
+void CEngineAPI::InitializeRendererModule()
+{
+	RendererModule* gl_module = nullptr;
+	{
+		// Внешний модуль рендера (libxrEngine.so собирает их в одну
+		// библиотеку, поэтому символ доступен напрямую).
+		gl_module = xray::render::render_gl::GetRendererModule();
+	}
+
+	if (!gl_module)
+	{
+		Msg("! renderer module (GL) is not available — using default mode");
+		std::array<RendererModule*, 2> modules = {nullptr, nullptr};
+		CreateRendererList(modules);
+		return;
+	}
+
+	std::array<RendererModule*, 2> modules = {gl_module, nullptr};
+	CreateRendererList(modules);
+}
+
+void CEngineAPI::CreateRendererList(const std::array<RendererModule*, 2>& modules)
+{
+	if (vid_quality_token != NULL)
+		return;
+
+	xr_vector<LPCSTR> modes;
+	for (const auto& module : modules)
+	{
+		if (!module)
+			continue;
+		const auto& supported = module->ObtainSupportedModes();
+		for (const auto& mode : supported)
+		{
+			if (!mode.first)
+				continue;
+			modes.push_back(xr_strdup(mode.first));
+			// XR_MONOLITH_PORT: запоминаем, какой модуль обслуживает режим —
+			// этим же воспользуется SelectRenderer().
+			s_render_mode_entry entry;
+			entry.mode = mode.first;
+			entry.module = module;
+			g_render_modes.push_back(entry);
+		}
+	}
+
+	if (modes.empty())
+	{
+		// Ни один модуль не ответил — добавляем штатный режим GL, чтобы
+		// движок мог продолжить работу.
+		modes.push_back(xr_strdup("renderer_rgl"));
+	}
+
+	u32 _cnt = modes.size() + 1;
+	vid_quality_token = xr_alloc<xr_token>(_cnt);
+
+	vid_quality_token[_cnt - 1].id = -1;
+	vid_quality_token[_cnt - 1].name = NULL;
+
+	Msg("Available render modes[%d]:", modes.size());
+	for (u32 i = 0; i < modes.size(); ++i)
+	{
+		vid_quality_token[i].id = i;
+		vid_quality_token[i].name = modes[i];
+		Msg("[%s]", modes[i]);
+	}
+}
+
+// XR_MONOLITH_PORT: текущий режим по значению консольной команды "renderer".
+pcstr CEngineAPI::CurrentRendererMode() const
+{
+	if (!vid_quality_token)
+		return nullptr;
+
+	extern u32 renderer_value; // con cmd (xr_ioc_cmd.cpp)
+	for (int i = 0; vid_quality_token[i].name; i++)
+		if ((u32)i == renderer_value)
+			return vid_quality_token[i].name;
+
+	return nullptr;
+}
+
+// XR_MONOLITH_PORT: выбор режима рендера и поднятие GEnv.
+//
+// В монолите (Windows) это делал DllMainXrRenderR2 при загрузке DLL рендера:
+// он выставлял GEnv.Render / GEnv.RenderFactory / GEnv.DU / GEnv.UIRender.
+// В Android весь движок слит в один .so, DLL рендера нет, а модуль
+// RendererModule так и не вызывался — из-за этого GEnv оставался пустым,
+// а любой FactoryPtr падал на nullptr.
+//
+// Здесь повторяем логику openxray-android (CEngineAPI::SelectRenderer):
+// выбираем режим, ставим его консольной командой (она обновит renderer_value
+// и флаги psDeviceFlags — по ним игровой код понимает, какой рендер активен)
+// и просим модуль поднять GEnv.
+void CEngineAPI::SelectRenderer(pcstr mode)
+{
+	RendererModule* gl_module = xray::render::render_gl::GetRendererModule();
+	if (!gl_module)
+	{
+		Msg("! renderer module (GL) is not available — GEnv.Render stays empty");
+		return;
+	}
+
+	// Ищем модуль, который поддерживает желаемый режим.
+	RendererModule* selected = nullptr;
+	std::string selected_mode;
+
+	for (const auto& entry : g_render_modes)
+	{
+		if (mode && entry.mode == mode)
+		{
+			selected = entry.module;
+			selected_mode = entry.mode;
+			break;
+		}
+		if (!selected)
+		{
+			// Запоминаем первый доступный режим как запасной вариант.
+			selected = entry.module;
+			selected_mode = entry.mode;
+		}
+	}
+
+	if (!selected)
+	{
+		// Список режимов пуст (модуль не ответил) — берём его собственный
+		// первый режим, иначе — штатный renderer_r2 (монолит/Anomaly — R2).
+		const auto& supported = gl_module->ObtainSupportedModes();
+		if (!supported.empty() && supported[0].first)
+			selected_mode = supported[0].first;
+		else
+			selected_mode = "renderer_r2";
+		selected = gl_module;
+	}
+
+	// Консольная команда "renderer" обновит renderer_value и psDeviceFlags
+	// (rsR2/rsR3/rsR4) — по ним игровой код понимает, какой рендер активен.
+	std::string cmd = "renderer ";
+	cmd += selected_mode;
+	Console->Execute(cmd.c_str());
+
+	// Модуль выставляет GEnv.Render / GEnv.RenderFactory / GEnv.DU / GEnv.UIRender.
+	selected->SetupEnv(selected_mode.c_str());
+
+	Msg("* [x-ray]: renderer: %s", selected_mode.c_str());
 }

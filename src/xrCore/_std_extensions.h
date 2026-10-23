@@ -2,6 +2,8 @@
 #ifndef _STD_EXT_internal
 #define _STD_EXT_internal
 
+#include "_types.h"
+
 #include <cmath>
 #include <cstring>
 #include "./_std_extensions.h"
@@ -225,9 +227,26 @@ IC u32 xr_strlen(const char* S)
 	return (u32)strlen(S);
 }
 
+// XR_MONOLITH_PORT: на POSIX/Android в CRT нет функции strlwr (она есть только
+// в MSVC). В Common/Compiler.inl xr_strlwr объявлен макросом `strlwr`, поэтому
+// ЭТО определение после препроцессинга превращается в `inline char* strlwr(...)`.
+// Раньше тело было `return strlwr(S);` — то есть функция вызывала саму себя.
+// Компилятор видит бесконечную рекурсию, считает, что функция не возвращается,
+// и вырезает весь код после её вызова. Именно из-за этого xrCore::_initialize
+// обрывался на `xr_strlwr(Params)`: FS, лог и Memory не инициализировались,
+// а процесс падал в __clang_call_terminate ещё до первой записи в лог.
+// Реализуем приведение к нижнему регистру явно.
 IC char* xr_strlwr(char* S)
 {
-	return strlwr(S);
+	if (S)
+	{
+		for (char* p = S; *p; ++p)
+		{
+			if (*p >= 'A' && *p <= 'Z')
+				*p = char(*p - 'A' + 'a');
+		}
+	}
+	return S;
 }
 
 #ifdef BREAK_AT_STRCMP

@@ -179,7 +179,7 @@ void CStats::Show()
 
 		if (RenderTOTAL.result > EPS_S)
 		{
-			u32 rendered_polies = Device.m_pRender->GetCacheStatPolys();
+			u32 rendered_polies = GEnv.Render->GetCacheStatPolys();
 			fTPS = fInv * fTPS + fOne * float(rendered_polies) / (RenderTOTAL.result * 1000.f);
 			//fTPS = fInv*fTPS + fOne*float(RCache.stat.polys)/(RenderTOTAL.result*1000.f);
 			fRFPS = fInv * fRFPS + fOne * 1000.f / RenderTOTAL.result;
@@ -536,7 +536,15 @@ void CStats::OnRender()
             const CSound_stats_ext::SItem& item = *_I;
             if (item._3D)
             {
+#ifdef XR_PLATFORM_ANDROID
+                // XR_MONOLITH_PORT: Device.m_pRender в монолите указывал на
+                // объект dxRenderDeviceRender (D3D-специфичный). В Android-сборке
+                // слоя рендера такого объекта нет, а статистика рендера здесь —
+                // заглушка, поэтому передаём nullptr.
+                m_pRender->SetDrawParams(nullptr);
+#else
                 m_pRender->SetDrawParams(&*Device.m_pRender);
+#endif
                 //RCache.set_xform_world(Fidentity);
 	//RCache.set_Shader (Device.m_SelectionShader);
                 //RCache.set_c ("tfactor",1,1,1,1);

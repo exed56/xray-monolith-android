@@ -1,4 +1,5 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/Engine.h"
 #include "Actor.h"
 #include "HUDManager.h"
 #include "Actor_Flags.h"

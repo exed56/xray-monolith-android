@@ -65,10 +65,11 @@ void CRenderDevice::Initialize()
             title = "S.T.A.L.K.E.R.: Clear Sky";
         }
 
-        title = READ_IF_EXISTS(pSettingsOpenXRay, r_string_wb,
+        title = READ_IF_EXISTS(pSettings, r_string_wb,
             "window", "title", title).c_str();
 
-        xr_strcpy(Core.ApplicationTitle, title);
+        // XR_MONOLITH_PORT: Core.ApplicationTitle (openxray) в монолитном xrCore нет —
+        // заголовок окна используется напрямую при создании окна SDL.
         SetSDLSettings(title);
 
         m_sdlWnd = SDL_CreateWindow(title, 0, 0, 640, 480, flags);
@@ -76,7 +77,7 @@ void CRenderDevice::Initialize()
 
         SDL_SetWindowHitTest(m_sdlWnd, WindowHitTest, nullptr);
         SDL_SetWindowMinimumSize(m_sdlWnd, 256, 192);
-        xrDebug::SetWindowHandler(this);
+        // XR_MONOLITH_PORT: xrDebug::SetWindowHandler (openxray) — обработка окна в монолите идёт через SDL-события.
         ExtractAndSetWindowIcon(m_sdlWnd, icon);
 
         TracySetProgramName(title);
@@ -103,19 +104,13 @@ void CRenderDevice::Initialize()
     }
 #endif
 
-    if (!GEnv.isDedicatedServer)
-    {
-        seqFrame.Add(&m_editor, -5);
-    }
+    // XR_MONOLITH_PORT: m_editor (редактор сцены) в Android-порту отсутствует.
 }
 
+// XR_MONOLITH_PORT: DumpStatistics — в монолите вывод статистики другой
+// (CRenderDevice::DumpStatistics в Stats.h), поэтому здесь только заглушка.
 void CRenderDevice::DumpStatistics(IGameFont& font, IPerformanceAlert* alert)
 {
-    font.OutNext("*** ENGINE:   %2.2fms", stats.EngineTotal.result);
-    font.OutNext("FPS/RFPS:     %3.1f/%3.1f", stats.fFPS, stats.fRFPS);
-    font.OutNext("TPS:          %2.2f M", stats.fTPS);
-    if (alert && stats.fFPS < 30)
-        alert->Print(font, "FPS       < 30:   %3.1f", stats.fFPS);
 }
 
 SDL_HitTestResult WindowHitTest(SDL_Window* /*window*/, const SDL_Point* pArea, void* /*data*/)

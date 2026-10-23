@@ -8,6 +8,9 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: базовый класс CSound_UserData — нужен полный тип.
+#include "../xrSound/Sound.h"
+
 class CAI_Stalker;
 
 class CStalkerSoundData : public CSound_UserData

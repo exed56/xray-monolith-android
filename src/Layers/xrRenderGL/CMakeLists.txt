@@ -48,7 +48,7 @@ target_include_directories(xrRenderGL_obj PUBLIC
 
 # PCH общего слоя рендера: в openxray это stdafx.h из xrRenderPC_GL,
 # он подключается принудительно ко всем TU слоя xrRender.
-target_compile_definitions(xrRenderGL_obj PUBLIC USE_OGL)
+target_compile_definitions(xrRenderGL_obj PUBLIC USE_OGL RENDER_NAMESPACE=render_gl)
 target_compile_options(xrRenderGL_obj PUBLIC -include "${CMAKE_SOURCE_DIR}/src/Layers/xrRenderPC_GL/stdafx.h")
 
 # XR_MONOLITH_PORT: SDL2 нужен для SDL_opengl.h / SDL_opengl_glext.h в PCH

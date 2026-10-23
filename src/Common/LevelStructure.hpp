@@ -582,7 +582,9 @@ enum xrAI_Versions : u8
     // Lowest version that can be loaded by the engine
     XRAI_VERSION_ALLOWED    = XRAI_VERSION_SOC,
     // Main version used by the game
-    XRAI_CURRENT_VERSION    = XRAI_VERSION_SKYLOADER
+    XRAI_CURRENT_VERSION    = XRAI_VERSION_SKYLOADER,
+    // XR_MONOLITH_PORT: версия формата графа «большой» (монолит, Anomaly).
+    XRAI_LARGE_VERSION      = 13
 };
 
 // Cross table and game spawn uses u32, but game graph header uses u8,

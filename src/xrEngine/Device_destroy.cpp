@@ -55,13 +55,13 @@ void CRenderDevice::Reset(bool precache /*= true*/)
     UpdateWindowProps(); // hack
 
     FT_RESET("Reset: SetupStates");
-    SetupStates();
+    _SetupStates();
     FT_RESET("Reset: SetupStates done");
 
     if (precache)
     {
         FT_RESET("Reset: PreCache(20)");
-        PreCache(20, false);
+        PreCache(20, false, false);
         FT_RESET("Reset: PreCache done");
     }
 
@@ -72,12 +72,9 @@ void CRenderDevice::Reset(bool precache /*= true*/)
     Memory.mem_compact();
 
     FT_RESET("Reset: seqDeviceReset");
-    seqDeviceReset.Process();
-    if (dwWidth_before != dwWidth || dwHeight_before != dwHeight)
-    {
-        FT_RESET("Reset: seqUIReset");
-        seqUIReset.Process();
-    }
+    seqDeviceReset.Process(rp_DeviceReset);
+    // XR_MONOLITH_PORT: последовательности seqUIReset в порту нет
+    // (UI перерисовывается по требованию).
 
     if (!GEnv.isDedicatedServer)
         pInput->GrabInput(true);

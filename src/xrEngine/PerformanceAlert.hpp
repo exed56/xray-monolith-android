@@ -1,7 +1,7 @@
 #pragma once
 #include "xrEngine/Engine.h"
-#include "xrCore/xrCore.h"
-#include "xrEngine/IPerformanceAlert.hpp"
+#include "../xrCore/xrCore.h"
+#include "IPerformanceAlert.hpp"
 
 class ENGINE_API PerformanceAlert : public IPerformanceAlert
 {

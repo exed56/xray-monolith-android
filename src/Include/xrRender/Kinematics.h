@@ -2,6 +2,9 @@
 #define Kinematics_included
 #pragma once
 
+// XR_MONOLITH_PORT: ISpatial нужен для поля spatialParent.
+#include "../xrCDB/ISpatial.h"
+
 #include "RenderVisual.h"
 #include "../../Layers/xrRender/KinematicsAddBoneTransform.hpp" //--#SM+#--
 
@@ -29,6 +32,10 @@ struct SEnumVerticesCallback;
 class XR_NOVTABLE IKinematics
 {
 public:
+    // XR_MONOLITH_PORT: родитель в иерархии сцены (монолит) — используется
+    // при пересчёте костей.
+    ISpatial* spatialParent = nullptr;
+
     typedef xr_vector<std::pair<shared_str, u16>> accel;
     struct pick_result
     {
@@ -38,6 +45,16 @@ public:
     };
 
 public:
+    // XR_MONOLITH_PORT: признак «нужен пересчёт» (монолит).
+    virtual bool NeedUCalc() { return false; }
+
+    // XR_MONOLITH_PORT: поиск визуала по кости (монолит) — используется при
+    // проверке попадания выстрела.
+    virtual IRenderVisual* GetVisualByBone(u16 bone_id) { return nullptr; }
+    // XR_MONOLITH_PORT: в монолите есть перегрузка по имени кости (DSR-фича:
+    // подсветка глушителя и т.п.). GL-бэкенд её не реализует.
+    virtual IRenderVisual* GetVisualByBone(LPCSTR bone_name) { return nullptr; }
+
     virtual void Bone_Calculate(CBoneData* bd, Fmatrix* parent) = 0;
     virtual void Bone_GetAnimPos(Fmatrix& pos, u16 id, u8 channel_mask, bool ignore_callbacks) = 0;
 

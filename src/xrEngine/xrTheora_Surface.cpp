@@ -151,8 +151,8 @@ BOOL CTheoraSurface::Load(const char* fname)
 		//u32 v_need = CAP_VERSION(2,0);
 		//bShaderYUV2RGB = (v_dev>=v_need);
 #ifndef _EDITOR
-		R_ASSERT(Device.m_pRender);
-		bShaderYUV2RGB = Device.m_pRender->HWSupportsShaderYUV2RGB();
+		R_ASSERT(GEnv.Render);
+		bShaderYUV2RGB = GEnv.Render->HWSupportsShaderYUV2RGB();
 #else // _EDITOR
         bShaderYUV2RGB = false;
 #endif // _EDITOR

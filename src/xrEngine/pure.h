@@ -2,11 +2,15 @@
 #define _PURE_H_AAA_
 
 // messages
-#define REG_PRIORITY_LOW 0x11111111ul
-#define REG_PRIORITY_NORMAL 0x22222222ul
-#define REG_PRIORITY_HIGH 0x33333333ul
-#define REG_PRIORITY_CAPTURE 0x7ffffffful
-#define REG_PRIORITY_INVALID 0xfffffffful
+// XR_MONOLITH_PORT: priorities are stored in an int. On LP64 (Android arm64)
+// "0xfffffffful" is a 64-bit unsigned value, so comparing it with an int -1
+// promoted the int to 64 bits (-1 != 0xFFFFFFFF) and "removed" callbacks kept
+// being called. Keep every constant int-sized.
+#define REG_PRIORITY_LOW 0x11111111
+#define REG_PRIORITY_NORMAL 0x22222222
+#define REG_PRIORITY_HIGH 0x33333333
+#define REG_PRIORITY_CAPTURE 0x7fffffff
+#define REG_PRIORITY_INVALID (-2147483647 - 1)
 
 typedef void __fastcall RP_FUNC(void* obj);
 #define DECLARE_MESSAGE_CL(name,calling) extern ENGINE_API RP_FUNC rp_##name; class ENGINE_API pure##name { public: virtual void calling On##name(void)=0; }
@@ -95,6 +99,15 @@ public:
 		if (in_process) changed = true;
 		else Resort();
 	};
+
+	// XR_MONOLITH_PORT: очистка регистратора (используется при уничтожении
+	// устройства — в монолите такой метод тоже был).
+	void Clear()
+	{
+		R.clear();
+		in_process = false;
+		changed = false;
+	}
 
 	void Process(RP_FUNC* f)
 	{

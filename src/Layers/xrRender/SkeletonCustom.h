@@ -1,7 +1,7 @@
 #pragma once
 
 #include "FHierrarhyVisual.h"
-#include "xrCore/Animation/Bone.hpp"
+#include "../../xrCore/Animation/Bone.hpp"
 #include "../../Include/xrRender/Kinematics.h"
 #include "../../Include/xrRender/RenderVisual.h"
 

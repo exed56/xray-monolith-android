@@ -11,21 +11,28 @@
 #include "../../Common/object_interfaces.h"
 #include "../../xrCore/Containers/AssociativeVector.hpp"
 #include "../../xrCore/xrstring.h"
+// XR_MONOLITH_PORT: нужен тип GameGraph::_LEVEL_ID (используется в
+// монолитных методах загрузки/стирания путей).
+#include "../game_graph_space.h"
 
 class CPatrolPath;
 class CLevelGraph;
 class CGameLevelCrossTable;
 class CGameGraph;
 
-class XRAICORE_API CPatrolPathStorage : public ISerializable
+// XR_MONOLITH_PORT: в монолите базовый класс — IPureSerializeObject<IReader,
+// IWriter> (его проверяют object_saver/object_loader).
+class XRAICORE_API CPatrolPathStorage : public IPureSerializeObject<IReader, IWriter>
 {
 private:
-    typedef ISerializable inherited;
+    typedef IPureSerializeObject<IReader, IWriter> inherited;
 
 public:
     typedef AssociativeVector<shared_str, CPatrolPath*> PATROL_REGISTRY;
     typedef PATROL_REGISTRY::iterator iterator;
     typedef PATROL_REGISTRY::const_iterator const_iterator;
+    // XR_MONOLITH_PORT: тип из монолита — список перенесённых путей.
+    typedef xr_vector<std::pair<shared_str, CPatrolPath*> > MOVED_PATHS;
 
 protected:
     PATROL_REGISTRY m_registry;
@@ -34,11 +41,22 @@ public:
     IC CPatrolPathStorage();
     virtual ~CPatrolPathStorage();
     virtual void load(IReader& stream);
+    // XR_MONOLITH_PORT: методы из монолита (в openxray их нет).
+    // game_graph = nullptr (no ALifeSimulator): 'level =' sections are skipped
+    virtual void load_from_config(const CGameGraph* game_graph);
     virtual void save(IWriter& stream);
 
 public:
     void load_raw(const CLevelGraph* level_graph, const CGameLevelCrossTable* cross, const CGameGraph* game_graph,
         IReader& stream);
+    u32 load_fragment(const CGameGraph& graph, GameGraph::_LEVEL_ID level_id, IReader& stream, LPCSTR source);
+    // Snaps the config paths of the loaded level that were approximated at load
+    void resolve_level(const CLevelGraph* level_graph, const CGameLevelCrossTable* cross, const CGameGraph* game_graph);
+    void merge(CPatrolPathStorage& source, MOVED_PATHS& moved);
+    void erase(const shared_str& name);
+    void approximate_level(const CGameGraph& graph, GameGraph::_LEVEL_ID level_id);
+    // Erases the paths on level_id (CPatrolPath::on_level); returns their count.
+    u32 erase_level(const CGameGraph& graph, GameGraph::_LEVEL_ID level_id);
     IC const CPatrolPath* path(shared_str patrol_name, bool no_assert = false) const;
     IC const PATROL_REGISTRY& patrol_paths() const;
 

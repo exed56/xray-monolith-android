@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #include "NET_Common.h"
 #include "NET_Client.h"
 #include "NET_Server.h"

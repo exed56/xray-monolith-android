@@ -9,7 +9,10 @@
 #pragma once
 
 #include "script_binder_object.h"
-#include "script_game_object.h"
+
+// XR_MONOLITH_PORT: script_game_object.h не подключаем — он тянет за собой
+// GameObject.h -> script_binder.h -> ... -> script_game_object.h (цикл).
+class CScriptGameObject;
 
 class CScriptGameObject;
 

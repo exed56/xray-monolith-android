@@ -13,6 +13,7 @@
 #include "UIFrameLineWnd.h"
 #include "UIPropertiesBox.h"
 #include "UIListBoxItem.h"
+#include "UI3tButton.h"
 #include "UIMainIngameWnd.h"
 #include "../UIGameCustom.h"
 #include "../eatable_item_object.h"
@@ -510,8 +511,6 @@ void CUIActorMenu::InitInventoryContents(CUIDragDropListEx* pBagList)
 
 	m_pQuickSlot->ReloadReferences(m_pActorInvOwner);
 }
-
-#include "UI3tButton.h"
 
 void CUIActorMenu::FilterActorBagList(int mode)
 {

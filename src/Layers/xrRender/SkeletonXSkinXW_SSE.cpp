@@ -1,6 +1,6 @@
 #include "../../xrCore/stdafx.h"
 
-#include "xrCore/Animation/Bone.hpp"
+#include "../../xrCore/Animation/Bone.hpp"
 #include "SkeletonXVertRender.h"
 #include "SkeletonXSkinXW.h"
 

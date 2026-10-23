@@ -232,6 +232,7 @@ public:
 	virtual bool CheckCompatibility(CHudItem*) { return true; }
 protected:
 
+	public:
 	IC void SetPending(bool H) { m_huditem_flags.set(fl_pending, H); }
 	shared_str hud_sect;
 

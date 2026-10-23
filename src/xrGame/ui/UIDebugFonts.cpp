@@ -1,7 +1,7 @@
 #include "../StdAfx.h"
 #include "UIDebugFonts.h"
 #include "../UIDialogHolder.h"
-#include "dinput.h"
+#include "../../Common/compat/dinput.h"
 
 
 CUIDebugFonts::CUIDebugFonts()
@@ -47,13 +47,18 @@ void CUIDebugFonts::FillUpList()
 	pos.set(0, 0);
 	sz.set(UI_BASE_WIDTH,UI_BASE_HEIGHT);
 	string256 str;
-	for (; it != it_e; ++it)
+	for (int i = 0; it != it_e; ++it, ++i)
 	{
 		CGameFont* F = *(*it);
 		CUITextWnd* pItem = xr_new<CUITextWnd>();
 		pItem->SetWndPos(pos);
 		pItem->SetWndSize(sz);
+#ifdef DEBUG
 		xr_sprintf(str, "%s:%s", F->m_font_name.c_str(), CStringTable().translate("Test_Font_String").c_str());
+#else
+		// CGameFont::m_font_name существует только в DEBUG-сборке — показываем индекс шрифта
+		xr_sprintf(str, "font_%d:%s", i, CStringTable().translate("Test_Font_String").c_str());
+#endif
 		pItem->SetFont(F);
 		pItem->SetText(str);
 		pItem->SetTextComplexMode(false);

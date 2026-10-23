@@ -187,8 +187,14 @@ CLocatorAPI::~CLocatorAPI()
 
 const CLocatorAPI::file* CLocatorAPI::RegisterExternal(pcstr name)
 {
+    // XR_MONOLITH_PORT: stat() не проходит через шимы платформы — конвертируем
+    // разделители, иначе файл с "\" в пути не находится.
+    pstr conv_name = xr_strdup(name);
+    convert_path_separators(conv_name);
     struct stat buffer;
-    if (stat(name, &buffer) == -1)
+    const int stat_result = stat(conv_name, &buffer);
+    xr_free(conv_name);
+    if (stat_result == -1)
         return nullptr;
     return Register(name, size_t(-1), 0, 0, buffer.st_size, buffer.st_size, u32(buffer.st_mtime));
 }
@@ -540,6 +546,9 @@ void CLocatorAPI::ProcessArchive(pcstr _path)
 {
     ZoneScoped;
 
+    // XR_MONOLITH_PORT: диагностика регистрации архивов.
+    Msg("~ FS archive: %s", _path);
+
     // find existing archive
     shared_str path = _path;
 
@@ -711,7 +720,11 @@ bool CLocatorAPI::Recurse(pcstr path)
 #if defined(XR_PLATFORM_ANDROID) || defined(XR_PLATFORM_LINUX)
     DIR* dir = opendir(cleanPath);
     if (!dir)
+    {
+        // XR_MONOLITH_PORT: диагностика — какие каталоги архивов реально не читаются.
+        Msg("! FS scan: opendir failed for '%s' (errno=%d: %s)", cleanPath, errno, strerror(errno));
         return false;
+    }
 
     rec_files.reserve(256);
     struct dirent* entry;
@@ -784,6 +797,16 @@ bool CLocatorAPI::Recurse(pcstr path)
 bool file_handle_internal(pcstr file_name, u32& size, int& file_handle);
 void* FileDownload(pcstr file_name, const int& file_handle, u32& file_size);
 
+// XR_MONOLITH_PORT: временная диагностика инициализации файловой системы.
+// На Android нет ни консоли, ни файла лога на этом этапе, поэтому пишем
+// напрямую в logcat: adb logcat -s XRAY_FS
+#if defined(XR_PLATFORM_ANDROID)
+#   include <android/log.h>
+#   define XR_FSLOG(...) __android_log_print(ANDROID_LOG_INFO, "XRAY_FS", __VA_ARGS__)
+#else
+#   define XR_FSLOG(...) do {} while (0)
+#endif
+
 void CLocatorAPI::setup_fs_path(pcstr fs_name, string_path& fs_path)
 {
     xr_strcpy(fs_path, fs_name ? fs_name : "");
@@ -820,20 +843,38 @@ void CLocatorAPI::setup_fs_path(pcstr fs_name)
     else
     {
 #if defined(XR_PLATFORM_ANDROID)
+        char cwd_probe[512] = {};
+        getcwd(cwd_probe, sizeof cwd_probe);
+        XR_FSLOG("setup_fs_path: params='%s'", Core.Params ? Core.Params : "(null)");
+        XR_FSLOG("setup_fs_path: fs_name='%s' cwd='%s'", fs_name ? fs_name : "(null)", cwd_probe);
+
         pcstr customPathArg = strstr(Core.Params, "-game_path");
         bool customFound = false;
         if (customPathArg)
         {
             string512 cpath;
-            if (sscanf(customPathArg, "-game_path \"%511[^\"]\"", cpath) == 1 ||
-                sscanf(customPathArg, "-game_path %511s", cpath) == 1)
+            const int parsed_quoted = sscanf(customPathArg, "-game_path \"%511[^\"]\"", cpath);
+            const int parsed_plain = parsed_quoted == 1 ? 0 : sscanf(customPathArg, "-game_path %511s", cpath);
+            XR_FSLOG("setup_fs_path: arg='%s' quoted=%d plain=%d path='%s'",
+                customPathArg, parsed_quoted, parsed_plain, cpath);
+            if (parsed_quoted == 1 || parsed_plain == 1)
             {
                 string512 ltxPath;
                 xr_sprintf(ltxPath, "%s/fsgame.ltx", cpath);
-                if (access(ltxPath, F_OK) == 0 || access(cpath, F_OK) == 0)
+                const int ltx_ok = access(ltxPath, F_OK);
+                const int dir_ok = access(cpath, F_OK);
+                XR_FSLOG("setup_fs_path: access('%s')=%d access('%s')=%d errno=%d(%s)",
+                    ltxPath, ltx_ok, cpath, dir_ok, errno, strerror(errno));
+                if (ltx_ok == 0 || dir_ok == 0)
                 {
-                    chdir(cpath);
-                    getcwd(full_current_directory, sizeof full_current_directory);
+                    errno = 0;
+                    const int chdir_res = chdir(cpath);
+                    const int chdir_errno = errno;
+                    cwd_probe[0] = 0;
+                    getcwd(cwd_probe, sizeof cwd_probe);
+                    XR_FSLOG("setup_fs_path: chdir('%s')=%d errno=%d(%s) cwd='%s'",
+                        cpath, chdir_res, chdir_errno, strerror(chdir_errno), cwd_probe);
+                    xr_strcpy(full_current_directory, cwd_probe);
                     customFound = true;
                 }
             }
@@ -956,8 +997,15 @@ IReader* CLocatorAPI::setup_fs_ltx(pcstr fs_name)
 
     int file_handle;
     u32 file_size = 0;
-    CHECK_OR_EXIT(file_handle_internal(fs_file_name, file_size, file_handle),
-        make_string("Cannot open file \"%s\".\nCheck your working folder.", fs_file_name));
+    char cwd_probe[512] = {};
+    getcwd(cwd_probe, sizeof cwd_probe);
+    XR_FSLOG("setup_fs_ltx: file='%s' cwd='%s'", fs_file_name, cwd_probe);
+    errno = 0;
+    const bool fs_opened = file_handle_internal(fs_file_name, file_size, file_handle);
+    if (!fs_opened)
+        XR_FSLOG("setup_fs_ltx: open failed errno=%d(%s)", errno, strerror(errno));
+    CHECK_OR_EXIT(fs_opened,
+        make_string("Cannot open file \"%s\".\nCheck your working folder.\n(cwd: %s)", fs_file_name, cwd_probe));
 
     void* buffer = FileDownload(fs_file_name, file_handle, file_size);
     IReader* result = xr_new<CTempReader>(buffer, file_size, 0);
@@ -1080,12 +1128,24 @@ void CLocatorAPI::_initialize(u32 flags, pcstr target_folder, pcstr fs_name)
 
         static constexpr cpcstr retail_archive_dirs[] =
         {
-            "",             // $fs_root$      : gamedata.db*
-            "mp",           // mp\            : gamedata_mp.db*
-            "levels",       // levels\        : levels*.db
-            "resources",    // resources\     : resources*.db
-            "localization", // localization\  : localization*.db
-            "patches",      // patches\       : patches*.db
+            "",              // $fs_root$      : files.db0, shaders.db0
+            "mp",            // mp\            : gamedata_mp.db*
+            "levels",        // levels\        : level_*.db0
+            "configs",       // Anomaly: configs, sounds, meshes, textures
+            "sounds",        //   лежат прямо в корне игры (архивы .db0),
+            "meshes",        //   а fsgame.ltx ждёт их в db\.
+            "textures",
+            "resources",     // resources\     : resources*.db
+            "localization",  // localization\  : localization*.db
+            "patches",       // patches\       : patches*.db
+            "db",            // канонический Anomaly: db\<group>\*.db0
+            "db/levels",
+            "db/configs",
+            "db/sounds",
+            "db/meshes",
+            "db/textures",
+            "db/resources",
+            "db/patches",
         };
 
         string_path fs_root;
@@ -1176,8 +1236,13 @@ FileStatus CLocatorAPI::exist(pcstr fn, FSType fsType /*= FSType::Virtual*/)
     }
     if ((fsType & FSType::External) == FSType::External)
     {
+        // XR_MONOLITH_PORT: см. RegisterExternal — stat() требует "/".
+        pstr conv_fn = xr_strdup(fn);
+        convert_path_separators(conv_fn);
         struct stat buffer;
-        return FileStatus(stat(fn, &buffer) == 0, true);
+        const int stat_result = stat(conv_fn, &buffer);
+        xr_free(conv_fn);
+        return FileStatus(stat_result == 0, true);
     }
     return FileStatus(false, false);
 }
@@ -1743,7 +1808,10 @@ void CLocatorAPI::w_close(IWriter*& S)
             Register(fname, VFS_STANDARD_FILE, 0, 0, st.st_size, st.st_size, (u32)st.st_mtime);
 #elif defined(XR_PLATFORM_POSIX)
             struct stat st;
-            ::stat(fname, &st);
+            pstr conv_fname = xr_strdup(fname);
+            convert_path_separators(conv_fname);
+            ::stat(conv_fname, &st);
+            xr_free(conv_fname);
             Register(fname, VFS_STANDARD_FILE, 0, 0, st.st_size, st.st_size, (u32)st.st_mtime);
 #else
 #   error Select or add implementation for your platform
@@ -1894,7 +1962,11 @@ int CLocatorAPI::file_length(pcstr src)
     if (it != m_files.end())
         return it->size_real;
     struct stat buffer;
-    if (stat(src, &buffer) != -1)
+    pstr conv_src = xr_strdup(src);
+    convert_path_separators(conv_src);
+    const int stat_result = stat(conv_src, &buffer);
+    xr_free(conv_src);
+    if (stat_result != -1)
         return buffer.st_size;
     return -1;
 }
@@ -2060,7 +2132,10 @@ bool CLocatorAPI::can_write_to_folder(pcstr path)
         string_path temp;
         pcstr fn = "$!#%TEMP%#!$.$$$";
         strconcat(sizeof temp, temp, path, path[xr_strlen(path) - 1] != _DELIMITER ? DELIMITER : "", fn);
-        FILE* hf = fopen(temp, "wb");
+        pstr conv_temp = xr_strdup(temp);
+        convert_path_separators(conv_temp);
+        FILE* hf = fopen(conv_temp, "wb");
+        xr_free(conv_temp);
         if (hf == nullptr)
             return false;
         fclose(hf);
@@ -2079,7 +2154,10 @@ bool CLocatorAPI::can_write_to_alias(pcstr path)
 
 bool CLocatorAPI::can_modify_file(pcstr fname)
 {
-    FILE* hf = fopen(fname, "r+b");
+    pstr conv_fname = xr_strdup(fname);
+    convert_path_separators(conv_fname);
+    FILE* hf = fopen(conv_fname, "r+b");
+    xr_free(conv_fname);
     if (hf)
     {
         fclose(hf);

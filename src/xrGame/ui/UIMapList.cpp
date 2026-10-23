@@ -18,6 +18,8 @@
 #include "UICDkey.h"
 #include "../../xrServerEntities/smart_cast.h"
 
+#include <unistd.h> // XR_MONOLITH_PORT: readlink() для пути к текущему модулю
+
 extern ENGINE_API string512 g_sLaunchOnExit_app;
 extern ENGINE_API string512 g_sLaunchOnExit_params;
 extern ENGINE_API string_path g_sLaunchWorkingFolder;
@@ -72,15 +74,41 @@ CUIMapList::~CUIMapList()
 void CUIMapList::StartDedicatedServer()
 {
 	string_path ModuleFileName;
+#ifdef XR_PLATFORM_WINDOWS
 	GetModuleFileName(NULL, ModuleFileName, sizeof(ModuleFileName));
+#else
+	// XR_MONOLITH_PORT: на Android нет GetModuleFileName — путь к текущему
+	// модулю берём из /proc/self/exe (POSIX-эквивалент).
+	{
+		ssize_t module_name_len = readlink("/proc/self/exe", ModuleFileName, sizeof(ModuleFileName) - 1);
+		if (module_name_len > 0)
+			ModuleFileName[module_name_len] = 0;
+		else
+			ModuleFileName[0] = 0;
+	}
+#endif
 
 	char* ModuleName = NULL;
+#ifdef XR_PLATFORM_WINDOWS
 	GetFullPathName(ModuleFileName, sizeof(g_sLaunchWorkingFolder), g_sLaunchWorkingFolder, &ModuleName);
 	//removing module name from WorkingDirectory that contain full path...
 	ModuleName[0] = 0;
+#else
+	// XR_MONOLITH_PORT: GetFullPathName отсутствует — путь и так абсолютный,
+	// отрезаем имя файла, оставляя каталог с завершающим разделителем.
+	xr_strcpy(g_sLaunchWorkingFolder, ModuleFileName);
+	ModuleName = g_sLaunchWorkingFolder + xr_strlen(g_sLaunchWorkingFolder);
+	while (ModuleName > g_sLaunchWorkingFolder && (ModuleName[-1] != '/' ) && (ModuleName[-1] != '\\'))
+		--ModuleName;
+	*ModuleName = 0;
+#endif
 
 	xr_strcpy(g_sLaunchOnExit_app, g_sLaunchWorkingFolder);
+#ifdef XR_PLATFORM_WINDOWS
 	xr_strcat(g_sLaunchOnExit_app, "dedicated\\xrEngine.exe");
+#else
+	xr_strcat(g_sLaunchOnExit_app, "dedicated/xrEngine.exe");
+#endif
 
 	xr_strcpy(g_sLaunchOnExit_params, g_sLaunchOnExit_app);
 	xr_strcat(g_sLaunchOnExit_params, " -i -fsltx ..\\fsgame.ltx -nosound -");
@@ -131,7 +159,7 @@ void CUIMapList::OnListItemClicked()
 	xr_string map_name = "intro\\intro_map_pic_";
 
 	CUIListBoxItem* itm = m_pList1->GetSelectedItem();
-	u32 _idx = (u32)(__int64)(itm->GetData());
+	u32 _idx = (u32)(s64)(itm->GetData());
 	const MPLevelDesc& M = GetMapNameInt(GetCurGameType(), _idx);
 
 	map_name += M.map_name.c_str();
@@ -149,7 +177,9 @@ void CUIMapList::OnListItemClicked()
 	m_pMapInfo->InitMap(M.map_name.c_str(), M.map_ver.c_str());
 }
 
-xr_token g_GameModes[];
+// XR_MONOLITH_PORT: g_GameModes определён в UIOptConCom.cpp — здесь только extern
+// (tentative definition массива без размера MSVC допускал, clang — нет).
+extern xr_token g_GameModes[];
 
 void CUIMapList::OnModeChange()
 {
@@ -204,7 +234,7 @@ const char* CUIMapList::GetCommandLine(LPCSTR player_name)
 	if (!itm)
 		return NULL;
 
-	u32 _idx = (u32)(__int64)(itm->GetData());
+	u32 _idx = (u32)(s64)(itm->GetData());
 	const MPLevelDesc& M = GetMapNameInt(GetCurGameType(), _idx);
 
 	m_command.clear();
@@ -280,7 +310,7 @@ void CUIMapList::SaveMapList()
 	for (u32 idx = 0; idx < m_pList2->GetSize(); ++idx)
 	{
 		CUIListBoxItem* itm = m_pList2->GetItemByIDX(idx);
-		u32 _idx = (u32)(__int64)(itm->GetData());
+		u32 _idx = (u32)(s64)(itm->GetData());
 		const MPLevelDesc& M = GetMapNameInt(GetCurGameType(), _idx);
 
 		xr_sprintf(map_name, "sv_addmap %s/ver=%s", M.map_name.c_str(), M.map_ver.c_str());
@@ -354,7 +384,7 @@ void CUIMapList::UpdateMapList(EGameIDs GameType)
 	for (u32 i = 0; i < cnt; ++i)
 	{
 		CUIListBoxItem* itm = m_pList1->AddTextItem(CStringTable().translate(M.m_map_names[i].map_name).c_str());
-		itm->SetData((void*)(__int64)i);
+		itm->SetData((void*)(s64)i);
 		itm->Enable(true);
 	}
 

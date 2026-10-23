@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../Common/compat/dinput.h"
 #include "XR_IOConsole.h"
 
 #include "line_editor.h"

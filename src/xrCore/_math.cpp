@@ -212,10 +212,20 @@ u64 __fastcall GetCLK(void)
 void Detect()
 {
 	// 1. General CPU identification
+#if defined(XR_PLATFORM_POSIX)
+	// XR_MONOLITH_PORT: на ARM/POSIX реализация _cpuid() в cpuid.cpp заполняет
+	// _processor_info (имя, число ядер), но возвращает 0 — битов MMX/SSE/SSE4.2
+	// у ARM нет, и выставлять их нельзя: по этим битам движок выбирает
+	// x86-ветки кода и проверяет поддержку CRC32C. Раньше Detect() трактовал
+	// 0 как «cpuid не сработал» и вызывал abort() — из-за этого падал старт
+	// на телефоне. Здесь успех определяется самим фактом заполнения структуры.
+	_cpuid(&ID);
+#else
 	if (!_cpuid(&ID))
 	{
 		abort();
 	}
+#endif
 
 	// 2. Use QueryPerformanceFrequency as the stable frequency reference
 	// QPC is constant even if the CPU frequency boosts or throttles.

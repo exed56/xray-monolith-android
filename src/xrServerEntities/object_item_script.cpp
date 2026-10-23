@@ -11,22 +11,50 @@
 #include "object_factory.h"
 
 #ifndef NO_XR_GAME
-#	include "attachable_item.h"
+#	include "../xrGame/attachable_item.h"
+#	include <luabind/detail/object_rep.hpp>
 
 ObjectFactory::CLIENT_BASE_CLASS* CObjectItemScript::client_object() const
 {
 	ObjectFactory::CLIENT_SCRIPT_BASE_CLASS* object;
 	try
 	{
+		::luabind::object created = m_client_creator();
+		if (lua_State* L = created.lua_state())
+		{
+			created.pushvalue();
+			int type = lua_type(L, -1);
+			Msg("~ client_object('%s'): lua result type=%s", *script_clsid(), lua_typename(L, type));
+			if (type == LUA_TUSERDATA)
+			{
+				::luabind::detail::object_rep* rep = ::luabind::detail::is_class_object(L, -1);
+				if (rep)
+					Msg("~ client_object('%s'): class='%s' ptr=%p flags=0x%x", *script_clsid(),
+					    rep->crep()->name(), rep->ptr(), rep->flags());
+				else
+					Msg("~ client_object('%s'): userdata is not a luabind class (%p)", *script_clsid(),
+					    lua_touserdata(L, -1));
+			}
+			lua_pop(L, 1);
+		}
 		object = ::luabind::object_cast<ObjectFactory::CLIENT_SCRIPT_BASE_CLASS*>(
-			m_client_creator(), ::luabind::adopt<::luabind::result>());
+			created, ::luabind::adopt<::luabind::result>());
+		Msg("~ client_object('%s'): cast ptr=%p", *script_clsid(), object);
+	}
+	catch (const std::exception& e)
+	{
+		Msg("! client_object('%s'): exception: %s", *script_clsid(), e.what());
+		return (0);
 	}
 	catch (...)
 	{
+		Msg("! client_object('%s'): unknown exception", *script_clsid());
 		return (0);
 	}
 	R_ASSERT(object);
-	return (object->_construct());
+	ObjectFactory::CLIENT_BASE_CLASS* result = object->_construct();
+	Msg("~ client_object('%s'): constructed ptr=%p", *script_clsid(), result);
+	return (result);
 }
 
 #endif

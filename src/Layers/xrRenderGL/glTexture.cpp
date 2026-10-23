@@ -287,7 +287,13 @@ GLuint CRender::texture_load(LPCSTR fRName, u32& ret_msize, GLenum& ret_desc)
 
     // Load and get header
     IReader* S = FS.r_open(fn);
-    R_ASSERT2_CURE(S, fn, { return 0; });
+    // XR_MONOLITH_PORT: в монолите нет макроса R_ASSERT2_CURE (есть только
+    // R_ASSERT1_CURE без сообщения), поэтому проверяем открытие вручную.
+    if (!S)
+    {
+        Msg("! Can't open texture '%s'", fn);
+        return 0;
+    }
     size_t img_size = S->length();
 #ifdef DEBUG
     Msg("* Loaded: %s[%d]b", fn, img_size);

@@ -12,8 +12,8 @@
 #include <functional>
 #include <utility>
 
-#include "xrCore/xrCore.h"
-#include "xrCommon/xr_vector.h"
+#include "../xrCore.h"
+#include "../../xrCommon/xr_vector.h"
 #include "AssociativeVectorComparer.hpp"
 
 template <typename TKey, typename TValue, typename TKeyComparer = std::less<TKey>>

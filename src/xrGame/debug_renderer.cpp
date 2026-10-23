@@ -11,7 +11,10 @@
 
 void CDebugRenderer::add_lines		(Fvector const *vertices, u32 const &vertex_count, u16 const *pairs, u32 const &pair_count, u32 const &color, bool bHud)
 {
-	GEnv.DRender->add_lines				(vertices, vertex_count, pairs, pair_count, color, bHud);
+	// XR_MONOLITH_PORT: в openxray у IDebugRender::add_lines() нет флага
+	// bHud (5 аргументов вместо 6) — рисование в HUD-проходе не поддержано.
+	(void)bHud;
+	GEnv.DRender->add_lines				(vertices, vertex_count, pairs, pair_count, color);
 }
 
 void CDebugRenderer::draw_obb		(const Fmatrix &matrix, const u32 &color, bool bHud)

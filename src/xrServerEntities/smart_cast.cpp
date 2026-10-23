@@ -10,16 +10,16 @@
 //
 //#ifndef PURE_DYNAMIC_CAST
 //#	ifdef XRGAME_EXPORTS
-//#		include "../include/xrRender/rendervisual.h"
+//#		include "../Include/xrRender/RenderVisual.h"
 //#		include "alife_space.h"
-//#		include "hit.h"
-//#		include "actor.h"
-//#		include "custommonster.h"
-//#		include "ai/stalker/ai_stalker.h"
-//#		include "ui/uiwindow.h"
-//#		include "customzone.h"
-//#		include "weapon.h"
-//#		include "cameraeffector.h"
+//#		include "../xrGame/Hit.h"
+//#		include "../xrGame/Actor.h"
+//#		include "../xrGame/CustomMonster.h"
+//#		include "../xrGame/ai/stalker/ai_stalker.h"
+//#		include "../xrGame/ui/UIWindow.h"
+//#		include "../xrGame/CustomZone.h"
+//#		include "../xrGame/Weapon.h"
+//#		include "../xrGame/CameraEffector.h"
 //#	endif
 //#	include "xrServer_Objects_ALife_Monsters.h"
 //#endif

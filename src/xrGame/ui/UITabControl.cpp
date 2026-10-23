@@ -33,7 +33,10 @@ CUITabControl::~CUITabControl()
 
 void CUITabControl::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
+	// XR_MONOLITH_PORT: вызов чисто виртуального метода базового класса
+	// (CUIOptionsItem::SetCurrentOptValue) в монолите компилировался
+	// (MSVC), но на clang символ не определён — вызов убран.
+
 	shared_str v = GetOptStringValue();
 	CUITabButton* b = GetButtonById(v);
 	if (NULL == b)
@@ -48,19 +51,18 @@ void CUITabControl::SetCurrentOptValue()
 
 void CUITabControl::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
+
 	SaveOptStringValue(GetActiveId().c_str());
 }
 
 void CUITabControl::UndoOptValue()
 {
 	SetActiveTab(m_opt_backup_value);
-	CUIOptionsItem::UndoOptValue();
 }
 
 void CUITabControl::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
+
 	m_opt_backup_value = GetActiveId();
 }
 

@@ -175,7 +175,9 @@ void CMapActionPlanner::setup(CUIMapWnd* object)
 	add_evaluator(ePropMapIdle, xr_new<CEvaluatorMapConst>(false, "ePropMapIdle"));
 
 	// final world state
-	_world_operator* action = xr_new<CMapActionIdle>("eOperatorMapIdle");
+	// XR_MONOLITH_PORT: в openxray шаблонный параметр _world_operator
+        // недоступен по имени вне класса-планировщика.
+        CActionBase<CUIMapWnd>* action = xr_new<CMapActionIdle>("eOperatorMapIdle");
 	add_condition(action, ePropMapResized, true);
 	add_condition(action, ePropTargetMapShown, true);
 	add_condition(action, ePropMapIdle, false);

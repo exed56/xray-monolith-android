@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "Entity.h"
 #include "../xrServerEntities/xrServer_Objects.h"
 #include "Level.h"

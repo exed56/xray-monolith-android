@@ -41,3 +41,8 @@ public:
 };
 
 #include "ai_object_location_inline.h"
+// XR_MONOLITH_PORT: в монолите объявления level_vertex()/game_vertex() не
+// inline, и определения лежат в ai_object_location_impl.h (его подключал
+// только GameObject.cpp) — поэтому символы были обычными. У нас объявления
+// inline, а определения не были видны всем TU — линковщик получал undefined.
+#include "ai_object_location_impl.h"

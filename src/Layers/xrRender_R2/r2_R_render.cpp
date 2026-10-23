@@ -136,7 +136,7 @@ void CRender::Render()
         float z_distance = ps_r2_zfill;
         Fmatrix m_zfill, m_project;
         m_project.build_projection(deg2rad(Device.fFOV /* *Device.fASPECT*/), Device.fASPECT, VIEWPORT_NEAR,
-            z_distance * g_pGamePersistent->Environment().CurrentEnv.far_plane);
+            z_distance * g_pGamePersistent->Environment().CurrentEnv->far_plane);
         m_zfill.mul(m_project, Device.mView);
 
         if (last_sector_id != IRender_Sector::INVALID_SECTOR_ID)
@@ -242,9 +242,11 @@ void CRender::Render()
 
         // perform tests
         size_t count = 0;
-        count = _max(count, LP.v_point.size());
-        count = _max(count, LP.v_spot.size());
-        count = _max(count, LP.v_shadowed.size());
+        // XR_MONOLITH_PORT: в монолите у _max есть перегрузки для целых
+        // типов — приводим размеры к size_t, иначе вызов неоднозначен.
+        count = _max(count, (size_t)LP.v_point.size());
+        count = _max(count, (size_t)LP.v_spot.size());
+        count = _max(count, (size_t)LP.v_shadowed.size());
         for (size_t it = 0; it < count; it++)
         {
             if (it < LP.v_point.size())
@@ -306,7 +308,9 @@ void CRender::Render()
         Target->phase_scene_end();
     }
 
-    if (g_pGameLevel->pHUD && g_pGameLevel->pHUD->RenderActiveItemUIQuery())
+    // XR_MONOLITH_PORT: в монолите HUD — глобальный g_hud (в openxray —
+    // g_pGameLevel->pHUD).
+    if (g_hud && g_hud->RenderActiveItemUIQuery())
     {
         Target->phase_wallmarks();
         dsgraph.render_hud_ui();

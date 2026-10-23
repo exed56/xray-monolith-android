@@ -1,10 +1,26 @@
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #include "imgui_base.h"
 #include <imgui.h>
 #include <imgui/IconsFontAwesome6.h>
 #include "device.h"
 #include "IGame_Persistent.h"
 #include "../xrCore/xr_ini.h"
+
+// XR_MONOLITH_PORT: в ImGui 1.92 готовый GetGlyphRangesCyrillic() помечен как
+// устаревший и скрытdefine IMGUI_DISABLE_OBSOLETE_FUNCTIONS. Собираем диапазон
+// кириллицы сами через ImFontGlyphRangesBuilder.
+static const ImWchar* build_cyrillic_ranges(ImFontAtlas* atlas)
+{
+    static ImVector<ImWchar> ranges;
+    ImFontGlyphRangesBuilder builder;
+    builder.AddRanges(atlas->GetGlyphRangesDefault());
+    builder.AddText("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+                    "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+                    "ЁёІіЇїҐґЄє");
+    builder.BuildRanges(&ranges);
+    return ranges.Data;
+}
 
 static const char* GetCustomCompressedFontDataTTF(int* out_size);
 static const char* GetIconCompressedFontDataTTF(int* out_size);
@@ -91,7 +107,7 @@ namespace xr_imgui
         // load default font Hack-Regular
         int ttf_compressed_size = 0;
         const char* ttf_compressed = GetCustomCompressedFontDataTTF(&ttf_compressed_size);
-        ImFont* defaultFont = io.Fonts->AddFontFromMemoryCompressedTTF(ttf_compressed, ttf_compressed_size, FontConfig.SizePixels, &FontConfig, io.Fonts->GetGlyphRangesCyrillic());
+        ImFont* defaultFont = io.Fonts->AddFontFromMemoryCompressedTTF(ttf_compressed, ttf_compressed_size, FontConfig.SizePixels, &FontConfig, build_cyrillic_ranges(io.Fonts));
         R_ASSERT(defaultFont);
         ImFonts.emplace(mk_pair("$default", defaultFont));
 
@@ -170,7 +186,7 @@ namespace xr_imgui
         if (io.WantSetMousePos)
         {
             POINT pos = { (int)io.MousePos.x, (int)io.MousePos.y };
-            ClientToScreen(Device.m_hWnd, &pos);
+			// XR_MONOLITH_PORT: ClientToScreen (Win32) — на Android координаты уже в окне.
             SetCursorPos(pos.x, pos.y);
         }
 
@@ -269,11 +285,14 @@ namespace xr_imgui
             return nullptr;
 
         char* lowstring = xr_strdup(name);
-        auto& pair = ImFonts.find(xr_strlwr(lowstring));
+        // XR_MONOLITH_PORT: find() возвращает временный итератор — сразу
+        // забираем значение, иначе нельзя взять ссылку на временный объект.
+        auto it = ImFonts.find(xr_strlwr(lowstring));
+        ImFont* result = (it != ImFonts.end()) ? it->second : nullptr;
         xr_free(lowstring);
 
-        if (pair != ImFonts.end())
-            return pair->second;
+        if (result)
+            return result;
 
         return nullptr;
     }
@@ -295,8 +314,8 @@ namespace xr_imgui
         FontConfig.OversampleH = READ_IF_EXISTS(config, r_u8, "font", "oversampleh", 2);
         FontConfig.OversampleV = READ_IF_EXISTS(config, r_u8, "font", "oversamplev", 1);
         FontConfig.PixelSnapH = READ_IF_EXISTS(config, r_bool, "font", "pixelsnaph", false);
-        FontConfig.GlyphExtraSpacing = *(ImVec2*)&READ_IF_EXISTS(config, r_fvector2, "font", "glyphextraspacing", Fvector2().set(0, 0));
-        FontConfig.GlyphOffset = *(ImVec2*)&READ_IF_EXISTS(config, r_fvector2, "font", "glyphoffset", Fvector2().set(0, 0));
+        // XR_MONOLITH_PORT: GlyphExtraSpacing/GlyphOffset удалены в ImGui 1.92
+        // (настраиваются через ImFontConfig::FontData / ImFont::GlyphExtraSpacing).
         FontConfig.EllipsisChar = READ_IF_EXISTS(config, r_u16, "font", "ellipsischar", 0);
         FontConfig.SizePixels = READ_IF_EXISTS(config, r_float, "font", "sizepixels", xrImGuiFontSize);
         FontConfig.GlyphMinAdvanceX = READ_IF_EXISTS(config, r_float, "font", "glyphminadvancex", 0.f);
@@ -318,7 +337,7 @@ namespace xr_imgui
         FontConfig.FontDataOwnedByAtlas = false;
 
         ImGuiIO& io = ImGui::GetIO();
-        ImFont* FontHandle = io.Fonts->AddFontFromMemoryTTF(FontReader->pointer(), FontReader->length(), FontConfig.SizePixels, &FontConfig, io.Fonts->GetGlyphRangesCyrillic());
+        ImFont* FontHandle = io.Fonts->AddFontFromMemoryTTF(FontReader->pointer(), FontReader->length(), FontConfig.SizePixels, &FontConfig, build_cyrillic_ranges(io.Fonts));
         R_ASSERT(FontHandle);
 
         ImFonts.emplace(mk_pair(name, FontHandle));

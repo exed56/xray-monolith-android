@@ -88,5 +88,7 @@ void CObjectActionMember<_item_type>::execute()
 {
 	inherited::execute();
 	if (this->completed())
-		set_property(m_condition_id, m_value);
+		// XR_MONOLITH_PORT: set_property — член зависимого базового класса,
+		// нужна явная квалификация this->.
+		this->set_property(m_condition_id, m_value);
 }

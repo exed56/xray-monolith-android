@@ -1,10 +1,12 @@
 #include "../../xrCore/stdafx.h"
+#include "../../xrEngine/IGameFont.hpp"
 
 #include "D3DXRenderBase.h"
 #include "D3DUtils.h"
 #include "dxUIRender.h"
 #include "../../xrEngine/GameFont.h"
-#include "xrEngine/PerformanceAlert.hpp"
+#include "../../xrEngine/PerformanceAlert.hpp"
+#include "../../Common/FSMacros.hpp"
 
 #if defined(XR_PLATFORM_WINDOWS) || defined(XR_PLATFORM_LINUX) || defined(XR_PLATFORM_APPLE)
 #   ifndef MASTER_GOLD
@@ -252,6 +254,14 @@ void D3DXRenderBase::ResourcesDumpMemoryUsage()
 {
     Resources->_DumpMemoryUsage();
 }
+
+// XR_MONOLITH_PORT: предзагрузка текстуры (было dxRenderDeviceRender:
+// Resources->_CreateTexture(name)).
+void D3DXRenderBase::ResourcesPrefetchCreateTexture(LPCSTR name)
+{
+    if (Resources)
+        Resources->_CreateTexture(name);
+}
 DeviceState D3DXRenderBase::GetDeviceState()
 {
     return HW.GetDeviceState();
@@ -368,7 +378,17 @@ xrImTextureData D3DXRenderBase::GetImGuiTextureId(pcstr texture_name)
 void D3DXRenderBase::DumpStatistics(IGameFont& font, IPerformanceAlert* alert)
 {
     BasicStats.FrameEnd();
-    auto renderTotal = Device.GetStats().RenderTotal.result;
+    // XR_MONOLITH_PORT: в монолитном CRenderDevice нет счётчика RenderTotal
+    // (в openxray он есть в device.h). Считаем общее время кадра суммой
+    // таймеров BasicStats — для процентных значений этого достаточно.
+    float renderTotal = BasicStats.Culling.result + BasicStats.Animation.result +
+        BasicStats.Primitives.result + BasicStats.Wait.result + BasicStats.WaitS.result +
+        BasicStats.Skinning.result + BasicStats.DetailVisibility.result + BasicStats.DetailRender.result +
+        BasicStats.DetailCache.result + BasicStats.Wallmarks.result + BasicStats.HUD.result +
+        BasicStats.Glows.result + BasicStats.Lights.result + BasicStats.RenderTargets.result +
+        BasicStats.Projectors.result + BasicStats.ShadowsCalc.result + BasicStats.ShadowsRender.result;
+    if (renderTotal <= 0.f)
+        renderTotal = 1.f;
 #define PPP(a) (100.f * float(a) / renderTotal)
     font.OutNext("*** RENDER:   %2.2fms", renderTotal);
     font.OutNext("Calc:         %2.2fms, %2.1f%%", BasicStats.Culling.result, PPP(BasicStats.Culling.result));

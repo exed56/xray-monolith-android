@@ -39,7 +39,7 @@ IGame_Level::~IGame_Level()
 {
 	if (strstr(Core.Params, "-nes_texture_storing"))
 		//Device.Resources->StoreNecessaryTextures();
-		Device.m_pRender->ResourcesStoreNecessaryTextures();
+		GEnv.Render->ResourcesStoreNecessaryTextures();
 	xr_delete(pLevel);
 
 	// Render-level unload
@@ -56,8 +56,8 @@ IGame_Level::~IGame_Level()
 	Device.DumpResourcesMemoryUsage();
 
 	u32 m_base = 0, c_base = 0, m_lmaps = 0, c_lmaps = 0;
-	if (Device.m_pRender)
-		Device.m_pRender->ResourcesGetMemoryUsage(m_base, c_base, m_lmaps, c_lmaps);
+	if (GEnv.Render)
+		GEnv.Render->ResourcesGetMemoryUsage(m_base, c_base, m_lmaps, c_lmaps);
 
 	Msg("* [ D3D ]: textures[%d K]", (m_base + m_lmaps) / 1024);
 }

@@ -1,6 +1,11 @@
 #ifndef CONFIGS_DUMPER_INCLUDED
 #define CONFIGS_DUMPER_INCLUDED
 
+// XR_MONOLITH_PORT: базовый класс и делегаты должны быть объявлены до
+// определения классов (в монолите их давал PCH xrEngine/stdafx.h).
+#include "../xrEngine/ISheduled.h"
+#include <fastdelegate/fastdelegate.h>
+
 #include "xr_dsa_signer.h"
 #include "mp_config_sections.h"
 

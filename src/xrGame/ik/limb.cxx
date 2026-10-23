@@ -974,6 +974,7 @@ int Limb::InLimits(const float x[7]) const
 	return 1;
 }
 
+#undef roundup   // макрос roundup из <sys/param.h> конфликтует с нашей функцией
 float roundup(float x)
 {
 	if (x < 0)

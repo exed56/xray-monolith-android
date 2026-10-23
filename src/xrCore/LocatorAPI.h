@@ -23,8 +23,11 @@
 #define _finddata_t _finddata32_t
 #endif
 
-typedef int64_t __int64;
-typedef __int64 __time64_t;
+// XR_MONOLITH_PORT: s64/u64 и прочие базовые типы определены в
+// xrCore/_types.h (typedef signed long long s64). Здесь свой typedef
+// int64_t s64 приводил к «typedef redefinition with different types».
+#include "_types.h"
+typedef s64 __time64_t;
 typedef long __time32_t;
 typedef unsigned long _fsize_t;
 

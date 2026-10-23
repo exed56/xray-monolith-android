@@ -1,8 +1,14 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../Common/compat/dinput.h"
 #include <dinput.h>
 #include "key_binding_registrator.h"
 #include "xr_level_controller.h"
 #include "../xrEngine/xr_input.h"
+
+// XR_MONOLITH_PORT: в заглушке DirectInput (src/Common/compat/dinput.h) нет
+// части кодов клавиш, которые используются в этом файле и в таблице
+// клавиш (xr_level_controller.cpp) — общий список в xr_dinput_keys.h.
+#include "xr_dinput_keys.h"
 
 using namespace luabind;
 

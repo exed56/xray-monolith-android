@@ -6,6 +6,7 @@
 #pragma once
 
 #include "ai_space.h"
+#include "ui/UIPdaWnd.h"
 #include "alife_simulator.h"
 
 

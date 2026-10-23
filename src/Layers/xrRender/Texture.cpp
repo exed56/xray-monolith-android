@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../../xrCore/stdafx.h"
+#include "../../Common/FSMacros.hpp"
 #pragma hdrstop
 
 #include <d3dx9.h>

@@ -107,6 +107,10 @@ FACTORY_PTR_INSTANCIATE(ImGuiRender)
 FACTORY_PTR_INSTANCIATE(RainRender)
 FACTORY_PTR_INSTANCIATE(EnvironmentRender)
 FACTORY_PTR_INSTANCIATE(EnvDescriptorRender)
+// XR_MONOLITH_PORT: рендер приложения и статистики (используются в UI и в
+// строке статистики) — без этих инстанциаций FactoryPtr не линкуется.
+FACTORY_PTR_INSTANCIATE(ApplicationRender)
+FACTORY_PTR_INSTANCIATE(StatsRender)
 #endif // _EDITOR
 FACTORY_PTR_INSTANCIATE(FontRender)
 /*

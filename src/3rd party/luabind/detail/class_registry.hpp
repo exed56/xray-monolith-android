@@ -49,7 +49,9 @@ namespace luabind { namespace detail
 
 		struct cmp
 		{
-			bool operator()(const type_info* a, const type_info* b) const
+			// XR_MONOLITH_PORT: MSVC держит std::type_info в глобальном
+			// пространстве; в портре используем макрос LUABIND_TYPE_INFO.
+			bool operator()(const LUABIND_TYPE_INFO a, const LUABIND_TYPE_INFO b) const
 			{
 				return a->before(*b) != 0;
 			}

@@ -2243,8 +2243,8 @@ __acc_gnuc_extension__ typedef unsigned long long acc_ullong_t;
 #  define ACC_INT32_C(c)        c##LL
 #  define ACC_UINT32_C(c)       c##ULL
 #elif (ACC_SIZEOF___INT32 == 4)
-#  define acc_int32e_t          __int32
-#  define acc_uint32e_t         unsigned __int32
+#  define acc_int32e_t          s32
+#  define acc_uint32e_t         u32
 #else
 #endif
 #endif
@@ -2294,8 +2294,8 @@ __acc_gnuc_extension__ typedef unsigned long long acc_ullong_t;
 #  endif
 #  define ACC_SIZEOF_ACC_INT64L_T   ACC_SIZEOF_LONG_LONG
 #elif (ACC_SIZEOF___INT64 >= 8)
-#  define acc_int64l_t          __int64
-#  define acc_uint64l_t         unsigned __int64
+#  define acc_int64l_t          s64
+#  define acc_uint64l_t         unsigned s64
 #  if (ACC_CC_BORLANDC)
 #    define ACC_INT64_C(c)      ((c) + 0LL)
 #    define ACC_UINT64_C(c)     ((c) + 0ULL)
@@ -2643,8 +2643,8 @@ __acc_gnuc_extension__ typedef unsigned long long acc_ullong_t;
 #  define ACC_INT32_C(c)        c##LL
 #  define ACC_UINT32_C(c)       c##ULL
 #elif (ACC_SIZEOF___INT32 == 4)
-#  define acc_int32e_t          __int32
-#  define acc_uint32e_t         unsigned __int32
+#  define acc_int32e_t          s32
+#  define acc_uint32e_t         u32
 #else
 #endif
 #endif
@@ -2694,8 +2694,8 @@ __acc_gnuc_extension__ typedef unsigned long long acc_ullong_t;
 #  endif
 #  define ACC_SIZEOF_ACC_INT64L_T   ACC_SIZEOF_LONG_LONG
 #elif (ACC_SIZEOF___INT64 >= 8)
-#  define acc_int64l_t          __int64
-#  define acc_uint64l_t         unsigned __int64
+#  define acc_int64l_t          s64
+#  define acc_uint64l_t         unsigned s64
 #  if (ACC_CC_BORLANDC)
 #    define ACC_INT64_C(c)      ((c) + 0LL)
 #    define ACC_UINT64_C(c)     ((c) + 0ULL)

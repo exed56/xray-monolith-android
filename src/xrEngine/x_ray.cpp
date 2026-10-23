@@ -5,9 +5,20 @@
 // Oles - Oles Shishkovtsov
 // AlexMX - Alexander Maksimchuk
 //-----------------------------------------------------------------------------
+// XR_MONOLITH_PORT: SDL2 переименовывает main() -> SDL_main(), если не
+// объявлен SDL_MAIN_HANDLED. Настоящая точка входа приложения — SDL_main в
+// src/xr_3da/main.cpp (её ищет SDLActivity), а в этом файле обычная main().
+// Без SDL_MAIN_HANDLED получились бы два SDL_main — в libmain.so и в
+// libxrEngine.so.
+#define SDL_MAIN_HANDLED
+
 #include "stdafx.h"
 #include "IGame_Level.h"
 #include "IGame_Persistent.h"
+
+// XR_MONOLITH_PORT: заглушка <windows.h> для Android (типы Win32, которые
+// движок использует в общих для всех платформ кусках кода).
+#include "../Common/compat/windows.h"
 
 #include "dedicated_server_only.h"
 #include "no_single.h"
@@ -25,9 +36,9 @@
 #include <process.h>
 #include <locale.h>
 
-#include <unicode\unistr.h>
-#include <unicode\ucnv.h>
-#include <discord\discord.h>
+// XR_MONOLITH_PORT: ICU в Android-порте нет. Перекодировка cp1251 -> UTF-8
+// для Discord RPC реализована вручную в xr_ToUTF8 (см. ниже).
+#include "../3rd party/discord/discord.h"
 #include "../xrCore/profiler.h"
 
 #include "xrSASH.h"
@@ -161,7 +172,11 @@ struct _SoundProcessor : public pureFrame
 //////////////////////////////////////////////////////////////////////////
 // global variables
 ENGINE_API CApplication* pApp = NULL;
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: окно-логотип (splash) — только на Windows. На Android
+// заставку рисует сам движок (Device/рендер).
 static HWND logoWindow = NULL;
+#endif
 
 int doLauncher();
 void doBenchmark(LPCSTR name);
@@ -180,8 +195,24 @@ void InitEngine()
 	// известен до инициализации устройства и загрузки конфигов.
 	init_game_mode();
 	Engine.Initialize();
+#ifdef XR_PLATFORM_WINDOWS
 	while (!g_bIntroFinished) Sleep(100);
 	Device.Initialize();
+#else
+	// XR_MONOLITH_PORT: на Android заставка (AVI-интро) не проигрывается,
+	// а g_bIntroFinished выставляется только в WinMain_impl (Windows) и в
+	// закомментированном intro_dshow_x. Без этого движок висел бы вечно
+	// в ожидании флага, который никто не установит.
+	g_bIntroFinished = TRUE;
+
+	// XR_MONOLITH_PORT: Device.Initialize() на Android вынесено из
+	// InitEngine() и вызывается из xray_main ПОСЛЕ выбора режима рендера.
+	// Создание окна обращается к GEnv.Render->ObtainRequiredWindowFlags(),
+	// а GEnv.Render на Android выставляет модуль рендера в SetupEnv() —
+	// то есть уже после выбора режима. На Windows GEnv.Render валиден с
+	// самого начала (DLL рендера грузится вместе с xrEngine.dll), поэтому
+	// там порядок не меняется.
+#endif
 }
 
 struct path_excluder_predicate
@@ -354,41 +385,68 @@ void CheckPrivilegySlowdown()
 #endif // DEBUG
 }
 
+// XR_MONOLITH_PORT: перекодировка Win-1251 (cp1251) -> UTF-8 без ICU.
+// В Android-порте библиотеки ICU нет, а Discord RPC требует UTF-8, поэтому
+// таблица перекодировки продублирована вручную (Microsoft Windows-1251).
+// Индексы — байты 0x80..0xFF, значения — коды Unicode.
+static const u32 xr_cp1251_to_unicode[128] =
+{
+	0x20AC, 0x201A, 0x201E, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, // 0x80
+	0x20AC, 0x2030, 0x203A, 0x2039, 0x040A, 0x040C, 0x040B, 0x040F, // 0x88
+	0x2116, 0x0451, 0x2117, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, // 0x90
+	0xFFFD, 0x2122, 0x045E, 0x0408, 0x00A0, 0x040C, 0x040D, 0x0452, // 0x98
+	0x00A0, 0x040E, 0x045E, 0x0408, 0x00A4, 0x0490, 0x00A6, 0x00A7, // 0xA0
+	0x0401, 0x00A9, 0x0404, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x0407, // 0xA8
+	0x00B0, 0x00B1, 0x00B2, 0x00B3, 0x00B4, 0x00B5, 0x00B6, 0x00B7, // 0xB0
+	0x0451, 0x2116, 0x0454, 0x00BB, 0x0458, 0x0405, 0x0455, 0x0457, // 0xB8
+	0x0410, 0x0411, 0x0412, 0x0413, 0x0414, 0x0415, 0x0416, 0x0417, // 0xC0
+	0x0418, 0x0419, 0x041A, 0x041B, 0x041C, 0x041D, 0x041E, 0x041F, // 0xC8
+	0x0420, 0x0421, 0x0422, 0x0423, 0x0424, 0x0425, 0x0426, 0x0427, // 0xD0
+	0x0428, 0x0429, 0x042A, 0x042B, 0x042C, 0x042D, 0x042E, 0x042F, // 0xD8
+	0x0430, 0x0431, 0x0432, 0x0433, 0x0434, 0x0435, 0x0436, 0x0437, // 0xE0
+	0x0438, 0x0439, 0x043A, 0x043B, 0x043C, 0x043D, 0x043E, 0x043F, // 0xE8
+	0x0440, 0x0441, 0x0442, 0x0443, 0x0444, 0x0445, 0x0446, 0x0447, // 0xF0
+	0x0448, 0x0449, 0x044A, 0x044B, 0x044C, 0x044D, 0x044E, 0x044F, // 0xF8
+};
+
 LPCSTR xr_ToUTF8(LPCSTR input, int max_length)
 {
-	UErrorCode errorCode = U_ZERO_ERROR;
-	UConverter *conv_from = ucnv_open("cp1251", &errorCode);
-	R_ASSERT3(conv_from, "[Discord RPC] Error creating UConverter!\n", std::to_string(errorCode).c_str());
-
-	std::vector<UChar> converted(strlen(input) * 2);
-	int32_t conv_len = ucnv_toUChars(conv_from, &converted[0], converted.size(), input, strlen(input), &errorCode);
-	if (errorCode != U_ZERO_ERROR)
-	{
-		Msg("[Discord RPC] Failed to convert string! (%s)", std::to_string(errorCode).c_str());
+	if (!input)
 		return input;
-	}
-
-	converted.resize(conv_len);
-	ucnv_close(conv_from);
 
 	// needs to be static so the data buffer is still valid after this function returns
 	static std::string g;
 	g.clear();
 
-	g.resize(converted.size() * 4);
-
-	UConverter *conv_u8 = ucnv_open("UTF-8", &errorCode);
-	int32_t u8_len = ucnv_fromUChars(conv_u8, &g[0], g.size(), &converted[0], converted.size(), &errorCode);
-	if (errorCode != U_ZERO_ERROR)
+	const size_t len = strlen(input);
+	for (size_t i = 0; i < len; ++i)
 	{
-		Msg("[Discord RPC] Failed to convert string! (%s)", std::to_string(errorCode).c_str());
-		return input;
+		const unsigned char ch = static_cast<unsigned char>(input[i]);
+
+		// ASCII (0x00..0x7F) в cp1251 совпадает с Unicode.
+		u32 cp = (ch < 0x80) ? ch : xr_cp1251_to_unicode[ch - 0x80];
+
+		if (cp < 0x80)
+		{
+			g.push_back(static_cast<char>(cp));
+		}
+		else if (cp < 0x800)
+		{
+			g.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+			g.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+		}
+		else
+		{
+			g.push_back(static_cast<char>(0xE0 | (cp >> 12)));
+			g.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+			g.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+		}
 	}
 
-	g.resize(_min(u8_len, max_length));
-	ucnv_close(conv_u8);
+	if (max_length > 0 && g.size() > static_cast<size_t>(max_length))
+		g.resize(static_cast<size_t>(max_length));
 
-	return g.data();
+	return g.c_str();
 }
 
 //Discord Rich Presence - Rezy ------------------------------------------------
@@ -402,6 +460,11 @@ void updateDiscordPresence()
 {
 	PROF_EVENT();
 
+#ifndef XR_USE_DISCORD
+	// XR_MONOLITH_PORT: Discord Game SDK — нативная библиотека есть только
+	// на десктопе, на Android её нет.
+	return;
+#else
 	if (!use_discord)
 		return;
 
@@ -411,7 +474,7 @@ void updateDiscordPresence()
 	// Main Menu
 	if (discord_gameinfo.mainmenu)
 	{
-		snprintf(state_buffer, 128, discord_strings.mainmenu);
+		snprintf(state_buffer, 128, "%s", discord_strings.mainmenu);
 		discordPresence.GetAssets().SetLargeImage("gamelogo");
 		discordPresence.GetAssets().SetLargeText("");
 		discordPresence.GetAssets().SetSmallImage("");
@@ -419,7 +482,7 @@ void updateDiscordPresence()
 			
 		// Pause Menu
 		if (discord_gameinfo.ingame)
-			snprintf(state_buffer, 128, discord_strings.paused);
+			snprintf(state_buffer, 128, "%s", discord_strings.paused);
 		else
 			discordPresence.SetDetails("");
 	}	
@@ -427,7 +490,7 @@ void updateDiscordPresence()
 	// Loading
 	else if (discord_gameinfo.loadscreen)
 	{
-		snprintf(state_buffer, 128, discord_strings.loading);
+		snprintf(state_buffer, 128, "%s", discord_strings.loading);
 		discordPresence.SetDetails("");
 		discordPresence.GetAssets().SetLargeImage("gamelogo");
 		discordPresence.GetAssets().SetLargeText("");
@@ -448,7 +511,7 @@ void updateDiscordPresence()
 		}
 		else if (discord_gameinfo.level_name)
 		{
-			snprintf(levelname_time, 128, discord_gameinfo.level_name);
+			snprintf(levelname_time, 128, "%s", discord_gameinfo.level_name);
 			discordPresence.GetAssets().SetLargeText(levelname_time);
 		}
 		else
@@ -462,7 +525,7 @@ void updateDiscordPresence()
 			if (discord_gameinfo.rank_name && discord_gameinfo.reputation)
 				snprintf(rank_faction_rep, 128, "%s | %s", discord_gameinfo.rank_name, discord_gameinfo.reputation);
 			else
-				snprintf(rank_faction_rep, 128, discord_gameinfo.faction_name);
+				snprintf(rank_faction_rep, 128, "%s", discord_gameinfo.faction_name);
 			discordPresence.GetAssets().SetSmallText(rank_faction_rep);
 		}
 
@@ -472,13 +535,13 @@ void updateDiscordPresence()
 			if (discord_gameinfo.task_name && 0 != xr_strcmp(discord_gameinfo.task_name, ""))
 				snprintf(details_buffer, 128, "%s | %s", discord_gameinfo.gamemode, discord_gameinfo.task_name);
 			else
-				snprintf(details_buffer, 128, discord_gameinfo.gamemode);
+				snprintf(details_buffer, 128, "%s", discord_gameinfo.gamemode);
 			discordPresence.SetDetails(details_buffer);
 		}
 
 		// God Mode
 		if (discord_gameinfo.godmode)
-			snprintf(state_buffer, 128, discord_strings.godmode);
+			snprintf(state_buffer, 128, "%s", discord_strings.godmode);
 
 		// Health
 		else if (discord_gameinfo.health)
@@ -554,12 +617,14 @@ void updateDiscordPresence()
 
 	discordPresence.SetState(state_buffer);
 	discord_core->ActivityManager().UpdateActivity(discordPresence, [](discord::Result result) {});
+#endif
 }
 
 void Init_Discord()
 {
+#ifdef XR_USE_DISCORD
 	auto result = discord::Core::Create(477910171964801060, DiscordCreateFlags_NoRequireDiscord, &discord_core);
-	
+
 	if (result != discord::Result::Ok)
 	{
 		Msg("[Discord RPC] Failed to create Discord RPC");
@@ -576,12 +641,18 @@ void Init_Discord()
 	discordPresence.GetTimestamps().SetStart(StartTime);
 	discordPresence.GetAssets().SetLargeImage("gamelogo");
 	discord_core->ActivityManager().UpdateActivity(discordPresence, [](discord::Result result) {});
+#else
+	// XR_MONOLITH_PORT: на Android библиотеки Discord нет — RPC выключен.
+	use_discord = false;
+#endif
 }
 
 void clearDiscordPresence()
 {
+#ifdef XR_USE_DISCORD
 	if (discord_core)
 		discord_core->ActivityManager().ClearActivity([](discord::Result result) {});
+#endif
 }
 
 void Startup()
@@ -642,6 +713,12 @@ void Startup()
 		if (pStartup) Console->Execute(pStartup + 1);
 	}
 
+	// XR_MONOLITH_PORT: без этого m_imgui_context остаётся null, и
+	// dxImGuiRender::OnDeviceCreate(nullptr) падает в ImGui::GetIO()
+	// при обращении к GImGui->IO (null + 0xc8). В openxray-android
+	// InitializeImGui() вызывается в xray_main после InitSettings().
+	Device.InitializeImGui();
+
 	// Initialize APP
 	Device.Create();
 
@@ -652,8 +729,10 @@ void Startup()
 	g_SpatialSpacePhysic = xr_new<ISpatial_DB>();
 
 	// Destroy LOGO
+#ifdef XR_PLATFORM_WINDOWS
 	DestroyWindow(logoWindow);
 	logoWindow = NULL;
+#endif
 
 	//Discord Rich Presence - Rezy
 	Init_Discord();
@@ -711,6 +790,8 @@ void Startup()
 	destroyEngine();
 }
 
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: обработчик диалога splash-окна — только на Windows.
 static INT_PTR CALLBACK logDlgProc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
 {
 	switch (msg)
@@ -729,15 +810,19 @@ static INT_PTR CALLBACK logDlgProc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
 	}
 	return TRUE;
 }
+#endif // XR_PLATFORM_WINDOWS
 
 // Always request high performance GPU
 extern "C"
 {
 	// https://docs.nvidia.com/gameworks/content/technologies/desktop/optimus.htm
-	_declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001; // NVIDIA Optimus
+	// XR_MONOLITH_PORT: _declspec(dllexport) — директива MSVC для COFF. На ELF
+	// она попадает в .drectve, а ld.lld ищет «*.lib» как файл. Переменные
+	// оставлены (на Windows их читает драйвер), но без атрибута экспорта.
+	DWORD NvOptimusEnablement = 0x00000001; // NVIDIA Optimus
 
 	// https://gpuopen.com/amdpowerxpressrequesthighperformance/
-	_declspec(dllexport) DWORD AmdPowerXpressRequestHighPerformance = 0x00000001; // PowerXpress or Hybrid Graphics
+	DWORD AmdPowerXpressRequestHighPerformance = 0x00000001; // PowerXpress or Hybrid Graphics
 }
 
 /*
@@ -807,6 +892,10 @@ IntroDSHOW_wnd (g_hInstance,g_hPrevInstance,"GameData\\Stalker_Intro.avi",g_nCmd
 g_bIntroFinished = TRUE ;
 }
 */
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: sticky/filter/toggle keys и экранная заставка —
+// возможности Windows (SystemParametersInfo). На Android их нет, поэтому
+// весь блок отключён.
 #define dwStickyKeysStructSize sizeof( STICKYKEYS )
 #define dwFilterKeysStructSize sizeof( FILTERKEYS )
 #define dwToggleKeysStructSize sizeof( TOGGLEKEYS )
@@ -913,6 +1002,7 @@ struct damn_keys_filter
 #undef dwStickyKeysStructSize
 #undef dwFilterKeysStructSize
 #undef dwToggleKeysStructSize
+#endif // XR_PLATFORM_WINDOWS
 
 #include "xr_ioc_cmd.h"
 
@@ -1318,6 +1408,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
 	return (0);
 }
+#endif // XR_PLATFORM_WINDOWS
 
 LPCSTR _GetFontTexName(LPCSTR section) { return GetFontTextureName(section); }
 
@@ -1409,7 +1500,14 @@ void CApplication::OnEvent(EVENT E, u64 P1, u64 P2)
 	{
 		g_SASH.EndBenchmark();
 
+#ifdef XR_PLATFORM_WINDOWS
 		PostQuitMessage(0);
+#else
+		// XR_MONOLITH_PORT: на Android окон нет — выходим из главного цикла
+		// движка (Device.Run()). Отдельный флаг: mt_bMustExit занят
+		// вторичным потоком.
+		Device.m_bMainLoopExit = TRUE;
+#endif
 
 		for (u32 i = 0; i < Levels.size(); i++)
 		{
@@ -1736,22 +1834,24 @@ int CApplication::Level_ID(LPCSTR name, LPCSTR ver, bool bSet)
 
 	////SECUROM_MARKER_SECURITY_ON(7)
 
-	CLocatorAPI::archives_it it = FS.m_archives.begin();
-	CLocatorAPI::archives_it it_e = FS.m_archives.end();
+	// XR_MONOLITH_PORT: в openxray-API CLocatorAPI::m_archives — вектор, а
+	// не список с итератором archives_it; обход — по ссылкам (как в
+	// xrGame/UIGameCustom.cpp).
 	bool arch_res = false;
 
-	for (; it != it_e; ++it)
+	for (CLocatorAPI::archive& A : FS.m_archives)
 	{
-		CLocatorAPI::archive& A = *it;
-		if (A.hSrcFile == NULL)
+		if (A.hSrcFile)
+			continue; // архив уже загружен
+		if (!A.header)
+			continue;
+
+		LPCSTR ln = A.header->r_string("header", "level_name");
+		LPCSTR lv = A.header->r_string("header", "level_ver");
+		if (0 == stricmp(ln, name) && 0 == stricmp(lv, ver))
 		{
-			LPCSTR ln = A.header->r_string("header", "level_name");
-			LPCSTR lv = A.header->r_string("header", "level_ver");
-			if (0 == stricmp(ln, name) && 0 == stricmp(lv, ver))
-			{
-				FS.LoadArchive(A);
-				arch_res = true;
-			}
+			FS.LoadArchive(A);
+			arch_res = true;
 		}
 	}
 
@@ -1784,12 +1884,11 @@ CInifile* CApplication::GetArchiveHeader(LPCSTR name, LPCSTR ver)
 {
 	PROF_EVENT();
 
-	CLocatorAPI::archives_it it = FS.m_archives.begin();
-	CLocatorAPI::archives_it it_e = FS.m_archives.end();
-
-	for (; it != it_e; ++it)
+	// XR_MONOLITH_PORT: обход архивов — по ссылкам (openxray-API).
+	for (CLocatorAPI::archive& A : FS.m_archives)
 	{
-		CLocatorAPI::archive& A = *it;
+		if (!A.header)
+			continue;
 
 		LPCSTR ln = A.header->r_string("header", "level_name");
 		LPCSTR lv = A.header->r_string("header", "level_ver");
@@ -1805,7 +1904,21 @@ void CApplication::LoadAllArchives()
 {
 	PROF_EVENT();
 
-	if (FS.load_all_unloaded_archives())
+	// XR_MONOLITH_PORT: в openxray-API у CLocatorAPI нет
+	// load_all_unloaded_archives(), поэтому архивы грузим вручную.
+	bool arch_res = false;
+	for (CLocatorAPI::archive& A : FS.m_archives)
+	{
+		if (A.hSrcFile)
+			continue; // архив уже загружен
+		if (!A.header)
+			continue;
+
+		FS.LoadArchive(A);
+		arch_res = true;
+	}
+
+	if (arch_res)
 	{
 		Level_Scan();
 		g_pGamePersistent->OnAssetsChanged();
@@ -1817,6 +1930,8 @@ extern "C" {
 typedef int __cdecl LauncherFunc(int);
 }
 
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: xrLauncher.dll — Windows-лаунчер, на Android его нет.
 HMODULE hLauncher = NULL;
 LauncherFunc* pLauncher = NULL;
 
@@ -1842,6 +1957,7 @@ void FreeLauncher()
 		pLauncher = NULL;
 	};
 }
+#endif // XR_PLATFORM_WINDOWS
 
 int doLauncher()
 {
@@ -1915,7 +2031,12 @@ void doBenchmark(LPCSTR name)
 		Startup();
 	}
 }
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: #pragma optimize — директива MSVC. На других
+// компиляторах она неизвестна и просто игнорируется, но оставлять её вне
+// Windows-ветки незачем.
 #pragma optimize("g", off)
+#endif // XR_PLATFORM_WINDOWS
 void CApplication::load_draw_internal()
 {
 	m_pRender->load_draw_internal(*this);
@@ -2047,6 +2168,81 @@ extern char* g_android_command_line;
 #if defined(XR_PLATFORM_ANDROID)
 #include <SDL.h>
 
+// XR_MONOLITH_PORT: ввод с Android-оверлея приходит обычными событиями SDL
+// (SDLActivity.onNativeKeyDown/onNativeMouse). Реализация — в
+// Xr_input_stub.cpp; здесь только передаём ей события из очереди.
+void AndroidInput_HandleEvent(const SDL_Event& event);
+void AndroidInput_Frame();
+
+// XR_MONOLITH_PORT: на Android у движка нет оконной процедуры (как на
+// Windows), поэтому события SDL (фокус, изменение размера окна, выход из
+// приложения) забираются из очереди SDL. Регистратор добавлен в
+// Device.seqFrame — обработка идёт внутри основного цикла движка.
+class CAndroidEventPump : public pureFrame
+{
+public:
+	virtual void _BCL OnFrame()
+	{
+		SDL_Event event;
+		while (SDL_PollEvent(&event))
+		{
+			switch (event.type)
+			{
+			case SDL_QUIT:
+				// Приложение закрыто пользователем.
+				Engine.Event.Defer("KERNEL:quit");
+				break;
+
+			case SDL_WINDOWEVENT:
+				switch (event.window.event)
+				{
+				case SDL_WINDOWEVENT_FOCUS_GAINED:
+				case SDL_WINDOWEVENT_SHOWN:
+					Device.OnWM_Activate(1, 0);
+					break;
+
+				case SDL_WINDOWEVENT_FOCUS_LOST:
+				case SDL_WINDOWEVENT_HIDDEN:
+					Device.OnWM_Activate(0, 0);
+					break;
+
+				case SDL_WINDOWEVENT_RESIZED:
+				case SDL_WINDOWEVENT_SIZE_CHANGED:
+					Device.UpdateWindowRects();
+					Device.seqResolutionChanged.Process(rp_ScreenResolutionChanged);
+					break;
+				}
+				break;
+
+			default:
+				AndroidInput_HandleEvent(event);
+				break;
+			}
+		}
+
+		// Удерживаемые клавиши/кнопки мыши должны получать IR_*Hold()
+		// каждый кадр, а не только в момент нажатия.
+		AndroidInput_Frame();
+	}
+} g_android_event_pump;
+
+// XR_MONOLITH_PORT: на Android у движка нет ни консоли, ни окна сообщений, а
+// файл лога создаётся только после инициализации файловой системы. Из-за этого
+// терялись ровно те сообщения, которые нужны при разборе ранних падений —
+// включая текст фатальной ошибки из xrDebug::DoExit (он пишет в лог, но лог
+// ещё не открыт). Дублируем весь поток лога в logcat:
+//     adb logcat -s XRAY
+#if defined(XR_PLATFORM_ANDROID)
+#   include <android/log.h>
+namespace
+{
+void AndroidLogSink(LPCSTR text)
+{
+    __android_log_write(ANDROID_LOG_INFO, "XRAY", text ? text : "");
+}
+}
+#endif
+
 // Единственная точка входа в xrEngine; libmain.so (src/xr_3da) определяет SDL_main
 // и прокидывает сюда (аналог openxray: entry_point.cpp -> CApplication).
 extern "C" __attribute__((visibility("default"))) int xray_main(int argc, char* argv[])
@@ -2058,19 +2254,66 @@ extern "C" __attribute__((visibility("default"))) int xray_main(int argc, char* 
     xr_strcpy(cmdBuf, sizeof(cmdBuf), commandLine.c_str());
     g_android_command_line = cmdBuf;
 
+#ifdef XR_PLATFORM_ANDROID
+    __android_log_print(ANDROID_LOG_INFO, "XRAY_FS", "xray_main argc=%d cmd='%s'", argc, cmdBuf);
+#endif
+
     char fsgame[256] = "";
     if (strstr(commandLine.c_str(), "-fsltx ")) {
         int sz = xr_strlen("-fsltx ");
         sscanf(strstr(commandLine.c_str(), "-fsltx ") + sz, "%[^ ] ", fsgame);
     }
 
+#ifdef XR_PLATFORM_ANDROID
+    Core._initialize("xray", AndroidLogSink, TRUE, fsgame[0] ? fsgame : NULL);
+#else
     Core._initialize("xray", NULL, TRUE, fsgame[0] ? fsgame : NULL);
+#endif
     InitSettings();
     FPU::m24r();
     InitEngine();
     InitInput();
     InitConsole();
 
+#ifdef XR_PLATFORM_ANDROID
+    // XR_MONOLITH_PORT: на Android список режимов рендера приходит от модуля
+    // GL (RendererModule), а не из статического списка R1..R4 монолита.
+    // Прежний CreateRendererList() без аргументов — это Windows-реализация:
+    // на Android он даёт пустой список и упирается в R_ASSERT ("No valid
+    // renderer found"), то есть SIGTRAP прямо на старте.
+    // Поэтому сначала поднимаем модуль рендера (он создаёт vid_quality_token
+    // и pCreate/pDestroy), потом выбираем режим.
+    Engine.External.Initialize();
+
+    // Режим рендера: ключ командной строки имеет приоритет, иначе берём
+    // настройку из user.ltx (лаунчер пишет туда "renderer renderer_rgl"),
+    // иначе — renderer_r2: монолит (Anomaly) построен на R2.
+    pcstr renderer_mode = nullptr;
+    if (strstr(Core.Params, "-r2a"))
+        renderer_mode = "renderer_r2a";
+    else if (strstr(Core.Params, "-r2"))
+        renderer_mode = "renderer_r2";
+
+    if (!renderer_mode)
+    {
+        CCC_LoadCFG_custom* pTmp = xr_new<CCC_LoadCFG_custom>("renderer ");
+        pTmp->Execute(Console->ConfigFile);
+        xr_delete(pTmp);
+        renderer_mode = Engine.External.CurrentRendererMode();
+    }
+
+    if (!renderer_mode || !*renderer_mode)
+        renderer_mode = "renderer_r2";
+
+    // Поднимает GEnv.Render / GEnv.RenderFactory / GEnv.DU / GEnv.UIRender.
+    // Без этого все FactoryPtr движка и вызовы GEnv.Render->... упадут
+    // на nullptr.
+    Engine.External.SelectRenderer(renderer_mode);
+
+    // XR_MONOLITH_PORT: создание окна — после выбора рендера, потому что
+    // Device.Initialize() обращается к GEnv.Render->ObtainRequiredWindowFlags().
+    Device.Initialize();
+#else
     Engine.External.CreateRendererList();
     if (strstr(Core.Params, "-r2a"))
         Console->Execute("renderer renderer_r2a");
@@ -2084,22 +2327,17 @@ extern "C" __attribute__((visibility("default"))) int xray_main(int argc, char* 
     }
 
     Engine.External.Initialize();
+#endif
     Console->Execute("stat_memory");
 
+    // XR_MONOLITH_PORT: опрос событий SDL — внутри основного цикла движка
+    // (Device.seqFrame обрабатывается в Device.Run() -> on_idle()).
+    Device.seqFrame.Add(&g_android_event_pump, REG_PRIORITY_HIGH);
+
+    // Основной цикл движка (Device.Run()) крутится внутри Startup().
     Startup();
 
-    bool quit = false;
-    while (!quit)
-    {
-        SDL_Event event;
-        while (SDL_PollEvent(&event))
-        {
-            if (event.type == SDL_QUIT) quit = true;
-            Device.ProcessEvent(event);
-        }
-        if (quit) break;
-        Device.ProcessFrame();
-    }
+    Device.seqFrame.Remove(&g_android_event_pump);
 
     Core._destroy();
     return 0;

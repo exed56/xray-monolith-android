@@ -277,17 +277,17 @@ void CResourceManager::LS_Load()
             class_<adopt_blend>("blend")
                 .enum_("blend")
                 [
-                    value("zero",         int(D3DBLEND_ZERO)),
-                    value("one",          int(D3DBLEND_ONE)),
-                    value("srccolor",     int(D3DBLEND_SRCCOLOR)),
-                    value("invsrccolor",  int(D3DBLEND_INVSRCCOLOR)),
-                    value("srcalpha",     int(D3DBLEND_SRCALPHA)),
-                    value("invsrcalpha",  int(D3DBLEND_INVSRCALPHA)),
-                    value("destalpha",    int(D3DBLEND_DESTALPHA)),
-                    value("invdestalpha", int(D3DBLEND_INVDESTALPHA)),
-                    value("destcolor",    int(D3DBLEND_DESTCOLOR)),
-                    value("invdestcolor", int(D3DBLEND_INVDESTCOLOR)),
-                    value("srcalphasat",  int(D3DBLEND_SRCALPHASAT))
+                    this->value("zero",         int(D3DBLEND_ZERO)),
+                    this->value("one",          int(D3DBLEND_ONE)),
+                    this->value("srccolor",     int(D3DBLEND_SRCCOLOR)),
+                    this->value("invsrccolor",  int(D3DBLEND_INVSRCCOLOR)),
+                    this->value("srcalpha",     int(D3DBLEND_SRCALPHA)),
+                    this->value("invsrcalpha",  int(D3DBLEND_INVSRCALPHA)),
+                    this->value("destalpha",    int(D3DBLEND_DESTALPHA)),
+                    this->value("invdestalpha", int(D3DBLEND_INVDESTALPHA)),
+                    this->value("destcolor",    int(D3DBLEND_DESTCOLOR)),
+                    this->value("invdestcolor", int(D3DBLEND_INVDESTCOLOR)),
+                    this->value("srcalphasat",  int(D3DBLEND_SRCALPHASAT))
                 ]
         ];
     };

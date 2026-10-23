@@ -12,7 +12,7 @@
 #include "./IGame_Level.h"
 
 #ifndef _EDITOR
-# include "igame_level.h"
+# include "IGame_Level.h"
 #endif
 /*
 //////////////////////////////////////////////////////////////////////////
@@ -96,7 +96,7 @@ void CEnvironment::RenderSky(bool only_MV)
 	if (0 == g_pGameLevel) return;
 #endif
 
-	m_pRender->RenderSky(*this, only_MV);
+	m_pRender->RenderSky(*this);
 	/*
 	// clouds_sh.create ("clouds","null");
 	//. this is the bug-fix for the case when the sky is broken

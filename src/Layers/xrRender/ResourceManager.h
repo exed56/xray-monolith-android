@@ -10,7 +10,7 @@
 
 // XR_MONOLITH_PORT: в openxray скриптовый движок вынесен в отдельный
 // модуль xrScriptEngine; в монолите он живёт в xrServerEntities.
-#include "../xrServerEntities/script_engine.h"
+#include "../../xrServerEntities/script_engine.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {

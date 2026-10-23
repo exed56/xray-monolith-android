@@ -1,6 +1,19 @@
 #ifndef SCREENSHOT_MANAGER_FOR_MP
 #define SCREENSHOT_MANAGER_FOR_MP
 
+// XR_MONOLITH_PORT: базовый класс и делегат должны быть объявлены до
+// определения класса (в монолите их давал PCH xrEngine/stdafx.h).
+#include "../xrEngine/ISheduled.h"
+#include <fastdelegate/fastdelegate.h>
+
+// XR_MONOLITH_PORT: Windows-события (CreateEvent/SetEvent/WaitForSingleObject)
+// на других платформах отсутствуют. Ниже — POSIX-аналог автосбрасываемого
+// события (mutex + condition_variable): сигнал сбрасывается после того, как
+// его «забрал» единственный ожидающий поток (в коде ожидатель всегда один).
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+
 #define RESULT_WIDTH	640
 #define RESULT_HEIGHT	480
 
@@ -52,8 +65,49 @@ private:
 	complete_callback_t m_complete_callback;
 
 	void process_screenshot(bool in_other_thread);
-	HANDLE m_make_start_event;
-	HANDLE m_make_done_event;
+
+	// XR_MONOLITH_PORT: замена Windows-событий (HANDLE) на переносимый
+	// автосбрасываемый объект.
+	struct ss_event
+	{
+		std::mutex				m_mutex;
+		std::condition_variable m_cond;
+		bool					m_signaled;
+
+		explicit ss_event(bool initial_state) : m_signaled(initial_state) {}
+		void set()
+		{
+			{
+				std::lock_guard<std::mutex> guard(m_mutex);
+				m_signaled = true;
+			}
+			m_cond.notify_all();
+		}
+		void reset()
+		{
+			std::lock_guard<std::mutex> guard(m_mutex);
+			m_signaled = false;
+		}
+		// ждать сигнала (аналог WaitForSingleObject(handle, INFINITE))
+		void wait()
+		{
+			std::unique_lock<std::mutex> guard(m_mutex);
+			m_cond.wait(guard, [this]() { return m_signaled; });
+			m_signaled = false;
+		}
+		// ждать с таймаутом; true — сигнал получен (WAIT_OBJECT_0)
+		bool wait_timeout(u32 timeout_ms)
+		{
+			std::unique_lock<std::mutex> guard(m_mutex);
+			if (!m_cond.wait_for(guard, std::chrono::milliseconds(timeout_ms), [this]() { return m_signaled; }))
+				return false;
+			m_signaled = false;
+			return true;
+		}
+	};
+
+	ss_event* m_make_start_event;
+	ss_event* m_make_done_event;
 	static void screenshot_maker_thread(void* this_ptr);
 
 

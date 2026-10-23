@@ -50,7 +50,9 @@ char const* current_time(string64& dest_time)
 	time_t tmp_curr_time;
 
 	dest_time[0] = 0;
-	_time64(&tmp_curr_time);
+	// XR_MONOLITH_PORT: MSVC _time64 нет в Bionic — time_t на 64-битной
+	// платформе тоже 64 бита, поэтому POSIX time() даёт тот же результат.
+	tmp_curr_time = time(nullptr);
 	tm* tmp_tm = _localtime64(&tmp_curr_time);
 
 	xr_sprintf(dest_time, sizeof(dest_time),

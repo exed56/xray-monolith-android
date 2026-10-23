@@ -6,8 +6,8 @@
 
 #include "AnimationKeyCalculate.h"
 #include "SkeletonX.h"
-#include "xrCore/FMesh.hpp"
-#include "xrCore/xr_token.h"
+#include "../../xrCore/FMesh.hpp"
+#include "../../xrCore/xr_token.h"
 #ifdef DEBUG
 #include "../../xrCore/dump_string.h"
 #include "../../xrEngine/device.h"
@@ -178,10 +178,11 @@ u16 CKinematicsAnimated::LL_PartID(LPCSTR B)
         return BI_NONE;
     for (u16 id = 0; id < MAX_PARTS; id++)
     {
-        CPartDef& P = (*m_Partition)[id];
-        if (!P.Name)
+        // XR_MONOLITH_PORT: в монолите CPartition::operator[] возвращает указатель.
+        CPartDef* P = (*m_Partition)[id];
+        if (!P || !P->Name)
             continue;
-        if (0 == xr_stricmp(B, P.Name.c_str()))
+        if (0 == xr_stricmp(B, P->Name.c_str()))
             return id;
     }
     return BI_NONE;
@@ -264,9 +265,11 @@ void CKinematicsAnimated::LL_CloseCycle(u16 part, u8 mask_channel /*= (1<<0)*/)
         // B.blend = CBlend::eFREE_SLOT;
         B.set_free_state();
 
-        CPartDef& P = (*m_Partition)[B.bone_or_part];
-        for (u32 i = 0; i < P.bones.size(); i++)
-            Bone_Motion_Stop_IM((*bones)[P.bones[i]], *I);
+        CPartDef* P = (*m_Partition)[B.bone_or_part];
+        if (!P)
+            continue;
+        for (u32 i = 0; i < P->bones.size(); i++)
+            Bone_Motion_Stop_IM((*bones)[P->bones[i]], *I);
 
         blend_cycles[part].erase(I); // ?
         E = blend_cycles[part].end();
@@ -369,7 +372,8 @@ CBlend* CKinematicsAnimated::LL_PlayCycle(u16 part, MotionID motion_ID, BOOL bMi
     }
     if (part >= MAX_PARTS)
         return nullptr;
-    if (!m_Partition->part(part).Name)
+    // XR_MONOLITH_PORT: в монолите CPartition::part() возвращает указатель.
+    if (!m_Partition->part(part) || !m_Partition->part(part)->Name)
         return nullptr;
 
     //	shared_motions* s_mots	= &m_Motions[motion.slot];
@@ -384,14 +388,16 @@ CBlend* CKinematicsAnimated::LL_PlayCycle(u16 part, MotionID motion_ID, BOOL bMi
         else
             LL_CloseCycle(part, 1 << channel);
     }
-    CPartDef& P = (*m_Partition)[part];
+    CPartDef* P = (*m_Partition)[part];
+    if (!P)
+        return nullptr;
     CBlend* B = IBlend_Create();
 
     _DBG_SINGLE_USE_MARKER;
     IBlendSetup(
         *B, part, channel, motion_ID, bMixing, blendAccrue, blendFalloff, Speed, noloop, Callback, CallbackParam);
-    for (u32 i = 0; i < P.bones.size(); i++)
-        Bone_Motion_Start_IM((*bones)[P.bones[i]], B);
+    for (u32 i = 0; i < P->bones.size(); i++)
+        Bone_Motion_Start_IM((*bones)[P->bones[i]], B);
     blend_cycles[part].push_back(B);
     return B;
 }
@@ -408,7 +414,12 @@ CBlend* CKinematicsAnimated::PlayCycle(
     LPCSTR N, BOOL bMixIn, PlayCallback Callback, LPVOID CallbackParam, u8 channel /*= 0*/)
 {
     MotionID motion_ID = ID_Cycle(N);
-    R_ASSERT3_CURE(motion_ID.valid(), "! MODEL: can't find cycle:", N, { return nullptr; });
+    // XR_MONOLITH_PORT: в монолите нет макроса R_ASSERT3_CURE.
+    if (!motion_ID.valid())
+    {
+        R_ASSERT3(motion_ID.valid(), "! MODEL: can't find cycle:", N);
+        return nullptr;
+    }
     return PlayCycle(motion_ID, bMixIn, Callback, CallbackParam, channel);
 }
 CBlend* CKinematicsAnimated::PlayCycle(
@@ -421,13 +432,14 @@ CBlend* CKinematicsAnimated::PlayCycle(
         m_def->StopAtEnd(), Callback, CallbackParam, channel);
 }
 
-CBlend* CKinematicsAnimated::PlayCycle(
-    u16 partition, MotionID motion_ID, BOOL bMixIn, PlayCallback Callback, LPVOID CallbackParam, u8 channel /*= 0*/)
+CBlend* CKinematicsAnimated::PlayCycle(u16 partition, MotionID motion_ID, BOOL bMixIn, PlayCallback Callback,
+    LPVOID CallbackParam, u8 channel /*= 0*/, float speed /*= 1.f*/)
 {
     VERIFY(motion_ID.valid());
     CMotionDef* m_def = m_Motions[motion_ID.slot].motions.motion_def(motion_ID.idx);
     VERIFY(m_def);
-    return LL_PlayCycle(partition, motion_ID, bMixIn, m_def->Accrue(), m_def->Falloff(), m_def->Speed(),
+    // XR_MONOLITH_PORT: speed — множитель скорости анимации (Anomaly).
+    return LL_PlayCycle(partition, motion_ID, bMixIn, m_def->Accrue(), m_def->Falloff(), m_def->Speed() * speed,
         m_def->StopAtEnd(), Callback, CallbackParam, channel);
 }
 
@@ -503,9 +515,11 @@ void CKinematicsAnimated::DestroyCycle(CBlend& B)
         GetBlendDestroyCallback()->BlendDestroy(B);
     // B.blend 		= CBlend::eFREE_SLOT;
     B.set_free_state();
-    const CPartDef& P = m_Partition->part(B.bone_or_part);
-    for (u32 i = 0; i < P.bones.size(); i++)
-        Bone_Motion_Stop_IM((*bones)[P.bones[i]], &B);
+    const CPartDef* P = m_Partition->part(B.bone_or_part);
+    if (!P)
+        return;
+    for (u32 i = 0; i < P->bones.size(); i++)
+        Bone_Motion_Stop_IM((*bones)[P->bones[i]], &B);
 }
 
 // returns true if play time out
@@ -516,7 +530,7 @@ void CKinematicsAnimated::LL_UpdateTracks(float dt, bool b_force, bool leave_ble
     // Cycles
     for (u16 part = 0; part < MAX_PARTS; part++)
     {
-        if (!m_Partition->part(part).Name)
+        if (!m_Partition->part(part) || !m_Partition->part(part)->Name)
             continue;
         I = blend_cycles[part].begin();
         E = blend_cycles[part].end();

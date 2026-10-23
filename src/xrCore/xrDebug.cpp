@@ -394,7 +394,9 @@ void xrDebug::DoExit(const std::string& message)
     // otherwise a CHECK_OR_EXIT looks exactly like a silent process kill in bug
     // reports. DoExit stays [[noreturn]]: ShowMessage() now answers `ignore` on
     // Android, but falling off the end of this function still exits.
-    Log("[error] FATAL EXIT: %s", message.c_str());
+    // Log(msg, const char*) — это конкатенация, а не printf: строка "%s"
+    // оставалась в логе, а текст ошибки приклеивался следом. Нужен Msg().
+    Msg("[error] FATAL EXIT: %s", message.c_str());
     FlushLog();
 
     if (ShowErrorMessage)
@@ -411,6 +413,12 @@ void xrDebug::DoExit(const std::string& message)
 
 #if defined(XR_PLATFORM_WINDOWS)
     TerminateProcess(GetCurrentProcess(), 1);
+#elif defined(XR_PLATFORM_ANDROID)
+    // XR_MONOLITH_PORT: не запускаем статические деструкторы движка на пути
+    // фатальной ошибки. Они успевают уронить процесс ещё раз (например,
+    // IRender_Light::~IRender_Light при уже обнулённом GEnv.Render), и вместо
+    // исходного сообщения в tombstone попадает мусорный SIGSEGV.
+    _exit(1);
 #else
     exit(1);
 #endif

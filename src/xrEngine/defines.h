@@ -45,6 +45,8 @@ ENGINE_API extern int psTextureLOD;
 enum
 {
 	rsFullscreen = (1ul << 0ul),
+	// XR_MONOLITH_PORT: режим «полноэкранный без рамки» (из openxray-android)
+	rsFullscreenBorderless = (1ul << 5ul),
 	// XR_MONOLITH_PORT: режимы окна (из openxray-android)
 	rsWindowed = (1ul << 6ul),
 	rsWindowedBorderless = (1ul << 7ul),

@@ -1,10 +1,13 @@
 #include "../../xrCore/stdafx.h"
 
-#include "xrCore/PostProcess/PPInfo.hpp"
+// XR_MONOLITH_PORT: SPPInfo в монолите объявлен в xrEngine/CameraManager.h
+// (в openxray — в xrCore/PostProcess/PPInfo.hpp).
+#include "../../xrEngine/CameraManager.h"
 
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/GameFont.h"
-#include "xrEngine/PerformanceAlert.hpp"
+#include "../../xrEngine/IGameFont.hpp"
+#include "../../xrEngine/PerformanceAlert.hpp"
 
 #include "../xrRender/FBasicVisual.h"
 #include "../xrRender/SkeletonCustom.h"
@@ -20,6 +23,15 @@
 
 namespace xray::render::RENDER_NAMESPACE
 {
+// XR_MONOLITH_PORT: в монолитном IGame_Persistent нет
+// MainMenuActiveOrLevelNotExist() (в openxray — есть).
+static inline bool main_menu_active_or_level_not_exist()
+{
+    if (!g_pGameLevel)
+        return true;
+    return g_pGamePersistent && g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive();
+}
+
 CRender RImplementation;
 
 //////////////////////////////////////////////////////////////////////////
@@ -32,7 +44,9 @@ public:
     CGlow() : bActive(false) {}
     virtual void set_active(bool b) { bActive = b; }
     virtual bool get_active() { return bActive; }
-    virtual void set_position(const Fvector& P) {}
+    // XR_MONOLITH_PORT: в монолитном IRender_Glow у set_position есть
+    // дополнительный параметр eps.
+    virtual void set_position(const Fvector& P, const float eps = EPS_L) override {}
     virtual void set_direction(const Fvector& D) {}
     virtual void set_radius(float R) {}
     virtual void set_texture(LPCSTR name) {}
@@ -110,7 +124,8 @@ static class cl_water_intensity : public R_constant_setup
 {
     void setup(CBackend& cmd_list, R_constant* C) override
     {
-        const auto& env = g_pGamePersistent->Environment().CurrentEnv;
+        // XR_MONOLITH_PORT: в монолите CurrentEnv — указатель на CEnvDescriptorMixer.
+        const auto& env = *g_pGamePersistent->Environment().CurrentEnv;
         const float fValue = env.m_fWaterIntensity;
         cmd_list.set_c(C, fValue, fValue, fValue, 0.f);
     }
@@ -120,7 +135,8 @@ static class cl_sun_shafts_intensity : public R_constant_setup
 {
     void setup(CBackend& cmd_list, R_constant* C) override
     {
-        const auto& env = g_pGamePersistent->Environment().CurrentEnv;
+        // XR_MONOLITH_PORT: в монолите CurrentEnv — указатель на CEnvDescriptorMixer.
+        const auto& env = *g_pGamePersistent->Environment().CurrentEnv;
         const float fValue = env.m_fSunShaftsIntensity;
         cmd_list.set_c(C, fValue, fValue, fValue, 0.f);
     }
@@ -646,7 +662,7 @@ void CRender::OnCameraUpdated()
     // Frustum
     ViewBase.CreateFromMatrix(Device.mFullTransform, FRUSTUM_P_LRTB + FRUSTUM_P_FAR);
 
-    if (g_pGamePersistent->MainMenuActiveOrLevelNotExist())
+    if (main_menu_active_or_level_not_exist())
         return;
 
     ProcessHOMTask = &HOM.DispatchMTRender();
@@ -660,7 +676,7 @@ void CRender::OnFrame()
 
     Models->DeleteQueue();
 
-    if (g_pGamePersistent->MainMenuActiveOrLevelNotExist())
+    if (main_menu_active_or_level_not_exist())
         return;
 }
 
@@ -858,9 +874,12 @@ void CRender::SetPostProcessParams(const SPPInfo& ppi)
     Target->set_noise_scale(ppi.noise.grain);
     Target->set_noise_fps(ppi.noise.fps);
 
-    Target->set_color_base(ppi.color_base);
-    Target->set_color_gray(ppi.color_gray);
-    Target->set_color_add(ppi.color_add);
+    // XR_MONOLITH_PORT: операторы преобразования SPPInfo::SColor в u32/Fvector
+    // в монолите неконстантные — нужен неконстантный экземпляр.
+    SPPInfo ppi_copy = ppi;
+    Target->set_color_base(ppi_copy.color_base);
+    Target->set_color_gray(ppi_copy.color_gray);
+    Target->set_color_add(ppi_copy.color_add);
 
     Target->set_cm_imfluence(ppi.cm_influence);
     Target->set_cm_interpolate(ppi.cm_interpolate);
@@ -896,6 +915,7 @@ void CRender::DumpStatistics(IGameFont& font, IPerformanceAlert* alert)
     font.OutNext("- culled:     %u", Stats.ic_culled);
     Stats.FrameStart();
     HOM.DumpStatistics(font, alert);
-    Sectors_xrc.DumpStatistics(font, alert);
+    // XR_MONOLITH_PORT: у монолитного xrXRC нет DumpStatistics — статистику
+    // пространства выводит xrEngine/Stats.cpp.
 }
 } // namespace xray::render::RENDER_NAMESPACE

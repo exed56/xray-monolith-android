@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../../xrCore/stdafx.h"
+#include "../../Common/compat/dinput.h"
 #include "UILogsWnd.h"
 
 #include "UIXmlInit.h"

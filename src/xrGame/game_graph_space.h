@@ -12,6 +12,10 @@
 #include "../xrCore/FixedVector.h"
 #include "../Common/GUID.hpp"
 
+// XR_MONOLITH_PORT: CGameGraphBuilder редактирует граф напрямую (уровни,
+// вершины, рёбра) — в монолите он объявлен другом этих классов.
+class CGameGraphBuilder;
+
 namespace GameGraph
 {
 typedef u16 _GRAPH_ID;
@@ -47,6 +51,7 @@ public:
     IC void save(IWriter* writer);
 
     friend class CGameGraph;
+    friend class ::CGameGraphBuilder;
 };
 
 typedef AssociativeVector<_LEVEL_ID, SLevel> LEVEL_MAP;
@@ -65,6 +70,7 @@ class
 public:
     IC const _GRAPH_ID& vertex_id() const;
     IC const float& distance() const;
+    friend class ::CGameGraphBuilder;
 };
 class CGameVertex
 {
@@ -94,6 +100,7 @@ public:
     IC const u8& death_point_count() const;
     IC const u32& death_point_offset() const;
     friend class CGameGraph;
+    friend class ::CGameGraphBuilder;
 };
 class CHeader
 {
@@ -125,6 +132,7 @@ public:
     IC void load(IReader* reader);
     IC void save(IWriter* reader);
     friend class CGameGraph;
+    friend class ::CGameGraphBuilder;
 };
 #pragma pack(pop)
 

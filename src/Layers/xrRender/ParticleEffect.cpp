@@ -20,6 +20,10 @@
 
 extern ENGINE_API float psHUD_FOV;
 
+// XR_MONOLITH_PORT: в монолитном xrEngine нет HUD_VIEWPORT_NEAR
+// (в openxray — constexpr в device.h). Определяем его здесь.
+static constexpr float HUD_VIEWPORT_NEAR = 0.05f;
+
 namespace xray::render::RENDER_NAMESPACE
 {
 using namespace PAPI;
@@ -676,7 +680,7 @@ void CParticleEffect::Render(CBackend& cmd_list, float, bool use_fast_geo)
                 if (GetHudMode())
                 {
                     Device.mProject.build_projection(deg2rad(psHUD_FOV * Device.fFOV), Device.fASPECT, HUD_VIEWPORT_NEAR,
-                        g_pGamePersistent->Environment().CurrentEnv.far_plane);
+                        g_pGamePersistent->Environment().CurrentEnv->far_plane);
 
                     Device.mFullTransform.mul(Device.mProject, Device.mView);
                     cmd_list.set_xform_project(Device.mProject);
@@ -843,7 +847,7 @@ void CParticleEffect::Render(float, bool)
                 if (GetHudMode())
                 {
                     Device.mProject.build_projection(deg2rad(psHUD_FOV * Device.fFOV), Device.fASPECT, HUD_VIEWPORT_NEAR,
-                        g_pGamePersistent->Environment().CurrentEnv.far_plane);
+                        g_pGamePersistent->Environment().CurrentEnv->far_plane);
 
                     Device.mFullTransform.mul(Device.mProject, Device.mView);
                     RCache.set_xform_project(Device.mProject);

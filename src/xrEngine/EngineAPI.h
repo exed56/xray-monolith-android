@@ -8,6 +8,8 @@
 #define AFX_ENGINEAPI_H__CF21372B_C8B8_4891_82FC_D872C84E1DD4__INCLUDED_
 #pragma once
 
+#include <array>
+
 // Abstract 'Pure' class for DLL interface
 class ENGINE_API DLL_Pure
 {
@@ -35,6 +37,20 @@ typedef void __cdecl VTPause(void);
 typedef void __cdecl VTResume(void);
 };
 
+// XR_MONOLITH_PORT: интерфейс модуля рендера (из openxray-android).
+// Нужен, потому что слой рендера не может быть прямой зависимостью xrEngine:
+// инициализация идёт через виртуальный модуль, который регистрирует
+// GEnv.Render/GEnv.RenderFactory/GEnv.UIRender.
+class XR_NOVTABLE RendererModule
+{
+public:
+    virtual ~RendererModule() = default;
+    virtual const xr_vector<std::pair<pcstr, int>>& ObtainSupportedModes() = 0;
+    virtual bool CheckGameRequirements() = 0;
+    virtual void SetupEnv(pcstr mode) = 0;
+    virtual void ClearEnv() = 0;
+};
+
 class ENGINE_API CEngineAPI
 {
 private:
@@ -57,6 +73,23 @@ public:
 	void Destroy();
 
 	void CreateRendererList();
+	// XR_MONOLITH_PORT: вариант со списком модулей рендера (openxray).
+	void CreateRendererList(const std::array<RendererModule*, 2>& modules);
+
+	// XR_MONOLITH_PORT: инициализация GL-рендера через модуль (Android).
+	void InitializeRendererModule();
+
+	// XR_MONOLITH_PORT: выбор режима рендера и поднятие GEnv.
+	// Модуль рендера выставляет GEnv.Render / GEnv.RenderFactory / GEnv.DU /
+	// GEnv.UIRender. Без этого все FactoryPtr движка и любой вызов
+	// GEnv.Render->... падают на nullptr.
+	// mode — желаемый режим ("renderer_r2"); если модуль его не поддерживает,
+	// берётся первый доступный.
+	void SelectRenderer(pcstr mode);
+
+	// XR_MONOLITH_PORT: текущий режим по значению консольной команды
+	// "renderer" (nullptr, если команда ещё не выполнялась).
+	pcstr CurrentRendererMode() const;
 
 	CEngineAPI();
 	~CEngineAPI();

@@ -4,6 +4,7 @@
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/Rain.h"
 #include "../../xrEngine/device.h"
+#include "../../Common/FSMacros.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -20,6 +21,9 @@ static const float drop_max_angle = deg2rad(10.f);
 static const float drop_max_wind_vel = 20.0f;
 static const float drop_speed_min = 40.f;
 static const float drop_speed_max = 80.f;
+// XR_MONOLITH_PORT: скорость капли для CEffect_Rain::Born (в монолите
+// это третий аргумент; в openxray его не было).
+static const float drop_speed = 1.0f;
 
 const int max_particles = 1000;
 const int particles_cache = 400;
@@ -45,7 +49,7 @@ void dxRainRender::Copy(IRainRender& _in) { *this = *(dxRainRender*)&_in; }
 
 void dxRainRender::Render(CEffect_Rain& owner)
 {
-    float factor = g_pGamePersistent->Environment().CurrentEnv.rain_density;
+    float factor = g_pGamePersistent->Environment().CurrentEnv->rain_density;
     if (factor < EPS_L)
         return;
 
@@ -57,15 +61,18 @@ void dxRainRender::Render(CEffect_Rain& owner)
         owner.items.reserve(desired_items);
         while (owner.items.size() < desired_items)
         {
-            CEffect_Rain::Item one;
-            owner.Born(one, source_radius);
-            owner.items.push_back(one);
+            // XR_MONOLITH_PORT: CEffect_Rain::Item — private-вложенный тип
+            // монолитного CEffect_Rain, имя недоступно — создаём элемент
+            // через сам вектор. Второй аргумент Born (скорость капли) в
+            // монолите обязателен (в openxray его не было).
+            owner.items.emplace_back();
+            owner.Born(owner.items.back(), source_radius, drop_speed);
         }
     }
 
     // visual
     const float factor_visual = factor / 2.f + .5f;
-    const Fvector3 f_rain_color = g_pGamePersistent->Environment().CurrentEnv.rain_color;
+    const Fvector3 f_rain_color = g_pGamePersistent->Environment().CurrentEnv->rain_color;
     const u32 u_rain_color = color_rgba_f(f_rain_color.x, f_rain_color.y, f_rain_color.z, factor_visual);
 
     const float b_radius_wrap_sqr = _sqr((source_radius + .5f));
@@ -85,12 +92,12 @@ void dxRainRender::Render(CEffect_Rain& owner)
     for (u32 I = 0; I < desired_items; I++)
     {
         // physics and time control
-        CEffect_Rain::Item& one = owner.items[I];
+        auto& one = owner.items[I];
 
         if (one.dwTime_Hit < Device.dwTimeGlobal)
             owner.Hit(one.Phit);
         if (one.dwTime_Life < Device.dwTimeGlobal)
-            owner.Born(one, source_radius);
+            owner.Born(one, source_radius, drop_speed);
 
         // последняя дельта ??
         //.		float xdt		= float(one.dwTime_Hit-Device.dwTimeGlobal)/1000.f;
@@ -202,7 +209,8 @@ void dxRainRender::Render(CEffect_Rain& owner)
     }
 
     // Particles
-    CEffect_Rain::Particle* P = owner.particle_active;
+    // XR_MONOLITH_PORT: CEffect_Rain::Particle — private-вложенный тип.
+    auto* P = owner.particle_active;
     if (nullptr == P)
         return;
 
@@ -221,7 +229,7 @@ void dxRainRender::Render(CEffect_Rain& owner)
         u16* i_ptr = _IS.Lock(iCount_Lock, i_offset);
         while (P)
         {
-            CEffect_Rain::Particle* next = P->next;
+            auto* next = P->next;
 
             // Update
             // P can be zero sometimes and it crashes

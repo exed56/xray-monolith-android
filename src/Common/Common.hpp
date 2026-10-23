@@ -6,5 +6,5 @@
 #include "../Include/xrAPI/xrAPI.h"
 
 #ifdef XR_COMPILER_MSVC
-#   include "submodule_check.hpp"
+#   include "../../Externals/submodule_check.hpp"
 #endif

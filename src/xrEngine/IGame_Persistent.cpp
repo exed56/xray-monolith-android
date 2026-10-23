@@ -10,7 +10,7 @@
 # include "IGame_Level.h"
 # include "XR_IOConsole.h"
 # include "Render.h"
-# include "ps_instance.h"
+# include "PS_instance.h"
 # include "CustomHUD.h"
 # include "perlin.h"
 #endif
@@ -198,7 +198,7 @@ void IGame_Persistent::Prefetch()
 		FS.file_list(fset, "$game_textures$", FS_ListFiles, folder);
 
 		for (FS_FileSet::iterator it = fset.begin(); it != fset.end(); it++)
-			Device.m_pRender->ResourcesPrefetchCreateTexture(it->name.c_str());
+			GEnv.Render->ResourcesPrefetchCreateTexture(it->name.c_str());
 	};
 
 	if (m_textures_prefetch_config->section_exist("prefetch_folders"))
@@ -239,10 +239,10 @@ void IGame_Persistent::Prefetch()
 	{
 		CInifile::Sect const& sect = m_textures_prefetch_config->r_section("prefetch_textures");
 		for (CInifile::SectCIt I = sect.Data.begin(); I != sect.Data.end(); I++)
-			Device.m_pRender->ResourcesPrefetchCreateTexture(I->first.c_str());
+			GEnv.Render->ResourcesPrefetchCreateTexture(I->first.c_str());
 	}
 
-	Device.m_pRender->ResourcesDeferredUpload();
+	GEnv.Render->ResourcesDeferredUpload();
 
 	Msg("* [x-ray]: Prefetched Data");
 	p_time = 1000.f * Device.GetTimerGlobal()->GetElapsed_sec() - p_time;
@@ -344,7 +344,7 @@ void IGame_Persistent::destroy_particles(const bool& all_particles)
 void IGame_Persistent::OnAssetsChanged()
 {
 #ifndef _EDITOR
-	Device.m_pRender->OnAssetsChanged(); //Resources->m_textures_description.Load();
+	GEnv.Render->OnAssetsChanged(); //Resources->m_textures_description.Load();
 #endif
 }
 

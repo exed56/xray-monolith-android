@@ -108,9 +108,23 @@ IC int CObjectFactory::script_clsid(const CLASS_ID& clsid) const
 }
 
 #ifndef NO_XR_GAME
+IC bool CObjectFactory::has_item(const CLASS_ID& clsid) const
+{
+	actualize();
+	const_iterator I = std::lower_bound(clsids().begin(), clsids().end(), clsid, CObjectItemPredicate());
+	return (I != clsids().end()) && ((*I)->clsid() == clsid);
+}
+
 IC CObjectFactory::CLIENT_BASE_CLASS* CObjectFactory::client_object(const CLASS_ID& clsid) const
 {
-	return (item(clsid).client_object());
+	// XR_MONOLITH_PORT: item() VERIFY-ит отсутствующий clsid, но в Release
+	// VERIFY может быть выключен, и тогда возвращается мусорный указатель.
+	// Не падаем при отсутствии класса: вызывающий код обработает nullptr.
+	actualize();
+	const_iterator I = std::lower_bound(clsids().begin(), clsids().end(), clsid, CObjectItemPredicate());
+	if ((I == clsids().end()) || ((*I)->clsid() != clsid))
+		return (nullptr);
+	return ((*I)->client_object());
 }
 
 IC CObjectFactory::SERVER_BASE_CLASS* CObjectFactory::server_object(const CLASS_ID& clsid, LPCSTR section) const

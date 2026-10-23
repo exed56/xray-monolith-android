@@ -1,4 +1,5 @@
 #include "../../../xrCore/stdafx.h"
+#include "../../../Common/FSMacros.hpp"
 #pragma hdrstop
 
 #include "Blender_BmmD.h"

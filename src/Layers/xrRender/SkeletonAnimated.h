@@ -2,7 +2,9 @@
 
 #include "SkeletonCustom.h"
 #include "Animation.h"
-#include "xrCore/Animation/SkeletonMotions.hpp"
+// XR_MONOLITH_PORT: система анимации в монолите живёт в
+// src/xrEngine/SkeletonMotions.h (в openxray — src/xrCore/Animation/SkeletonMotions.hpp).
+#include "../../xrEngine/SkeletonMotions.h"
 
 #include "../../Include/xrRender/KinematicsAnimated.h"
 #include "../../Include/xrRender/RenderVisual.h"
@@ -185,8 +187,10 @@ public:
         LPCSTR N, BOOL bMixIn = TRUE, PlayCallback Callback = nullptr, LPVOID CallbackParam = nullptr, u8 channel = 0);
     CBlend* PlayCycle(
         MotionID M, BOOL bMixIn = TRUE, PlayCallback Callback = nullptr, LPVOID CallbackParam = nullptr, u8 channel = 0);
+    // XR_MONOLITH_PORT: параметр speed (множитель скорости анимации) —
+    // как в монолите, см. IKinematicsAnimated::PlayCycle.
     CBlend* PlayCycle(u16 partition, MotionID M, BOOL bMixIn = TRUE, PlayCallback Callback = nullptr,
-        LPVOID CallbackParam = nullptr, u8 channel = 0);
+        LPVOID CallbackParam = nullptr, u8 channel = 0, float speed = 1.f);
     // fx'es
     MotionID ID_FX(LPCSTR N);
     MotionID ID_FX_Safe(LPCSTR N);

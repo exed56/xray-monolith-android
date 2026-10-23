@@ -295,8 +295,9 @@ static u32 const actuality_update_time = 120;
 		if (!m_awards_store->is_sake_equal_to_file() ||
 			!m_best_scores_store->is_sake_equal_to_file())
 		{
-			__time32_t current_time;
-			_time32(&current_time);
+			// XR_MONOLITH_PORT: MSVC _time32 нет в Bionic — время берём из
+			// POSIX time() (секунды с эпохи, тот же смысл).
+			__time32_t current_time = static_cast<__time32_t>(time(nullptr));
 
 			__time32_t last_submit_time = static_cast<__time32_t>(
 				m_dsigned_reader.get_ltx().r_u32(

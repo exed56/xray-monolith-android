@@ -23,6 +23,22 @@
 //#include "lua/library_linkage.h"
 //-AVO
 
+// XR_MONOLITH_PORT: константы точки входа Windows DLL на других платформах
+// не объявлены. Здесь они нужны, потому что DllMainXrGame() вызывается из
+// xrEngine/EngineAPI.cpp. Дублируем значения windows.h.
+#ifndef DLL_PROCESS_DETACH
+#define DLL_PROCESS_DETACH 0
+#endif
+#ifndef DLL_PROCESS_ATTACH
+#define DLL_PROCESS_ATTACH 1
+#endif
+#ifndef DLL_THREAD_DETACH
+#define DLL_THREAD_DETACH 3
+#endif
+#ifndef DLL_THREAD_ATTACH
+#define DLL_THREAD_ATTACH 2
+#endif
+
 //#pragma comment(lib,"ode.lib")
 //#pragma comment(lib,"xrEngine.lib")
 
@@ -30,10 +46,13 @@ extern "C" {
 DLL_API DLL_Pure* __cdecl xrFactory_Create(CLASS_ID clsid)
 {
 	DLL_Pure* object = object_factory().client_object(clsid);
-#ifdef DEBUG
-		if (!object)
-			return			(0);
-#endif
+	if (!object)
+	{
+		string16 clsid_name;
+		CLSID2TEXT(clsid, clsid_name);
+		Msg("! xrFactory_Create: no client object for clsid '%s'", clsid_name);
+		return (0);
+	}
 	object->CLS_ID = clsid;
 	return (object);
 }
@@ -54,8 +73,10 @@ BOOL DllMainXrGame(HANDLE hModule, u32 ul_reason_for_call, LPVOID lpReserved)
 	{
 	case DLL_PROCESS_ATTACH:
 		{
+			Msg("~ DllMainXrGame ATTACH");
 			// register console commands
 			CCC_RegisterCommands();
+			Msg("~ DllMainXrGame ATTACH done");
 			// keyboard binding
 			CCC_RegisterInput();
 

@@ -3,7 +3,7 @@
 // XR_MONOLITH_PORT: в монолите xr_allocator — не шаблон (xrCore/
 // _stl_extensions.h), а openxray использует шаблонный xalloc<T> =
 // xalloc<T>. Используем xalloc напрямую.
-#include "xrCore/_stl_extensions.h"
+#include "../_stl_extensions.h"
 
 // Both xr_fixed_map and xr_fixed_map_node doesn't support move operation
 // Trying to do so will result in a crash at some point

@@ -112,7 +112,7 @@ void CLevelGraph::draw_nodes	()
 
 	for ( ; I != E; ++I)
 	{
-		const CLevelGraph::CVertex&	N	= *I;
+		const CLevelGraph::CLevelVertex&	N	= *I;
 		Fvector			PC;
 		PC				= vertex_position(N);
 

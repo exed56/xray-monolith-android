@@ -15,7 +15,7 @@
 #include "./detail_path_manager.h"
 
 #ifdef DEBUG
-#	include "custommonster.h"
+#	include "CustomMonster.h"
 #endif
 
 CDetailPathManager::CDetailPathManager(CRestrictedObject* object)

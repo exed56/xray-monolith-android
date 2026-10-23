@@ -9,17 +9,12 @@
 #ifndef STALKER_MOVEMENT_PARAMS_H_INCLUDED
 #define STALKER_MOVEMENT_PARAMS_H_INCLUDED
 
-namespace MonsterSpace
-{
-};
-
-namespace MovementManager
-{
-};
-
-namespace DetailPathManager
-{
-};
+// XR_MONOLITH_PORT: в монолите здесь опережающие объявления перечислений,
+// но поля класса требуют ПОЛНЫХ типов — поэтому подключаем настоящие
+// заголовки с определениями.
+#include "ai_monster_space.h"
+#include "movement_manager_space.h"
+#include "detail_path_manager_space.h"
 
 namespace smart_cover
 {

@@ -13,17 +13,17 @@ file(GLOB XRPHYSICS_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp"
 if (ANDROID)
     list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")
     list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
+    list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX "knoopc")
+    list(FILTER XRPHYSICS_HEADERS EXCLUDE REGEX "knoopc")
     # dcTriListCollider.cpp уже #include-ится из dTriList.cpp (ради инлайна),
     # поэтому отдельный объект даёт дубли символов. В xrPhysics.vcxproj он
     # тоже помечен ExcludedFromBuild.
     list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX ".*dcTriListCollider\\.cpp$")
 endif()
 
-# XR_MONOLITH_PORT: вариант коллайдера для Windows. В монолите он
-# тоже не собирался (использует GMLibrary(), которого нет в движке),
-# поэтому на Android исключаем.
-list(FILTER XRPHYSICS_SOURCES EXCLUDE REGEX "knoopc")
-list(FILTER XRPHYSICS_HEADERS EXCLUDE REGEX "knoopc")
+# XR_MONOLITH_PORT: коллайдер tri-colliderknoopc требует GMLibrary из ODE
+# (её нет в порте), поэтому исключаем. Символ dTriListClass, на который
+# ссылается Physical.cpp, определяется в Physics_stub.cpp.
 
 add_library(xrPhysics_obj OBJECT ${XRPHYSICS_SOURCES} ${XRPHYSICS_HEADERS})
 

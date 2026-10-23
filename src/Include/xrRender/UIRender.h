@@ -11,11 +11,14 @@ template <class T> struct _vector2;
 using Fvector2 = _vector2<float>;
 // XR_MONOLITH_PORT: Fmatrix в монолите — это typedef (xrCore/_matrix.h),
 // здесь объявлять struct нельзя.
-#include "xrCore/_matrix.h"
+#include "../../xrCore/_matrix.h"
 
 class IUIRender
 {
 public:
+    // XR_MONOLITH_PORT: метод из монолита — активное разрешение текстур UI.
+    virtual void GetActiveTextureResolution(Fvector2& res) = 0;
+
     enum ePrimitiveType
     {
         ptNone = -1,

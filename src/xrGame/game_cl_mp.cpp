@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/windows.h"
 #include "game_cl_mp.h"
 #include "xr_level_controller.h"
 #include "../xrServerEntities/xrMessages.h"

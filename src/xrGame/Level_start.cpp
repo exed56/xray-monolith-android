@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "Level.h"
 #include "Level_Bullet_Manager.h"
 #include "xrServer.h"
@@ -33,6 +34,18 @@ void CLevel::net_StartPlayDemo()
 bool CLevel::net_Start(const char* op_server, const char* op_client)
 {
 	net_start_result_total = TRUE;
+
+#ifdef XR_PLATFORM_ANDROID
+	// The new-game UI sends "main_menu off" right after "start ...". On this
+	// build that console command can leave the menu active, so the level loads
+	// behind a frozen main menu and the player sees nothing happen. Close the
+	// menu here, where KERNEL:start is already guaranteed to run.
+	if (MainMenu() && MainMenu()->IsActive())
+	{
+		Msg("~ CLevel::net_Start: closing active main menu before loading");
+		MainMenu()->Activate(false);
+	}
+#endif
 
 	pApp->LoadBegin();
 

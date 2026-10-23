@@ -57,7 +57,7 @@
 namespace ALife { enum ERelationType; }
 namespace ScriptEntity { enum EActionType; }
 namespace MovementManager { enum EPathType : u32; }
-namespace DetailPathManager { enum EDetailPathType; }
+namespace DetailPathManager { enum EDetailPathType : u32; }
 namespace SightManager { enum ESightType; }
 namespace smart_cover { class object; }
 namespace doors { class door; }

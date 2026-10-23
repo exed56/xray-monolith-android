@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #include "IGame_Level.h"
 
 //#include "../Layers/xrRender/xr_effgamma.h"
@@ -599,11 +600,11 @@ public:
 		}
 
 		RECT winRect;
-		GetClientRect(Device.m_hWnd, &winRect);
+			// XR_MONOLITH_PORT: GetClientRect (Win32) — на Android размер окна из SDL.
 		Device.clientWidth = winRect.right;
 		Device.clientHeight = winRect.bottom;
-		MapWindowPoints(Device.m_hWnd, nullptr, reinterpret_cast<LPPOINT>(&winRect), 2);
-		ClipCursor(&winRect);
+			// XR_MONOLITH_PORT: MapWindowPoints (Win32) — на Android координаты уже в окне.
+			// XR_MONOLITH_PORT: ClipCursor (Win32) — на Android курсор не ограничивается.
 	}
 };
 //-----------------------------------------------------------------------
@@ -632,13 +633,13 @@ public:
 	{
 		CCC_Float::Execute(args);
 		//Device.Gamma.Gamma (ps_gamma);
-		Device.m_pRender->setGamma(ps_gamma);
+		GEnv.Render->setGamma(ps_gamma);
 		//Device.Gamma.Brightness (ps_brightness);
-		Device.m_pRender->setBrightness(ps_brightness);
+		GEnv.Render->setBrightness(ps_brightness);
 		//Device.Gamma.Contrast (ps_contrast);
-		Device.m_pRender->setContrast(ps_contrast);
+		GEnv.Render->setContrast(ps_contrast);
 		//Device.Gamma.Update ();
-		Device.m_pRender->updateGamma();
+		GEnv.Render->updateGamma();
 	}
 };
 
@@ -743,6 +744,11 @@ public:
 		bool isR2 = strcmp("renderer_r2a", renderer_name) == 0;
 		isR2 |= strcmp("renderer_r2", renderer_name) == 0;
 		isR2 |= strcmp("renderer_r2.5", renderer_name) == 0;
+		// XR_MONOLITH_PORT: на Android GL-бэкенд — это и есть R2-рендерер,
+		// поэтому "renderer_rgl" тоже считаем R2. По флагу rsR2 игровой код
+		// (Torch, Flashlight, CustomZone, ZoneCampfire) выбирает поведение,
+		// а HW — формат depth-буфера.
+		isR2 |= strcmp("renderer_rgl", renderer_name) == 0;
 		psDeviceFlags.set(rsR2, isR2);
 		psDeviceFlags.set(rsR3, strcmp("renderer_r3", renderer_name) == 0);
 		psDeviceFlags.set(rsR4, strcmp("renderer_r4", renderer_name) == 0);
@@ -887,7 +893,9 @@ public:
 
 	virtual xr_token* GetToken()
 	{
-		tokens = vid_monitor_token;
+		// XR_MONOLITH_PORT: в монолите vid_monitor_token — массив токенов,
+		// в openxray-варианте — вектор; берём данные из вектора.
+		tokens = vid_monitor_token.empty() ? nullptr : &vid_monitor_token[0];
 		return inherited::GetToken();
 	}
 

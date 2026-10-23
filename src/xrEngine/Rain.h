@@ -67,6 +67,8 @@ private:
 	*/
 
 	// Data and logic
+public:
+	// XR_MONOLITH_PORT: используется слоем рендера (dxRainRender).
 	xr_vector<Item> items;
 	States state;
 

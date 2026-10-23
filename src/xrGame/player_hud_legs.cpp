@@ -160,6 +160,41 @@ bool player_legs_controller::ensure_model(const shared_str& sect, const shared_s
 
 // TODO : clean up later
 float legs_spine_offset_y = 0.1f;
+
+// XR_MONOLITH_PORT: в openxray-API IKinematics нет метода CopyBonesFrom
+// (в монолите он был в слое рендера, src/Layers/xrRender/SkeletonCustom.cpp).
+// Копирование позы реализовано здесь через публичный API IKinematics.
+static void copy_bones_from(IKinematics* dst, IKinematics* src)
+{
+    if (!dst || !src || dst == src)
+        return;
+
+    const u16 dst_count = dst->LL_BoneCount();
+    for (u16 i = 0; i < dst_count; ++i)
+    {
+        LPCSTR bone_name = dst->LL_BoneName_dbg(i);
+        if (!bone_name)
+            continue;
+
+        const u16 src_id = src->LL_BoneID(bone_name);
+        if (src_id == BI_NONE)
+            continue;
+
+        CBoneInstance& dst_bone = dst->LL_GetBoneInstance(i);
+        const CBoneInstance& src_bone = src->LL_GetBoneInstance(src_id);
+
+        // Скрытые кости остаются «свёрнутыми», но сохраняют позу.
+        dst_bone.mTransformHidden = src_bone.mTransform;
+        if (dst->LL_GetBoneVisible(i))
+        {
+            dst_bone.mTransform = src_bone.mTransform;
+            dst_bone.mRenderTransform = src_bone.mRenderTransform;
+        }
+    }
+
+    dst->CalculateBones_Invalidate();
+}
+
 void player_legs_controller::copy_bones_from_actor(CActor* actor)
 {
     if (!actor || !m_model || !m_shadow_model)
@@ -172,10 +207,10 @@ void player_legs_controller::copy_bones_from_actor(CActor* actor)
     actor_K->CalculateBones(TRUE);
 
     // Full body for shadows
-    m_shadow_model->CopyBonesFrom(actor_K);
+    copy_bones_from(m_shadow_model, actor_K);
 
     // Legs only for the main pass
-    m_model->CopyBonesFrom(actor_K);
+    copy_bones_from(m_model, actor_K);
 
     if (auto BoneID = m_model->LL_BoneID("bip01_spine"); BoneID != BI_NONE)
     {

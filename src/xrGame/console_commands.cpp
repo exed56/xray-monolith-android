@@ -1,4 +1,8 @@
 #include "../xrServerEntities/pch_script.h"
+// XR_MONOLITH_PORT: флага flPrintLTX в openxray-API CLocatorAPI нет —
+// используем локальное определение того же бита.
+#include "xr_fs_flags.h"
+#include "../xrEngine/defines.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"
 #include "../xrEngine/CustomHUD.h"
@@ -24,7 +28,7 @@
 #include "../xrServerEntities/script_process.h"
 #include "../xrServerEntities/xrServer_Objects.h"
 #include "ui/UIMainIngameWnd.h"
-//#include "../xrPhysics/PhysicsGamePars.h"
+//#include "PhysicsGamePars.h"
 #include "../xrPhysics/IPHWorld.h"
 #include "string_table.h"
 #include "autosave_manager.h"
@@ -48,7 +52,7 @@
 #include "saved_game_wrapper.h"
 #include "level_graph.h"
 #include "game_graph.h"
-//#include "../xrEngine/resourcemanager.h"
+//#include "../Layers/xrRender/ResourceManager.h"
 //#include "../xrEngine/doug_lea_memory_allocator.h"
 #include "cameralook.h"
 #include "character_hit_animations_params.h"
@@ -238,8 +242,9 @@ extern CrosshairSettings g_crosshair_weapon_far;
 extern CrosshairSettings g_crosshair_device_near;
 extern CrosshairSettings g_crosshair_device_far;
 
-#define Concat2(a, b) #a ## b
-#define Concat3(a, b, c) #a ## b ## #c
+// XR_MONOLITH_PORT: без ## — clang не допускает склейку строкового литерала
+#define Concat2(a, b) #a #b
+#define Concat3(a, b, c) #a #b #c
 
 #define CrosshairBaseCommands(crosshair, suffix) \
 	CMD3(CCC_Mask, Concat2(g_crosshair_, suffix), &crosshair.flags, CROSSHAIR_SHOW); \
@@ -382,7 +387,7 @@ static void full_memory_stats()
 
 	//if (Device.Resources)	Device.Resources->_GetMemoryUsage	(m_base,c_base,m_lmaps,c_lmaps);
 	//	Resource check moved to m_pRender
-	if (Device.m_pRender) Device.m_pRender->ResourcesGetMemoryUsage(m_base, c_base, m_lmaps, c_lmaps);
+	if (GEnv.Render) GEnv.Render->ResourcesGetMemoryUsage(m_base, c_base, m_lmaps, c_lmaps);
 
 	log_vminfo();
 
@@ -1118,7 +1123,7 @@ public:
 #ifdef DEBUG
 		timer.Start();
 #endif
-		MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, S1);
+		MainMenu()->Screenshot(IRender::SM_FOR_GAMESAVE, S1);
 
 #ifdef DEBUG
 		Msg("Screenshot overhead : %f milliseconds", timer.GetElapsed_sec()*1000.f);
@@ -1998,6 +2003,7 @@ public:
 
 	virtual void Execute(LPCSTR args)
 	{
+		Msg("~ CCC_MainMenu::Execute args='%s'", args);
 		bool bWhatToDo = TRUE;
 		if (0 == xr_strlen(args))
 		{
@@ -2514,6 +2520,7 @@ public:
 
 void CCC_RegisterCommands()
 {
+	Msg("~ CCC_RegisterCommands begin console=%p", Console);
 	//Not needed for a singleplayer-only mod
 	//g_OptConCom.Init();
 
@@ -2754,7 +2761,7 @@ void CCC_RegisterCommands()
 		CMD1(CCC_ScriptCommand, "run_string");
 		//CMD3(CCC_Mask, "g_no_clip", &psActorFlags, AF_NO_CLIP);
 		CMD1(CCC_PHGravity, "ph_gravity");
-		CMD3(CCC_Mask, "log_missing_ini", &FS.m_Flags, FS.flPrintLTX);
+		CMD3(CCC_Mask, "log_missing_ini", &FS.m_Flags, FS_FL_PRINT_LTX);
 		CMD4(CCC_Float, "g_end_modif", &g_end_modif, 0.f, 10.f);
 	}
 #endif // MASTER_GOLD
@@ -3061,6 +3068,7 @@ void CCC_RegisterCommands()
 
 	CMD3(CCC_Mask, "cl_dynamiccrosshair", &psHUD_Flags, HUD_CROSSHAIR_DYNAMIC);
 	CMD1(CCC_MainMenu, "main_menu");
+	Msg("~ CCC_RegisterCommands: after main_menu total=%u", (u32)Console->Commands.size());
 
 #ifndef MASTER_GOLD
 	CMD1(CCC_StartTimeSingle, "start_time_single");

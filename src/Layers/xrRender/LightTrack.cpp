@@ -171,7 +171,7 @@ void CROS_impl::update(IRenderable* O)
     dwFrame = Device.dwFrame;
     if (nullptr == O)
         return;
-    if (nullptr == O->GetRenderData().visual)
+    if (nullptr == O->renderable.visual)
         return;
     VERIFY(dynamic_cast<CROS_impl*>(O->renderable_ROS()));
     // float	dt			=	Device.fTimeDelta;
@@ -179,9 +179,9 @@ void CROS_impl::update(IRenderable* O)
     IGameObject* _object = dynamic_cast<IGameObject*>(O);
 
     // select sample, randomize position inside object
-    vis_data& vis = O->GetRenderData().visual->getVisData();
+    vis_data& vis = O->renderable.visual->getVisData();
     Fvector position;
-    O->GetRenderData().xform.transform_tiny(position, vis.sphere.P);
+    O->renderable.xform.transform_tiny(position, vis.sphere.P);
     position.y += .3f * vis.sphere.R;
     Fvector direction;
     direction.random_dir();
@@ -203,9 +203,9 @@ void CROS_impl::update(IRenderable* O)
     // Process ambient lighting and approximate average lighting
     // Process our lights to find average luminescences
     const auto& desc = g_pGamePersistent->Environment().CurrentEnv;
-    Fvector accum = {desc.ambient.x, desc.ambient.y, desc.ambient.z};
-    Fvector hemi = {desc.hemi_color.x, desc.hemi_color.y, desc.hemi_color.z};
-    Fvector sun_ = {desc.sun_color.x, desc.sun_color.y, desc.sun_color.z};
+    Fvector accum = {desc->ambient.x, desc->ambient.y, desc->ambient.z};
+    Fvector hemi = {desc->hemi_color.x, desc->hemi_color.y, desc->hemi_color.z};
+    Fvector sun_ = {desc->sun_color.x, desc->sun_color.y, desc->sun_color.z};
     if (MODE & IRender_ObjectSpecific::TRACE_HEMI)
         hemi.mul(hemi_smooth);
     else
@@ -265,9 +265,9 @@ void CROS_impl::update(IRenderable* O)
         }
 #endif
 
-        //		lacc.x		*= desc.lmap_color.x;
-        //		lacc.y		*= desc.lmap_color.y;
-        //		lacc.z		*= desc.lmap_color.z;
+        //		lacc.x		*= desc->lmap_color.x;
+        //		lacc.y		*= desc->lmap_color.y;
+        //		lacc.z		*= desc->lmap_color.z;
         //		Msg				("- rgb[%f,%f,%f]",lacc.x,lacc.y,lacc.z);
         accum.add(lacc);
     }
@@ -299,7 +299,7 @@ void CROS_impl::smart_update(IRenderable* O)
 {
     if (!O)
         return;
-    if (0 == O->GetRenderData().visual)
+    if (0 == O->renderable.visual)
         return;
 
     --ticks_to_update;
@@ -307,8 +307,8 @@ void CROS_impl::smart_update(IRenderable* O)
     //	Acquire current position
     Fvector position;
     VERIFY(dynamic_cast<CROS_impl*>(O->renderable_ROS()));
-    vis_data& vis = O->GetRenderData().visual->getVisData();
-    O->GetRenderData().xform.transform_tiny(position, vis.sphere.P);
+    vis_data& vis = O->renderable.visual->getVisData();
+    O->renderable.xform.transform_tiny(position, vis.sphere.P);
 
     if (ticks_to_update <= 0)
     {
@@ -445,7 +445,7 @@ void CROS_impl::prepare_lights(Fvector& position, IRenderable* O)
     IGameObject* _object = dynamic_cast<IGameObject*>(O);
     float dt = Device.fTimeDelta;
 
-    vis_data& vis = O->GetRenderData().visual->getVisData();
+    vis_data& vis = O->renderable.visual->getVisData();
     float radius;
     radius = vis.sphere.R;
     // light-tracing
@@ -459,9 +459,9 @@ void CROS_impl::prepare_lights(Fvector& position, IRenderable* O)
 
         static xr_vector<ISpatial*> lstSpatial;
 #if RENDER != R_R1
-        g_pGamePersistent->SpatialSpace.q_box(lstSpatial, 0, STYPE_LIGHTSOURCEHEMI, position, bb_size);
+        g_SpatialSpace->q_box(lstSpatial, 0, STYPE_LIGHTSOURCEHEMI, position, bb_size);
 #else
-        g_pGamePersistent->SpatialSpace.q_box(lstSpatial, 0, STYPE_LIGHTSOURCE, position, bb_size);
+        g_SpatialSpace->q_box(lstSpatial, 0, STYPE_LIGHTSOURCE, position, bb_size);
 #endif
         for (u32 o_it = 0; o_it < lstSpatial.size(); o_it++)
         {

@@ -10,17 +10,19 @@
 // (0x0550) that xrEngine stdafx.h defines.
 
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #include "MonitorList.h"
 
 	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
 	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 #include <cfgmgr32.h>
 #include <initguid.h>
-#include <devpkey.h>
+#ifdef XR_PLATFORM_WINDOWS
+#   include <devpkey.h>
+#endif
 #include "./device.h"
 
 
-ENGINE_API xr_token* vid_monitor_token = nullptr;
 ENGINE_API xr_string  vid_monitor_name  = "Auto";
 ENGINE_API volatile long g_monitor_list_dirty = 0;
 

@@ -40,13 +40,8 @@ typedef wchar_t WCHAR;
 #define DPNSVR_ERROR_USER 0x80004005L
 
 // --- GUID ------------------------------------------------------------------
-struct GUID
-{
-	unsigned long Data1;
-	unsigned short Data2;
-	unsigned short Data3;
-	unsigned char  Data4[8];
-};
+// XR_MONOLITH_PORT: определение GUID вынесено в общий заголовок-заглушку.
+#include "Common/compat/guid.h"
 
 inline bool operator==(const GUID& a, const GUID& b)
 {

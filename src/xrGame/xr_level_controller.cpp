@@ -1,5 +1,9 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/dinput.h"
 #include <dinput.h>
+// XR_MONOLITH_PORT: недостающие коды клавиш DirectInput (в заглушке
+// compat/dinput.h есть только часть таблицы).
+#include "xr_dinput_keys.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_input.h"
 #include "../xrEngine/xr_ioc_cmd.h"

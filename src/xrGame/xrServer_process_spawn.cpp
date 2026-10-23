@@ -4,7 +4,7 @@
 #include "../xrServerEntities/smart_cast.h"
 
 #ifdef DEBUG
-#	include "xrserver_objects_alife_items.h"
+#	include "../xrServerEntities/xrServer_Objects_ALife_Items.h"
 #endif
 
 CSE_Abstract* xrServer::Process_spawn(NET_Packet& P, ClientID sender, BOOL bSpawnWithClientsMainEntityAsParent,

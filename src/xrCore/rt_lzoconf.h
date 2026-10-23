@@ -108,8 +108,8 @@ extern "C" {
 #if !defined(LZO_UINT_MAX)
 #  if defined(LZO_ABI_LLP64) /* WIN64 */
 #    if defined(LZO_OS_WIN64)
-typedef unsigned __int64 lzo_uint;
-typedef __int64 lzo_int;
+typedef unsigned s64 lzo_uint;
+typedef s64 lzo_int;
 #    else
      typedef unsigned long long lzo_uint;
      typedef long long          lzo_int;

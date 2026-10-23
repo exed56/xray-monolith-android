@@ -34,19 +34,16 @@ void CUICheckButton::Update()
 
 void CUICheckButton::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
 	SetCheck(GetOptBoolValue());
 }
 
 void CUICheckButton::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
 	SaveOptBoolValue(GetCheck());
 }
 
 void CUICheckButton::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
 	m_opt_backup_value = GetCheck();
 }
 
@@ -58,7 +55,6 @@ bool CUICheckButton::IsChangedOptValue() const
 void CUICheckButton::UndoOptValue()
 {
 	SetCheck(m_opt_backup_value);
-	CUIOptionsItem::UndoOptValue();
 }
 
 

@@ -5,11 +5,11 @@
 #include "../../xrEngine/GameFont.h"
 #include "../../xrCore/_types.h"
 
-extern ENGINE_API bool g_bRendering;
+using namespace xray::render::RENDER_NAMESPACE;
+
+extern ENGINE_API BOOL g_bRendering;
 extern ENGINE_API Fvector2 g_current_font_scale;
 
-namespace xray::render::RENDER_NAMESPACE
-{
 dxFontRender::~dxFontRender()
 {
     pShader.destroy();
@@ -45,14 +45,10 @@ void dxFontRender::OnRender(CGameFont& owner)
         int count = 1;
 
         u32 length = owner.smart_strlen(owner.strings[i].string);
-        auto [actionsCount, actionsLength] = owner.get_actions_text_length(owner.strings[i].string);
-        length += actionsLength - actionsCount * 2;
 
         while ((i + count) < owner.strings.size())
         {
             u32 L = owner.smart_strlen(owner.strings[i + count].string);
-            auto [aC, aL] = owner.get_actions_text_length(owner.strings[i].string);
-            L += aL - aC * 2;
 
             if ((L + length) < MAX_MB_CHARS)
             {
@@ -73,9 +69,10 @@ void dxFontRender::OnRender(CGameFont& owner)
         for (; i < last; i++)
         {
             CGameFont::String& PS = owner.strings[i];
-            xr_wide_char wsStr[MAX_MB_CHARS];
+            wide_char wsStr[MAX_MB_CHARS];
 
-            const u16 len = owner.IsMultibyte() ? mbhMulti2Wide(wsStr, nullptr, MAX_MB_CHARS, PS.string) : xr_strlen(PS.string);
+            const u16 len = owner.IsMultibyte() ? mbhMulti2Wide(wsStr, nullptr, MAX_MB_CHARS, PS.string) :
+                                                  xr_strlen(PS.string);
 
             if (len)
             {
@@ -85,8 +82,17 @@ void dxFontRender::OnRender(CGameFont& owner)
                 float Y2 = Y + S;
                 float fSize = 0;
 
+                // XR_MONOLITH_PORT: в openxray здесь был поправочный коэффициент
+                // для «action mark»-ов (GAME_ACTION_MARK) — в монолите такой
+                // механики нет.
+                const float hs = fis_zero(owner.fHeight) ? 1.0f : (PS.height / owner.fHeight);
+
                 if (PS.align)
+                {
                     fSize = owner.IsMultibyte() ? owner.SizeOf_(wsStr) : owner.SizeOf_(PS.string);
+                    if (!fis_zero(owner.GetHeight()))
+                        fSize *= PS.height / owner.GetHeight();
+                }
 
                 switch (PS.align)
                 {
@@ -114,53 +120,36 @@ void dxFontRender::OnRender(CGameFont& owner)
 
                 for (u16 j = 0; j < len; j++)
                 {
+                    // XR_MONOLITH_PORT: в openxray здесь была обработка
+                    // action mark-ов (GAME_ACTION_MARK/EGameActions) — в
+                    // монолите их нет, рисуем символ как есть.
+                    const Fvector l =
+                        owner.IsMultibyte() ? owner.GetCharTC(wsStr[1 + j]) : owner.GetCharTC((u16)(u8)PS.string[j]);
+
+                    float scw = l.z * hs * g_current_font_scale.x;
+
+                    float fTCWidth = l.z / owner.vTS.x;
+
+                    if (!fis_zero(l.z))
+                    {
+                        float tu = (l.x / owner.vTS.x);
+                        float tv = (l.y / owner.vTS.y);
+
+                        v->set(X, Y2, clr2, tu, tv + owner.fTCHeight);
+                        v++;
+                        v->set(X, Y, clr, tu, tv);
+                        v++;
+                        v->set(X + scw, Y2, clr2, tu + fTCWidth, tv + owner.fTCHeight);
+                        v++;
+                        v->set(X + scw, Y, clr, tu + fTCWidth, tv);
+                        v++;
+                    }
+                    X += scw * owner.vInterval.x;
                     if (owner.IsMultibyte())
                     {
-                        if (wsStr[1 + j] == GAME_ACTION_MARK)
-                        {
-                            static_assert(kLASTACTION < type_max<u8>, "Modify the code to have more than 255 actions.");
-                            ++j;
-                            const EGameActions actionId = static_cast<EGameActions>(wsStr[1 + j]);
-
-                            cpcstr binding = GetActionBinding(actionId);
-
-                            xr_wide_char wideBinding[MAX_MB_CHARS];
-                            const auto bindingLen = mbhMulti2Wide(wideBinding, nullptr, MAX_MB_CHARS, binding);
-
-                            for (size_t k = 0; k < bindingLen; ++k)
-                            {
-                                const Fvector l = owner.GetCharTC(wideBinding[1 + k]);
-                                ImprintChar(l, owner, v, X, Y2, clr2, Y, clr, wsStr, j);
-                            }
-                        }
-                        else
-                        {
-                            const Fvector l = owner.GetCharTC(wsStr[1 + j]);
-                            ImprintChar(l, owner, v, X, Y2, clr2, Y, clr, wsStr, j);
-                        }
-                    }
-                    else
-                    {
-                        if (PS.string[j] == GAME_ACTION_MARK)
-                        {
-                            static_assert(kLASTACTION < type_max<u8>, "Modify the code to have more than 255 actions.");
-                            ++j;
-                            const EGameActions actionId = static_cast<EGameActions>(PS.string[j]);
-
-                            pcstr binding = GetActionBinding(actionId);
-
-                            while (binding[0])
-                            {
-                                const Fvector l = owner.GetCharTC((u16)(u8)binding[0]);
-                                ImprintChar(l, owner, v, X, Y2, clr2, Y, clr, wsStr, j);
-                                ++binding;
-                            }
-                        }
-                        else
-                        {
-                            const Fvector l = owner.GetCharTC((u16)(u8)PS.string[j]);
-                            ImprintChar(l, owner, v, X, Y2, clr2, Y, clr, wsStr, j);
-                        }
+                        X -= 2;
+                        if (IsNeedSpaceCharacter(wsStr[1 + j]))
+                            X += owner.fXStep;
                     }
                 }
             }
@@ -176,35 +165,3 @@ void dxFontRender::OnRender(CGameFont& owner)
         }
     }
 }
-
-inline void dxFontRender::ImprintChar(Fvector l, const CGameFont& owner, FVF::TL*& v, float& X, float Y2, u32 clr2, float Y, u32 clr, xr_wide_char* wsStr, int j)
-{
-    float scw = l.z * g_current_font_scale.x;
-
-    float fTCWidth = l.z / owner.vTS.x;
-
-    if (!fis_zero(l.z))
-    {
-        //float tu = (l.x / owner.vTS.x) + (0.5f / owner.vTS.x);
-        //float tv = (l.y / owner.vTS.y) + (0.5f / owner.vTS.y);
-        float tu = (l.x / owner.vTS.x);
-        float tv = (l.y / owner.vTS.y);
-
-        v->set(X, Y2, clr2, tu, tv + owner.fTCHeight);
-        v++;
-        v->set(X, Y, clr, tu, tv);
-        v++;
-        v->set(X + scw, Y2, clr2, tu + fTCWidth, tv + owner.fTCHeight);
-        v++;
-        v->set(X + scw, Y, clr, tu + fTCWidth, tv);
-        v++;
-    }
-    X += scw * owner.vInterval.x;
-    if (owner.IsMultibyte())
-    {
-        X -= 2;
-        if (IsNeedSpaceCharacter(wsStr[1 + j]))
-            X += owner.fXStep;
-    }
-}
-} // namespace xray::render::RENDER_NAMESPACE

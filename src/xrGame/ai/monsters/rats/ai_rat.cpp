@@ -22,6 +22,7 @@
 #include "../../../location_manager.h"
 #include "../../../../xrServerEntities/ai_sounds.h"
 #include "../../../sound_player.h"
+#include "../../../random32.h"
 #include "ai_rat_impl.h"
 #include "../../../ai_space.h"
 

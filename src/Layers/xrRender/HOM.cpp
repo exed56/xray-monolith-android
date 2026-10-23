@@ -3,13 +3,15 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../../xrCore/stdafx.h"
+#include "../../xrEngine/IGameFont.hpp"
 
 #include "../../xrCore/Threading/ParallelFor.hpp"
 
 #include "HOM.h"
+#include "../../xrCDB/xrCDB.h"
 #include "occRasterizer.h"
 #include "../../xrEngine/GameFont.h"
-#include "xrEngine/PerformanceAlert.hpp"
+#include "../../xrEngine/PerformanceAlert.hpp"
 #include "../../xrEngine/device.h"
 
 namespace xray::render::RENDER_NAMESPACE
@@ -78,15 +80,19 @@ void CHOM::Load()
     static const bool use_cache = !strstr(Core.Params, "-no_cdb_cache");
 
     m_pModel = xr_new<CDB::MODEL>();
+    // XR_MONOLITH_PORT: set_model_crc32 (кэш модели по CRC) в нашем CDB::MODEL
+    // отсутствует, поэтому кэш не используем.
     if (use_cache)
-        m_pModel->set_model_crc32(crc32(fs->pointer(), fs->length()));
+    {
+    }
 
     // Load tris and merge them
     CDB::Collector CL;
     {
         IReader* S = fs->open_chunk(1);
         const auto begin = static_cast<HOM_poly*>(S->pointer());
-        const auto end   = static_cast<HOM_poly*>(S->end());
+        // XR_MONOLITH_PORT: в нашем IReader нет end() — конец считаем по size().
+        const auto end   = reinterpret_cast<HOM_poly*>(static_cast<u8*>(S->pointer()) + S->length());
         for (HOM_poly* poly = begin; poly != end; ++poly)
         {
             CL.add_face_packed_D(poly->v1, poly->v2, poly->v3, poly->flags, 0.01f);
@@ -104,7 +110,7 @@ void CHOM::Load()
     xr_parallel_for(TaskRange<size_t>(0, CL.getTS()), [&](const TaskRange<size_t>& range)
     {
         ZoneScopedN("Process triangles");
-        for (size_t it = range.begin(); it != range.end(); ++it)
+        for (size_t it = range.begin(); it != range.eof(); ++it)
         {
             const CDB::TRI& clT = CL.getT()[it];
             occTri& rT = m_pTris[it];
@@ -132,22 +138,12 @@ void CHOM::Load()
     strconcat(fName, "cdb_cache" DELIMITER, FS.get_path("$level$")->m_Add, "hom.bin");
     FS.update_path(fName, "$app_data_root$", fName);
 
-    if (use_cache && FS.exist(fName) && m_pModel->deserialize(fName, skip_crc32_check))
-    {
+    // XR_MONOLITH_PORT: в нашем CDB::MODEL нет serialize/deserialize (кэш
+    // модели по CRC), поэтому модель всегда строится с нуля.
 #ifndef MASTER_GOLD
-        Msg("* Loaded HOM cache (%s)...", fName);
+    Msg("* Building HOM model for '%s' from scratch..", fName);
 #endif
-    }
-    else
-    {
-#ifndef MASTER_GOLD
-        Msg("* HOM cache for '%s' was not loaded. Building the model from scratch..", fName);
-#endif
-        m_pModel->build(CL.getV(), CL.getVS(), CL.getT(), CL.getTS());
-
-        if (use_cache)
-            m_pModel->serialize(fName);
-    }
+    m_pModel->build(CL.getV(), CL.getVS(), CL.getT(), CL.getTS());
 
     bEnabled = TRUE;
     FS.r_close(fs);

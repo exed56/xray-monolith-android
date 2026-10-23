@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "ZoneCampfire.h"
 #include "ParticlesObject.h"
 #include "GamePersistent.h"

@@ -41,7 +41,7 @@
 
         <activity
             android:name=".MonolithActivity"
-            android:exported="false"
+            android:exported="true"
             android:largeHeap="true"
             android:configChanges="orientation|keyboardHidden|screenSize|screenLayout"
             android:screenOrientation="sensorLandscape"

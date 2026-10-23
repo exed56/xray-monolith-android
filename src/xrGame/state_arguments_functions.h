@@ -63,8 +63,11 @@ namespace award_system
 		}
 
 	private:
-		static ge_function<T> ge_function;
-		static le_function<T> le_function;
+		// XR_MONOLITH_PORT: статические члены шаблона объявлены как inline
+		// (C++17) — иначе определения из state_arguments_functions.cpp
+		// (явная инстанциация) не давали символов, и линковщик ругался.
+		inline static ge_function<T> ge_function;
+		inline static le_function<T> le_function;
 	};
 
 	typedef binary_function<float> float_binary_function;

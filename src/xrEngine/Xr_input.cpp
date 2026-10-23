@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #pragma hdrstop
 
 #include "xr_input.h"
@@ -59,6 +60,8 @@ CInput::CInput(BOOL bExclusive, int deviceForInit)
 	//=====================Mouse
 	mouse_property.mouse_dt = 25;
 
+	// XR_MONOLITH_PORT: DirectInput на Android нет — устройства не создаются.
+
 	ZeroMemory(mouseState, sizeof(mouseState));
 	ZeroMemory(KBState, sizeof(KBState));
 	ZeroMemory(timeStamp, sizeof(timeStamp));
@@ -68,8 +71,12 @@ CInput::CInput(BOOL bExclusive, int deviceForInit)
 	//===================== Dummy pack
 	iCapture(&dummyController);
 
+	// XR_MONOLITH_PORT: DirectInput на Android отсутствует — ввод обрабатывается
+	// через SDL (см. x_ray.cpp -> Device.ProcessEvent).
+#ifndef XR_PLATFORM_ANDROID
 	if (!pDI)
 		CHK_DX(DirectInput8Create(GetModuleHandle(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8, (void**)&pDI, NULL));
+#endif
 
 	//. u32 kb_input_flags = ((bExclusive)?DISCL_EXCLUSIVE:DISCL_NONEXCLUSIVE) | DISCL_FOREGROUND;
 	u32 kb_input_flags = ((bExclusive) ? DISCL_EXCLUSIVE : DISCL_NONEXCLUSIVE) | DISCL_FOREGROUND;
@@ -122,8 +129,9 @@ CInput::~CInput(void)
 		_RELEASE(pKeyboard);
 	}
 
-	_SHOW_REF("Input: ", pDI);
-	_RELEASE(pDI);
+	// XR_MONOLITH_PORT: pDI — интерфейс DirectInput; на Android устройство
+	// ввода не создаётся (ввод обрабатывает SDL), освобождать нечего.
+	pDI = NULL;
 }
 
 //-----------------------------------------------------------------------------
@@ -133,38 +141,9 @@ CInput::~CInput(void)
 HRESULT CInput::CreateInputDevice(LPDIRECTINPUTDEVICE8* device, GUID guidDevice, const DIDATAFORMAT* pdidDataFormat,
                                   u32 dwFlags, u32 buf_size)
 {
-	// Obtain an interface to the input device
-	//. CHK_DX( pDI->CreateDeviceEx( guidDevice, IID_IDirectInputDevice8, (void**)device, NULL ) );
-	CHK_DX(pDI->CreateDevice(guidDevice, /*IID_IDirectInputDevice8,*/ device, NULL));
-
-	// Set the device data format. Note: a data format specifies which
-	// controls on a device we are interested in, and how they should be
-	// reported.
-	CHK_DX((*device)->SetDataFormat(pdidDataFormat));
-
-	// Set the cooperativity level to let DirectInput know how this device
-	// should interact with the system and with other DirectInput applications.
-#ifdef INGAME_EDITOR
-    if (!Device.editor())
-#endif // #ifdef INGAME_EDITOR
-	{
-		HRESULT _hr = (*device)->SetCooperativeLevel(RDEVICE.m_hWnd, dwFlags);
-		if (FAILED(_hr) && (_hr == E_NOTIMPL)) Msg("! INPUT: Can't set coop level. Emulation???");
-		else
-			R_CHK(_hr);
-	}
-
-	// setup the buffer size for the keyboard data
-	DIPROPDWORD dipdw;
-	dipdw.diph.dwSize = sizeof(DIPROPDWORD);
-	dipdw.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-	dipdw.diph.dwObj = 0;
-	dipdw.diph.dwHow = DIPH_DEVICE;
-	dipdw.dwData = buf_size;
-
-	CHK_DX((*device)->SetProperty(DIPROP_BUFFERSIZE, &dipdw.diph));
-
-	return S_OK;
+	// XR_MONOLITH_PORT: DirectInput на Android отсутствует — ввод обрабатывает
+	// SDL (см. x_ray.cpp -> Device.ProcessEvent).
+	return E_FAIL;
 }
 
 //-----------------------------------------------------------------------

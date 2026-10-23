@@ -53,8 +53,11 @@ void* xrMemory::mem_alloc(size_t size
 #ifdef PURE_ALLOC
 	if (g_use_pure_alloc)
 	{
-		//void* result = malloc(size);
-		void* result = _aligned_malloc(size, PURE_MEMORY_ALIGNMENT);
+		// XR_MONOLITH_PORT: на Android libc++_shared распределяет память
+		// через свой operator new (malloc), поэтому xrMemory обязан жить
+		// в том же аллокаторе. Иначе free/delete чужого указателя читает
+		// несуществующий заголовок пула и падает.
+		void* result = malloc(size ? size : 1);
 #ifdef PURE_MEMORY_FILL_ZERO
 		if (result)
 			memset(result, 0, size);
@@ -141,8 +144,7 @@ void xrMemory::mem_free(void* P)
 #ifdef PURE_ALLOC
 	if (g_use_pure_alloc)
 	{
-		//free(P);
-		_aligned_free(P);
+		free(P);
 		return;
 	}
 #endif // PURE_ALLOC
@@ -196,17 +198,8 @@ void* xrMemory::mem_realloc(void* P, size_t size
 #ifdef PURE_ALLOC
 	if (g_use_pure_alloc)
 	{
-#ifdef PURE_MEMORY_FILL_ZERO
-		size_t old_size = P ? _aligned_msize(P, PURE_MEMORY_ALIGNMENT, 0) : 0;
-#endif // PURE_MEMORY_FILL_ZERO
-
-		//void* result = realloc(P, size);
-		void* result = _aligned_realloc(P, size, PURE_MEMORY_ALIGNMENT);
-
-#ifdef PURE_MEMORY_FILL_ZERO
-		if (result && size > old_size)
-			memset((u8*)result + old_size, 0, size - old_size);
-#endif // PURE_MEMORY_FILL_ZERO
+		// XR_MONOLITH_PORT: тот же аллокатор, что и у libc++_shared.
+		void* result = realloc(P, size ? size : 1);
 
 # ifdef USE_MEMORY_MONITOR
         memory_monitor::monitor_free(P);

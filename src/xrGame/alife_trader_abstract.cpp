@@ -51,11 +51,15 @@ void CSE_ALifeTraderAbstract::spawn_supplies()
 		{
 #pragma warning(push)
 #pragma warning(disable:4238)
+			// XR_MONOLITH_PORT: &IReader(...) — адрес временного объекта; в
+			// C++ это недопустимо (временный живёт до конца полного
+			// выражения). Читатель выносим в именованную переменную.
+			IReader ini_reader(
+				(void*)(*dynamic_object->m_ini_string),
+				xr_strlen(dynamic_object->m_ini_string)
+			);
 			CInifile ini(
-				&IReader(
-					(void*)(*dynamic_object->m_ini_string),
-					xr_strlen(dynamic_object->m_ini_string)
-				),
+				&ini_reader,
 				FS.get_path("$game_config$")->m_Path
 			);
 #pragma warning(pop)

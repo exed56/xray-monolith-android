@@ -393,7 +393,7 @@ CEnvDescriptorMixer::CEnvDescriptorMixer(shared_str const& identifier) :
 
 void CEnvDescriptorMixer::destroy()
 {
-	m_pDescriptorMixer->Destroy();
+	m_pDescriptorMixer.Destroy();
 	/*
 	sky_r_textures.clear ();
 	sky_r_textures_env.clear ();
@@ -411,7 +411,7 @@ void CEnvDescriptorMixer::destroy()
 
 void CEnvDescriptorMixer::clear()
 {
-	m_pDescriptorMixer->Clear();
+	m_pDescriptorMixer.Clear();
 	/*
 	std::pair<u32,ref_texture> zero = mk_pair(u32(0),ref_texture(0));
 	sky_r_textures.clear ();
@@ -431,14 +431,16 @@ void CEnvDescriptorMixer::clear()
 	*/
 }
 
-int get_ref_count(IUnknown* ii);
+// XR_MONOLITH_PORT: IUnknown (COM-интерфейс Windows) в порту отсутствует —
+// счётчик ссылок считаем через сам объект.
+int get_ref_count(void* ii);
 
 void CEnvDescriptorMixer::lerp(CEnvironment* env, CEnvDescriptor& A, CEnvDescriptor& B, float f, CEnvModifier& Mdf,
                                float modifier_power)
 {
 	float modif_power = 1.f / (modifier_power + 1); // the environment itself
 	float fi = 1 - f;
-	m_pDescriptorMixer->lerp(&*A.m_pDescriptor, &*B.m_pDescriptor);
+	m_pDescriptorMixer.lerp(&*A.m_pDescriptor, &*B.m_pDescriptor);
 
 	weight = f;
 
@@ -804,7 +806,10 @@ void CEnvironment::load_weather_effects()
 		sections_type& sections = config->sections();
 
 		env.reserve(sections.size() + 2);
-		env.push_back(create_descriptor("00:00:00", false));
+		// Synthetic cycle endpoints: do not parse "00:00:00"/"24:00:00" from the
+		// config. 24:00:00 is not a valid clock value and used to trip the
+		// time assert in CEnvDescriptor::load. Only exec_time_loaded matters.
+		env.push_back(create_descriptor("00:00:00", nullptr));
 
 		sections_type::const_iterator i = sections.begin();
 		sections_type::const_iterator e = sections.end();
@@ -814,9 +819,10 @@ void CEnvironment::load_weather_effects()
 			env.push_back(object);
 		}
 
-		CInifile::Destroy(config);
+		if (config)
+			CInifile::Destroy(config);
 
-		env.push_back(create_descriptor("24:00:00", false));
+		env.push_back(create_descriptor("24:00:00", nullptr));
 		env.back()->exec_time_loaded = DAY_LENGTH;
 	}
 

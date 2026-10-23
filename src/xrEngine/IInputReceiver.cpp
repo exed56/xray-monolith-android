@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #pragma hdrstop
 
 #include "xr_input.h"
@@ -60,7 +61,7 @@ void IInputReceiver::IR_GetMousePosScreen(Ivector2& p)
 void IInputReceiver::IR_GetMousePosReal(HWND hwnd, Ivector2& p)
 {
 	IR_GetMousePosScreen(p);
-	if (hwnd) ScreenToClient(hwnd, (LPPOINT)&p);
+	// XR_MONOLITH_PORT: ScreenToClient (Win32) не нужен — SDL даёт координаты окна.
 }
 
 void IInputReceiver::IR_GetMousePosReal(Ivector2& p)

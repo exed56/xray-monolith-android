@@ -104,6 +104,11 @@ public:
 	bool dik_to_text(int dik, bool shift, bool caps, bool ctrl, bool alt, bool altgr, LPSTR dest, int dest_sz);
 
 	void feedback(u16 s1, u16 s2, float time);
+
+	// XR_MONOLITH_PORT: методы из монолитного device.cpp/Device_mode.cpp.
+	// На Android захват курсора делает SDL, поэтому здесь — заглушки.
+	void GrabInput(bool /*bGrab*/) {}
+	bool IsExclusiveMode() { return get_exclusive_mode(); }
 };
 
 extern ENGINE_API CInput* pInput;

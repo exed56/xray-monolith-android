@@ -161,7 +161,50 @@ using fast_dcast::fast_dynamic_pointer_cast;
 #else
 
 // When no fast dynamic cast is available, fall back to regular dynamic cast
-#define fast_dynamic_cast dynamic_cast
+// XR_MONOLITH_PORT: на MSVC здесь работает fast_dynamic_cast, который
+// снимает const с указателя (smart_cast<T*>(const_ptr) — валидная
+// конструкция в коде движка). Чтобы поведение совпадало на clang/Android,
+// используем обёртку, которая делает то же самое.
+#include <type_traits>
+
+namespace fast_dcast_fallback
+{
+// _To может быть как указателем, так и ссылкой (smart_cast<T&>(p)) —
+// dynamic_cast поддерживает оба варианта.
+template <typename _To, typename _From>
+inline _To fast_dynamic_cast(_From* ptr)
+{
+    typedef typename std::remove_const<_From>::type _From_nc;
+    // _To_plain — во избежание «dynamic_cast from rvalue to reference type»:
+    // указатель должен быть lvalue.
+    _From_nc* p = const_cast<_From_nc*>(ptr);
+    // Приведение к void* не требует полного типа (в отличие от dynamic_cast)
+    // и именно так ведёт себя fast-версия на MSVC.
+    if constexpr (std::is_same<_To, void*>::value || std::is_same<_To, const void*>::value)
+        return reinterpret_cast<_To>(p);
+    else
+        return dynamic_cast<_To>(p);
+}
+
+template <typename _To, typename _From>
+inline _To fast_dynamic_cast(_From& ref)
+{
+    typedef typename std::remove_const<_From>::type _From_nc;
+    _From_nc* p = const_cast<_From_nc*>(&ref);
+    if constexpr (std::is_same<_To, void*>::value || std::is_same<_To, const void*>::value)
+        return reinterpret_cast<_To>(p);
+    else
+    {
+        // _To может быть ссылкой (smart_cast<T&>(obj)) — dynamic_cast к
+        // ссылке требует lvalue-указателя, поэтому кастуем указателем.
+        typedef typename std::remove_reference<_To>::type _To_plain;
+        _To_plain* res = dynamic_cast<_To_plain*>(p);
+        return static_cast<_To>(*res);
+    }
+}
+} // namespace fast_dcast_fallback
+
+#define fast_dynamic_cast fast_dcast_fallback::fast_dynamic_cast
 #define fast_dynamic_pointer_cast std::dynamic_pointer_cast
 
 #endif // FAST_DYNAMIC_CAST_ENABLED

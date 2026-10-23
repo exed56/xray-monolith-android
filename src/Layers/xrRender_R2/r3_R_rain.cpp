@@ -52,12 +52,19 @@ static int facetable[6][4] =
 
 void render_rain::init()
 {
-    rain_factor = g_pGamePersistent->Environment().CurrentEnv.rain_density;
+    rain_factor = g_pGamePersistent->Environment().CurrentEnv->rain_density;
 
     o.active  = ps_r2_ls_flags.test(R3FLAG_DYN_WET_SURF);
     o.active &= rain_factor >= EPS_L;
-    o.active &= !Device.vCameraPositionSaved.similar(Device.vCameraPosition, EPS_L) ||
-        !Device.vCameraDirectionSaved.similar(Device.vCameraDirection, EPS_L);
+
+    // XR_MONOLITH_PORT: в монолитном CRenderDevice нет сохранённого
+    // направления камеры (openxray: vCameraPositionSaved/vCameraDirectionSaved).
+    // Позиция берётся из vCameraPosition_saved (обновляется в конце кадра),
+    // а предыдущее направление храним локально.
+    static Fvector prev_camera_direction = Device.vCameraDirection;
+    o.active &= !Device.vCameraPosition_saved.similar(Device.vCameraPosition, EPS_L) ||
+        !prev_camera_direction.similar(Device.vCameraDirection, EPS_L);
+    prev_camera_direction = Device.vCameraDirection;
 
     if (!o.active)
         return;

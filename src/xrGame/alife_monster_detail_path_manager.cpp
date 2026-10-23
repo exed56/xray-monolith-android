@@ -146,7 +146,7 @@ void CALifeMonsterDetailPathManager::actualize()
 	if (failed) {
 		Msg							("! %s couldn't build game path from",object().get_object().name_replace());
 		{
-			const CGameGraph::CVertex	*vertex = ai().game_graph().vertex(object().get_object().m_tGraphID);
+			const CGameGraph::CGameVertex	*vertex = ai().game_graph().vertex(object().get_object().m_tGraphID);
 			Msg						(
 				"! [%d][%s][%f][%f][%f]",
 				object().get_object().m_tGraphID,
@@ -159,7 +159,7 @@ void CALifeMonsterDetailPathManager::actualize()
 		}
 		
 		{
-			const CGameGraph::CVertex	*vertex = ai().game_graph().vertex(m_destination.m_game_vertex_id);
+			const CGameGraph::CGameVertex	*vertex = ai().game_graph().vertex(m_destination.m_game_vertex_id);
 			Msg						(
 				"! [%d][%s][%f][%f][%f]",
 				m_destination.m_game_vertex_id,
@@ -308,8 +308,8 @@ Fvector CALifeMonsterDetailPathManager::draw_level_position() const
 
 	VERIFY(m_path.back() == object().get_object().m_tGraphID);
 
-	const GameGraph::CVertex* current = ai().game_graph().vertex(object().get_object().m_tGraphID);
-	const GameGraph::CVertex* next = ai().game_graph().vertex(m_path[path_size - 2]);
+	const GameGraph::CGameVertex* current = ai().game_graph().vertex(object().get_object().m_tGraphID);
+	const GameGraph::CGameVertex* next = ai().game_graph().vertex(m_path[path_size - 2]);
 	if (current->level_id() != next->level_id())
 		return (object().get_object().Position());
 

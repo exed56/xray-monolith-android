@@ -18,7 +18,7 @@
 #include "../../../../xrServerEntities/game_graph_space.h"
 // XR_MONOLITH_PORT: CGameObject нужен полным для приведения
 // указателя this в cast_game_object().
-#include "GameObject.h"
+#include "../../../GameObject.h"
 
 class CBlend;
 class CPatrolPath;

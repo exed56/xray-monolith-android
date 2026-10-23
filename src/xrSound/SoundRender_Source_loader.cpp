@@ -77,7 +77,14 @@ bool CSoundRender_Source::LoadWave(LPCSTR pName)
 	OggVorbis_File ovf;
 	ov_callbacks ovc = {ov_read_func, ov_seek_func, ov_close_func, ov_tell_func};
 	IReader* wave = FS.r_open(pname.c_str());
-	R_ASSERT3(wave&&wave->length(), "Can't open wave file:", pname.c_str());
+	if (!wave || !wave->length())
+	{
+		// XR_MONOLITH_PORT: отсутствующий звук не должен убивать игру.
+		Msg("! Can't open wave file: %s", pname.c_str());
+		if (wave)
+			FS.r_close(wave);
+		return false;
+	}
 	ov_open_callbacks(wave, &ovf,NULL, 0, ovc);
 
 	vorbis_info* ovi = ov_info(&ovf, -1);
@@ -180,7 +187,9 @@ void CSoundRender_Source::load(LPCSTR name)
 
 	if (!FS.exist(fn)){ 
 		{
-			Msg("! Can't find sound '%s'", name);
+			// XR_MONOLITH_PORT: диагностика поиска звука (v/e — вирт. ФС / диск).
+			Msg("! Can't find sound '%s' -> '%s' (v=%d e=%d)", name, fn,
+				int(bool(FS.exist(fn, FSType::Virtual))), int(bool(FS.exist(fn, FSType::External))));
 			FS.update_path(fn, "$game_sounds$", "$no_sound.ogg");
 		}
     }

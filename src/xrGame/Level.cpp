@@ -1,4 +1,10 @@
+#include "../xrCore/stdafx.h"
+#include "../xrCore/Threading/Event.hpp"
 #include "../xrServerEntities/pch_script.h"
+#include "../Common/compat/windows.h"
+#include "../xrEngine/defines.h"
+#include "../Common/compat/windows.h"
+#include "../xrEngine/Engine.h"
 #include "../xrEngine/FDemoRecord.h"
 #include "../xrEngine/FDemoPlay.h"
 #include "../xrEngine/Environment.h"
@@ -82,30 +88,35 @@ u32 lvInterpSteps = 0;
 #ifdef SPAWN_ANTIFREEZE
 BOOL spawn_antifreeze = TRUE;
 BOOL spawn_antifreeze_debug = FALSE;
-static HANDLE prefetch_thread_signal;
+// XR_MONOLITH_PORT: Windows-событие (CreateEvent/SetEvent/ResetEvent/
+// WaitForSingleObject) заменено на переносимый xrCore::Event.
+static Event* prefetch_thread_signal;
 
 static void unpausePrefetchThreadSignal()
 {
 	//if (spawn_antifreeze_debug) Msg("prefetch_thread_signal Set");
-	SetEvent(prefetch_thread_signal);
+	if (prefetch_thread_signal)
+		prefetch_thread_signal->Set();
 }
 
 static void pausePrefetchThreadSignal()
 {
 	//if (spawn_antifreeze_debug) Msg("prefetch_thread_signal Reset");
-	ResetEvent(prefetch_thread_signal);
+	if (prefetch_thread_signal)
+		prefetch_thread_signal->Reset();
 }
 
 static void closePrefetchThreadSignal()
 {
 	if (spawn_antifreeze_debug) Msg("prefetch_thread_signal Close");
-	CloseHandle(prefetch_thread_signal);
+	xr_delete(prefetch_thread_signal);
+	prefetch_thread_signal = nullptr;
 }
 
 static void createPrefetchThreadSignal()
 {
 	if (spawn_antifreeze_debug) Msg("prefetch_thread_signal CreateEvent");
-	prefetch_thread_signal = CreateEvent(nullptr, TRUE, FALSE, nullptr);
+	prefetch_thread_signal = xr_new<Event>();
 }
 
 struct spawn_and_prefetch_events
@@ -160,9 +171,13 @@ struct ProcessGameEventsData : ProcessNetPacket
 };
 
 namespace crash_saving {
-    extern void(*save_impl)();
+    // XR_MONOLITH_PORT: указатель на функцию сохранения при падении.
+    void (*save_impl)() = nullptr;
     static bool g_isSaving = false;
     int saveCountMax = 10;
+    // XR_MONOLITH_PORT: включение сохранения при падении (консольная
+    // переменная crash_save) — в монолите объявлена здесь же.
+    int enabled = 0;
 
     void _save_impl()
     {
@@ -568,7 +583,7 @@ void CLevel::ProcessPrefetchEvents(void* args)
 
     while (true)
     {
-        WaitForSingleObject(prefetch_thread_signal, INFINITE); // wait for prefetch queue event to be signaled
+        prefetch_thread_signal->Wait(); // wait for prefetch queue event to be signaled
 
         if (*closeSignal == true)
         {
@@ -670,39 +685,41 @@ void CLevel::ProcessSpawnEvents()
 		if (spawn_antifreeze_debug) Msg("[ProcessSpawnEvents] spawning section %s, obj_id %d, parent_id %d, event_id %d", section.c_str(), obj_id, parent_id, dest);
 
 		// demonized: If item is II_BOLT class - go through anyway
-		if (pSettings->line_exist(section.c_str(), "class") && strstr(pSettings->r_string(section.c_str(), "class"), "II_BOLT") != nullptr)
+		// XR_MONOLITH_PORT: в оригинале здесь был `goto spawn;` — clang
+		// запрещает перепрыгивать через инициализацию переменных блока,
+		// поэтому проверки спрятаны в `if (!is_bolt)`.
+		const bool is_bolt =
+			pSettings->line_exist(section.c_str(), "class") &&
+			strstr(pSettings->r_string(section.c_str(), "class"), "II_BOLT") != nullptr;
+		if (!is_bolt)
 		{
-			// demonized: this is a sin, but its an easy way
-			goto spawn;
-		}
-
-        // If the object was in alife, but now its absent, skip it
-        auto spawn_data_it = spawn_events_data_copy.find(obj_id);
-        if (spawn_data_it != spawn_events_data_copy.end())
-        {
-            if (spawn_data_it->second.hasAlifeObject)
-            {
-                auto obj = ai().alife().objects().object(obj_id);
-                if (!obj || !obj->m_bOnline)
-                {
-                    if (spawn_antifreeze_debug) Msg("![ProcessSpawnEvents] object absent or offline, do not spawn, section %s, obj_id %d, parent_id %d, event_id %d", section.c_str(), obj_id, parent_id, dest);
-                    continue;
-                }
-            }
-        }        
-
-		// If there is a parent of this object, check if its still in alife
-		if (parent_id != 0xffff)
-		{
-			auto parent_obj = ai().alife().objects().object(parent_id);
-			if (!parent_obj || !parent_obj->m_bOnline)
+			// If the object was in alife, but now its absent, skip it
+			auto spawn_data_it = spawn_events_data_copy.find(obj_id);
+			if (spawn_data_it != spawn_events_data_copy.end())
 			{
-				if (spawn_antifreeze_debug) Msg("![ProcessSpawnEvents] parent object is not in alife, do not spawn, section %s, obj_id %d, parent_id %d, event_id %d", section.c_str(), obj_id, parent_id, dest);
-				continue;
+				if (spawn_data_it->second.hasAlifeObject)
+				{
+					auto obj = ai().alife().objects().object(obj_id);
+					if (!obj || !obj->m_bOnline)
+					{
+						if (spawn_antifreeze_debug) Msg("![ProcessSpawnEvents] object absent or offline, do not spawn, section %s, obj_id %d, parent_id %d, event_id %d", section.c_str(), obj_id, parent_id, dest);
+						continue;
+					}
+				}
+			}
+
+			// If there is a parent of this object, check if its still in alife
+			if (parent_id != 0xffff)
+			{
+				auto parent_obj = ai().alife().objects().object(parent_id);
+				if (!parent_obj || !parent_obj->m_bOnline)
+				{
+					if (spawn_antifreeze_debug) Msg("![ProcessSpawnEvents] parent object is not in alife, do not spawn, section %s, obj_id %d, parent_id %d, event_id %d", section.c_str(), obj_id, parent_id, dest);
+					continue;
+				}
 			}
 		}
 
-	spawn:
 		u16 dummy16;
 		P.r_begin(dummy16);
 		cl_Process_Spawn(P);
@@ -1449,7 +1466,7 @@ script_attachment* CLevel::get_attachment(LPCSTR name)
 {
 	if (m_script_attachments.size())
 	{
-		auto& att = m_script_attachments.find(name);
+		auto att = m_script_attachments.find(name);
 		if (att != m_script_attachments.end())
 			return att->second;
 	}

@@ -2,6 +2,7 @@
 #include "dxWallMarkArray.h"
 
 #include "dxUIShader.h"
+#include "../../Common/FSMacros.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

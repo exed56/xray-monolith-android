@@ -1,4 +1,5 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/defines.h"
 #include "Level.h"
 #include "Level_Bullet_Manager.h"
 #include "xrServer.h"

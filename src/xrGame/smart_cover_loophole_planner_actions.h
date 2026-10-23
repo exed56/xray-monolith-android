@@ -10,16 +10,15 @@
 
 #include "smart_cover_detail.h"
 #include "./object_handler_space.h"
+// XR_MONOLITH_PORT: состояния переходов задаются в пространстве решений
+// сталкера (stalker_decision_space.h), а не в ObjectHandlerSpace.
+#include "stalker_decision_space.h"
 #include "smart_cover_planner_actions.h"
 
 #include "../xrServerEntities/xrServer_Space.h"
 
 class CAI_Stalker;
 class CPropertyStorage;
-
-namespace StalkerDecisionSpace
-{
-}
 
 namespace smart_cover
 {

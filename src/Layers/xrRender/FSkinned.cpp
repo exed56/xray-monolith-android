@@ -1,6 +1,6 @@
 #include "../../xrCore/stdafx.h"
 
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "FSkinned.h"
 #include "FSkinnedTypes.h"
 #include "SkeletonX.h"

@@ -42,6 +42,9 @@ public:
         IC const xrGUID& level_guid() const;
         IC const xrGUID& game_guid() const;
 
+        // XR_MONOLITH_PORT: в монолите CGameGraphBuilder — друг класса
+        // (он пересобирает cross-таблицу при добавлении уровней).
+        friend class ::CGameGraphBuilder;
 #ifdef AI_COMPILER
         friend class CLevelGameGraph;
         friend class CCrossTableBuilder;
@@ -58,6 +61,8 @@ public:
     public:
         IC GameGraph::_GRAPH_ID game_vertex_id() const;
         IC float distance() const;
+        // XR_MONOLITH_PORT: см. CHeader.
+        friend class ::CGameGraphBuilder;
 #ifdef AI_COMPILER
         friend class CLevelGameGraph;
         friend class CCrossTableBuilder;

@@ -6,7 +6,7 @@
 #pragma hdrstop
 
 #include "FHierrarhyVisual.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #ifdef _EDITOR
 #include "../../Include/xrAPI/xrAPI.h"
 #include "../../xrCore/xr_ini.h"

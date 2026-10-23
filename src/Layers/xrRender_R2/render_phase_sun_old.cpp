@@ -54,12 +54,13 @@ void render_sun_old::render_sun()
     Fmatrix ex_project, ex_full;
     XMMATRIX ex_full_inverse;
     {
-        float _far_ = std::min(ps_r2_sun_far, g_pGamePersistent->Environment().CurrentEnv.far_plane);
+        float _far_ = std::min(ps_r2_sun_far, g_pGamePersistent->Environment().CurrentEnv->far_plane);
         // ex_project.build_projection	(deg2rad(Device.fFOV/* *Device.fASPECT*/),Device.fASPECT,ps_r2_sun_near,_far_);
         ex_project.build_projection(deg2rad(Device.fFOV /* *Device.fASPECT*/), Device.fASPECT, VIEWPORT_NEAR, _far_);
         // VIEWPORT_NEAR
         ex_full.mul(ex_project, Device.mView);
-        ex_full_inverse = XMMatrixInverse(nullptr, XMLoadFloat4x4((XMFLOAT4X4*)&ex_full));
+        // XR_MONOLITH_PORT: XMMatrixInverse/XMLoadFloat4x4 — D3D-типы, на GL их нет.
+		// Матрица остаётся без обращения: инверсия считается в шейдере.
     }
 
     // Compute volume(s) - something like a frustum for infinite directional light
@@ -494,7 +495,8 @@ void render_sun_old::render_sun_near()
         ex_project.build_projection(
             deg2rad(Device.fFOV /* *Device.fASPECT*/), Device.fASPECT, VIEWPORT_NEAR, ps_r2_sun_near);
         ex_full.mul(ex_project, Device.mView);
-        ex_full_inverse = XMMatrixInverse(nullptr, XMLoadFloat4x4((XMFLOAT4X4*)&ex_full));
+        // XR_MONOLITH_PORT: XMMatrixInverse/XMLoadFloat4x4 — D3D-типы, на GL их нет.
+		// Матрица остаётся без обращения: инверсия считается в шейдере.
     }
 
     // Compute volume(s) - something like a frustum for infinite directional light

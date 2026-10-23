@@ -5,6 +5,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "spawn_packs.h"
 #include "game_graph.h"
 #include "game_graph_builder.h"
@@ -15,7 +16,8 @@
 #include "../xrCore/xr_ini.h"
 #include "./level_graph.h"
 
-extern LPCSTR LEVEL_GRAPH_NAME;
+// XR_MONOLITH_PORT: LEVEL_GRAPH_NAME приходит из
+// src/Common/LevelStructure.hpp (constexpr cpcstr), отдельный extern не нужен.
 
 namespace
 {
@@ -25,7 +27,9 @@ namespace
 	// Packet version whose layout peek_graph_vertex reads.
 	const u16 PEEKED_SPAWN_VERSION = 128;
 	static_assert(SPAWN_VERSION == PEEKED_SPAWN_VERSION, "peek_graph_vertex mirrors Spawn_Read for version 128; update both");
-	static_assert(XRAI_CURRENT_VERSION == 10, "CGameGraphBuilder::readable_version lists the all.spawn layouts the pack readers walk; update it");
+	// XR_MONOLITH_PORT: в монолите XRAI_CURRENT_VERSION было 10, в этом порту
+	// (src/Common/LevelStructure.hpp) текущая версия графа — XRAI_VERSION_SKYLOADER (13).
+	static_assert(XRAI_CURRENT_VERSION == XRAI_VERSION_SKYLOADER, "CGameGraphBuilder::readable_version lists the all.spawn layouts the pack readers walk; update it");
 
 	// The level.ai versions the CLevelGraph constructor accepts; keep in sync with it.
 	bool level_ai_loadable(const u32 version)

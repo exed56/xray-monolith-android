@@ -93,7 +93,9 @@ void CPortal::OnRender()
 //
 void CPortal::setup(const level_portal_data_t& data, const xr_vector<CSector*>& sectors)
 {
-    const auto* V = data.vertices.cbegin();
+    // XR_MONOLITH_PORT: в монолитном svector нет cbegin() и assign()
+    // принимает только неконстантный указатель — копируем вершины вручную.
+    const auto* V = data.vertices.begin();
     const auto vcnt = data.vertices.size();
     CSector* face = sectors[data.sector_front];
     CSector* back = sectors[data.sector_back];
@@ -106,7 +108,9 @@ void CPortal::setup(const level_portal_data_t& data, const xr_vector<CSector*>& 
     BB.getsphere(S.P, S.R);
 
     //
-    poly.assign(V, vcnt);
+    poly.resize(vcnt);
+    for (u32 v = 0; v < vcnt; v++)
+        poly[v] = V[v];
     pFace = face;
     pBack = back;
     marker = 0xffffffff;

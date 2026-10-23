@@ -11,6 +11,7 @@
 
 #include "script_engine_export.h"
 
+#include "../xrGame/DemoInfo.h"
 #include "../xrGame/PHSimpleCalls.h"
 #include "../xrGame/eatable_item.h"
 #include "../xrGame/RadioactiveZone.h"

@@ -1,5 +1,7 @@
 #include "../xrServerEntities/pch_script.h"
 #include "UIGameCustom.h"
+#include "MainMenu.h"
+#include "ui_touch_bridge.h"
 #include "Level.h"
 #include "ui/UIXmlInit.h"
 #include "ui/UIStatic.h"
@@ -60,6 +62,15 @@ CUIGameCustom::~CUIGameCustom()
 void CUIGameCustom::OnFrame()
 {
 	CDialogHolder::OnFrame();
+
+	// XR_MONOLITH_PORT: сообщаем Android-оверлею, что открыт модальный UI.
+	// Главное меню проверяем отдельно: этот OnFrame может выполняться и при
+	// активном меню, и без этой проверки он бы сбрасывал режим, только что
+	// выставленный в CMainMenu::Activate().
+	const bool menu_up = MainMenu() && MainMenu()->IsActive();
+	ui_touch::set_dialog_open(menu_up || TopInputReceiver() != nullptr);
+	ui_touch::tick();
+
 	for (auto item : CustomStatics)
 		item->Update();
 	auto comparer = [](const StaticDrawableWrapper* s1, const StaticDrawableWrapper* s2)

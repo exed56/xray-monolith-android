@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/windows.h"
 #include "game_cl_base.h"
 #include "Level.h"
 #include "game_cl_base_weapon_usage_statistic.h"

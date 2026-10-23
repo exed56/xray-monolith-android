@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "game_cl_deathmatch.h"
 #include "../xrServerEntities/xrMessages.h"
 #include "UIGameDM.h"
@@ -12,7 +13,7 @@
 #include "ui/UIMapDesc.h"
 #include "ui/UIMessageBoxEx.h"
 #include "ui/UIVote.h"
-#include "dinput.h"
+#include "../Common/compat/dinput.h"
 #include "GamePersistent.h"
 #include "string_table.h"
 #include "map_manager.h"
@@ -540,7 +541,9 @@ void game_cl_Deathmatch::shedule_Update(u32 dt)
 									PlaySndMessage(ID_COUNTDOWN_1 + dwCurTimeRemains - 1);
 							}
 							dwLastTimeRemains = dwCurTimeRemains;
-							_itoa(dwCurTimeRemains, S, 10);
+							// XR_MONOLITH_PORT: MSVC _itoa нет в Bionic — snprintf с тем же
+							// результатом (десятичная запись без знака).
+							xr_sprintf(S, "%u", dwCurTimeRemains);
 							strconcat(sizeof(tmpStr), tmpStr, *st.translate("mp_ready"), "...", S);
 						}
 					};

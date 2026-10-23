@@ -64,7 +64,11 @@ void occRasterizer::clear()
     size_t size = occ_dim * occ_dim;
     float f = 1.f;
     ZeroMemory(bufFrame, sizeof(bufFrame));
-    MemFill32(bufDepth, *(u32 *)(&f), size);
+    // XR_MONOLITH_PORT: MemFill32 — это WinAPI (в openxray он доступен из
+    // windows.h). Заполняем буфер глубины значением 1.0f вручную.
+    float* pDepth = get_depth();
+    for (size_t i = 0; i < size; ++i)
+        pDepth[i] = f;
 }
 
 BOOL shared(occTri* T1, occTri* T2);

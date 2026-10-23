@@ -1,4 +1,6 @@
 #include "../xrCore/stdafx.h"
+#include "ui/UIPdaWnd.h"
+#include "../xrEngine/defines.h"
 #include "Actor.h"
 #include "Weapon.h"
 #include "MercuryBall.h"

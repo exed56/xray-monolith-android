@@ -315,9 +315,13 @@ void SProjectorControl::SetParam(int id, Fvector val)
 	switch (id)
 	{
 	case CProjector::eDesiredPos:
-		Fvector vec = Fmatrix().mul_43(O->XFORM(), O->Visual()->dcast_PKinematics()->LL_GetTransform(m_rotate_y_bone)).c;
-		m_desire_dir.sub(val, vec).normalize_safe();
-		m_enable_ang = false;
+		{
+			// XR_MONOLITH_PORT: в монолите здесь объявление переменной без
+			// фигурных скобок — clang запрещает перескок через инициализацию.
+			Fvector vec = Fmatrix().mul_43(O->XFORM(), O->Visual()->dcast_PKinematics()->LL_GetTransform(m_rotate_y_bone)).c;
+			m_desire_dir.sub(val, vec).normalize_safe();
+			m_enable_ang = false;
+		}
 		break;
 	case CProjector::eDesiredDir:
 		m_desire_dir.set(val).normalize_safe();

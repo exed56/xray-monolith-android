@@ -1,6 +1,9 @@
+// XR_MONOLITH_PORT: модуль GL-рендера для Android.
+// Источник: colleague-oxray/src/Layers/xrRenderPC_GL/xrRender_GL.cpp
+// (openxray-android, рендер через OpenGL ES 3.2).
+
 #include "stdafx.h"
 
-#include "../../xrCore/xrstring.h"
 #include "../xrRender/dxRenderFactory.h"
 #include "../xrRender/dxUIRender.h"
 #include "../xrRender/dxDebugRender.h"
@@ -10,6 +13,7 @@
 
 namespace xray::render::RENDER_NAMESPACE
 {
+constexpr pcstr RENDERER_R1_MODE   = "renderer_r1";   // id 0
 constexpr pcstr RENDERER_R2_MODE   = "renderer_r2";   // id 2
 constexpr pcstr RENDERER_R2_5_MODE = "renderer_r2.5"; // id 3
 constexpr pcstr RENDERER_R3_MODE   = "renderer_r3";   // id 4
@@ -37,8 +41,17 @@ public:
 
         if (CheckCanAddMode())
         {
+#ifdef XR_PLATFORM_WINDOWS
             modes.emplace_back(RENDERER_RGL_MODE, 6);
+#else
+            // XR_MONOLITH_PORT: на Android единственный бэкенд — GL, поэтому
+            // основной режим — renderer_rgl (именно его лаунчер пишет в
+            // user.ltx). Дополнительно оставляем renderer_r2 (монолит/Anomaly
+            // построен на R2) и renderer_r3 — как в openxray-android.
+            modes.emplace_back(RENDERER_RGL_MODE, 6);
+            modes.emplace_back(RENDERER_R2_MODE, 2);
             modes.emplace_back(RENDERER_R3_MODE, 4);
+#endif
         }
         return modes;
     }
@@ -63,9 +76,11 @@ public:
 
         switch (strhash(mode))
         {
-        //case strhash(RENDERER_R2A_MODE):
-        //    //ps_r2_sun_static = true;
-        //    [[fallthrough]];
+        case strhash(RENDERER_R1_MODE):
+            ps_r2_advanced_pp = false;
+            ps_r2_smapsize = 1024;
+            ps_r2_ls_flags_ext.set(R2FLAGEXT_SUN_OLD, true);
+            break;
 
         case strhash(RENDERER_R2_MODE):
             ps_r2_advanced_pp = false;
@@ -80,11 +95,11 @@ public:
         }
 
 #if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-        // Mobile GPUs (and especially Mali) are fill-rate bound: the advanced
-        // post-process chain (DOF, SSAO/HDAO, bloom, sun shafts, volumetrics,
-        // soft particles/water) adds several full-screen passes on top of an
-        // already heavy R2 pipeline. Off by default on Android; the user can
-        // still raise quality per-config.
+        // XR_MONOLITH_PORT: мобильные GPU (особенно Mali) ограничены по fill
+        // rate: расширенная цепочка пост-обработки (DOF, SSAO, bloom, sun
+        // shafts, volumetrics) добавляет несколько fullscreen-проходов к
+        // и так тяжёлому R2-пайплайну. На Android выключаем по умолчанию —
+        // так же, как в openxray-android.
         ps_r2_advanced_pp = false;
 #endif
 

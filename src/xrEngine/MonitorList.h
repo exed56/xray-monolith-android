@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../xrCore/_vector.h"
+#include "../xrCore/vector.h"
 
 struct xr_token;
 

@@ -206,6 +206,7 @@ typedef dirent DirEntryType;
 #define _S_IWRITE S_IWRITE
 #define _S_IREAD S_IREAD
 #define _O_BINARY 0
+#define _SH_DENYNO 0 // MSVC share-mode; на POSIX не используется
 #define O_BINARY 0
 #define O_SEQUENTIAL 0
 #define SH_DENYWR S_IRUSR | S_IWUSR // Windows share-mode не нужен; 3-й аргумент open() = mode при O_CREAT
@@ -278,10 +279,13 @@ inline int strncpy_s(char * dest, size_t dst_size, const char * source, size_t n
     else
         end = dst_size - 1;
 
+    // XR_MONOLITH_PORT: нельзя читать source[i] после цикла, если i == end.
+    // r_string() передаёт sz, равный длине последней строки до EOF, и
+    // source[end] оказывается за границей буфера/страницы (SIGSEGV).
     for(i = 0; i < end && source[i]; i++)
         dest[i] = source[i];
 
-    if(!source[i] || end == num)
+    if(i < end || end == num)
     {
         dest[i] = '\0';
         return 0;
@@ -368,13 +372,93 @@ inline int vsprintf_s(char* buf, size_t sz, const char* fmt, va_list args) { ret
 #define wcsicmp _wcsicmp
 #define _wcsicmp wcscmp
 #define _tempnam tempnam
-#define _access access
-#define _open open
+
+// XR_MONOLITH_PORT: движковые пути внутри хранятся с обратными слэшами
+// (Windows-наследие Monolith). На POSIX такие имена не открываются, поэтому
+// все файловые вызовы прогоняют путь через convert_path_separators().
+inline int xr_open_conv(const char* path, int flags, int mode = 0)
+{
+    if (!path)
+    {
+        errno = EFAULT;
+        return -1;
+    }
+    char* conv_fn = strdup(path);
+    convert_path_separators(conv_fn);
+    const int result = ::open(conv_fn, flags, static_cast<mode_t>(mode));
+    const int saved_errno = errno;
+    free(conv_fn);
+    errno = saved_errno;
+    return result;
+}
+
+inline int xr_access_conv(const char* path, int mode)
+{
+    if (!path)
+    {
+        errno = EFAULT;
+        return -1;
+    }
+    char* conv_fn = strdup(path);
+    convert_path_separators(conv_fn);
+    const int result = ::access(conv_fn, mode);
+    const int saved_errno = errno;
+    free(conv_fn);
+    errno = saved_errno;
+    return result;
+}
+
+inline int xr_utime_conv(const char* path, const utimbuf* times)
+{
+    if (!path)
+    {
+        errno = EFAULT;
+        return -1;
+    }
+    char* conv_fn = strdup(path);
+    convert_path_separators(conv_fn);
+    const int result = ::utime(conv_fn, times);
+    const int saved_errno = errno;
+    free(conv_fn);
+    errno = saved_errno;
+    return result;
+}
+
+inline int xr_chdir_conv(const char* path)
+{
+    if (!path)
+    {
+        errno = EFAULT;
+        return -1;
+    }
+    char* conv_fn = strdup(path);
+    convert_path_separators(conv_fn);
+    const int result = ::chdir(conv_fn);
+    const int saved_errno = errno;
+    free(conv_fn);
+    errno = saved_errno;
+    return result;
+}
+
+#define _access(...) xr_access_conv(__VA_ARGS__)
+#define _open(...) xr_open_conv(__VA_ARGS__)
+#define _sopen(...) xr_open_conv(__VA_ARGS__)
+#define _utime(...) xr_utime_conv(__VA_ARGS__)
+#define _chdir(...) xr_chdir_conv(__VA_ARGS__)
 #define _close close
-#define _sopen open
-#define _utime utime
 #define _utimbuf utimbuf
-#define _sopen_s(handle, filename, ...) open(filename, O_RDONLY)
+// XR_MONOLITH_PORT: MSVC-овский _sopen_s возвращает 0 при успехе и код
+// ошибки при неудаче. Макрос-заглушка возвращал результат open(), то есть
+// файловый дескриптор (всегда >= 3), и file_handle_internal() в FS.cpp
+// считал любой успешно открытый файл ошибкой. На Android это валило старт
+// на "Cannot open file fsgame.ltx".
+// Путь обязательно прогоняем через xr_open_conv: движок хранит пути с
+// обратными слэшами, а POSIX open() их не понимает.
+inline int _sopen_s(int* handle, const char* filename, int oflag, int, int pmode)
+{
+	*handle = xr_open_conv(filename, oflag, pmode);
+	return *handle >= 0 ? 0 : (errno ? errno : -1);
+}
 inline int filelength(int fd)
 {
 	struct stat file_info;
@@ -401,7 +485,16 @@ inline int _rmdir(const char *path)
 #define _read xr_read
 #define _set_new_handler std::set_new_handler
 #define _finite isfinite
-inline int _mkdir(const char *dir) { return mkdir(dir, S_IRWXU); }
+inline int _mkdir(const char *dir)
+{
+    char* conv_fn = strdup(dir);
+    convert_path_separators(conv_fn);
+    int result = mkdir(conv_fn, S_IRWXU);
+    int saved_errno = errno;
+    free(conv_fn);
+    errno = saved_errno;
+    return result;
+}
 
 #define _wtoi(arg) wcstol(arg, NULL, 10)
 #define _wtoi64(arg) wcstoll(arg, NULL, 10)
@@ -448,8 +541,14 @@ decltype(auto) do_nothing(const T& obj)
     return obj;
 }
 
-#define xr_fs_strlwr(str) do_nothing(str)
-#define xr_fs_nostrlwr(str) xr_strlwr(str)
+// XR_MONOLITH_PORT: игровые данные X-Ray собраны на Windows и регистрируются
+// в реестре файлов в нижнем регистре. В конфигах при этом встречаются пути со
+// смешанным регистром (#include "mp\SoundMessages\mp_snd_messages.ltx").
+// Windows-ФС регистронезависима, а POSIX — нет, поэтому на Android повторяем
+// поведение Windows: и регистрация, и поиск идут в нижнем регистре.
+// (Раньше стоял do_nothing, из-за чего system.ltx не находил свои include.)
+#define xr_fs_strlwr(str) xr_strlwr(str)
+#define xr_fs_nostrlwr(str) do_nothing(str)
 
 /// For backward compability of FS, for real filesystem delimiter set to back
 inline void restore_path_separators(char * path)
@@ -1065,6 +1164,12 @@ inline struct tm* _localtime64(const long long* timep)
     return localtime(&t);
 }
 
+// перегрузка для time_t* (в коде встречается такой вызов)
+inline struct tm* _localtime64(const time_t* timep)
+{
+    return localtime(timep);
+}
+
 // XR_MONOLITH_PORT: SYSTEMTIME — структура времени Windows. Используется в
 // коде сетевой части (game_cl_mp.h).
 #ifndef SYSTEMTIME
@@ -1146,3 +1251,4 @@ typedef struct _BITMAPINFOHEADER
 #ifndef CLSCTX_ALL
 #define CLSCTX_ALL 23
 #endif
+

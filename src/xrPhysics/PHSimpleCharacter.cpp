@@ -44,7 +44,7 @@ IC bool PhOutOfBoundaries(const Fvector& v)
 }
 
 //#ifdef DEBUG
-//#	include "debug_renderer.h"
+//#	include "../xrGame/debug_renderer.h"
 //#endif
 
 const float LOSE_CONTROL_DISTANCE = 0.5f; //fly distance to lose control

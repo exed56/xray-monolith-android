@@ -2,11 +2,11 @@
 
 #include "ModelPool.h"
 
-#include "xrMaterialSystem/GameMtlLib.h"
+#include "../../xrEngine/GameMtlLib.h"
 
 #ifndef _EDITOR
 #include "../../xrEngine/IGame_Persistent.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "FHierrarhyVisual.h"
 #include "SkeletonAnimated.h"
 #include "FVisual.h"

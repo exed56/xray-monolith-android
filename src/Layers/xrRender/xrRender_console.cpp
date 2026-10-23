@@ -2,8 +2,11 @@
 #pragma hdrstop
 
 #include "xrRender_console.h"
-#include "xrCore/xr_token.h"
-#include "xrCore/Animation/SkeletonMotions.hpp"
+#include "../../xrCore/xr_token.h"
+#include "xrCore/Animation/SkeletonMotionDefs.hpp"
+// XR_MONOLITH_PORT: g_pMotionsContainer в монолите объявлен в
+// src/xrEngine/SkeletonMotions.h (в openxray — src/xrCore/Animation/SkeletonMotions.hpp).
+#include "../../xrEngine/SkeletonMotions.h"
 
 #include "../../xrEngine/XR_IOConsole.h"
 #include "../../xrEngine/xr_ioc_cmd.h"
@@ -24,10 +27,34 @@
 #endif // (RENDER == R_R3) || (RENDER == R_R4)
 
 
+// XR_MONOLITH_PORT: консольные переменные слоя рендера, которые использует
+// и движок (Environment.cpp, device.cpp) — в монолите они в глобальном
+// пространстве, поэтому определяем их здесь, вне namespace рендера.
+Fvector4 ps_ssfx_grass_interactive = { .0f, .0f, 2000.0f, 1.0f };
+Fvector4 ps_ssfx_int_grass_params_1 = { 1.0f, 1.0f, 1.0f, 25.0f };
+Fvector4 ps_ssfx_int_grass_params_2 = { 1.0f, 5.0f, 1.0f, 1.0f };
+Fvector4 ps_ssfx_wind_trees = { 11.0f, 0.15f, 0.5f, 0.15f };
+Flags32 psDeviceFlags2 = { 0 };
+// XR_MONOLITH_PORT: консольные переменные рендера, объявленные в
+// заголовках, но определённые в файлах, не собираемых на Android.
+int ps_r2_heatvision = 0;
+BOOL r_optimize_calculate_bones = TRUE;
+float wallmark_range_skeleton = 50.f;
+// XR_MONOLITH_PORT: g_wallmark_range_static — консольная переменная рендера.
+// В монолите определяется в src/Layers/xrRender/WallmarksEngine.cpp (100.f),
+// но в порту этот файл пользуется жёстко зашитым лимитом 100.f, а саму
+// переменную использует только xrGame/console_commands.cpp (регистрация
+// команды g_wallmark_range_static). Определяем здесь, в глобальном
+// пространстве — как и остальные переменные рендера выше.
+float wallmark_range_static = 100.f;
+int ps_r4_hdr10_pda = 0;
+int render_reshade_effects = 0;
+Flags32 ps_actor_shadow_flags = { 0 };
+
 namespace xray::render::RENDER_NAMESPACE
 {
 u32 ps_Preset = 2;
-const xr_token qpreset_token[] =
+xr_token qpreset_token[] =
 {
     { "Minimum", 0 },
     { "Low", 1 },
@@ -58,7 +85,7 @@ int ps_rs_texture_budget_mb = 256; // GPU memory budget for streamed textures, M
 int ps_rs_level_streaming = 0;     // 1 = draw only nearby sectors
 int ps_rs_streaming_radius = 60;   // sector streaming radius, game units
 
-const xr_token qsmapsize_token[] =
+xr_token qsmapsize_token[] =
 {
 #if !defined(MASTER_GOLD) || RENDER == R_R1
     { "256", 256 }, // Too bad for R2+
@@ -88,7 +115,7 @@ const xr_token qsmapsize_token[] =
 };
 
 u32 ps_r_ssao_mode = ssao_mode_default;
-const xr_token qssao_mode_token[] =
+xr_token qssao_mode_token[] =
 {
     { "disabled", ssao_mode_off },
     { "default",  ssao_mode_default },
@@ -98,22 +125,22 @@ const xr_token qssao_mode_token[] =
 };
 
 u32 ps_r_sun_shafts = 2;
-const xr_token qsun_shafts_token[] = {{"st_opt_off", 0}, {"st_opt_low", 1}, {"st_opt_medium", 2}, {"st_opt_high", 3}, {nullptr, 0}};
+xr_token qsun_shafts_token[] = {{"st_opt_off", 0}, {"st_opt_low", 1}, {"st_opt_medium", 2}, {"st_opt_high", 3}, {nullptr, 0}};
 
 u32 ps_r_ssao = 3;
-const xr_token qssao_token[] = {{"st_opt_off", 0}, {"st_opt_low", 1}, {"st_opt_medium", 2}, {"st_opt_high", 3},
+xr_token qssao_token[] = {{"st_opt_off", 0}, {"st_opt_low", 1}, {"st_opt_medium", 2}, {"st_opt_high", 3},
     {"st_opt_ultra", 4},
 {nullptr, 0}};
 
 u32 ps_r_sun_quality = 1; // = 0;
-const xr_token qsun_quality_token[] = {{"st_opt_low", 0}, {"st_opt_medium", 1}, {"st_opt_high", 2},
+xr_token qsun_quality_token[] = {{"st_opt_low", 0}, {"st_opt_medium", 1}, {"st_opt_high", 2},
 #if defined(USE_DX11) // TODO: OGL: fix ultra and extreme settings
     {"st_opt_ultra", 3}, {"st_opt_extreme", 4},
 #endif // USE_DX11
     {nullptr, 0}};
 
 u32 ps_r_water_reflection = 3;
-const xr_token qwater_reflection_quality_token[] =
+xr_token qwater_reflection_quality_token[] =
 {
     { "st_opt_off", 0 },
     { "st_opt_low", 1 },
@@ -124,15 +151,15 @@ const xr_token qwater_reflection_quality_token[] =
 };
 
 u32 ps_r3_msaa = 0; // = 0;
-const xr_token qmsaa_token[] = {{"st_opt_off", 0}, {"2x", 1}, {"4x", 2}, {"8x", 3},
+xr_token qmsaa_token[] = {{"st_opt_off", 0}, {"2x", 1}, {"4x", 2}, {"8x", 3},
     {nullptr, 0}};
 
 u32 ps_r3_msaa_atest = 0; // = 0;
-const xr_token qmsaa__atest_token[] = {
+xr_token qmsaa__atest_token[] = {
     {"st_opt_off", 0}, {"st_opt_atest_msaa_dx10_0", 1}, {"st_opt_atest_msaa_dx10_1", 2}, {nullptr, 0}};
 
 u32 ps_r3_minmax_sm = 3; // = 0;
-const xr_token qminmax_sm_token[] = {{"off", 0}, {"on", 1}, {"auto", 2}, {"autodetect", 3}, {nullptr, 0}};
+xr_token qminmax_sm_token[] = {{"off", 0}, {"on", 1}, {"auto", 2}, {"autodetect", 3}, {nullptr, 0}};
 
 // “Off”
 // “DX10.0 style [Standard]”
@@ -324,9 +351,9 @@ public:
         apply();
     }
 
-    void GetStatus(TStatus& S) override
+    void Status(TStatus& S) override
     {
-        CCC_Integer::GetStatus(S);
+        CCC_Integer::Status(S);
     }
 };
 //-AVO
@@ -356,9 +383,9 @@ public:
         CCC_Integer::Execute(args);
         apply();
     }
-    virtual void GetStatus(TStatus& S)
+    virtual void Status(TStatus& S)
     {
-        CCC_Integer::GetStatus(S);
+        CCC_Integer::Status(S);
         apply();
     }
 };
@@ -381,9 +408,9 @@ public:
         CCC_Float::Execute(args);
         apply();
     }
-    virtual void GetStatus(TStatus& S)
+    virtual void Status(TStatus& S)
     {
-        CCC_Float::GetStatus(S);
+        CCC_Float::Status(S);
         apply();
     }
 };
@@ -443,7 +470,7 @@ public:
 class CCC_SSAO_Mode : public CCC_Token
 {
 public:
-    CCC_SSAO_Mode(LPCSTR N, u32* V, const xr_token* T) : CCC_Token(N, V, T){};
+    CCC_SSAO_Mode(LPCSTR N, u32* V, xr_token* T) : CCC_Token(N, V, T){};
 
     virtual void Execute(LPCSTR args)
     {
@@ -500,7 +527,7 @@ public:
 class CCC_Preset : public CCC_Token
 {
 public:
-    CCC_Preset(LPCSTR N, u32* V, const xr_token* T) : CCC_Token(N, V, T){};
+    CCC_Preset(LPCSTR N, u32* V, xr_token* T) : CCC_Token(N, V, T){};
 
     virtual void Execute(LPCSTR args)
     {
@@ -744,7 +771,7 @@ public:
                 g_pGamePersistent->SetBaseDof(ps_r2_dof);
         }
     }
-    virtual void GetStatus(TStatus& S) { xr_sprintf(S, "%f,%f,%f", value->x, value->y, value->z); }
+    virtual void Status(TStatus& S) { xr_sprintf(S, "%f,%f,%f", value->x, value->y, value->z); }
     virtual void Info(TInfo& I)
     {
         xr_sprintf(I, "vector3 in range [%f,%f,%f]-[%f,%f,%f]", min.x, min.y, min.z, max.x, max.y, max.z);

@@ -220,7 +220,9 @@ u32 CTAGameClCaptionsManager::SetWarmupTime(u32 current_warmup_time, u32 current
 				}
 			}
 			dwLastTimeRemains = dwCurTimeRemains;
-			_itoa(dwCurTimeRemains, time_str, 10);
+			// XR_MONOLITH_PORT: MSVC _itoa нет в Bionic — snprintf с тем же
+			// результатом (десятичная запись без знака).
+			xr_sprintf(time_str, "%u", dwCurTimeRemains);
 			strconcat(sizeof(warmup_message), warmup_message, *st.translate("mp_ready"), "...", time_str);
 		}
 	};

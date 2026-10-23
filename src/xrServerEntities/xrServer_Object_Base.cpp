@@ -36,8 +36,8 @@ IPropHelper& PHelper()
 }
 
 #	ifdef XRGAME_EXPORTS
-#		include "ai_space.h"
-#		include "alife_simulator.h"
+#		include "../xrGame/ai_space.h"
+#		include "../xrGame/alife_simulator.h"
 #	endif // #ifdef XRGAME_EXPORTS
 #endif
 
@@ -184,19 +184,21 @@ CSE_Motion* CSE_Abstract::motion()
 CInifile& CSE_Abstract::spawn_ini()
 {
 	if (!m_ini_file)
+	{
 #pragma warning(push)
 #pragma warning(disable:4238)
-		// XR_MONOLITH_PORT: &IReader(...) — адрес временного объекта. Заводим
-	// именованную переменную (clang это отвергает).
-	IReader reader(
-				(void*)(*(m_ini_string)),
-				m_ini_string.size()
+			// XR_MONOLITH_PORT: &IReader(...) — адрес временного объекта. Заводим
+		// именованную переменную (clang это отвергает).
+		IReader reader(
+					(void*)(*(m_ini_string)),
+					m_ini_string.size()
+				);
+		m_ini_file = xr_new<CInifile>(
+				&reader,
+				FS.get_path("$game_config$")->m_Path
 			);
-	m_ini_file = xr_new<CInifile>(
-			&reader,
-			FS.get_path("$game_config$")->m_Path
-		);
 #pragma warning(pop)
+	}
 	return (*m_ini_file);
 }
 

@@ -1,6 +1,15 @@
 #include "../xrCore/stdafx.h"
+#include "ui/UI3tButton.h"
+#include "../Common/compat/windows.h"
+#include "ui/UIActorMenu.h"
 #include <dinput.h>
+// XR_MONOLITH_PORT: недостающие коды клавиш DirectInput (в заглушке
+// compat/dinput.h есть только часть таблицы).
+#include "xr_dinput_keys.h"
 #include "../xrEngine/XR_IOConsole.h"
+// XR_MONOLITH_PORT: CUIPdaWnd используется в обработчике клавиш — нужен
+// полный тип класса.
+#include "ui/UIPdaWnd.h"
 #include "entity_alive.h"
 #include "game_sv_single.h"
 #include "alife_simulator.h"
@@ -35,7 +44,7 @@
 //-Alundaio
 
 #ifdef DEBUG
-#	include "ai/monsters/BaseMonster/base_monster.h"
+#	include "ai/monsters/basemonster/base_monster.h"
 
 // Lain: add
 #   include "level_debug.h"

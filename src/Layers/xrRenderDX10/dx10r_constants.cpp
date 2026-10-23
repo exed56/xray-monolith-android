@@ -28,9 +28,9 @@ BOOL R_constant_table::parseConstants(ID3DShaderReflectionConstantBuffer* pTable
 	CHK_DX(pTable->GetDesc(&TableDesc));
 
 	//D3DXSHADER_CONSTANTTABLE* desc	= (D3DXSHADER_CONSTANTTABLE*) _desc;
-	//D3DXSHADER_CONSTANTINFO* it		= (D3DXSHADER_CONSTANTINFO*) (LPBYTE(desc)+desc->ConstantInfo);
+	//D3DXSHADER_CONSTANTINFO* it		= (D3DXSHADER_CONSTANTINFO*) (LPBYTE(desc)+desc.ConstantInfo);
 	//LPBYTE					 ptr	= LPBYTE(desc);
-	//for (u32 dwCount = desc->Constants; dwCount; dwCount--,it++)
+	//for (u32 dwCount = desc.Constants; dwCount; dwCount--,it++)
 	for (u32 i = 0; i < TableDesc.Variables; ++i)
 	{
 		ID3DShaderReflectionVariable* pVar;

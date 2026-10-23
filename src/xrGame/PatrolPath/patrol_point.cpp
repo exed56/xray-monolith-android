@@ -9,10 +9,10 @@
 #include "pch.hpp"
 
 #include "patrol_point.h"
-#include "Navigation/level_graph.h"
-#include "Navigation/level_graph.h"
-#include "Navigation/game_level_cross_table.h"
-#include "Navigation/game_graph.h"
+#include "../level_graph.h"
+#include "../level_graph.h"
+#include "../game_level_cross_table.h"
+#include "../game_graph.h"
 #ifdef DEBUG
 #include "Navigation/PatrolPath/patrol_path.h"
 #endif

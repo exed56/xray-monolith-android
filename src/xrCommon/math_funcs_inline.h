@@ -14,7 +14,7 @@
 
 #include <math.h>
 
-#include "xrCore/math_constants.h"
+#include "../xrCore/math_constants.h"
 #include "../xrCore/_bitwise.h" // iFloor
 #include "../xrCore/vector.h"    // _abs, fis_zero, fsimilar, clamp, snapto
 #include "../xrCore/_std_extensions.h"

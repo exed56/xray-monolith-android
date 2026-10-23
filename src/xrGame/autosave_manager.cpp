@@ -7,6 +7,10 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+// XR_MONOLITH_PORT: SetFileAttributes/FILE_ATTRIBUTE_HIDDEN — Windows API;
+// на других платформах атрибут «скрытый» задаётся через compat/windows.h
+// (там это no-op).
+#include "../Common/compat/windows.h"
 #include "autosave_manager.h"
 #include "date_time.h"
 #include "ai_space.h"
@@ -79,7 +83,7 @@ void CAutosaveManager::shedule_Update(u32 dt)
 	xr_strcat(temp, sizeof(temp), ".dds");
 	FS.update_path(S1, "$game_saves$", temp);
 
-	MainMenu()->Screenshot(IRender_interface::SM_FOR_GAMESAVE, S1);
+	MainMenu()->Screenshot(IRender::SM_FOR_GAMESAVE, S1);
 
 	SetFileAttributes(S1, FILE_ATTRIBUTE_HIDDEN);
 

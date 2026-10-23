@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/d3d9.h"
 #include "HUDCrosshair.h"
 #include "HUDTarget.h"
 
@@ -19,7 +20,7 @@ float crosshair_far_size = 1.f;
 float crosshair_depth_begin = 0.f;
 float crosshair_depth_end = 100.f;
 
-u32 C_CROSS D3DCOLOR_RGBA(0xff, 0xff, 0xff, 0xff);
+u32 C_CROSS = D3DCOLOR_RGBA(0xff, 0xff, 0xff, 0xff);
 
 CHUDCrosshair::CHUDCrosshair()
 {

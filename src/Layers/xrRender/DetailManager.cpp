@@ -10,7 +10,7 @@
 
 #ifdef _EDITOR
 #include "ESceneClassList.h"
-#include "Scene.h"
+#include "../../3rd party/optick-git/samples/WindowsVulkan/assimp/scene.h"
 #include "SceneObject.h"
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/Environment.h"
@@ -403,7 +403,7 @@ void CDetailManager::Render(CBackend& cmd_list)
 #ifndef _EDITOR
     if (nullptr == dtFS)
         return;
-    if (!psDeviceFlags.is(rsDrawDetails))
+    if (!psDeviceFlags.is(rsDetails))
         return;
 #endif
 
@@ -442,7 +442,7 @@ void CDetailManager::DispatchMTCalc()
             return; // possibly deleted
         if (nullptr == dtFS)
             return;
-        if (!psDeviceFlags.is(rsDrawDetails))
+        if (!psDeviceFlags.is(rsDetails))
             return;
 #endif
 

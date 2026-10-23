@@ -69,29 +69,29 @@ final class GameProfile {
     static {
         // --- Anomaly и модпаки поверх него: движок Monolith ---
         ALL.add(new GameProfile("anomaly", "S.T.A.L.K.E.R. Anomaly 1.5.3", "monolith", "cop",
-                new String[]{"Anomaly", "S.T.A.L.K.E.R. Anomaly", "STALKER Anomaly"},
+                new String[]{"OpenXRay/anom", "Anomaly", "S.T.A.L.K.E.R. Anomaly", "STALKER Anomaly"},
                 "Standalone-мод на движке Monolith. Базовый профиль."));
         ALL.add(new GameProfile("gamma", "GAMMA (модпак на Anomaly)", "monolith", "cop",
-                new String[]{"Anomaly", "S.T.A.L.K.E.R. Anomaly"},
+                new String[]{"OpenXRay/anom", "Anomaly", "S.T.A.L.K.E.R. Anomaly"},
                 "Модпак на Anomaly. Кладётся в mods/gamma/ рядом с gamedata."));
 
         // --- Оригинальные сборки трилогии: движок openxray ---
         ALL.add(new GameProfile("cop", "S.T.A.L.K.E.R. Зов Припяти 1.6", "oxr", "cop",
-                new String[]{"S.T.A.L.K.E.R. Call of Pripyat", "Call of Pripyat", "CoP", "Зов Припяти"},
+                new String[]{"OpenXRay/cop", "S.T.A.L.K.E.R. Call of Pripyat", "Call of Pripyat", "CoP"},
                 "Оригинальный CoP — база X-Ray 1.6."));
         ALL.add(new GameProfile("cs", "S.T.A.L.K.E.R. Чистое небо 1.5", "oxr", "cs",
-                new String[]{"S.T.A.L.K.E.R. Clear Sky", "Clear Sky", "CS", "Чистое небо"},
+                new String[]{"OpenXRay/cs", "S.T.A.L.K.E.R. Clear Sky", "Clear Sky", "CS"},
                 "Другая игровая логика: движок openxray, режим -cs."));
         ALL.add(new GameProfile("soc", "S.T.A.L.K.EР. Тень Чернобыля 1.0", "oxr", "soc",
-                new String[]{"S.T.A.L.K.E.R. Shadow of Chernobyl", "Shadow of Chernobyl", "SoC", "Тень Чернобыля"},
+                new String[]{"OpenXRay/soc", "S.T.A.L.K.E.R. Shadow of Chernobyl", "Shadow of Chernobyl", "SoC"},
                 "Другая игровая логика: движок openxray, режим -soc."));
 
         // --- Моды, требующие openxray ---
         ALL.add(new GameProfile("gunslinger", "Gunslinger (OpenXRay Gunslinger)", "oxr", "cop",
-                new String[]{"Gunslinger", "Gunslinger Mod", "S.T.A.L.K.E.R. Gunslinger"},
+                new String[]{"OpenXRay/gunslinger", "Gunslinger", "Gunslinger Mod", "S.T.A.L.K.E.R. Gunslinger"},
                 "OpenXRay Gunslinger — база CoP. Оригинальный Gunslinger с инжектором не совместим."));
         ALL.add(new GameProfile("lost_alpha", "S.T.A.L.K.EР. Lost Alpha", "oxr", "soc",
-                new String[]{"Lost Alpha", "S.T.A.L.K.E.R. Lost Alpha", "STALKER Lost Alpha"},
+                new String[]{"OpenXRay/lost_alpha", "Lost Alpha", "S.T.A.L.K.E.R. Lost Alpha"},
                 "Standalone-мод на базе Тени Чернобыля: движок openxray, режим -soc."));
     }
 
@@ -102,6 +102,23 @@ final class GameProfile {
             File f = new File(root, name);
             if (f.isDirectory()) {
                 return f;
+            }
+        }
+        // Общий корень: /sdcard/OpenXRay/<режим>/ — там, где лежат все
+        // сборки (anom, soc, cop, cs).
+        File oxr = new File(root, "OpenXRay");
+        File[] entries = oxr.listFiles();
+        if (entries != null) {
+            for (File e : entries) {
+                if (!e.isDirectory()) {
+                    continue;
+                }
+                for (String name : folders) {
+                    String simple = name.contains("/") ? name.substring(name.indexOf('/') + 1) : name;
+                    if (e.getName().equalsIgnoreCase(simple)) {
+                        return e;
+                    }
+                }
             }
         }
         return null;

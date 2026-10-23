@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "Flashlight.h"
 #include "Inventory.h"
 #include "player_hud.h"

@@ -13,7 +13,10 @@
 # monolith vendored LuaJIT 2.0.4, у которого НЕТ бэкенда ARM64, а под
 # Android он бы работал только интерпретатором. Форк 2.1 ARM64 умеет.
 
-file(GLOB LUABIND_SOURCES "*.cpp")
+# XR_MONOLITH_PORT: исходники форка luabind лежат в подкаталоге luabind/src
+# (как в оригинале), а GLOB "*.cpp" их не видел — в библиотеку попадал только
+# luabind_memory.cpp, и все символы luabind оставались неопределёнными.
+file(GLOB LUABIND_SOURCES "*.cpp" "luabind/src/*.cpp" "luabind/src/*/*.cpp")
 file(GLOB LUABIND_HEADERS "*.h" "*.hpp")
 
 add_library(xrLuabind SHARED ${LUABIND_SOURCES} ${LUABIND_HEADERS})
@@ -28,6 +31,14 @@ target_include_directories(xrLuabind PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Common
     ${CMAKE_SOURCE_DIR}/Externals/LuaJIT/src
 )
+
+# XR_MONOLITH_PORT: монолит собирает luabind с LUABIND_NO_EXCEPTIONS
+# (см. xray-monolith/src/3rd party/luabind/luabind.vcxproj). Без этого
+# error.hpp не объявляет error_callback_fun, и policy.hpp не собирается.
+# Определение должно быть PUBLIC — заголовки luabind читает и движок,
+# и типы должны совпадать.
+target_compile_definitions(xrLuabind PUBLIC LUABIND_NO_EXCEPTIONS)
+target_compile_definitions(xrLuabind PRIVATE LUABIND_BUILDING)
 
 target_link_libraries(xrLuabind PUBLIC
     xrLuaJIT

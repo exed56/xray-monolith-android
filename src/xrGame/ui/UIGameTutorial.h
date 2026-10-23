@@ -26,6 +26,7 @@ protected:
 public:
 	IInputReceiver* m_pStoredInputReceiver;
 	CUISequencer();
+	~CUISequencer();
 	void Start(LPCSTR tutor_name);
 	void Stop();
 	void Next();

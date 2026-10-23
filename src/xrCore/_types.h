@@ -1,6 +1,12 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+// XR_MONOLITH_PORT: XRCORE_API определяется в xrCore.h, но заголовки
+// xrCore подключаются и по отдельности.
+#ifndef XRCORE_API
+#define XRCORE_API
+#endif
+
 // XR_MONOLITH_PORT: type_max/type_min и подобные макросы используют
 // std::numeric_limits — нужен <limits>.
 #include <limits>
@@ -16,8 +22,8 @@ typedef signed int s32;
 typedef unsigned int u32;
 
 #if defined(_MSC_VER)
-typedef signed __int64 s64;
-typedef unsigned __int64 u64;
+typedef signed s64 s64;
+typedef unsigned s64 u64;
 #else
 typedef signed long long s64;
 typedef unsigned long long u64;
@@ -33,7 +39,9 @@ typedef const char* const cpcstr; // XR_MONOLITH_PORT (openxray-стиль)
 struct xr_empty {};
 
 // windoze stuff
-#if !defined(_WINDOWS_) && !defined(XR_PLATFORM_POSIX)
+// XR_MONOLITH_PORT: типы Windows нужны и на POSIX (LPCSTR/LPSTR/BOOL
+// используются по всему движку), поэтому условие упрощено.
+#if !defined(_WINDOWS_)
 typedef int BOOL;
 typedef pstr LPSTR;
 typedef pcstr LPCSTR;

@@ -1,6 +1,6 @@
 #include "stdafx.h"
 
-#include "xrCore/xr_token.h"
+#include "../xrCore/xr_token.h"
 #include "xr_input.h"
 #include "./device.h"
 

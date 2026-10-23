@@ -1,5 +1,5 @@
 #include "../xrCore/stdafx.h"
-#include "climableobject.h "
+#include "ClimableObject.h"
 #include "../xrPhysics/IPHStaticGeomShell.h"
 #include "../xrServerEntities/xrServer_Objects_ALife.h"
 #include "../xrPhysics/PHCharacter.h"
@@ -9,7 +9,7 @@
 #include "../xrServerEntities/smart_cast.h"
 #ifdef DEBUG
 #	include "debug_renderer.h"
-#	include "level.h"
+#	include "Level.h"
 #	include "PHDebug.h"
 #endif
 

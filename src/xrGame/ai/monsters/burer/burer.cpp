@@ -24,7 +24,7 @@
 
 #include "../../../../xrCore/_vector3d_ext.h"
 #include "../control_direction_base.h"
-#include "../../script_game_object.h"
+#include "../../../script_game_object.h"
 #include "../../../../xrServerEntities/smart_cast.h"
 #include "../../../../xrEngine/device.h"
 #include "../../../../xrCore/xr_ini.h"

@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "EntityCondition.h"
 #include "InventoryOwner.h"
 #include "CustomOutfit.h"

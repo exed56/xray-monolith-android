@@ -1,4 +1,5 @@
 #include "../../xrCore/stdafx.h"
+#include "../../Common/FSMacros.hpp"
 #include "../xrRender/ResourceManager.h"
 #include "../xrRender/blenders/blender_light_occq.h"
 #include "../xrRender/blenders/blender_light_mask.h"
@@ -795,7 +796,8 @@ bool CRenderTarget::need_to_render_sunshafts()
         return false;
 
     {
-        const auto& env = g_pGamePersistent->Environment().CurrentEnv;
+        // XR_MONOLITH_PORT: в монолите CurrentEnv — указатель на CEnvDescriptorMixer.
+        const auto& env = *g_pGamePersistent->Environment().CurrentEnv;
         const float fValue = env.m_fSunShaftsIntensity;
         // TODO: add multiplication by sun color here
         if (fValue < 0.0001)

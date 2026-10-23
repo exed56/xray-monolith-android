@@ -243,18 +243,20 @@ void ui_core::pp_start()
 {
 	m_bPostprocess = true;
 
-	m_pp_scale_.set(float(::GEnv.Render->getTarget()->get_width()) / float(UI_BASE_WIDTH),
-	                float(::GEnv.Render->getTarget()->get_height()) / float(UI_BASE_HEIGHT));
+	// XR_MONOLITH_PORT: IRender::getTarget() в GL-рендере не реализован и
+	// возвращает nullptr. openxray-android в pp_start() использует размеры
+	// устройства напрямую; повторяем это, иначе меню падает в null deref.
+	m_pp_scale_.set(float(Device.dwWidth) / float(UI_BASE_WIDTH),
+	                float(Device.dwHeight) / float(UI_BASE_HEIGHT));
 	m_2DFrustumPP.CreateFromRect(Frect().set(0.0f,
 	                                         0.0f,
-	                                         float(::GEnv.Render->getTarget()->get_width()),
-	                                         float(::GEnv.Render->getTarget()->get_height())
+	                                         float(Device.dwWidth),
+	                                         float(Device.dwHeight)
 	));
 
 	m_current_scale = &m_pp_scale_;
 
-	g_current_font_scale.set(float(::GEnv.Render->getTarget()->get_width()) / float(Device.dwWidth),
-	                         float(::GEnv.Render->getTarget()->get_height()) / float(Device.dwHeight));
+	g_current_font_scale.set(1.0f, 1.0f);
 }
 
 void ui_core::pp_stop()

@@ -89,10 +89,16 @@ class ENGINE_API CEffect_Thunderbolt
 protected:
 	DEFINE_VECTOR(SThunderboltCollection*, CollectionVec, CollectionVecIt);
 	CollectionVec collection;
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxThunderboltRender).
 	SThunderboltDesc* current;
 private:
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxThunderboltRender).
 	Fmatrix current_xform;
 	Fvector3 current_direction;
+
+private:
 
 	FactoryPtr<IThunderboltRender> m_pRender;
 
@@ -108,9 +114,18 @@ private:
 
 	//ref_geom hGeom_gradient;
 
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxThunderboltRender).
 	Fvector lightning_center;
+private:
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxThunderboltRender).
 	float lightning_size;
+private:
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxThunderboltRender).
 	float lightning_phase;
+private:
 
 	float life_time;
 	float current_time;

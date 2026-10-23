@@ -129,7 +129,7 @@ void CUITrackBar::Update()
 
 void CUITrackBar::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
+
 	if (m_b_is_float)
 		GetOptFloatValue(m_f_val, m_f_min, m_f_max);
 	else
@@ -140,7 +140,7 @@ void CUITrackBar::SetCurrentOptValue()
 
 void CUITrackBar::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
+
 	if (m_b_is_float)
 		SaveOptFloatValue(m_f_val);
 	else
@@ -161,7 +161,7 @@ bool CUITrackBar::IsChangedOptValue() const
 
 void CUITrackBar::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
+
 
 	if (m_b_is_float)
 		m_f_opt_backup_value = m_f_val;
@@ -177,7 +177,7 @@ void CUITrackBar::UndoOptValue()
 		m_i_val = m_i_opt_backup_value;
 
 	UpdatePos();
-	CUIOptionsItem::UndoOptValue();
+
 }
 
 void CUITrackBar::SetIValue(int i)

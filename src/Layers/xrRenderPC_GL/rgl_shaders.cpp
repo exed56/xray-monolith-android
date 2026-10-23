@@ -2,7 +2,10 @@
 #include "../xrRender_R2/r2.h"
 
 #include "../xrRender/ShaderResourceTraits.h"
-#include "xrCore/FileCRC32.h"
+#include "../../Common/FSMacros.hpp"
+// XR_MONOLITH_PORT: в монолитном xrCore нет xrCore/FileCRC32.h, вместо него
+// используется getShaderSourceCrc32 (CRC исходника шейдера + его #include).
+#include "../../xrCore/ShaderSourceCRC.h"
 #include "../../xrCore/xr_ini.h"
 
 namespace xray::render::RENDER_NAMESPACE
@@ -212,13 +215,13 @@ private:
         replaceAll(content, "(2*0.025)", "(2.0*0.025)");
 
         // Copy sanitized string into allocated buffer
-        cpstr data = xr_alloc<char>(content.length() + 2);
+        pstr data = xr_alloc<char>(content.length() + 2);
         CopyMemory(data, content.c_str(), content.length());
         data[content.length()] = '\n';
         data[content.length() + 1] = '\0';
 #else
         // Copy source file data into a null-terminated buffer
-        cpstr data = xr_alloc<char>(dataLength + 2);
+        pstr data = xr_alloc<char>(dataLength + 2);
         CopyMemory(data, sourceData, dataLength);
         data[dataLength] = '\n';
         data[dataLength + 1] = '\0';
@@ -240,7 +243,7 @@ private:
             // Create path to included shader
             strconcat(path, RImplementation.getShaderPath(), fn);
             FS.update_path(path, _game_shaders_, path);
-            while (cpstr sep = strchr(path, '/'))
+            while (pstr sep = strchr(path, '/'))
                 *sep = '\\';
 
             // Open and read file, recursively load includes
@@ -626,10 +629,9 @@ HRESULT CRender::shader_compile(pcstr name, IReader* fs, pcstr pFunctionName,
         strconcat(sizeof(file), file, "shaders_cache_oxr" DELIMITER, filename);
         FS.update_path(full_path, "$app_data_root$", file);
 
-        string_path shadersFolder;
-        FS.update_path(shadersFolder, "$game_shaders$", RImplementation.getShaderPath());
-
-        getFileCrc32(fs, shadersFolder, fileCrc);
+        // XR_MONOLITH_PORT: getFileCrc32 из openxray заменён на
+        // getShaderSourceCrc32 из монолитного xrCore (CRC исходника + #include).
+        fileCrc = getShaderSourceCrc32(fs->pointer(), fs->length(), RImplementation.getShaderPath());
         fs->seek(0);
     }
 

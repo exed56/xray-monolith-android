@@ -31,6 +31,8 @@ class dxRenderFactory : public IRenderFactory
     RENDER_FACTORY_DECLARE(EnvDescriptorRender)
 #endif
     RENDER_FACTORY_DECLARE(FontRender)
+    RENDER_FACTORY_DECLARE(StatsRender)
+    RENDER_FACTORY_DECLARE(ApplicationRender)
 };
 
 extern dxRenderFactory RenderFactoryImpl;

@@ -1,4 +1,6 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/defines.h"
+#include "../xrEngine/Engine.h"
 #include "GamePersistent.h"
 #include "../xrEngine/Fmesh.h"
 #include "../xrEngine/XR_IOConsole.h"
@@ -40,7 +42,7 @@
 #include "../xrEngine/GameFont.h"
 
 #ifndef MASTER_GOLD
-#	include "custommonster.h"
+#	include "CustomMonster.h"
 #endif // MASTER_GOLD
 
 #ifndef _EDITOR
@@ -164,7 +166,7 @@ void CGamePersistent::OnAppStart()
 	// load game materials
 	GMLib.Load();
 	init_game_globals();
-	__super::OnAppStart();
+	IGame_Persistent::OnAppStart();
 	m_pUI_core = xr_new<ui_core>();
 	m_pMainMenu = xr_new<CMainMenu>();
 	m_pWallmarksManager = xr_new<ScriptWallmarksManager>();
@@ -180,7 +182,7 @@ void CGamePersistent::OnAppEnd()
 	xr_delete(m_pUI_core);
 	xr_delete(m_pWallmarksManager);
 
-	__super::OnAppEnd();
+	IGame_Persistent::OnAppEnd();
 
 	clean_game_globals();
 
@@ -189,7 +191,10 @@ void CGamePersistent::OnAppEnd()
 
 void CGamePersistent::Start(LPCSTR op)
 {
-	__super::Start(op);
+	// XR_MONOLITH_PORT: this::Start(op) в MSVC означало вызов метода
+	// базового класса (IGame_Persistent::Start). В clang это рекурсия,
+	// поэтому указываем базовый класс явно.
+	IGame_Persistent::Start(op);
 }
 
 void CGamePersistent::Disconnect()
@@ -197,7 +202,7 @@ void CGamePersistent::Disconnect()
 	// destroy ambient particles
 	CParticlesObject::Destroy(ambient_particles);
 
-	__super::Disconnect();
+	IGame_Persistent::Disconnect();
 	// stop all played emitters
 	::Sound->stop_emitters();
 	m_game_params.m_e_game_type = eGameIDNoGame;
@@ -207,7 +212,7 @@ void CGamePersistent::Disconnect()
 
 void CGamePersistent::OnGameStart()
 {
-	__super::OnGameStart();
+	IGame_Persistent::OnGameStart();
 	UpdateGameType();
 }
 
@@ -263,7 +268,7 @@ EGameIDs ParseStringToGameType(LPCSTR str)
 
 void CGamePersistent::UpdateGameType()
 {
-	__super::UpdateGameType();
+	IGame_Persistent::UpdateGameType();
 
 	m_game_params.m_e_game_type = ParseStringToGameType(m_game_params.m_game_type);
 
@@ -276,7 +281,7 @@ void CGamePersistent::UpdateGameType()
 
 void CGamePersistent::OnGameEnd()
 {
-	__super::OnGameEnd();
+	IGame_Persistent::OnGameEnd();
 
 	xr_delete(g_stalker_animation_data_storage);
 	xr_delete(g_stalker_velocity_holder);
@@ -578,7 +583,23 @@ void CGamePersistent::update_logo_intro()
 		m_intro_event = 0;
 		xr_delete(m_intro);
 		Msg("intro_delete ::update_logo_intro");
+		if (Console) {
+			Msg("~ update_logo_intro: console commands=%u main_menu=%d", (u32)Console->Commands.size(),
+				(int)(Console->Commands.find("main_menu") != Console->Commands.end()));
+		}
 		Console->Execute("main_menu on");
+		// XR_MONOLITH_PORT: на Android консольные команды могут быть не
+		// зарегистрированы (DllMain игрового модуля не вызывался на старых
+		// сборках). Не оставляем игрока с чёрным экраном: активируем меню
+		// напрямую тем же кодом, что и CCC_MainMenu.
+		if (MainMenu() && !MainMenu()->IsActive())
+		{
+			Msg("! main_menu command did not activate the menu, direct fallback");
+			if (Device.Paused())
+				Device.Pause(FALSE, TRUE, TRUE, "li_pause_key");
+			MainMenu()->Activate(true);
+			Msg("~ direct menu activation done active=%d", (int)MainMenu()->IsActive());
+		}
 	}
 	else if (!m_intro)
 	{
@@ -820,7 +841,7 @@ void CGamePersistent::OnFrame()
 		}
 #endif // MASTER_GOLD
 	}
-	__super::OnFrame();
+	IGame_Persistent::OnFrame();
 
 	if (!Device.Paused())
 		Engine.Sheduler.Update();

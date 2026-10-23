@@ -76,6 +76,8 @@ public:
 
 	// Engine flow-control
 	u32 dwFrame;
+	// XR_MONOLITH_PORT: масштаб рендера (в openxray — глобальная настройка).
+	float ps_render_scale = 1.f;
 
 	float fTimeDelta;
 	float fTimeGlobal;
@@ -102,6 +104,8 @@ public:
 
 	// Copies of corresponding members. Used for synchronization.
 	Fvector vCameraPosition_saved;
+	// XR_MONOLITH_PORT: сохранённое направление камеры (нужно GL-бэкенду).
+	Fvector vCameraDirection_saved;
 
 	Fmatrix mView_saved;
 	Fmatrix mProject_saved;
@@ -143,6 +147,10 @@ public:
 	// XR_MONOLITH_PORT: главное окно приложения (SDL2). Нужно
 	// Device_mode.cpp и коду обработки событий окна.
 	SDL_Window* m_sdlWnd{};
+	// XR_MONOLITH_PORT: контекст и рендер ImGui (из openxray-android).
+	ImGuiContext* m_imgui_context{};
+	IImGuiRender* m_imgui_render{};
+	ImGuiContext* GetImGuiContext() const { return m_imgui_context; }
 	// XR_MONOLITH_PORT: окно можно перетаскивать (оконный режим)
 	bool m_allowWindowDrag{};
 	bool IsWindowDraggable() const { return m_allowWindowDrag; }
@@ -155,6 +163,23 @@ public:
 class ENGINE_API CRenderDevice : public CRenderDeviceBase
 {
 public:
+	// XR_MONOLITH_PORT: управление окном и видеорежимами (SDL2) — реализация
+	// в Device_mode.cpp / Device_imgui.cpp (это порт openxray-android).
+	void UpdateWindowProps();
+	void UpdateWindowRects();
+	void SelectResolution(bool windowed);
+	void FillVideoModes();
+	void CleanupVideoModes();
+	void SetWindowDraggable(bool draggable);
+	void OnErrorDialog(bool beforeDialog);
+	void OnFatalError();
+	void InitializeImGui();
+	void DestroyImGui();
+	// XR_MONOLITH_PORT: окно приложения (SDL) — используется Device_mode.cpp.
+	SDL_Window* GetApplicationWindow();
+	void* GetApplicationWindowHandle() const;
+	void DumpStatistics(struct IGameFont& font, struct IPerformanceAlert* alert);
+
 	class ENGINE_API CSecondVPParams //--#SM+#-- +SecondVP+
 	{
 		bool isActive; // Oeaa aeoeaaoee ?aiaa?a ai aoi?ie au?ii?o
@@ -179,8 +204,15 @@ public:
 private:
 	// Main objects used for creating and rendering the 3D scene
 	u32 m_dwWindowStyle;
-	RECT m_rcWindowBounds;
-	RECT m_rcWindowClient;
+
+public:
+	// XR_MONOLITH_PORT: размеры окна берём из SDL, поэтому используем
+	// SDL_Rect (x, y, w, h), а не Win32 RECT (left, top, right, bottom).
+	// Публичные — их читает Device_mode.cpp (WindowHitTest).
+	SDL_Rect m_rcWindowBounds;
+	SDL_Rect m_rcWindowClient;
+
+private:
 
 	//u32 Timer_MM_Delta;
 	//CTimer_paused Timer;
@@ -455,6 +487,11 @@ public:
 	xrCriticalSection mt_csEnter;
 	xrCriticalSection mt_csLeave;
 	volatile BOOL mt_bMustExit;
+	// XR_MONOLITH_PORT: флаг выхода из главного цикла (message_loop).
+	// mt_bMustExit занят вторичным потоком (mt_Thread сбрасывает его в FALSE),
+	// поэтому для главного цикла нужен отдельный флаг. На Windows тот же
+	// эффект даёт WM_QUIT / PostQuitMessage.
+	volatile BOOL m_bMainLoopExit;
 
 	ICF void remove_from_seq_parallel(const fastdelegate::FastDelegate0<>& delegate)
 	{

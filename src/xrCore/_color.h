@@ -1,6 +1,13 @@
 #ifndef __C__
 #define __C__
 
+// XR_MONOLITH_PORT: BYTE (Windows-тип). Определён и в Common/PlatformLinux.inl,
+// но _color.h может включаться без него — задаём свой синоним.
+#ifndef XR_BYTE_DEFINED
+#define XR_BYTE_DEFINED
+typedef unsigned char BYTE;
+#endif
+
 // maps unsigned 8 bits/channel to D3DCOLOR
 ICF u32 color_argb(u32 a, u32 r, u32 g, u32 b)
 {
@@ -89,11 +96,11 @@ public:
 	ICF u32 get() const { return color_rgba_f(r, g, b, a); }
 	IC u32 get_windows() const
 	{
-		BYTE _a, _r, _g, _b;
-		_a = (BYTE)(a * 255.f);
-		_r = (BYTE)(r * 255.f);
-		_g = (BYTE)(g * 255.f);
-		_b = (BYTE)(b * 255.f);
+		u8 _a, _r, _g, _b;
+		_a = (u8)(a * 255.f);
+		_r = (u8)(r * 255.f);
+		_g = (u8)(g * 255.f);
+		_b = (u8)(b * 255.f);
 		return ((u32)(_a << 24) | (_b << 16) | (_g << 8) | (_r));
 	};
 	IC SelfRef set_windows(u32 dw)

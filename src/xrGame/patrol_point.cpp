@@ -229,7 +229,7 @@ const u32& CPatrolPoint::level_vertex_id() const
 
 const GameGraph::_GRAPH_ID& CPatrolPoint::game_vertex_id() const
 {
-	CGameGraph::CVertex const* vertex = ai().game_graph().vertex(m_game_vertex_id);
+	CGameGraph::CGameVertex const* vertex = ai().game_graph().vertex(m_game_vertex_id);
 
 #ifdef DEBUG
 	VERIFY2(

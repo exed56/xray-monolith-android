@@ -2,6 +2,7 @@
 // 
 //////////////////////////////////////////////////////////////////////
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/d3d9.h"
 #include "HUDRecon.h"
 
 #include "../xrEngine/Environment.h"
@@ -33,10 +34,10 @@
 #include "../xrServerEntities/smart_cast.h"
 #include "../xrEngine/GameFont.h"
 
-u32 C_DEFAULT D3DCOLOR_RGBA(0xff, 0xff, 0xff, 0x80);
-u32 C_ON_ENEMY D3DCOLOR_RGBA(0xff, 0, 0, 0x80);
-u32 C_ON_NEUTRAL D3DCOLOR_RGBA(0xff, 0xff, 0x80, 0x80);
-u32 C_ON_FRIEND D3DCOLOR_RGBA(0, 0xff, 0, 0x80);
+u32 C_DEFAULT = D3DCOLOR_RGBA(0xff, 0xff, 0xff, 0x80);
+u32 C_ON_ENEMY = D3DCOLOR_RGBA(0xff, 0, 0, 0x80);
+u32 C_ON_NEUTRAL = D3DCOLOR_RGBA(0xff, 0xff, 0x80, 0x80);
+u32 C_ON_FRIEND = D3DCOLOR_RGBA(0, 0xff, 0, 0x80);
 
 float recon_show_speed = .5f;
 float recon_hide_speed = 10.f;

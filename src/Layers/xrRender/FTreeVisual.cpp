@@ -3,7 +3,7 @@
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/IGame_Level.h"
 #include "../../xrEngine/Environment.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "FTreeVisual.h"
 #include "../../Common/OGF_GContainer_Vertices.hpp"
 #include "../../xrEngine/device.h"
@@ -119,19 +119,32 @@ struct FTreeVisual_setup
     void calculate()
     {
         dwFrame = Device.dwFrame;
-        CEnvDescriptor& desc = g_pGamePersistent->Environment().CurrentEnv;
+        // XR_MONOLITH_PORT: в монолите CurrentEnv — указатель на CEnvDescriptorMixer.
+        CEnvDescriptor& desc = *g_pGamePersistent->Environment().CurrentEnv;
+
+        // XR_MONOLITH_PORT: полей дерева (m_fTreeRotation/m_fTreeAmplitude/
+        // m_fTreeWave/m_fTreeSpeed) в монолитном CEnvDescriptor нет — они есть
+        // только в openxray. Используем значения по умолчанию из openxray.
+        const float tree_rotation = 10.0f;
+        const float tree_amplitude = 0.005f;
+        const Fvector3 tree_wave = Fvector3().set(0.1f, 0.01f, 0.11f);
+        const float tree_speed = 1.0f;
 
         // Calc wind-vector3, scale
-        float tm_rot = PI_MUL_2 * Device.fTimeGlobal / desc.m_fTreeRotation;
+        float tm_rot = PI_MUL_2 * Device.fTimeGlobal / tree_rotation;
 
         wind.set(_sin(tm_rot), 0, _cos(tm_rot), 0);
         wind.normalize();
-        wind.mul(desc.m_fTreeAmplitude); // dir1*amplitude
+#ifdef TREE_WIND_EFFECT
+        wind.mul(desc.m_fTreeAmplitudeIntensity); // dir1*amplitude
+#else
+        wind.mul(tree_amplitude); // dir1*amplitude
+#endif
 
         scale = 1.f / float(FTreeVisual_quant);
 
         // setup constants
-        wave.set(desc.m_fTreeWave.x, desc.m_fTreeWave.y, desc.m_fTreeWave.z, Device.fTimeGlobal * desc.m_fTreeSpeed); // wave
+        wave.set(tree_wave.x, tree_wave.y, tree_wave.z, Device.fTimeGlobal * tree_speed); // wave
         wave.div(PI_MUL_2);
     }
 };
@@ -157,7 +170,7 @@ void FTreeVisual::Render(CBackend& cmd_list, float /*LOD*/, bool use_fast_geo)
     cmd_list.tree.set_c_scale(s * c_scale.rgb.x, s * c_scale.rgb.y, s * c_scale.rgb.z, s * c_scale.hemi); // scale
     cmd_list.tree.set_c_bias(s * c_bias.rgb.x, s * c_bias.rgb.y, s * c_bias.rgb.z, s * c_bias.hemi); // bias
 #else
-    const auto& desc = g_pGamePersistent->Environment().CurrentEnv;
+    CEnvDescriptor& desc = *g_pGamePersistent->Environment().CurrentEnv;
     cmd_list.tree.set_c_scale(s * c_scale.rgb.x, s * c_scale.rgb.y, s * c_scale.rgb.z, s * c_scale.hemi); // scale
     cmd_list.tree.set_c_bias(s * c_bias.rgb.x + desc.ambient.x, s * c_bias.rgb.y + desc.ambient.y,
         s * c_bias.rgb.z + desc.ambient.z, s * c_bias.hemi); // bias

@@ -243,7 +243,9 @@ void CUIStaticItem::Render(float angle)
 
 void CUIStaticItem::CreateShader(LPCSTR tex, LPCSTR sh)
 {
-    hShader->create(sh, tex, !!uFlags.test(flNoShaderCache));
+    // XR_MONOLITH_PORT: в openxray у IUIShader::create() два параметра
+    // (шейдер + текстура), флага «не кэшировать» в API нет.
+    hShader->create(sh, tex);
 
 #ifdef DEBUG
 	dbg_tex_name = tex;

@@ -1,4 +1,6 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/x_ray.h"
+#include "../xrEngine/defines.h"
 #include "GametaskManager.h"
 #include "alife_registry_wrappers.h"
 #include "ui/xrUIXmlParser.h"
@@ -11,7 +13,6 @@
 #include "ui/UIPdaWnd.h"
 #include "encyclopedia_article.h"
 #include "ui/UIMapWnd.h"
-#include ".."
 #include "string_table.h"
 
 #pragma warning(push)
@@ -232,7 +233,7 @@ void CGameTaskManager::RPC_UpdateTaskName()
 {
 	CGameTask* tr = ActiveTask();
 	if (tr)
-		snprintf(discord_gameinfo.task_name, 128, xr_ToUTF8(*CStringTable().translate(tr->m_Title)));
+		snprintf(discord_gameinfo.task_name, 128, "%s", xr_ToUTF8(*CStringTable().translate(tr->m_Title)));
 }
 
 CGameTask* CGameTaskManager::ActiveTask()

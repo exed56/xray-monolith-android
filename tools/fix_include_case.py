@@ -1,10 +1,13 @@
-"""Приводит регистр в директивах #include к фактическому имени файла.
+"""Исправление регистра в #include.
 
-Windows не различает регистр имён, Linux — различает. В дереве монолита
-есть #include "xrmessages.h" (файл называется xrMessages.h) и подобное.
+Windows нечувствителен к регистру имён файлов, Linux — нет. В исходниках
+монолита осталось много include'ов в «Windows-регистре» (car.h, hit.h,
+PseudoGigant/...). Здесь для каждого include, whose файл не найден в
+точном написании, ищется файл с тем же именем без учёта регистра и
+исправляется написание.
 
-Скрипт обходит все исходники и заменяет имя в директиве на реальное
-(сравнение без учёта регистра).
+Правило безопасное: заменяется только имя файла, путь не меняется, и
+исправление применяется только если найден ровно один подходящий файл.
 
 Запуск:  python3 tools/fix_include_case.py [каталог]
 """
@@ -12,85 +15,60 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
-SRC = 'src'
-INCLUDE_RE = re.compile(r'(#include\s*)"([^"]+)"')
+scan_dirs = sys.argv[1:] or ['src']
 
-# каталоги, где ищем файл
-SEARCH_DIRS = [
-    'src', 'src/Common', 'src/xrCore', 'src/xrCDB', 'src/xrEngine', 'src/xrGame',
-    'src/xrParticles', 'src/xrPhysics', 'src/xrServerEntities', 'src/xrSound',
-    'src/xrNetServer', 'src/xrGame/ui', 'src/xrGame/ui/ui', 'src/Include',
-    'src/Include/xrAPI', 'src/Include/xrRender', 'src/Layers/xrRender',
-    'src/Layers/xrRenderGL', 'src/Layers/xrRenderPC_GL', 'src/Layers/xrRender_R2',
-    'src/Layers/xrAPI', 'src/xrCommon', 'src/3rd party', 'src/3rd party/luabind',
-    'src/3rd party/luajit-2/src', 'src/utils', 'sdk/include', 'Externals',
-    'Externals/imgui', 'Externals/luabind', 'Externals/LuaJIT/src',
-]
+# индекс: имя в нижнем регистре -> реальные пути
+index = {}
+for base in ('src', 'Externals'):
+    for dp, dn, fn in os.walk(base):
+        for f in fn:
+            if f.endswith(('.h', '.hpp', '.cpp', '.inl', '.hxx')):
+                index.setdefault(f.lower(), []).append(os.path.join(dp, f))
 
+INC = re.compile(r'(#\s*include\s+")([^"]+)(")')
 
-def case_insensitive_resolve(name, from_dir):
-    """Ищет файл без учёта регистра и возвращает путь с правильным регистром."""
-    cands = []
-    if '/' in name or '\\' in name:
-        cands.append(os.path.join(from_dir, name))
-    else:
-        cands.append(os.path.join(from_dir, name))
-    for d in SEARCH_DIRS:
-        cands.append(os.path.join(d, name))
-    for c in cands:
-        c = c.replace('\\', '/')
-        if os.path.isfile(c):
-            return c
-        d = os.path.dirname(c)
-        b = os.path.basename(c)
-        if not os.path.isdir(d):
+fixed = 0
+files = 0
+for base in scan_dirs:
+    for dp, dn, fn in os.walk(base):
+        if '3rd party' in dp:
             continue
-        try:
-            entries = os.listdir(d)
-        except OSError:
-            continue
-        for e in entries:
-            if e.lower() == b.lower():
-                return os.path.join(d, e)
-    return None
-
-
-def main():
-    global total
-    total = 0
-    files = 0
-    for dp, dn, fn in os.walk(SRC):
-        dn[:] = [d for d in dn if d not in ('.git',)]
-        for f in sorted(fn):
-            if not f.endswith(('.cpp', '.h', '.hpp', '.inl')):
+        for f in fn:
+            if not f.endswith(('.h', '.hpp', '.cpp', '.inl')):
                 continue
-            p = os.path.join(dp, f)
-            t = open(p, encoding='utf-8', errors='ignore').read()
-            orig = t
+            path = os.path.join(dp, f)
+            try:
+                s = open(path, encoding='utf-8', errors='ignore').read()
+            except OSError:
+                continue
+            orig = s
 
-            def repl(m):
-                global total
-                name = m.group(2)
-                if name.startswith('<') or '://' in name:
+            def fix(m):
+                global fixed
+                inc = m.group(2)
+                if '$' in inc or '{' in inc:
                     return m.group(0)
-                found = case_insensitive_resolve(name, dp)
-                if not found:
+                target = os.path.normpath(os.path.join(dp, inc))
+                if os.path.exists(target):
                     return m.group(0)
-                correct = os.path.relpath(found, dp).replace('\\', '/')
-                if correct != name:
-                    total += 1
-                    return m.group(1) + '"' + correct + '"'
-                return m.group(0)
+                base_name = os.path.basename(inc)
+                cands = index.get(base_name.lower(), [])
+                if len(cands) != 1:
+                    return m.group(0)
+                # ищем правильное написание относительно каталога includer'а
+                real = cands[0]
+                rel = os.path.relpath(real, dp).replace('\\', '/')
+                if rel == inc:
+                    return m.group(0)
+                fixed += 1
+                return m.group(1) + rel + m.group(3)
 
-            t = INCLUDE_RE.sub(repl, t)
-            if t != orig:
-                open(p, 'w', encoding='utf-8').write(t)
+            s = INC.sub(fix, s)
+            if s != orig:
+                open(path, 'w', encoding='utf-8').write(s)
                 files += 1
-    print('исправлено регистров: %d (файлов: %d)' % (total, files))
 
-
-if __name__ == '__main__':
-    main()
+print('исправлено include: %d в файлах: %d' % (fixed, files))

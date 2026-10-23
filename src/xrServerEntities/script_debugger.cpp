@@ -180,7 +180,9 @@ CScriptDebugger::CScriptDebugger()
 	// канал отладки не работает, но код должен собираться.
 	m_mailSlot = CreateMailSlotByName(DEBUGGER_MAIL_SLOT);
 
-	if (m_mailSlot == INVALID_HANDLE_VALUE)
+	// XR_MONOLITH_PORT: CreateMailSlotByName на POSIX всегда возвращает
+	// INVALID_HANDLE_VALUE, поэтому канал отладки с IDE не работает.
+	if (!m_mailSlot || m_mailSlot == (HANDLE)INVALID_HANDLE_VALUE)
 	{
 		m_bIdePresent = false;
 		return;

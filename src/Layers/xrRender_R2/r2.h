@@ -21,7 +21,7 @@
 
 #include "../../xrEngine/IRenderable.h"
 #include "../../xrCore/Threading/TaskManager.hpp"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "../../Include/xrRender/RenderVisual.h"
 #include "../../Include/xrRender/Kinematics.h"
 

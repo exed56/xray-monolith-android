@@ -5,12 +5,14 @@ file(GLOB XRCORE_SOURCES CONFIGURE_DEPENDS "*.cpp"
     "Threading/*.cpp"
     "Crypto/*.cpp"
     "Math/*.cpp"
+    "Media/*.cpp"
     "Debug/StackTrace.cpp"
 )
 file(GLOB XRCORE_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp"
     "Threading/*.h*"
     "Crypto/*.h*"
     "Math/*.h*"
+    "Media/*.h*"
     "Debug/StackTrace.h"
 )
 
@@ -20,6 +22,12 @@ if (ANDROID)
     list(FILTER XRCORE_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
     list(FILTER XRCORE_SOURCES EXCLUDE REGEX ".*borland.*")
     list(FILTER XRCORE_SOURCES EXCLUDE REGEX ".*os_clipboard\\.cpp$")
+    # XR_MONOLITH_PORT: openxray-версия crypto::xr_dsa (на базе OpenSSL,
+    # которого на Android нет) конфликтует с монолитной версией из
+    # src/3rd party/crypto — оставляем монолитную (собственная реализация).
+    list(FILTER XRCORE_SOURCES EXCLUDE REGEX ".*Crypto/xr_dsa\\.cpp$")
+    list(FILTER XRCORE_SOURCES EXCLUDE REGEX ".*Crypto/xr_dsa_signer\\.cpp$")
+    list(FILTER XRCORE_SOURCES EXCLUDE REGEX ".*Crypto/xr_dsa_verifyer\\.cpp$")
     # FileSystem.cpp / ppmd_compressor.cpp НЕ исключаем: в них живут EFS_Utils,
     # FileDownload и PrintInfo, на которые ссылается остальной xrCore.
     # Целиком на MSVC API: sal.h, dxerr.h, direct.h
@@ -31,6 +39,15 @@ endif()
 # Реальные имплементации (после отката заглушек); blackbox/ и FileSystem_borland.cpp
 # удалены как Windows-only
 add_library(xrCore SHARED ${XRCORE_SOURCES} ${XRCORE_HEADERS})
+
+# XR_MONOLITH_PORT: crypto (SHA-1 для проверки дампов конфигов и подписи
+# скриншотов). В монолите используется OpenSSL, которого на Android нет —
+# здесь своя реализация SHA-1 в src/3rd party/crypto.
+target_sources(xrCore PRIVATE
+    "${CMAKE_SOURCE_DIR}/src/3rd party/crypto/xr_sha.cpp"
+    "${CMAKE_SOURCE_DIR}/src/3rd party/crypto/xr_dsa.cpp"
+)
+
 
 target_include_directories(xrCore PUBLIC
     "${CMAKE_SOURCE_DIR}/src/3rd party/giflib"

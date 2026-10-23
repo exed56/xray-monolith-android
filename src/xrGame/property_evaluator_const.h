@@ -15,7 +15,10 @@ class CPropertyEvaluatorConst : public CPropertyEvaluator<_object_type>
 {
 protected:
 	typedef CPropertyEvaluator<_object_type> inherited;
+
+public:
 	// XR_MONOLITH_PORT: тип из зависимого базового класса — нужно уточнение.
+	// Публичный, как в апстриме (используется скриптами: property_evaluator_const).
 	typedef typename inherited::_value_type _value_type;
 
 protected:

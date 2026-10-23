@@ -49,6 +49,12 @@ char* g_android_command_line = nullptr;
 void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs, LPCSTR fs_fname)
 {
 	xr_strcpy(ApplicationName, _ApplicationName);
+	// XR_MONOLITH_PORT: колбэк лога нужен уже во время инициализации файловой
+	// системы — именно оттуда xrDebug::DoExit пишет фатальную ошибку. Раньше
+	// SetLogCB(cb) вызывался в самом конце функции, и все сообщения (включая
+	// текст фатальной ошибки) уходили в никуда: файл лога ещё не открыт,
+	// консоли на Android нет.
+	SetLogCB(cb);
 	if (0 == init_counter)
 	{
 #ifdef XRCORE_STATIC
@@ -67,7 +73,13 @@ void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs, 
 #else
 		Params = xr_strdup("");
 #endif
+#if !defined(XR_PLATFORM_ANDROID)
+		// XR_MONOLITH_PORT: командную строку на Android собирает лаунчер, все
+		// ключи и так в нижнем регистре. Приводить к нижнему регистру весь
+		// Params нельзя — вместе с ключами портится путь в -game_path, а
+		// регистр на внешнем хранилище значим.
 		xr_strlwr(Params);
+#endif
 #if defined(XR_PLATFORM_WINDOWS)
 		if (!strstr(Params, "-editor"))
 			CoInitializeEx(NULL, COINIT_MULTITHREADED);
@@ -211,7 +223,6 @@ void xrCore::_initialize(LPCSTR _ApplicationName, LogCallback cb, BOOL init_fs, 
 #endif
 #endif // DEBUG
 	}
-	SetLogCB(cb);
 	init_counter++;
 }
 

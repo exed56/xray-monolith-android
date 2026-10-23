@@ -25,7 +25,7 @@
 
 #include "../Include/xrAPI/xrAPI.h"
 #ifdef	DEBUG
-#include "d3d9types.h"
+#include "../Common/compat/d3d9types.h"
 
 // XR_MONOLITH_PORT: xrEngine/GameFont.h — CGameFont. На Windows эти заголовки
 // приезжали через общий precompiled header редактора, который в Android-порту

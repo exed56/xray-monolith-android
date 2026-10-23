@@ -1,4 +1,10 @@
 #include "../xrCore/stdafx.h"
+// XR_MONOLITH_PORT: GP_UNIQUENICK_LEN определён в игровом PCH (StdAfx.h),
+// который тянет за собой Windows-заголовки (dplay и т.п.). Здесь — локальная
+// копия с тем же значением.
+#ifndef GP_UNIQUENICK_LEN
+#define GP_UNIQUENICK_LEN 32
+#endif
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"
 #include "Level.h"
@@ -441,7 +447,7 @@ public:
 		else
 		{
 			u32 tmp_client_id;
-			if (sscanf_s(args, "%u", &tmp_client_id) != 1)
+			if (sscanf(args, "%u", &tmp_client_id) != 1)
 			{
 				Msg("! ERROR: bad command parameters.");
 				Msg(
@@ -536,7 +542,7 @@ public:
 		else
 		{
 			u32 tmp_client_id;
-			if (sscanf_s(args_, "%u", &tmp_client_id) != 1)
+			if (sscanf(args_, "%u", &tmp_client_id) != 1)
 			{
 				Msg("! ERROR: bad command parameters.");
 				Msg(
@@ -587,7 +593,7 @@ public:
 		else
 		{
 			u32 tmp_client_id;
-			if (sscanf_s(args_, "%u", &tmp_client_id) != 1)
+			if (sscanf(args_, "%u", &tmp_client_id) != 1)
 			{
 				Msg("! ERROR: bad command parameters.");
 				Msg(
@@ -652,7 +658,7 @@ protected:
 		string32 param_name;
 		param_name[0] = 0;
 
-		sscanf_s(args_string, "%16s %32s",
+		sscanf(args_string, "%16s %32s",
 		         action_name, sizeof(action_name),
 		         param_name, sizeof(param_name));
 		m_action_param = param_name;
@@ -972,7 +978,7 @@ public:
 		if (!strncmp(args_, LAST_PRINTED_PLAYER_STR, sizeof(LAST_PRINTED_PLAYER_STR) - 1))
 		{
 			client_id = last_printed_player;
-			if (sscanf_s(args_ + sizeof(LAST_PRINTED_PLAYER_STR), "%d", &ban_time) != 1)
+			if (sscanf(args_ + sizeof(LAST_PRINTED_PLAYER_STR), "%d", &ban_time) != 1)
 			{
 				Msg("! ERROR: bad command parameters.");
 				Msg(
@@ -985,7 +991,7 @@ public:
 		else
 		{
 			u32 tmp_client_id;
-			if (sscanf_s(args_, "%u %d", &tmp_client_id, &ban_time) != 2)
+			if (sscanf(args_, "%u %d", &tmp_client_id, &ban_time) != 2)
 			{
 				Msg("! ERROR: bad command parameters.");
 				Msg(
@@ -1041,7 +1047,7 @@ public:
 
 		char hex_digest[64];
 		s32 ban_time = 0;
-		if (sscanf_s(args_, "%s %i", &hex_digest, sizeof(hex_digest), &ban_time) != 2)
+		if (sscanf(args_, "%s %i", &hex_digest, sizeof(hex_digest), &ban_time) != 2)
 		{
 			Msg("! ERROR: bad command parameters.");
 			Msg(
@@ -1085,7 +1091,7 @@ public:
 		else
 		{
 			size_t player_index = 0;
-			if (sscanf_s(args_, "%u", &player_index) != 1)
+			if (sscanf(args_, "%u", &player_index) != 1)
 			{
 				Msg("! ERROR: bad command parameters.");
 				Msg(
@@ -1311,7 +1317,7 @@ public:
 			exclude_raid_from_args(args, tmp_dest, sizeof(tmp_dest));
 			if (xr_strlen(tmp_dest))
 			{
-				sscanf_s(tmp_dest, "%s", filter_string);
+				sscanf(tmp_dest, "%s", filter_string);
 				tmp_functor.filter_string = filter_string;
 			}
 		}
@@ -1403,7 +1409,7 @@ public:
 		exclude_raid_from_args(args, tmp_dest, sizeof(tmp_dest));
 		if (xr_strlen(tmp_dest))
 		{
-			sscanf_s(tmp_dest, "%s", filter_dest);
+			sscanf(tmp_dest, "%s", filter_dest);
 		}
 		tmp_sv_game->PrintBanList(filter_dest);
 		Level().Server->Print_Banned_Addreses();
@@ -1436,7 +1442,7 @@ public:
 		string256 GameType;
 		GameType[0] = 0;
 
-		sscanf_s(args, "%255s %255s %255s",
+		sscanf(args, "%255s %255s %255s",
 		         LevelName, sizeof(LevelName),
 		         LevelVersion, sizeof(LevelVersion),
 		         GameType, sizeof(GameType)
@@ -1541,7 +1547,7 @@ public:
 		string256 LevelVersion;
 		LevelName[0] = 0;
 		LevelVersion[0] = 0;
-		sscanf_s(args, "%255s %255s",
+		sscanf(args, "%255s %255s",
 		         LevelName, sizeof(LevelName),
 		         LevelVersion, sizeof(LevelVersion)
 		);

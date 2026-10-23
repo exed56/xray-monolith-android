@@ -1,4 +1,5 @@
 #include "../../xrCore/stdafx.h"
+#include "../../xrEngine/defines.h"
 #include "UIDragDropListEx.h"
 #include "UIScrollBar.h"
 #include "../../Common/object_broker.h"

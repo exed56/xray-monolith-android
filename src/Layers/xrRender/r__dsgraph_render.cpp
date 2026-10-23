@@ -11,6 +11,12 @@
 
 extern ENGINE_API float psHUD_FOV;
 
+// XR_MONOLITH_PORT: в монолитном xrEngine нет HUD_VIEWPORT_NEAR
+// (в openxray — constexpr в device.h) и HUD_LEFT_HANDED (в openxray —
+// в CustomHUD.h). Определяем их здесь.
+static constexpr float HUD_VIEWPORT_NEAR = 0.05f;
+#define HUD_LEFT_HANDED (1 << 13)
+
 namespace xray::render::RENDER_NAMESPACE
 {
 using namespace R_dsgraph;
@@ -164,7 +170,7 @@ public:
         //     customFOV = psHUD_FOV * Device.fFOV;
         //
         // Device.mProject.build_projection(deg2rad(customFOV), Device.fASPECT,
-        //    VIEWPORT_NEAR, g_pGamePersistent->Environment().CurrentEnv.far_plane);
+        //    VIEWPORT_NEAR, g_pGamePersistent->Environment().CurrentEnv->far_plane);
         //
         // Look at the function:
         // void __fastcall sorted_L1_HUD(mapSorted_Node* N)
@@ -173,7 +179,7 @@ public:
 
         Fmatrix prj_new;
         prj_new.build_projection(deg2rad(psHUD_FOV * Device.fFOV /* *Device.fASPECT*/), Device.fASPECT,
-            HUD_VIEWPORT_NEAR, g_pGamePersistent->Environment().CurrentEnv.far_plane);
+            HUD_VIEWPORT_NEAR, g_pGamePersistent->Environment().CurrentEnv->far_plane);
         cmd_list.set_xform_project(prj_new);
 
         RImplementation.rmNear(cmd_list);
@@ -263,7 +269,9 @@ void R_dsgraph_structure::render_hud()
 void R_dsgraph_structure::render_hud_ui()
 {
     ZoneScoped;
-    CCustomHUD* levelHud = g_pGameLevel->pHUD;
+    // XR_MONOLITH_PORT: в монолите HUD — глобальный g_hud (в openxray —
+    // g_pGameLevel->pHUD).
+    CCustomHUD* levelHud = g_hud;
     VERIFY(levelHud && levelHud->RenderActiveItemUIQuery());
 
     PIX_EVENT_CTX(cmd_list, dsgraph_render_hud_ui);

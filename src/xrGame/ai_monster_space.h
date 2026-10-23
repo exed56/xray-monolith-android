@@ -12,21 +12,21 @@
 
 namespace MonsterSpace
 {
-	enum EMentalState
+	enum EMentalState : u32
 	{
 		eMentalStateDanger = u32(0),
 		eMentalStateFree,
 		eMentalStatePanic,
 	};
 
-	enum EBodyState
+	enum EBodyState : u32
 	{
 		eBodyStateCrouch = u32(0),
 		eBodyStateStand,
 		eBodyStateDummy = u32(-1)
 	};
 
-	enum EMovementType
+	enum EMovementType : u32
 	{
 		eMovementTypeWalk = 0,
 		eMovementTypeRun,

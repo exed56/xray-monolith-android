@@ -36,7 +36,7 @@ CCoverManager::~CCoverManager()
 
 IC bool CCoverManager::edge_vertex(u32 index)
 {
-	CLevelGraph::CVertex* v = ai().level_graph().vertex(index);
+	CLevelGraph::CLevelVertex* v = ai().level_graph().vertex(index);
 	return (
 		(!ai().level_graph().valid_vertex_id(v->link(0)) && (v->high_cover(0) < MIN_COVER_VALUE)) ||
 		(!ai().level_graph().valid_vertex_id(v->link(1)) && (v->high_cover(1) < MIN_COVER_VALUE)) ||
@@ -49,7 +49,7 @@ IC bool CCoverManager::edge_vertex(u32 index)
 	);
 }
 
-IC bool CCoverManager::cover(CLevelGraph::CVertex* v, u32 index0, u32 index1)
+IC bool CCoverManager::cover(CLevelGraph::CLevelVertex* v, u32 index0, u32 index1)
 {
 	return (
 		ai().level_graph().valid_vertex_id(v->link(index0)) &&
@@ -58,7 +58,7 @@ IC bool CCoverManager::cover(CLevelGraph::CVertex* v, u32 index0, u32 index1)
 	);
 }
 
-IC bool CCoverManager::critical_point(CLevelGraph::CVertex* v, u32 index, u32 index0, u32 index1)
+IC bool CCoverManager::critical_point(CLevelGraph::CLevelVertex* v, u32 index, u32 index0, u32 index1)
 {
 	return (
 		!ai().level_graph().valid_vertex_id(v->link(index)) &&
@@ -73,7 +73,7 @@ IC bool CCoverManager::critical_point(CLevelGraph::CVertex* v, u32 index, u32 in
 
 IC bool CCoverManager::critical_cover(u32 index)
 {
-	CLevelGraph::CVertex* v = ai().level_graph().vertex(index);
+	CLevelGraph::CLevelVertex* v = ai().level_graph().vertex(index);
 	return (
 		critical_point(v, 0, 1, 3) ||
 		critical_point(v, 2, 1, 3) ||
@@ -94,7 +94,7 @@ void CCoverManager::compute_static_cover()
 	u32 n = ai().level_graph().header().vertex_count();
 	for (u32 i = 0; i < n; ++i)
 	{
-		CLevelGraph::CVertex const& vertex = *graph.vertex(i);
+		CLevelGraph::CLevelVertex const& vertex = *graph.vertex(i);
 		if (vertex.high_cover(0) + vertex.high_cover(1) + vertex.high_cover(2) + vertex.high_cover(3))
 		{
 			m_temp[i] = edge_vertex(i);

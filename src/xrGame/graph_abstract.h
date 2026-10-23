@@ -11,7 +11,7 @@
 #include "graph_vertex.h"
 #include "graph_edge.h"
 #include "../Common/object_broker.h"
-#include "xrCommon/xr_map.h"
+#include "../xrCommon/xr_map.h"
 
 #ifndef XR_PLATFORM_WINDOWS // XXX: remove
 #include "../xrCore/FS.h"
@@ -71,9 +71,12 @@ public:
     IC void begin(_vertex_id_type const& vertex_index, const_iterator& b, const_iterator& e) const;
 };
 
+// XR_MONOLITH_PORT: в монолите базовый класс — IPureSerializeObject<IReader,
+// IWriter>: именно его проверяют object_saver/object_loader, чтобы вызвать
+// виртуальные save()/load() вместо записи побайтово (класс полиморфный).
 template <typename _data_type = Loki::EmptyType, typename _edge_weight_type = float, typename _vertex_id_type = u32>
 class CGraphAbstractSerialize : public CGraphAbstract<_data_type, _edge_weight_type, _vertex_id_type>,
-                                public ISerializable
+                                public IPureSerializeObject<IReader, IWriter>
 {
 public:
     virtual void save(IWriter& stream);

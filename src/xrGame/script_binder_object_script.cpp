@@ -10,6 +10,9 @@
 #include "script_binder_object.h"
 #include "../xrServerEntities/script_export_space.h"
 #include "script_binder_object_wrapper.h"
+// XR_MONOLITH_PORT: нужен полный тип CScriptGameObject — luabind строит для
+// указателя на него back_reference/policy (typeid, is_polymorphic).
+#include "script_game_object.h"
 #include "../xrServerEntities/xrServer_Objects_ALife.h"
 
 using namespace luabind;

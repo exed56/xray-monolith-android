@@ -9,6 +9,10 @@ add_subdirectory(luabind)
 # OpenAL
 add_subdirectory(OpenAL-new)
 
+# XR_MONOLITH_PORT: giflib нужен и на Android — интерфейс грузит анимированные
+# GIF-иконки (xrEngine/GIFResource.cpp). На Windows он попадал в общий список.
+add_subdirectory(giflib)
+
 # Остальные библиотеки только для Windows
 if (WIN32)
     add_subdirectory(DXERR)

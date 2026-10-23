@@ -13,16 +13,18 @@
 #include "object_broker.h"
 
 #ifndef XRGAME_EXPORTS
-#	include "bone.h"
+#	include "../xrEngine/bone.h"
 #else
 #	include "../xrEngine/bone.h"
 #	ifdef DEBUG
 #		define PHPH_DEBUG
 #	endif
 #endif
+// XR_MONOLITH_PORT: device.h нужен всегда (используется Device), а не только
+// в отладочной сборке.
+#include "../xrEngine/device.h"
 #ifdef PHPH_DEBUG
 #include "../xrGame/PHDebug.h"
-#include "../xrEngine/device.h"
 #include "smart_cast.h"
 #include "../xrCore/xr_ini.h"
 #include "../xrEngine/stdafx.h"

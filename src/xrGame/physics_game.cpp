@@ -17,6 +17,9 @@
 #include "PHReqComparer.h"
 
 #include "../Include/xrRender/FactoryPtr.h"
+// XR_MONOLITH_PORT: FactoryPtr<IUIShader> (в WallMarkArray.h) обращается к
+// членам IUIShader — нужен полный тип класса.
+#include "../Include/xrRender/UIShader.h"
 #include "../Include/xrRender/WallMarkArray.h"
 #include "../xrCore/_std_extensions.h"
 #include "../xrEngine/device.h"

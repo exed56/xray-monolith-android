@@ -1,6 +1,9 @@
 #pragma once
 
-#include "xr_3da/resource.h"
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: ресурсы (иконка приложения) есть только в Windows-сборке.
+#   include "xr_3da/resource.h"
+#endif
 
 #ifdef XR_PLATFORM_WINDOWS
 #   include <SDL_syswm.h>
@@ -84,6 +87,18 @@ inline SDL_Surface* ExtractSplashScreen()
     return ExtractBitmap(IDB_SPLASH);
 }
 
+// XR_MONOLITH_PORT: IDI_ICON_* — идентификаторы иконок Windows. На Android
+// иконка выбирается по индексу, поэтому задаём свои значения.
+#ifndef IDI_ICON_COP
+#define IDI_ICON_COP  1
+#define IDI_ICON_CS   2
+#define IDI_ICON_SOC  3
+#define IDI_ICON_COP2 4
+#define IDI_ICON_CS2  5
+#define IDI_ICON_SOC2 6
+#define IDI_ICON_MAIN 7
+#endif
+
 inline void ExtractAndSetWindowIcon(SDL_Window* wnd, int iconIdx)
 {
     ZoneScoped;
@@ -106,6 +121,18 @@ inline SDL_Surface* ExtractSplashScreen()
     // You need to place logo.bmp beside fsgame.ltx
     return SDL_LoadBMP("logo.bmp");
 }
+
+// XR_MONOLITH_PORT: IDI_ICON_* — идентификаторы иконок Windows. На Android
+// иконка выбирается по индексу, поэтому задаём свои значения.
+#ifndef IDI_ICON_COP
+#define IDI_ICON_COP  1
+#define IDI_ICON_CS   2
+#define IDI_ICON_SOC  3
+#define IDI_ICON_COP2 4
+#define IDI_ICON_CS2  5
+#define IDI_ICON_SOC2 6
+#define IDI_ICON_MAIN 7
+#endif
 
 inline void ExtractAndSetWindowIcon(SDL_Window* wnd, int iconIdx)
 {

@@ -2,12 +2,13 @@
 #include "light.h"
 #include "../../xrCore/_std_extensions.h"
 #include "../../xrEngine/device.h"
+#include "../../Common/FSMacros.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {
 static constexpr float RSQRTDIV2 = 0.70710678118654752440084436210485f;
 
-light::light() : SpatialBase(g_pGamePersistent->SpatialSpace)
+light::light() : ISpatial(g_SpatialSpace)
 {
     spatial.type = STYPE_LIGHTSOURCE;
     flags.type = POINT;
@@ -211,7 +212,7 @@ void light::spatial_move()
     }
 
     // update spatial DB
-    SpatialBase::spatial_move();
+    ISpatial::spatial_move();
 
 #if (RENDER == R_R2) || (RENDER == R_R3) || (RENDER == R_R4) || (RENDER == R_GL)
     if (flags.bActive)

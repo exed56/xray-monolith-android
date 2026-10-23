@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrServerEntities/pch_script.h"
+#include "patrol_path_manager_space.h"
 #include "patrol_path_params.h"
 
 using namespace luabind;
@@ -25,18 +26,18 @@ void CPatrolPathParams::script_register(lua_State* L)
 		class_<CPatrolPathParams>("patrol")
 		.enum_("start")
 		[
-			value("start", int(PatrolPathManager::ePatrolStartTypeFirst)),
-			value("stop", int(PatrolPathManager::ePatrolStartTypeLast)),
-			value("nearest", int(PatrolPathManager::ePatrolStartTypeNearest)),
-			value("custom", int(PatrolPathManager::ePatrolStartTypePoint)),
-			value("next", int(PatrolPathManager::ePatrolStartTypeNext)),
-			value("dummy", int(PatrolPathManager::ePatrolStartTypeDummy))
+			value("start", int(EPatrolStartType::ePatrolStartTypeFirst)),
+			value("stop", int(EPatrolStartType::ePatrolStartTypeLast)),
+			value("nearest", int(EPatrolStartType::ePatrolStartTypeNearest)),
+			value("custom", int(EPatrolStartType::ePatrolStartTypePoint)),
+			value("next", int(EPatrolStartType::ePatrolStartTypeNext)),
+			value("dummy", int(EPatrolStartType::ePatrolStartTypeDummy))
 		]
 		.enum_("stop")
 		[
-			value("stop", int(PatrolPathManager::ePatrolRouteTypeStop)),
-			value("continue", int(PatrolPathManager::ePatrolRouteTypeContinue)),
-			value("dummy", int(PatrolPathManager::ePatrolRouteTypeDummy))
+			value("stop", int(EPatrolRouteType::ePatrolRouteTypeStop)),
+			value("continue", int(EPatrolRouteType::ePatrolRouteTypeContinue)),
+			value("dummy", int(EPatrolRouteType::ePatrolRouteTypeDummy))
 		]
 		.def(constructor<LPCSTR>())
 		.def(constructor<LPCSTR, const PatrolPathManager::EPatrolStartType>())

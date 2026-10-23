@@ -43,26 +43,22 @@ void CUIEditBox::InitTexture(LPCSTR texture)
 
 void CUIEditBox::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
 	SetText(GetOptStringValue());
 }
 
 void CUIEditBox::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
 	SaveOptStringValue(GetText());
 }
 
 void CUIEditBox::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
 	m_opt_backup_value = GetText();
 }
 
 void CUIEditBox::UndoOptValue()
 {
 	SetText(m_opt_backup_value.c_str());
-	CUIOptionsItem::UndoOptValue();
 }
 
 bool CUIEditBox::IsChangedOptValue() const

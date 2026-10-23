@@ -1,6 +1,8 @@
 #include "../../xrCore/stdafx.h"
 #include <luabind/class.hpp>
-#include <luabind/value.hpp>
+// XR_MONOLITH_PORT: в форке luabind из монолита нет luabind/value.hpp —
+// объявление luabind::value лежит в luabind/detail/enum_maker.hpp, который
+// подключается из luabind/class.hpp.
 #include <luabind/return_reference_to_policy.hpp>
 #pragma hdrstop
 
@@ -312,7 +314,8 @@ void CResourceManager::LS_Load()
     auto exporterFunc = [](lua_State* luaState)
     {
         using namespace luabind;
-        using namespace luabind::policy;
+        // XR_MONOLITH_PORT: в форке luabind из монолита нет пространства
+        // luabind::policy — return_reference_to<N>() лежит прямо в luabind.
 
         module(luaState)
         [
@@ -413,18 +416,30 @@ void CResourceManager::LS_Load()
     };
     // clang-format on
 
-    ScriptEngine.init(exporterFunc, false);
+    // XR_MONOLITH_PORT: в монолитном CScriptEngine нет перегрузки
+    // init(export_func, bool) и константы GlobalNamespace — это API openxray.
+    // Инициализируем движок штатным init() и регистрируем экспортёр шейдеров
+    // в его lua-состоянии вручную.
+    ScriptEngine.init();
+    exporterFunc(ScriptEngine.lua());
     // load shaders
     const char* shaderPath = RImplementation.getShaderPath();
     xr_vector<char*>* folder = FS.file_list_open("$game_shaders$", shaderPath, FS_ListFiles | FS_RootOnly);
-    R_ASSERT3(folder, "Shader folder not found: ", shaderPath);
+    if (!folder)
+    {
+        // XR_MONOLITH_PORT: R_ASSERT3 не прерывает выполнение в релизной
+        // сборке, поэтому проверяем папку шейдеров явно.
+        Msg("! Shader folder not found: %s", shaderPath);
+        return;
+    }
     for (u32 it = 0; it < folder->size(); it++)
     {
         string_path namesp, fn;
         xr_strcpy(namesp, (*folder)[it]);
         if (nullptr == strext(namesp) || 0 != xr_strcmp(strext(namesp), ".s")) continue;
         *strext(namesp) = 0;
-        if (0 == namesp[0]) xr_strcpy(namesp, ScriptEngine.GlobalNamespace);
+        // Глобальное пространство в монолитном скриптовом движке — "_G".
+        if (0 == namesp[0]) xr_strcpy(namesp, "_G");
         strconcat(sizeof fn, fn, shaderPath, (*folder)[it]);
         FS.update_path(fn, "$game_shaders$", fn);
         ScriptEngine.load_file_into_namespace(fn, namesp);
@@ -549,7 +564,10 @@ ShaderElement* CBlender_Compile::_lua_Compile(LPCSTR namesp, LPCSTR name)
     pcstr t_1 = L_textures.size() > 1 ? L_textures[1].c_str() : "null";
     pcstr t_d = detail_texture ? detail_texture : "null";
     object shader = RImplementation.Resources->ScriptEngine.name_space(namesp);
-    functor<void> element = object_cast<functor<void>>(shader[name]);
+    // XR_MONOLITH_PORT: в форке luabind из монолита нет object_cast<functor<T>>
+    // для функций пространства имён — вызываем lua-функцию через объект
+    // luabind (object::operator() сам делает pcall).
+    object element = shader[name];
     bool bFirstPass = false;
     adopt_compiler ac = adopt_compiler(this, bFirstPass);
     element(ac, t_0, t_1, t_d);

@@ -66,7 +66,7 @@ LPCSTR file_header = 0;
 
 #ifndef ENGINE_BUILD
 #	include "script_engine.h"
-#	include "ai_space.h"
+#	include "../xrGame/ai_space.h"
 #else //ENGINE_BUILD
 #	define NO_XRGAME_SCRIPT_ENGINE
 #endif //!ENGINE_BUILD
@@ -76,7 +76,7 @@ LPCSTR file_header = 0;
 #endif //!XRGAME_EXPORTS
 
 #ifndef NO_XRGAME_SCRIPT_ENGINE
-#	include "ai_debug.h"
+#	include "../xrGame/ai_debug.h"
 #endif //!NO_XRGAME_SCRIPT_ENGINE
 
 #ifdef USE_DEBUGGER

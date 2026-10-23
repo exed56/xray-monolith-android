@@ -6,7 +6,7 @@
 #pragma hdrstop
 
 #include "FBasicVisual.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

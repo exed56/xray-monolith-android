@@ -17,14 +17,9 @@
 #include "../xrCore/_std_extensions.h"
 #include "./level_graph.h"
 
-namespace hash_fixed_vertex_manager
-{
-	IC u32 to_u32(shared_str const& string)
-	{
-		const str_value* get = string._get();
-		return (*(u32 const*)&get);
-	}
-} // namespace hash_fixed_vertex_manager
+// XR_MONOLITH_PORT: hash_fixed_vertex_manager::to_u32(shared_str const&)
+// теперь определён в vertex_manager_hash_fixed_inline.h (общий заголовок),
+// локальное определение в этом файле давало бы «redefinition».
 
 namespace smart_cover
 {

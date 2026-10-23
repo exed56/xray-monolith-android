@@ -715,6 +715,13 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         // Try a transition to resumed state
         if (mNextNativeState == NativeState.RESUMED) {
+            // XR_MONOLITH_PORT: mSurface может быть null, если SDL.initialize()
+            // уже сбросил его, а состояние пришло раньше, чем создана
+            // поверхность. Без проверки — NPE и падение приложения.
+            if (mSurface == null) {
+                mSingleton.commandHandler.postDelayed(SDLActivity::handleNativeState, 50L);
+                return;
+            }
             if (mSurface.mIsSurfaceReady && mHasFocus && mIsResumedCalled) {
                 if (mSDLThread == null) {
                     // This is the entry point to the C app.
@@ -882,8 +889,14 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                     DisplayMetrics realMetrics = new DisplayMetrics();
                     display.getRealMetrics(realMetrics);
 
-                    boolean bFullscreenLayout = ((realMetrics.widthPixels == mSurface.getWidth()) &&
-                            (realMetrics.heightPixels == mSurface.getHeight()));
+                    // XR_MONOLITH_PORT: mSurface может быть ещё null (вызов
+                    // setWindowStyle до создания поверхности) — тогда считаем,
+                    // что окно не в полноэкранном режиме, и не падаем.
+                    boolean bFullscreenLayout = false;
+                    if (mSurface != null) {
+                        bFullscreenLayout = ((realMetrics.widthPixels == mSurface.getWidth()) &&
+                                (realMetrics.heightPixels == mSurface.getHeight()));
+                    }
 
                     if ((Integer) data == 1) {
                         // If we aren't laid out fullscreen or actively in fullscreen mode already, we're going

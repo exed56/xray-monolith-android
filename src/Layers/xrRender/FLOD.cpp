@@ -1,5 +1,5 @@
 #include "../../xrCore/stdafx.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "FLOD.h"
 #include "../../xrEngine/device.h"
 

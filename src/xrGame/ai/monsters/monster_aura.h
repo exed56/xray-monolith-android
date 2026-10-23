@@ -1,6 +1,11 @@
 #ifndef MONSTER_AURA_H_INCLUDED
 #define MONSTER_AURA_H_INCLUDED
 
+// XR_MONOLITH_PORT: ref_sound объявлен в xrSound/Sound.h. Без него
+// члены класса не определялись, а вслед за этим ломалась иерархия
+// CCustomMonster (незавершённый базовый класс).
+#include "../../../xrSound/Sound.h"
+
 class CBaseMonster;
 
 class monster_aura

@@ -95,7 +95,10 @@ void CRender::Calculate()
     auto& dsgraph_main = get_imm_context();
 
     // Detect camera-sector
-    if (!Device.vCameraDirectionSaved.similar(Device.vCameraPosition, EPS_L))
+    // XR_MONOLITH_PORT: в монолитном CRenderDevice нет vCameraDirectionSaved
+    // (есть vCameraPosition_saved, который обновляется в конце кадра) —
+    // сектор пересчитываем при изменении позиции камеры.
+    if (!Device.vCameraPosition_saved.similar(Device.vCameraPosition, EPS_L))
     {
         const auto sector_id = dsgraph_main.detect_sector(Device.vCameraPosition);
         if (sector_id != IRender_Sector::INVALID_SECTOR_ID)
@@ -112,7 +115,8 @@ void CRender::Calculate()
 
     // Check if we touch some light even trough portal
     static xr_vector<ISpatial*> spatial_lights;
-    g_pGamePersistent->SpatialSpace.q_sphere(spatial_lights, 0, STYPE_LIGHTSOURCE, Device.vCameraPosition, EPS_L);
+    // XR_MONOLITH_PORT: в монолите пространство — глобальный g_SpatialSpace.
+    g_SpatialSpace->q_sphere(spatial_lights, 0, STYPE_LIGHTSOURCE, Device.vCameraPosition, EPS_L);
     for (auto spatial : spatial_lights)
     {
         const auto& entity_pos = spatial->spatial_sector_point();

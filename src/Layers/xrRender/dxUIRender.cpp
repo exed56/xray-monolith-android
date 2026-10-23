@@ -2,6 +2,7 @@
 #include "dxUIRender.h"
 
 #include "dxUIShader.h"
+#include "../../Common/FSMacros.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -272,4 +273,16 @@ void dxUIRender::FlushPrimitive()
 
 void dxUIRender::CacheSetXformWorld(const Fmatrix& M) { RCache.set_xform_world(M); }
 void dxUIRender::CacheSetCullMode(CullMode m) { RCache.set_CullMode(CULL_NONE + m); }
+
+// XR_MONOLITH_PORT: активное разрешение текстуры UI (метод из монолита).
+void dxUIRender::GetActiveTextureResolution(Fvector2& res)
+{
+    CTexture* T = RCache.get_ActiveTexture(0);
+    if (!T)
+    {
+        res.set(0.f, 0.f);
+        return;
+    }
+    res.set(float(T->get_Width()), float(T->get_Height()));
+}
 } // namespace xray::render::RENDER_NAMESPACE

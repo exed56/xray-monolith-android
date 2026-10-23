@@ -297,8 +297,10 @@ void CSightManager::update()
 
 void CSightManager::remove_links(CObject* object)
 {
-	setup_actions::iterator I = actions().begin();
-	setup_actions::iterator E = actions().end();
+	// XR_MONOLITH_PORT: setup_actions в базовом шаблоне private (в монолите
+	// MSVC разрешал доступ). Используем protected-алиасы.
+	setup_actions_t::iterator I = actions().begin();
+	setup_actions_t::iterator E = actions().end();
 	for (; I != E; ++I)
 		(*I).second->remove_links(object);
 }

@@ -4,10 +4,12 @@
 #include "../../xrEngine/IGame_Persistent.h"
 #define MAX_Flares 24
 
-#define FAR_DIST g_pGamePersistent->Environment().CurrentEnv.far_plane
+#define FAR_DIST g_pGamePersistent->Environment().CurrentEnv->far_plane
 
-namespace xray::render::RENDER_NAMESPACE
-{
+// XR_MONOLITH_PORT: класс dxLensFlareRender — друг CLensFlare
+// (см. xrEngine/xr_efflensflare.h), поэтому объявлен в глобальном namespace.
+using namespace xray::render::RENDER_NAMESPACE;
+
 void dxFlareRender::Copy(IFlareRender& _in) { *this = *(dxFlareRender*)&_in; }
 void dxFlareRender::CreateShader(LPCSTR sh_name, LPCSTR tex_name)
 {
@@ -136,4 +138,3 @@ void dxLensFlareRender::Render(CLensFlare& owner, BOOL bSun, BOOL bFlares, BOOL 
 
 void dxLensFlareRender::OnDeviceCreate() { hGeom.create(FVF::F_LIT, RImplementation.Vertex.Buffer(), RImplementation.QuadIB); }
 void dxLensFlareRender::OnDeviceDestroy() { hGeom.destroy(); }
-} // namespace xray::render::RENDER_NAMESPACE

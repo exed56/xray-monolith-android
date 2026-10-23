@@ -44,6 +44,8 @@ protected:
 	float fXStep;
 	float fYStep;
 	float fTCHeight;
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxFontRender).
 	xr_vector<String> strings;
 
 	IFontRender* pFontRender;
@@ -114,9 +116,9 @@ public:
 
 	IC void Clear() { strings.clear(); };
 
-#ifdef DEBUG
+    // XR_MONOLITH_PORT: имя шрифта нужно и в релизной сборке (UI показывает
+    // список шрифтов), поэтому убираем #ifdef DEBUG.
     shared_str m_font_name;
-#endif
 };
 
 // Resolves which atlas key of `section` to load for the current Device.dwHeight.

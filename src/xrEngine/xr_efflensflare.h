@@ -91,20 +91,28 @@ protected:
 	float fBlend;
 	u32 dwFrame;
 
+public:
+	// XR_MONOLITH_PORT: используется рендером (dxLensFlareRender).
 	Fvector vSunDir;
 	Fvector vecLight;
+	CLensFlareDescriptor* m_Current;
+
+protected:
 	Fvector vecX, vecY, vecDir, vecAxis, vecCenter;
 	BOOL bRender;
 
+public:
 	// variable
 	Fcolor LightColor;
+	// XR_MONOLITH_PORT: используется рендером (dxLensFlareRender).
 	float fGradientValue;
+
+protected:
 
 	FactoryPtr<ILensFlareRender> m_pRender;
 	//ref_geom hGeom;
 
 	LensFlareDescVec m_Palette;
-	CLensFlareDescriptor* m_Current;
 
 	//. #ifdef DEBUG
 public:

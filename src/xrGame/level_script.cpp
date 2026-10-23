@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/defines.h"
 #include "Level.h"
 #include "Actor.h"
 #include "script_game_object.h"
@@ -63,6 +64,8 @@
 #include "EffectorBobbing.h"
 #include "LevelDebugScript.h"
 #include "script_attachment_manager.h"
+#include "../xrEngine/MonitorList.h"
+#include "../xrCore/xr_token.h"
 
 #include "ui/UIPdaMsgListItem.h"
 #include "ui/UILogsWnd.h"
@@ -1269,9 +1272,16 @@ void refresh_npc_names()
 }
 
 
+// XR_MONOLITH_PORT: GetSystemMetrics(SM_SWAPBUTTON) — WinAPI; в порту
+// (SDL2) кнопки мыши не переставляются.
+static bool mouse_buttons_swapped()
+{
+	return false;
+}
+
 void LevelPressAction(int cmd)
 {
-	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && !!GetSystemMetrics(SM_SWAPBUTTON))
+	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && mouse_buttons_swapped())
 		cmd = cmd == MOUSE_1 ? MOUSE_2 : MOUSE_1;
 
 	Level().IR_OnKeyboardPress(cmd);
@@ -1279,7 +1289,7 @@ void LevelPressAction(int cmd)
 
 void LevelReleaseAction(int cmd)
 {
-	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && !!GetSystemMetrics(SM_SWAPBUTTON))
+	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && mouse_buttons_swapped())
 		cmd = cmd == MOUSE_1 ? MOUSE_2 : MOUSE_1;
 
 	Level().IR_OnKeyboardRelease(cmd);
@@ -1287,7 +1297,7 @@ void LevelReleaseAction(int cmd)
 
 void LevelHoldAction(int cmd)
 {
-	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && !!GetSystemMetrics(SM_SWAPBUTTON))
+	if ((cmd == MOUSE_1 || cmd == MOUSE_2) && mouse_buttons_swapped())
 		cmd = cmd == MOUSE_1 ? MOUSE_2 : MOUSE_1;
 
 	Level().IR_OnKeyboardHold(cmd);
@@ -1300,7 +1310,7 @@ u32 vertex_id(Fvector position)
 
 ::luabind::object get_nearby_vertices(const Fvector &pos, float radius)
 {
-	xr_vector<CLevelGraph::CVertex *> nearby_vertices;
+	xr_vector<CLevelGraph::CLevelVertex *> nearby_vertices;
 	nearby_vertices.clear();
 	ai().level_graph().nearby_vertices(pos, radius, nearby_vertices);
 	::luabind::object lua_table = ::luabind::newtable(ai().script_engine().lua());
@@ -1706,14 +1716,20 @@ LPCSTR vid_modes_string()
 
     xr_string result;
 
-	xr_token* tok = vid_mode_token;
-	while (tok->name)
+	// XR_MONOLITH_PORT: vid_mode_token — карта «монитор → список режимов»,
+	// берём режимы текущего монитора.
+	const auto modes = vid_mode_token.find(psDeviceMode.Monitor);
+	if (modes != vid_mode_token.end())
 	{
-		if (!result.empty())
-            result.append(",");
+		for (const xr_token& tok : modes->second)
+		{
+			if (!tok.name)
+				break;
+			if (!result.empty())
+                result.append(",");
 
-        result.append(tok->name);
-		tok++;
+            result.append(tok.name);
+		}
 	}
 
     resolutions = result.c_str();
@@ -2043,7 +2059,14 @@ Fvector2 get_texture_size(LPCSTR name)
 		return size;
 	}
 
-	GEnv.UIRender->GetTextureResolution(name, size);
+	// XR_MONOLITH_PORT: в IUIRender этого порта нет метода
+	// GetTextureResolution(name, res) (нужен доступ к менеджеру текстур
+	// рендера), поэтому размер берём у текстуры по имени через рендер.
+	if (!GEnv.Render)
+		return size;
+
+	const xrImTextureData tex = GEnv.Render->GetImGuiTextureId(name);
+	size.set(tex.size.x, tex.size.y);
 	return size;
 }
 
@@ -2079,7 +2102,7 @@ enum ETraceTarget {
 
 static SPickParam* get_pick(ETraceTarget tt)
 {
-	R_ASSERT(tt >= 0, tt < TT_MAX);
+	R_ASSERT(tt >= 0 && tt < TT_MAX);
 
 	const attachable_hud_item* item = NULL;
 	switch (tt)
@@ -2234,7 +2257,7 @@ void actor_set_safemode(bool status)
 
 void prefetch_texture(LPCSTR name)
 {
-	Device.m_pRender->ResourcesPrefetchCreateTexture( name );
+	GEnv.Render->ResourcesPrefetchCreateTexture( name );
 }
 
 void prefetch_model(LPCSTR name)
@@ -2565,7 +2588,7 @@ void IterateAttachments(::luabind::functor<bool> functor)
 }
 
 // Antglobes: Export Screenshot Func + variable resolution & encoding
-void take_screenshot(LPCSTR path, Fvector2 dimensions, IRender_interface::DxEncoding dx_encoding)
+void take_screenshot(LPCSTR path, Fvector2 dimensions, IRender::DxEncoding dx_encoding)
 {
 	GEnv.Render->TakeScreenshot(path, dimensions, dx_encoding);
 }
@@ -2638,13 +2661,13 @@ void CLevel::script_register(lua_State* L)
 	// Antglobes: DirectX Encodings (Parsed as DX10/11 equivalent if renderer 3+ used)
 	module(L)
 		[
-			class_<enum_exporter<IRender_interface::DxEncoding>>("DxEncoding")
+			class_<enum_exporter<IRender::DxEncoding>>("DxEncoding")
 				.enum_("DxEncoding")
 				[
-					value("A8R8G8B8", int(IRender_interface::eDXE_A8R8G8B8)),
-					value("DXT1", int(IRender_interface::eDXE_DXT1)),
-					value("DXT5", int(IRender_interface::eDXE_DXT5)),
-					value("BC7", int(IRender_interface::eDXE_BC7))
+					value("A8R8G8B8", int(IRender::eDXE_A8R8G8B8)),
+					value("DXT1", int(IRender::eDXE_DXT1)),
+					value("DXT5", int(IRender::eDXE_DXT5)),
+					value("BC7", int(IRender::eDXE_BC7))
 				]
 		];
 
@@ -2675,7 +2698,7 @@ void CLevel::script_register(lua_State* L)
 			// antglobes: Check if the weather is clear
 			def("is_sun_visible", ((bool (*)()) & is_sun_visible)),
 			// Antglobes: Export Screenshot Func + variable resolution & encoding
-			def("take_screenshot", ((void (*)(LPCSTR, Ivector2, IRender_interface::DxEncoding)) &take_screenshot)),
+			def("take_screenshot", ((void (*)(LPCSTR, Ivector2, IRender::DxEncoding)) &take_screenshot)),
 			// def("add_cam_effector", ((float (*)(LPCSTR, int, bool, LPCSTR))&add_cam_effector)),
 
 			// demonized: get result of crosshair ray query

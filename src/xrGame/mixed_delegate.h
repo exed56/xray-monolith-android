@@ -108,6 +108,8 @@ DECLARE_SCRIPT_REGISTER_FUNCTION
 }; //class mixed_delegate
 
 
+// clang не может вывести тип для &type::bind (перегрузка: шаблонная и
+// не-шаблонная), поэтому явно указываем не-шаблонную перегрузку (lua-вариант).
 #define DEFINE_MIXED_DELEGATE_SCRIPT(type, name_str) \
 	void type::script_register(lua_State *L)\
 	{\
@@ -116,7 +118,7 @@ DECLARE_SCRIPT_REGISTER_FUNCTION
 			class_<type>(name_str)\
 				.def(						constructor<>())\
 				.def(						constructor<type::lua_object_type, type::lua_function_type>())\
-				.def("bind",				&type::bind)\
+				.def("bind",				static_cast<void (type::*)(type::lua_object_type, type::lua_function_type)>(&type::bind))\
 				.def("clear",				&type::clear)\
 		];\
 	};

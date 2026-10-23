@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "Weapon.h"
 #include "ParticlesObject.h"
 #include "entity_alive.h"
@@ -59,6 +60,9 @@ Flags32 zoomFlags = {};
 extern float n_zoom_step_count;
 float sens_multiple = 1.0f;
 float hud_fov_aim_multiplier = 1.0f;
+// XR_MONOLITH_PORT: hud_fov_aim_factor — множитель угла обзора при
+// прицеливании (в ltx оружия). Заполняется при инициализации.
+float hud_fov_aim_factor = 0.f;
 
 extern int g_nearwall;
 
@@ -550,6 +554,10 @@ static float lerp(float a, float b, float t)
 {
 	return a * (1 - t) + b * t;
 }
+
+// XR_MONOLITH_PORT: скорость остывания глушителя (в монолите — консольная
+// переменная слоя рендера, значение 0.01f).
+static const float g_sil_glow_cool_temp_rate = 0.01f;
 
 float CWeapon::GetTargetNearWallOffset()
 {
@@ -1107,8 +1115,8 @@ void CWeapon::net_Import(NET_Packet& P)
 	P.r_u8(ammoType);
 	P.r_u8(wstate);
 
-	u8 Zoom;
-	P.r_u8((u8)Zoom);
+	u8 Zoom = 0;
+	P.r_u8(Zoom);
 
 	if (H_Parent() && H_Parent()->Remote())
 	{
@@ -1216,7 +1224,9 @@ void CWeapon::shedule_Update(u32 dT)
 	// Inherited
 	inherited::shedule_Update(dT);
 	//--DSR-- SilencerOverheat_start
-	temperature -= (float)dT / 1000.f * sil_glow_cool_temp_rate;
+	// XR_MONOLITH_PORT: sil_glow_cool_temp_rate была консольной переменной
+	// слоя рендера (в openxray её нет) — используем то же значение.
+	temperature -= (float)dT / 1000.f * g_sil_glow_cool_temp_rate;
 	if (temperature < 0.f)
 		temperature = 0.f;
 	//--DSR-- SilencerOverheat_end

@@ -81,7 +81,10 @@ private:
 	xr_map<shared_str, script_attachment*> m_children;
 	xr_map<u16, script_attachment_bone_cb*> m_bone_callbacks;
 
-	::luabind::object* m_userdata;
+	// XR_MONOLITH_PORT: указатель создаётся лениво в const-методе
+	// GetUserdata() — поэтому объявлен mutable (в монолите обходились
+	// присваиванием к const_cast, что clang не допускает).
+	mutable ::luabind::object* m_userdata;
 
 	u32 m_last_upd_frame;
 

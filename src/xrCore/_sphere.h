@@ -1,5 +1,6 @@
 #ifndef _F_SPHERE_H_
 #define _F_SPHERE_H_
+#include "xrDebug.h"
 
 template <class T>
 struct _sphere

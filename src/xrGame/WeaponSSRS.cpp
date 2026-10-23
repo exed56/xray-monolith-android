@@ -37,7 +37,7 @@ extern BOOL g_launcher_dynamic_range_zoom;
 #include "../xrCore/xr_ini.h"
 
 #ifdef DEBUG
-#	include "phdebug.h"
+#	include "PHDebug.h"
 #endif
 
 CWeaponSSRS::~CWeaponSSRS()

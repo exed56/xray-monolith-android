@@ -4,10 +4,13 @@
 #include "../Include/xrRender/Kinematics.h"
 #include "game_object_space.h"
 #include "../xrPhysics/matrix_utils.h"
+// XR_MONOLITH_PORT: smart_cast используется вне блока #ifdef DEBUG,
+// поэтому заголовок подключается безусловно.
+#include "../xrServerEntities/smart_cast.h"
+// XR_MONOLITH_PORT: Device (fTimeDelta) используется вне блока #ifdef DEBUG.
+#include "../xrEngine/device.h"
 #ifdef	 DEBUG
 #include "PHDebug.h"
-#include "../xrServerEntities/smart_cast.h"
-#include "../xrEngine/device.h"
 #endif
 
 void DBG_DrawBones(const Fmatrix& xform, IKinematics* K);
@@ -206,7 +209,7 @@ static void get_animation_root_position(Fmatrix& pos, IKinematics* K, IKinematic
 
 	CBoneInstance BI = K->LL_GetBoneInstance(0);
 
-	KA->LL_BoneMatrixBuild(0, BI, &Fidentity, keys);
+	KA->LL_BoneMatrixBuild(BI, &Fidentity, keys);
 	pos.set(BI.mTransform);
 	control_blend->blendAmount = sv_amount;
 }

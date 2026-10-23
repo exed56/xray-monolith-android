@@ -1,4 +1,5 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/Engine.h"
 #include "console_registrator.h"
 #include "../xrEngine/XR_IOConsole.h"
 #include "../xrEngine/xr_ioc_cmd.h"

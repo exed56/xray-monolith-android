@@ -3,7 +3,7 @@
 #include "Render.h"
 #include "../xrCDB/xrXRC.h"
 
-void CRenderDevice::SetupStates()
+void CRenderDevice::_SetupStates()
 {
     // General Render States
     mView.identity();
@@ -41,7 +41,7 @@ void CRenderDevice::Create()
     Memory.mem_compact();
     b_is_Ready = true;
 
-    SetupStates();
+    _SetupStates();
     string_path fname;
     FS.update_path(fname, "$game_data$", "shaders.xr");
     GEnv.Render->OnDeviceCreate(fname);

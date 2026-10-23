@@ -1,4 +1,6 @@
 #include "../xrCore/stdafx.h"
+#include "ui/UIScriptWnd.h"
+#include "../xrEngine/defines.h"
 #include "HudItem.h"
 #include "physic_item.h"
 #include "Actor.h"

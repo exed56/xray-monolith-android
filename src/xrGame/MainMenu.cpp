@@ -1,8 +1,12 @@
 #include "../xrCore/stdafx.h"
+#include "ui/UITextureMaster.h"
+#include "ui/UIBtnHint.h"
+#include "ui/UIXmlInit.h"
 #include "MainMenu.h"
 #include "ui/UIDialogWnd.h"
 #include "ui/UIMessageBoxEx.h"
 #include "../xrEngine/XR_IOConsole.h"
+#include "../xrServerEntities/object_factory.h"
 #include "../xrEngine/IGame_Level.h"
 #include "../xrEngine/CameraManager.h"
 #include "../xrEngine/xr_input.h"
@@ -12,6 +16,7 @@
 #include "gamespy/CdkeyDecode/cdkeydecode.h"
 #include "string_table.h"
 #include "../xrCore/os_clipboard.h"
+#include "ui_touch_bridge.h"
 
 #include "DemoInfo.h"
 #include "DemoInfo_Loader.h"
@@ -19,6 +24,7 @@
 #include "ui/UICDkey.h"
 
 #include <shellapi.h>
+#include <SDL.h>
 	// XR_MONOLITH_PORT: директива MSVC для COFF; на ELF попадает в
 	// .drectve, и ld.lld ищет «*.lib» как файл. Библиотеки задаёт CMake.
 
@@ -172,16 +178,34 @@ void CMainMenu::ReadTextureInfo()
 extern ENGINE_API BOOL bShowPauseString;
 extern bool IsGameTypeSingle();
 
-#include ".."
+// XR_MONOLITH_PORT: в монолите здесь был Windows-путь
+// #include "..\..\xrEngine\x_ray.h"
+#include "../xrEngine/x_ray.h"
 
 void CMainMenu::Activate(bool bActivate)
 {
-	if (!!m_Flags.test(flActive) == bActivate) return;
-	if (m_Flags.test(flGameSaveScreenshot)) return;
+	Msg("~ CMainMenu::Activate(%d) frame=%u active=%d saveShot=%d screenshotFrame=%u dw=%ux%u",
+		(int)bActivate, Device.dwFrame, (int)IsActive(), (int)m_Flags.test(flGameSaveScreenshot),
+		m_screenshotFrame, Device.dwWidth, Device.dwHeight);
+
+	// XR_MONOLITH_PORT: главное меню — единственный экран, который не проходит
+	// через CUIGameCustom::OnFrame (уровень ещё не загружен). Без этого оверлей
+	// остаётся в игровом режиме и меню нельзя нажать. Обновляем состояние до
+	// early-return, иначе оверлей может остаться в режиме меню после того, как
+	// меню уже закрыто другим путём.
+	ui_touch::set_dialog_open(bActivate);
+	ui_touch::tick();
+
+	if (!!m_Flags.test(flActive) == bActivate) { Msg("~ Activate: early return same state"); return; }
+
+	if (m_Flags.test(flGameSaveScreenshot)) { Msg("~ Activate: early return screenshot"); return; }
 	if ((m_screenshotFrame == Device.dwFrame) ||
 		(m_screenshotFrame == Device.dwFrame - 1) ||
 		(m_screenshotFrame == Device.dwFrame + 1))
+	{
+		Msg("~ Activate: early return screenshotFrame guard");
 		return;
+	}
 
 	bool b_is_single = IsGameTypeSingle();
 
@@ -202,7 +226,9 @@ void CMainMenu::Activate(bool bActivate)
 
 		m_Flags.set(flRestoreCursor, GetUICursor().IsVisible());
 
-		if (!ReloadUI()) return;
+		Msg("~ Activate: before ReloadUI");
+		if (!ReloadUI()) { Msg("~ Activate: ReloadUI FAILED"); return; }
+		Msg("~ Activate: ReloadUI OK dialog=%p", m_startDialog);
 
 		m_Flags.set(flRestoreConsole, Console->bVisible);
 
@@ -252,7 +278,7 @@ void CMainMenu::Activate(bool bActivate)
 			Console->Show();
 		}
 
-		if (m_startDialog->IsShown())
+		if (m_startDialog && m_startDialog->IsShown())
 			m_startDialog->HideDialog();
 
 		CleanInternals();
@@ -296,7 +322,16 @@ bool CMainMenu::ReloadUI()
 			m_startDialog->HideDialog();
 		CleanInternals();
 	}
+	if (!object_factory().has_item(TEXT2CLSID("MAIN_MNU")))
+	{
+		Msg("* CMainMenu::ReloadUI: MAIN_MNU missing, trying direct fallback");
+		const_cast<CObjectFactory&>(object_factory()).register_script_class(
+			"ui_main_menu.main_menu", "MAIN_MNU", "main_menu");
+		Msg("* CMainMenu::ReloadUI: MAIN_MNU after fallback=%d",
+			(int)object_factory().has_item(TEXT2CLSID("MAIN_MNU")));
+	}
 	DLL_Pure* dlg = NEW_INSTANCE(TEXT2CLSID("MAIN_MNU"));
+	Msg("~ CMainMenu::ReloadUI: NEW_INSTANCE(MAIN_MNU)=%p", dlg);
 	if (!dlg)
 	{
 		m_Flags.set(flActive | flNeedChangeCapture,FALSE);
@@ -424,6 +459,8 @@ extern void render_reshade_effects();
 
 void CMainMenu::OnRender()
 {
+	static bool logged = false;
+	if (!logged) { logged = true; Msg("~ CMainMenu::OnRender first call active=%d dialog=%p", (int)IsActive(), m_startDialog); }
 	if (m_Flags.test(flGameSaveScreenshot))
 		return;
 
@@ -433,7 +470,11 @@ void CMainMenu::OnRender()
 	if (use_reshade)
 		render_reshade_effects();
 
-	GEnv.Render->Render();
+	// XR_MONOLITH_PORT: в Android-порте меню рисуется отдельным проходом
+	// RenderMenu() (rt_Generic_0 -> distort -> base RT). CRender::Render()
+	// при активном меню только биндит base RT и выходит, поэтому вызов
+	// Render() оставлял экран чёрным, хотя диалог MAIN_MNU был создан.
+	GEnv.Render->RenderMenu();
 
 	if (!OnRenderPPUI_query())
 	{
@@ -503,7 +544,7 @@ void CMainMenu::OnFrame()
 	if (m_Flags.test(flGameSaveScreenshot) && Device.dwFrame > m_screenshotFrame)
 	{
 		m_Flags.set(flGameSaveScreenshot,FALSE);
-		::GEnv.Render->Screenshot(IRender_interface::SM_FOR_GAMESAVE, m_screenshot_name);
+		::GEnv.Render->Screenshot(IRender::SM_FOR_GAMESAVE, m_screenshot_name);
 
 		if (g_pGameLevel && m_Flags.test(flActive))
 		{
@@ -537,16 +578,21 @@ extern u32 g_screenmode;
 
 void CMainMenu::OnDeviceCreate()
 {
+#ifdef XR_PLATFORM_WINDOWS
 	RECT winRect;
 	GetClientRect(Device.m_hWnd, &winRect);
 	MapWindowPoints(Device.m_hWnd, nullptr, reinterpret_cast<LPPOINT>(&winRect), 2);
 	ClipCursor(&winRect);
+#else
+	// XR_MONOLITH_PORT: на Android окна Win32 нет — курсор не нужно
+	// прижимать к границам окна.
+#endif
 }
 
 
-void CMainMenu::Screenshot(IRender_interface::ScreenshotMode mode, LPCSTR name)
+void CMainMenu::Screenshot(IRender::ScreenshotMode mode, LPCSTR name)
 {
-	if (mode != IRender_interface::SM_FOR_GAMESAVE)
+	if (mode != IRender::SM_FOR_GAMESAVE)
 	{
 		::GEnv.Render->Screenshot(mode, name);
 	}
@@ -919,6 +965,13 @@ demo_info const* CMainMenu::GetDemoInfo(LPCSTR file_name)
 
 void open_originals_link()
 {
+#ifdef XR_PLATFORM_WINDOWS
 	LPCSTR params = "/C start https://www.stalker-game.com/en/available-on";
 	ShellExecute(0, "open", "cmd.exe", params, NULL, SW_SHOW);
+#else
+	// XR_MONOLITH_PORT: на Android открываем ссылку системным браузером.
+	const char* url = "https://www.stalker-game.com/en/available-on";
+	if (SDL_OpenURL(url) != 0)
+		Msg("! failed to open url: %s", url);
+#endif
 }

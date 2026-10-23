@@ -21,16 +21,16 @@
 #endif // AI_COMPILER
 
 #ifndef XRGAME_EXPORTS
-#	include "bone.h"
-#	include "defines.h"
+#	include "../xrEngine/bone.h"
+#	include "../xrEngine/defines.h"
 	LPCSTR GAME_CONFIG = "game.ltx";
 #else // XRGAME_EXPORTS
 #	include "../xrEngine/bone.h"
-#	include "../xrEngine/render.h"
+#	include "../xrEngine/Render.h"
 #endif // XRGAME_EXPORTS
 
 #ifdef XRSE_FACTORY_EXPORTS
-#	include "ai_space.h"
+#	include "../xrGame/ai_space.h"
 #	include "script_engine.h"
 #	pragma warning(push)
 #	pragma warning(disable:4995)
@@ -1601,10 +1601,10 @@ bool CSE_ALifeObjectHangingLamp::match_configuration() const
 	{
 		auto gen = ::GEnv.Render->get_generation();
 
-		if (flags.test(flR2) && gen >= IRender_interface::GENERATION_R2)
+		if (flags.test(flR2) && gen >= IRender::GENERATION_R2)
 			return true;
 
-		if (flags.test(flR1) && gen == IRender_interface::GENERATION_R1)
+		if (flags.test(flR1) && gen == IRender::GENERATION_R1)
 			return true;
 
 		Msg("![CSE_ALifeObjectHangingLamp::match_configuration] Hanging lamp '%s' has no valid render flag (R1/R2/TypeSpot). Allowing anyway.", name_replace());
@@ -1615,8 +1615,8 @@ bool CSE_ALifeObjectHangingLamp::match_configuration() const
 		R_ASSERT3(flags.test(flR1) || flags.test(flR2), "no renderer type set for hanging-lamp ", name_replace());
 #ifdef XRGAME_EXPORTS
 		return (
-			(flags.test(flR1) && (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R1)) ||
-			(flags.test(flR2) && (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R2))
+			(flags.test(flR1) && (::GEnv.Render->get_generation() == IRender::GENERATION_R1)) ||
+			(flags.test(flR2) && (::GEnv.Render->get_generation() == IRender::GENERATION_R2))
 			);
 #else
 		return						(true);

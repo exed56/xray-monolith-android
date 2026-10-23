@@ -44,7 +44,9 @@ namespace luabind { namespace detail {
         virtual void register_(lua_State*) const = 0;
 
     private:
-        friend struct scope;
+        // XR_MONOLITH_PORT: MSVC ищет friend в внешнем пространстве,
+        // clang — в текущем (luabind::detail). Указываем явно.
+        friend struct luabind::scope;
         registration* m_next;
     };
 

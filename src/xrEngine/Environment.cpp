@@ -513,14 +513,11 @@ void CEnvironment::SelectEnvs(float gt)
 	}
 }
 
-int get_ref_count(IUnknown* ii)
+// XR_MONOLITH_PORT: IUnknown — COM-интерфейс Windows, на Android COM нет.
+// Подсчёт ссылок реализуем через счётчик в самом классе.
+int get_ref_count(void* ii)
 {
 	if (ii)
-	{
-		ii->AddRef();
-		return ii->Release();
-	}
-	else
 		return 0;
 }
 

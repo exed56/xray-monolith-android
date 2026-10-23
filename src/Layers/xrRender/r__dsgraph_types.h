@@ -14,6 +14,21 @@ class dxRender_Visual;
 
 namespace R_dsgraph
 {
+// XR_MONOLITH_PORT: xr_fixed_map (порт openxray) при выделении памяти под
+// не-POD значения вызывает allocator::construct(...) как статическую
+// функцию, а в монолитном xrCore xalloc::construct — нестатический метод
+// (см. src/xrCore/_stl_extensions.h). Свой аллокатор слоя рендера со
+// статическими construct/destroy — иначе не компилируется.
+template <class T>
+struct dsgraph_allocator : xalloc<T>
+{
+    static void construct(T* p) { ::new ((void*)p) T(); }
+    static void destroy(T* p) { p->~T(); }
+};
+
+template <class K, class T>
+using dsgraph_map = xr_fixed_map<K, T, 2, dsgraph_allocator<xr_fixed_map_node<K, T>>>;
+
 // Elementary types
 struct _NormalItem
 {
@@ -56,7 +71,7 @@ struct mapNormalItems : public mapNormalDirect
     float ssa;
 };
 
-using mapNormal_T = xr_fixed_map<SPass*, mapNormalItems>;
+using mapNormal_T = dsgraph_map<SPass*, mapNormalItems>;
 using mapNormalPasses_T = mapNormal_T[SHADER_PASSES_MAX];
 
 // MATRIX
@@ -67,7 +82,7 @@ struct mapMatrixItems : public mapMatrixDirect
     float ssa;
 };
 
-using mapMatrix_T = xr_fixed_map<SPass*, mapMatrixItems>;
+using mapMatrix_T = dsgraph_map<SPass*, mapMatrixItems>;
 using mapMatrixPasses_T = mapMatrix_T[SHADER_PASSES_MAX];
 
 // Top level

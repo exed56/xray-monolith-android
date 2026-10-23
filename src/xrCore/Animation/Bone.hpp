@@ -2,13 +2,13 @@
 #ifndef BoneH
 #define BoneH
 
-#include "xrCore/_obb.h"
-#include "xrCore/_sphere.h"
-#include "xrCore/_cylinder.h"
-#include "xrCore/_flags.h"
-#include "xrCore/FixedVector.h"
-#include "xrCore/xrstring.h"
-#include "xrCommon/xr_vector.h"
+#include "../_obb.h"
+#include "../_sphere.h"
+#include "../_cylinder.h"
+#include "../_flags.h"
+#include "../FixedVector.h"
+#include "../xrstring.h"
+#include "../../xrCommon/xr_vector.h"
 
 // refs
 class CBone;
@@ -249,8 +249,45 @@ struct XRCORE_API SJointIKData
         friction = 0.f;
     }
     void clamp_by_limits(Fvector& dest_xyz);
-    void Export(IWriter& F);
-    bool Import(IReader& F, u16 vers);
+    // XR_MONOLITH_PORT: в openxray эти методы определены в Bone.cpp, но в
+    // порте этот файл не собирается — определяем прямо в заголовке, иначе
+    // слой рендера получает undefined symbol.
+    void Export(IWriter& F)
+    {
+        F.w_u32(type);
+        for (SJointLimit& joint_limit : limits)
+        {
+            // знак у лимитов меняется из-за разницы в системе координат ODE
+            F.w_float(-joint_limit.limit.y); // min (swap special for ODE)
+            F.w_float(-joint_limit.limit.x); // max (swap special for ODE)
+
+            F.w_float(joint_limit.spring_factor);
+            F.w_float(joint_limit.damping_factor);
+        }
+        F.w_float(spring_factor);
+        F.w_float(damping_factor);
+
+        F.w_u32(ik_flags.get());
+        F.w_float(break_force);
+        F.w_float(break_torque);
+
+        F.w_float(friction);
+    }
+    bool Import(IReader& F, u16 vers)
+    {
+        type = (EJointType)F.r_u32();
+        F.r(limits, sizeof(SJointLimit) * 3);
+        spring_factor = F.r_float();
+        damping_factor = F.r_float();
+        ik_flags.flags = F.r_u32();
+        break_force = F.r_float();
+        break_torque = F.r_float();
+
+        if (vers > 0)
+            friction = F.r_float();
+
+        return true;
+    }
 };
 #pragma pack(pop)
 

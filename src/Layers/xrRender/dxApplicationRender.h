@@ -4,8 +4,10 @@
 
 #include "../../Include/xrRender/ApplicationRender.h"
 #include "../../xrEngine/x_ray.h"
-#include "Shader.h"
 
+// XR_MONOLITH_PORT: реализация в общем слое рендера. Исходный вариант
+// (R2) рисовал логотип уровня и прогресс загрузки своими шейдерами; в
+// общем слое таких шейдеров нет, поэтому здесь — заглушки.
 class dxApplicationRender : public IApplicationRender
 {
 public:
@@ -15,16 +17,8 @@ public:
 	virtual void destroy_loading_shaders();
 	virtual void setLevelLogo(LPCSTR pszLogoName);
 	virtual void load_draw_internal(CApplication& owner);
-	//	?????
 	virtual void KillHW();
 private:
-	ref_shader hLevelLogo;
-	ref_shader hLevelLogo_Add;
-	ref_geom ll_hGeom;
-	ref_geom ll_hGeom2;
-
-	ref_shader sh_progress;
-	void draw_face(ref_shader& sh, Frect& coords, Frect& tex_coords, const Fvector2& tex_size);
 };
 
 #endif	//	ApplicationRender_included

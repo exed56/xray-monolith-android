@@ -64,6 +64,8 @@ public:
     bool operator<(const FS_File& other) const { return xr_strcmp(name.c_str(), other.name.c_str()) < 0; }
 };
 using FS_FileSet = xr_set<FS_File>;
+// XR_MONOLITH_PORT: итератор по набору файлов (используется в коде монолита).
+using FS_FileSetIt = FS_FileSet::iterator;
 
 extern bool XRCORE_API PatternMatch(pcstr s, pcstr mask);
 

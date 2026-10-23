@@ -74,6 +74,8 @@ IC char* strconcat(int dest_sz, char* dest, const char* S1, const char* S2, cons
 #endif //_EDITOR
 #include "string_concatenations_inline.h"
 
+int XRCORE_API _strconcatSingle(char*& destPtr, char* pDestEnd, const char* Str);
+
 // Giperion XRay Oxygen - ultimate version of strconcat
 template<typename StringReceiverType, typename... ArgList>
 char* xr_strconcat(StringReceiverType& receiver, ArgList... args)
@@ -90,7 +92,6 @@ char* xr_strconcat(StringReceiverType& receiver, ArgList... args)
 	return &receiver[0];
 }
 
-int XRCORE_API _strconcatSingle(char*& destPtr, char* pDestEnd, const char* Str);
 
 // XR_MONOLITH_PORT: вариант с массивом по ссылке (openxray-стиль) —
 // нужен портированным из openxray файлам (LocatorAPI_defs и др.).
@@ -99,6 +100,14 @@ template <size_t Size, typename... Ss>
 LPSTR strconcat(char (&dest)[Size], const char* S1, const char* S2)
 {
     return strconcat(static_cast<int>(Size), dest, S1, S2);
+}
+
+// XR_MONOLITH_PORT: вариант для массива с произвольным числом строк
+// (в монолите используется strconcat(cname, a, b, c)).
+template <size_t Size, typename... Ss>
+LPSTR strconcat(char (&dest)[Size], const char* S1, const char* S2, Ss... rest)
+{
+    return xr_strconcat(dest, S1, S2, rest...);
 }
 
 #endif // #ifndef STRING_CONCATENATIONS_H

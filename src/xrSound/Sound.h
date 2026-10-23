@@ -252,9 +252,15 @@ namespace soundSmoothingParams {
 	extern float power;
 	extern int steps;
 	extern float alpha;
-	extern float getAlpha();
-	extern float getTimeDeltaSmoothing();
-	extern float getSmoothedValue(float, float, float);
+	// XR_MONOLITH_PORT: в openxray эти функции определены в SoundRender_CoreA.cpp
+	// как inline — clang не эмитит их, если они не вызываются в этом TU, и
+	// линковщик получал undefined symbol. Определяем прямо в заголовке.
+	inline float getAlpha() { return 2.0f / (steps + 1); }
+	inline float getTimeDeltaSmoothing() { return alpha; }
+	inline float getSmoothedValue(float target, float current, float smoothing = getTimeDeltaSmoothing())
+	{
+		return current + smoothing * (target - current);
+	}
 };
 
 /// definition (Sound Params)

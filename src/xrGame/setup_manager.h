@@ -21,6 +21,13 @@ private:
 	typedef std::pair<_action_id_type, _action_type*> setup_pair;
 	typedef xr_vector<setup_pair> setup_actions;
 
+protected:
+	// XR_MONOLITH_PORT: в монолите эти typedef'ы private, но MSVC разрешает
+	// производным классам (CSightManager) обращаться к ним. clang — нет,
+	// поэтому типы вынесены в protected (доступ извне класса не меняется).
+	using setup_pair_t = setup_pair;
+	using setup_actions_t = setup_actions;
+
 private:
 	struct setup_pred
 	{

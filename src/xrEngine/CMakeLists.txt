@@ -2,9 +2,12 @@
 # Движок X-Ray Monolith
 
 file(GLOB XRENGINE_SOURCES CONFIGURE_DEPENDS "*.cpp")
+# XR_MONOLITH_PORT: заглушка DirectInput для Android
+file(GLOB XRENGINE_STUB_SOURCES CONFIGURE_DEPENDS "Xr_input_stub.cpp")
 file(GLOB XRENGINE_HEADERS CONFIGURE_DEPENDS "*.h" "*.hpp")
 
 if (ANDROID)
+
     # Windows-only куски
     list(FILTER XRENGINE_SOURCES EXCLUDE REGEX ".*_win32\\.cpp$")
     list(FILTER XRENGINE_SOURCES EXCLUDE REGEX ".*_windows\\.cpp$")
@@ -13,9 +16,19 @@ if (ANDROID)
     list(FILTER XRENGINE_SOURCES EXCLUDE REGEX "mailSlot\\.cpp$")
     list(FILTER XRENGINE_SOURCES EXCLUDE REGEX "xr_input_xinput\\.cpp$")
     list(FILTER XRENGINE_SOURCES EXCLUDE REGEX "xrTheora_Surface_mmx\\.cpp$") # x86 MMX
+    # XR_MONOLITH_PORT: MonitorList.cpp — перечисление мониторов Windows
+    # (SetupAPI/Device Properties). На Android телефон с одним экраном —
+    # см. MonitorList_Android.cpp.
+    list(FILTER XRENGINE_SOURCES EXCLUDE REGEX ".*MonitorList\\.cpp$")
+
+    # XR_MONOLITH_PORT: tntQAVI — видео Windows (ICDecompress), на Android нет.
+    list(FILTER XRENGINE_SOURCES EXCLUDE REGEX ".*tntQAVI\\.cpp$")
+    # XR_MONOLITH_PORT: DirectInput (Xr_input.cpp) на Android отсутствует —
+    # ввод обрабатывает SDL. Вместо него — заглушка Xr_input_stub.cpp.
+    list(FILTER XRENGINE_SOURCES EXCLUDE REGEX ".*Xr_input\\.cpp$")
 endif()
 
-add_library(xrEngine_obj OBJECT ${XRENGINE_SOURCES} ${XRENGINE_HEADERS})
+add_library(xrEngine_obj OBJECT ${XRENGINE_SOURCES} ${XRENGINE_STUB_SOURCES} ${XRENGINE_HEADERS})
 
 target_include_directories(xrEngine_obj PUBLIC
     ${CMAKE_SOURCE_DIR}/Externals/LuaJIT/src
@@ -30,6 +43,7 @@ target_include_directories(xrEngine_obj PUBLIC
 )
 
 target_link_libraries(xrEngine_obj PUBLIC
+    xrGifLib
     xrCore
     xrAPI
     xrCDB_obj

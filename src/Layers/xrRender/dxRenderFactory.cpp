@@ -19,6 +19,8 @@
 #include "dxWallMarkArray.h"
 #include "dxUISequenceVideoItem.h"
 #include "dxUIShader.h"
+#include "dxStatsRender.h"
+#include "dxApplicationRender.h"
 
 namespace xray::render::RENDER_NAMESPACE
 {
@@ -51,4 +53,6 @@ RENDER_FACTORY_IMPLEMENT(EnvDescriptorRender)
 RENDER_FACTORY_IMPLEMENT(FlareRender)
 #endif
 RENDER_FACTORY_IMPLEMENT(FontRender)
+RENDER_FACTORY_IMPLEMENT(StatsRender)
+RENDER_FACTORY_IMPLEMENT(ApplicationRender)
 } // namespace xray::render::RENDER_NAMESPACE

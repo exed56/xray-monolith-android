@@ -32,7 +32,7 @@ namespace inventory
 			{
 				IC return_type operator()() const
 				{
-					return functr(this->parameter);
+					return this->functr(this->parameter);
 				}
 			};
 
@@ -43,7 +43,7 @@ namespace inventory
 
 				IC return_type operator()() const
 				{
-					return functr(this->parameter, this->parameter2);
+					return this->functr(this->parameter, this->parameter2);
 				}
 			};
 
@@ -54,7 +54,7 @@ namespace inventory
 
 				IC return_type operator()() const
 				{
-					return functr(this->parameter, this->parameter2, this->parameter3);
+					return this->functr(this->parameter, this->parameter2, this->parameter3);
 				}
 			};
 
@@ -63,7 +63,7 @@ namespace inventory
 			{
 				IC void operator()() const
 				{
-					functr(this->parameter);
+					this->functr(this->parameter);
 				}
 			};
 
@@ -73,7 +73,7 @@ namespace inventory
 				LPCSTR parameter2;
 				IC void operator()() const
 				{
-					functr(this->parameter, this->parameter2);
+					this->functr(this->parameter, this->parameter2);
 				}
 			};
 
@@ -83,7 +83,7 @@ namespace inventory
 				int parameter3;
 				IC void operator()() const
 				{
-					functr(this->parameter, this->parameter2, this->parameter3);
+					this->functr(this->parameter, this->parameter2, this->parameter3);
 				}
 			};
 		} // namespace detail

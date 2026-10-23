@@ -48,11 +48,14 @@ extern XRAPI_API EngineGlobalEnvironment GEnv;
 // Определены как inline-функции, возвращающие поле GEnv: так обращение
 // остаётся синтаксически прежним (GEnv.Render->...), но значение всегда
 // актуально. Отдельных переменных-дублей нет — они рассинхронизировались бы.
-inline IRender*& Render()			{ return GEnv.Render; }
-inline IDebugRender*& DRender()		{ return GEnv.DRender; }
-inline CDUInterface*& DU()			{ return GEnv.DU; }
-inline IUIRender*& UIRender()		{ return GEnv.UIRender; }
-inline IRenderFactory*& RenderFactory() { return GEnv.RenderFactory; }
+// XR_MONOLITH_PORT: в монолите это глобальные указатели (объектный синтаксис
+// Render->...), а не inline-функции. Здесь — ссылки на поля GEnv: значение
+// всегда актуально, синтаксис совпадает с монолитным.
+extern XRAPI_API IRender*& Render;
+extern XRAPI_API IDebugRender*& DRender;
+extern XRAPI_API CDUInterface*& DU;
+extern XRAPI_API IUIRender*& UIRender;
+extern XRAPI_API IRenderFactory*& RenderFactory;
 
 #ifndef _EDITOR
 extern XRAPI_API CGameMtlLibrary* PGMLib;

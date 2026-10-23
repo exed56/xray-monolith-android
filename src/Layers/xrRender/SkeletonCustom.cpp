@@ -4,7 +4,7 @@
 
 #include "SkeletonCustom.h"
 #include "SkeletonX.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "xrCDB/Intersect.hpp"
 
 #ifndef _EDITOR

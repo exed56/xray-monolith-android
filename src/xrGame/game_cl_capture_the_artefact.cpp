@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "xr_level_controller.h"
 #include "map_manager.h"
 #include "map_location.h"
@@ -1312,7 +1313,7 @@ void game_cl_CaptureTheArtefact::OnVoteStart(NET_Packet& P)
 	command[psize - 1] = 0;
 	player[psize - 1] = 0;
 
-	sscanf_s(command, "%s", cmd_name, psize);
+	sscanf(command, "%s", cmd_name, psize);
 	u32 cmd_len = xr_strlen(cmd_name);
 	u32 tcmd_len = cmd_len;
 
@@ -1327,7 +1328,7 @@ void game_cl_CaptureTheArtefact::OnVoteStart(NET_Packet& P)
 	Msg("---Vote command: %s", cmd_name);
 #endif
 
-	int args_count = sscanf_s(command + cmd_len,
+	int args_count = sscanf(command + cmd_len,
 	                          scans_format,
 	                          args[0], psize + 1,
 	                          args[1], psize + 1,
@@ -1657,7 +1658,9 @@ void game_cl_CaptureTheArtefact::OnRender()
 				VERIFY(ps->getName());
 				string64 upper_name;
 				xr_strcpy(upper_name, ps->getName());
-				_strupr_s(upper_name);
+				// XR_MONOLITH_PORT: MSVC _strupr_s нет в Bionic; _strupr (=> SDL_strupr)
+				// приводит строку к верхнему регистру на месте.
+				_strupr(upper_name);
 				pActor->RenderText(upper_name, IPos, &dup, PLAYER_NAME_COLOR);
 			}
 			if (m_bFriendlyIndicators)

@@ -6,6 +6,7 @@
 
 #ifndef DOORS_DOOR_H_INCLUDED
 #define DOORS_DOOR_H_INCLUDED
+#include "doors.h"
 
 
 

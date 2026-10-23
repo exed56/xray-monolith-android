@@ -37,7 +37,6 @@ LPCSTR CUISpinText::GetTokenText()
 
 void CUISpinText::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
 
 	xr_token* tok = GetOptToken();
 
@@ -60,7 +59,6 @@ void CUISpinText::SetCurrentOptValue()
 
 void CUISpinText::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
 	m_opt_backup_value = m_curItem;
 }
 
@@ -68,12 +66,10 @@ void CUISpinText::UndoOptValue()
 {
 	m_curItem = m_opt_backup_value;
 	SetItem(m_curItem);
-	CUIOptionsItem::UndoOptValue();
 }
 
 void CUISpinText::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
 	SaveOptStringValue(m_list[m_curItem]._orig.c_str());
 }
 

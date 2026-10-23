@@ -19,6 +19,9 @@ class XRAICORE_API CGameGraph
 {
 private:
     friend class CRenumbererConverter;
+    // XR_MONOLITH_PORT: в монолите CGameGraphBuilder — друг класса
+    // (он редактирует граф и читает m_cross_tables).
+    friend class CGameGraphBuilder;
 
 public:
     typedef GameGraph::_GRAPH_ID _GRAPH_ID;
@@ -52,7 +55,14 @@ private:
 
 public:
     IC CGameGraph(LPCSTR file_name, u32 current_version = XRAI_CURRENT_VERSION);
-    IC CGameGraph(IReader& stream);
+    // XR_MONOLITH_PORT: в монолите параметр — const IReader& (xr_new<T>(*reader)
+    // передаёт const-ссылку, иначе конструктор не находится).
+    IC CGameGraph(const IReader& stream);
+    // XR_MONOLITH_PORT: конструктор из готовых данных (используется
+    // CGameGraphBuilder): nodes = вершины, рёбра и death points подряд, как в
+    // spawn-чанке; cross_tables могут лежать в другом буфере. Ни то, ни другое
+    // не принадлежит графу.
+    IC CGameGraph(const CHeader& header, CGameVertex* nodes, u32* cross_tables);
     IC void save(IWriter& stream);
     IC const CGameLevelCrossTable& cross_table() const;
 
@@ -72,6 +82,9 @@ public:
     IC const _GRAPH_ID& value(u32 vertex_id, const_iterator& i) const;
     IC const float& edge_weight(const_iterator i) const;
     IC const CGameVertex* vertex(u32 vertex_id) const;
+    // XR_MONOLITH_PORT: в монолите метод есть в CGameGraph (см. game_graph_inline.h),
+    // в openxray-версии класса его нет — возвращаем, он используется в alife/spawn/patrol.
+    IC bool nearest_vertex(_LEVEL_ID level_id, const Fvector& level_point, u32& vertex_id, float& distance) const;
     IC void set_invalid_vertex(_GRAPH_ID& vertex_id) const;
     IC _GRAPH_ID vertex_id(const CGameVertex* vertex) const;
     IC void set_current_level(u32 level_id);

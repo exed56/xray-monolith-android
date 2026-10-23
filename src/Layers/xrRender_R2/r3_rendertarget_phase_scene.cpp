@@ -12,8 +12,10 @@ void CRenderTarget::phase_scene_prepare()
     // CHK_DX	( HW.pDevice->Clear	( 0L, NULL, D3DCLEAR_ZBUFFER|D3DCLEAR_STENCIL, 0x0, 1.0f, 0L) );
     //	Igor: soft particles
 
+    // XR_MONOLITH_PORT: в монолите CEnvironment::CurrentEnv — указатель
+    // (в openxray — объект), поэтому обращаемся через ->.
     const auto& env = g_pGamePersistent->Environment().CurrentEnv;
-    const float fValue = env.m_fSunShaftsIntensity;
+    const float fValue = env->m_fSunShaftsIntensity;
     //	TODO: add multiplication by sun color here
     // if (fValue<0.0001) FlagSunShafts = 0;
 

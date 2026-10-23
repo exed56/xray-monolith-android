@@ -7,6 +7,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "alife_spawn_registry_header.h"
 #include "../xrServerEntities/alife_space.h"
 #include "../xrEngine/xrLevel.h"

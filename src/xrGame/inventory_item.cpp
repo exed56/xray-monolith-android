@@ -11,6 +11,9 @@
 
 //#include "../xrCore/stdafx.h"
 #include "../xrServerEntities/pch_script.h"
+// XR_MONOLITH_PORT: флага flPrintLTX в openxray-API CLocatorAPI нет —
+// используем локальное определение того же бита.
+#include "xr_fs_flags.h"
 #include "inventory_item.h"
 #include "inventory_item_impl.h"
 #include "Inventory.h"
@@ -111,7 +114,7 @@ void CInventoryItem::Load(LPCSTR section)
 	else
 	{
 		m_kind = NULL;
-		if (FS.m_Flags.test(FS.flPrintLTX))
+		if (FS.m_Flags.test(FS_FL_PRINT_LTX))
 			Log("'kind' for section %s doesn't exist!", section);
 	}
 

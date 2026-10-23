@@ -16,7 +16,7 @@
 #	include "ai_space.h"
 #endif
 
-float CLevelGraph::distance(const Fvector& position, const CLevelGraph::CVertex* vertex) const
+float CLevelGraph::distance(const Fvector& position, const CLevelGraph::CLevelVertex* vertex) const
 {
 	SContour _contour;
 	contour(_contour, vertex);
@@ -292,7 +292,7 @@ u32 CLevelGraph::check_position_in_direction_slow(u32 start_vertex_id, const Fve
 			u32 next_vertex_id = value(cur_vertex_id, I);
 			if ((next_vertex_id == prev_vertex_id) || !valid_vertex_id(next_vertex_id))
 				continue;
-			CVertex* v = vertex(next_vertex_id);
+			CLevelVertex* v = vertex(next_vertex_id);
 			unpack_xz(v, temp.x, temp.y);
 			box.min = box.max = temp;
 			box.grow(identity);
@@ -439,7 +439,7 @@ bool CLevelGraph::create_straight_path(u32 start_vertex_id, const Fvector2& star
 			u32 next_vertex_id = value(cur_vertex_id, I);
 			if ((next_vertex_id == prev_vertex_id) || !valid_vertex_id(next_vertex_id))
 				continue;
-			CVertex* v = vertex(next_vertex_id);
+			CLevelVertex* v = vertex(next_vertex_id);
 			unpack_xz(v, temp.x, temp.y);
 			box.min = box.max = temp;
 			box.grow(identity);
@@ -580,12 +580,12 @@ bool CLevelGraph::neighbour_in_direction(const Fvector& direction, u32 start_ver
 	return (false);
 }
 
-void CLevelGraph::nearby_vertices(const Fvector &position, float radius, xr_vector<CVertex *> &res) const
+void CLevelGraph::nearby_vertices(const Fvector &position, float radius, xr_vector<CLevelVertex*>& res) const
 {
 	float radius_sqr = _sqr(radius);
 	for (u32 i = 0; i < header().vertex_count(); ++i)
 	{
-		CVertex *ver = m_nodes + i;
+		CLevelVertex* ver = m_nodes->begin() + i;
 		Fvector vec;
 		vertex_position(vec, ver->position());
 		if (vec.distance_to_xz_sqr(position) < radius_sqr)

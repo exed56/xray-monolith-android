@@ -52,7 +52,9 @@ void R_dsgraph_structure::render_lods(bool _setup_zb, bool _clear)
 
     for (u32 i = 0; i < lstLODs.size(); i++)
     {
-        const u32 iBatchSize = std::min(lstLODs.size() - i, (size_t)uiImpostersFit);
+        // XR_MONOLITH_PORT: размеры по-разному типизированы (u32 и size_t) —
+        // приводим к общему типу, иначе std::min не выводится.
+        const u32 iBatchSize = std::min<u32>(u32(lstLODs.size() - i), uiImpostersFit);
         int cur_count = 0;
         u32 vOffset;
         FLOD::_hw* V =

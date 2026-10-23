@@ -3,6 +3,11 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+
+// XR_MONOLITH_PORT: параметры HeatVision (монолит). По умолчанию эффект
+// выключен (0), как и в исходниках монолита.
+int heat_vision_cooldown = 0;
+int heat_vision_cooldown_time = 0;
 #include "Entity.h"
 #include "Actor.h"
 #include "../xrServerEntities/xrServer_Objects_ALife_Monsters.h"

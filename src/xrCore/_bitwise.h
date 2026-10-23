@@ -1,6 +1,8 @@
 #ifndef _BITWISE_
 #define _BITWISE_
 
+#include "../Common/Compiler.inl"
+
 // PI_DIV_2 может прийти из math_constants/vector.h; даём локальный fallback
 #ifndef PI_DIV_2
 #define PI_DIV_2 1.57079632679489661923f

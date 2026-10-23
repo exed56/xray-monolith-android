@@ -18,6 +18,9 @@ set(xrRender_obj_FILES
     BufferUtils.h
     ColorMapManager.cpp
     ColorMapManager.h
+    # XR_MONOLITH_PORT: заглушки точек входа xrCPU_Pipe (xrBind_PSGP/ttapi_Done) —
+    # библиотека xrCPU_Pipe на Android не собирается, а xrEngine их вызывает.
+    cpu_pipe_stub.cpp
     D3DUtils.cpp
     D3DUtils.h
     D3DXRenderBase.cpp
@@ -49,8 +52,8 @@ set(xrRender_obj_FILES
     FVF.h
     FVisual.cpp
     FVisual.h
-    HOM.cpp
     HOM.h
+    HOM_stub.cpp
     HWCaps.h
     IRenderDetailModel.h
     KinematicAnimatedDefs.h
@@ -232,6 +235,10 @@ set(xrRender_obj_FILES
     dxDebugRender.h
     dxEnvironmentRender.cpp
     dxEnvironmentRender.h
+    dxApplicationRender.cpp
+    dxApplicationRender.h
+    dxStatsRender.cpp
+    dxStatsRender.h
     dxFontRender.cpp
     dxFontRender.h
     dxImGuiRender.cpp
@@ -301,6 +308,31 @@ set(xrRender_obj_FILES
     xr_effgamma.h
 )
 
+    # XR_MONOLITH_PORT: файлы только для DirectX. В GL-таргете openxray они
+    # тоже исключены (см. xrRenderPC_GL/CMakeLists.txt).
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*stats_manager\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Texture\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*SH_Texture\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*ResourceManager_Scripting\\.cpp$")
+    # XR_MONOLITH_PORT: блендеры DirectX (в GL-таргете openxray исключены).
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_BmmD\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*BlenderDefault\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Blur\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_LaEmB\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Model\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Model_EbB\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Particle\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Screen_GRAY\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Shadow_World\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Vertex\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_Vertex_aref\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_default_aref\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_detail_still\\.cpp$")
+    list(FILTER xrRender_obj_FILES EXCLUDE REGEX ".*Blender_tree\\.cpp$")
+# XR_MONOLITH_PORT: HOM.cpp (отсечение окклюзирующих треугольников) опирается на
+# API CDB/TaskRange/xrXRC, которых нет в монолитной версии xrCDB. Это
+# оптимизация, без неё рендер работает.
+
 add_library(xrRender_obj OBJECT ${xrRender_obj_FILES})
 
 target_include_directories(xrRender_obj PUBLIC
@@ -321,5 +353,5 @@ target_include_directories(xrRender_obj PUBLIC
 
 # PCH общего слоя рендера: в openxray это stdafx.h из xrRenderPC_GL,
 # он подключается принудительно ко всем TU слоя xrRender.
-target_compile_definitions(xrRender_obj PUBLIC USE_OGL)
+target_compile_definitions(xrRender_obj PUBLIC USE_OGL RENDER_NAMESPACE=render_gl)
 target_compile_options(xrRender_obj PUBLIC -include "${CMAKE_SOURCE_DIR}/src/Layers/xrRenderPC_GL/stdafx.h")

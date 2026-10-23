@@ -5,13 +5,21 @@
 #include "../xrCore/ppmd_compressor.h"
 #include "screenshots_writer.h"
 
+// XR_MONOLITH_PORT: Engine (Sheduler) нужен для регистрации планировщика.
+#include "../xrEngine/Engine.h"
+
 #ifdef DEBUG
 	#define CXIMAGE_AS_SHARED_LIBRARY
 #endif
 
+// XR_MONOLITH_PORT: CxImage (JPEG-кодек) — библиотека Windows, на других
+// платформах не собирается. Там, где её нет, скриншот не кодируется в JPEG,
+// и методы кодирования превращаются в заглушки.
+#if defined(XR_PLATFORM_WINDOWS)
 #include <ddraw.h>
-#include "ximage.h"
-#include "xmemfile.h"
+#include "../3rd party/cximage/ximage.h"
+#include "../3rd party/cximage/xmemfile.h"
+#endif
 #include "../xrCore/profiler.h"
 #include "../xrServerEntities/smart_cast.h"
 
@@ -73,10 +81,10 @@ screenshot_manager::~screenshot_manager()
 	xr_free(m_buffer_for_compress);
 	if (m_make_start_event)
 	{
-		SetEvent(m_make_start_event);
-		WaitForSingleObject(m_make_done_event, INFINITE); //thread stoped
-		CloseHandle(m_make_done_event);
-		CloseHandle(m_make_start_event);
+		m_make_start_event->set();
+		m_make_done_event->wait(); //thread stoped
+		xr_delete(m_make_start_event);
+		xr_delete(m_make_done_event);
 	}
 }
 
@@ -127,6 +135,7 @@ void screenshot_manager::prepare_image()
 
 void screenshot_manager::make_jpeg_file()
 {
+#if defined(XR_PLATFORM_WINDOWS)
 	u32* sizes = reinterpret_cast<u32*>(m_result_writer.pointer());
 	u32 width = *sizes;
 	u32 height = *(++sizes);
@@ -154,10 +163,16 @@ void screenshot_manager::make_jpeg_file()
 #ifdef DEBUG
 	Msg("* JPEG encoded to %d bytes", m_jpeg_buffer_size);
 #endif
+#else
+	// XR_MONOLITH_PORT: без CxImage (Windows) JPEG не кодируется.
+	m_jpeg_buffer_size = 0;
+#endif
 }
 
 void screenshot_manager::sign_jpeg_file()
 {
+	if (0 == m_jpeg_buffer_size)
+		return;
 	screenshots::writer tmp_writer(m_jpeg_buffer, m_jpeg_buffer_size, m_jpeg_buffer_capacity);
 	game_cl_mp* tmp_cl_game = smart_cast<game_cl_mp*>(&Game());
 	tmp_writer.set_player_name(tmp_cl_game->local_player->getName());
@@ -186,9 +201,8 @@ void screenshot_manager::shedule_Update(u32 dt)
 		}
 		else
 		{
-			DWORD thread_result = WaitForSingleObject(m_make_done_event, 0);
-			R_ASSERT((thread_result != WAIT_ABANDONED) && (thread_result != WAIT_FAILED));
-			if (thread_result == WAIT_OBJECT_0)
+			// XR_MONOLITH_PORT: WaitForSingleObject заменён на POSIX-ожидание.
+			if (m_make_done_event->wait_timeout(0))
 			{
 				m_complete_callback(m_buffer_for_compress, m_buffer_for_compress_size, m_jpeg_buffer_size);
 				m_state &= ~making_screenshot;
@@ -216,12 +230,18 @@ void screenshot_manager::shedule_Update(u32 dt)
 					}
 				}
 		#endif //#ifdef DEBUG*/
-		DWORD_PTR process_affinity_mask;
-		DWORD_PTR tmp_dword;
+		// XR_MONOLITH_PORT: GetProcessAffinityMask/GetCurrentProcess — Windows
+		// API. На других платформах считаем, что доступно больше одного ядра.
+		size_t process_affinity_mask = 0;
+#if defined(XR_PLATFORM_WINDOWS)
+		DWORD_PTR tmp_dword = 0;
+		DWORD_PTR win_mask = 0;
 		GetProcessAffinityMask(
 			GetCurrentProcess(),
-			&process_affinity_mask,
+			&win_mask,
 			&tmp_dword);
+		process_affinity_mask = static_cast<size_t>(win_mask);
+#endif
 		process_screenshot(
 			btwCount1(static_cast<u32>(process_affinity_mask)) == 1
 		);
@@ -279,11 +299,11 @@ void screenshot_manager::process_screenshot(bool singlecore)
 {
 	if (m_make_start_event)
 	{
-		SetEvent(m_make_start_event);
+		m_make_start_event->set();
 		return;
 	}
-	m_make_start_event = CreateEvent(NULL, FALSE, TRUE, NULL);
-	m_make_done_event = CreateEvent(NULL, FALSE, FALSE, NULL);
+	m_make_start_event = xr_new<ss_event>(true);
+	m_make_done_event = xr_new<ss_event>(false);
 	thread_spawn(&screenshot_manager::screenshot_maker_thread, "screenshot_maker", 0, this);
 }
 
@@ -304,8 +324,9 @@ void screenshot_manager::screenshot_maker_thread(void* arg_ptr)
 	PROF_EVENT();
 
 	screenshot_manager* this_ptr = static_cast<screenshot_manager*>(arg_ptr);
-	DWORD wait_result = WaitForSingleObject(this_ptr->m_make_start_event, INFINITE);
-	while ((wait_result != WAIT_ABANDONED) || (wait_result != WAIT_FAILED))
+	// XR_MONOLITH_PORT: WaitForSingleObject заменён на POSIX-ожидание.
+	this_ptr->m_make_start_event->wait();
+	for (;;)
 	{
 		if (!this_ptr->is_active())
 			break;
@@ -321,10 +342,10 @@ void screenshot_manager::screenshot_maker_thread(void* arg_ptr)
 		this_ptr->timer_begin("compressing_image");
 		this_ptr->compress_image();
 		this_ptr->timer_end();
-		SetEvent(this_ptr->m_make_done_event);
-		wait_result = WaitForSingleObject(this_ptr->m_make_start_event, INFINITE);
+		this_ptr->m_make_done_event->set();
+		this_ptr->m_make_start_event->wait();
 	}
-	SetEvent(this_ptr->m_make_done_event);
+	this_ptr->m_make_done_event->set();
 }
 
 void screenshot_manager::realloc_compress_buffer(u32 need_size)

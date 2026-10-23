@@ -1,4 +1,5 @@
 #pragma once
+#include "../../xrEngine/EngineAPI.h"
 
 #include "UIDialogWnd.h"
 #include "../../xrServerEntities/script_space_forward.h"

@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 //#include "../xrPhysics/PHDynamicData.h"
 //#include "../xrPhysics/Physics.h"
 #include "Level.h"
@@ -223,9 +224,9 @@ bool CLevel::net_start_client5()
 			//			g_pGamePersistent->LoadTitle		("st_loading_textures");
 			g_pGamePersistent->LoadTitle();
 			//Device.Resources->DeferredLoad	(FALSE);
-			Device.m_pRender->DeferredLoad(FALSE);
+			GEnv.Render->DeferredLoad(FALSE);
 			//Device.Resources->DeferredUpload	();
-			Device.m_pRender->ResourcesDeferredUpload();
+			GEnv.Render->ResourcesDeferredUpload();
 			LL_CheckTextures();
 		}
 		sended_request_connection_data = FALSE;
@@ -268,7 +269,16 @@ bool CLevel::net_start_client6()
 
 		//		g_pGamePersistent->LoadTitle		("st_client_synchronising");
 		g_pGamePersistent->LoadTitle();
+#ifdef XR_PLATFORM_ANDROID
+		// On desktop the "Press Any Key" loading-screen prompt is harmless. On
+		// Android a synthetic touch may not reach that sequencer, leaving the
+		// game waiting forever on an apparently frozen loading screen. Start
+		// directly instead; the intro scripts are still notified through the
+		// non-keypress branch in CGamePersistent::game_loaded().
+		Device.PreCache(60, true, false);
+#else
 		Device.PreCache(60, true, true);
+#endif
 		net_start_result_total = TRUE;
 	}
 	else

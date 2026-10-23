@@ -2,14 +2,14 @@
 #pragma hdrstop
 #include "DetailManager.h"
 #include "xrCDB/Intersect.hpp"
-#include "xrMaterialSystem/GameMtlLib.h"
+#include "../../xrEngine/GameMtlLib.h"
 
 #ifdef DEBUG
 #include "dxDebugRender.h"
 #endif
 
 #ifdef _EDITOR
-#include "scene.h"
+#include "../../3rd party/optick-git/samples/WindowsVulkan/assimp/scene.h"
 #include "sceneobject.h"
 #include "utils/ETools/ETools.h"
 #include "../../xrEngine/IGame_Level.h"
@@ -86,7 +86,8 @@ void CDetailManager::cache_Decompress(Slot* S)
     Fvector bC, bD;
     D.vis.box.get_CD(bC, bD);
 
-    xrc.box_query(CDB::OPT_FULL_TEST, g_pGameLevel->ObjectSpace.GetStaticModel(), bC, bD);
+    xrc.box_options(CDB::OPT_FULL_TEST);
+    xrc.box_query(g_pGameLevel->ObjectSpace.GetStaticModel(), bC, bD);
     const auto triCount = xrc.r_count();
     CDB::TRI* tris = g_pGameLevel->ObjectSpace.GetStaticTris();
     Fvector* verts = g_pGameLevel->ObjectSpace.GetStaticVerts();

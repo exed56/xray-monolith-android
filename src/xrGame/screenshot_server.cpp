@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/windows.h"
 #include "screenshot_server.h"
 #include "../xrServerEntities/xrMessages.h"
 #include "Level.h"
@@ -226,8 +227,11 @@ void clientdata_proxy::download_screenshot_callback(file_transfer::receiving_sta
 			Msg("* download screenshot aborted by peer [%u]", m_chearer_id);
 			LPCSTR error_msg;
 			char bufforint[16];
+			// XR_MONOLITH_PORT: MSVC ultoa нет в Bionic — snprintf с тем же
+			// результатом (десятичная запись без знака).
+			xr_sprintf(bufforint, "%u", m_chearer_id.value());
 			STRCONCAT(error_msg, "download screenshot terminated by peer [",
-			          ultoa(m_chearer_id.value(), bufforint, 10), "]");
+			          bufforint, "]");
 			notify_admin(e_screenshot_error_notif, error_msg);
 		}
 		break;
@@ -302,8 +306,11 @@ void clientdata_proxy::download_config_callback(file_transfer::receiving_status_
 			Msg("* download config aborted by peer [%u]", m_chearer_id);
 			LPCSTR error_msg;
 			char bufforint[16];
+			// XR_MONOLITH_PORT: MSVC ultoa нет в Bionic — snprintf с тем же
+			// результатом (десятичная запись без знака).
+			xr_sprintf(bufforint, "%u", m_chearer_id.value());
 			STRCONCAT(error_msg, "download config terminated by peer [",
-			          ultoa(m_chearer_id.value(), bufforint, 10), "]");
+			          bufforint, "]");
 			notify_admin(e_configs_error_notif, error_msg);
 		}
 		break;

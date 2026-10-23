@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../xrCore/_vector3d.h"
-#include "xrCommon/math_funcs_inline.h"
+#include "../xrCommon/math_funcs_inline.h"
 
 #ifdef XRAY_STATIC_BUILD
 #   define PARTICLES_API

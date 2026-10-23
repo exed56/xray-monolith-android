@@ -5,7 +5,24 @@
 // сборки кода, который на Windows использовал DInput.
 #include <cstdint>
 
+#include "guid.h"
+
+// XR_MONOLITH_PORT: структуры форматов DirectInput (Windows). На Android
+// DirectInput не используется, но объявления нужны для компиляции.
+
+
+// XR_MONOLITH_PORT: идентификаторы устройств DirectInput (Windows GUID).
+// На Android DirectInput не используется, но значения нужны для компиляции.
+static const GUID GUID_SysMouse = {0x00000248,0x0000,0x0000,{0xc0,0x00,0x00,0x00,0x00,0x00,0x00,0x46}};
+static const GUID GUID_SysKeyboard = {0x0000024b,0x0000,0x0000,{0xc0,0x00,0x00,0x00,0x00,0x00,0x00,0x46}};
+
 #define DI_OK 0
+// флаги доступа к устройству
+#define DISCL_FOREGROUND   0x00000001
+#define DISCL_BACKGROUND   0x00000002
+#define DISCL_EXCLUSIVE     0x00000010
+#define DISCL_NONEXCLUSIVE  0x00000000
+#define DISCL_NOWINKEY      0x00000008
 #define DIERR_OTHER 1
 #define DI_MOUSE 0x8000
 #define DI_KEYBOARD 0x8001
@@ -35,7 +52,6 @@
 #define DIENUM_STOP 0
 #define DIENUM_CONTINUE 1
 
-struct GUID;
 typedef long HRESULT;
 
 // XR_MONOLITH_PORT: типы-«ручки» DirectInput. Ввод на Android идёт через
@@ -53,8 +69,46 @@ struct DIDATAFORMAT
     u32 dwReserved1;
     u32 dwReserved2;
 };
+
+// XR_MONOLITH_PORT: c_dfDIKeyboard/c_dfDIMouse — форматы данных DirectInput
+// (в Windows это массивы DIDATAFORMAT). На Android DirectInput не работает,
+// поэтому объявляем пустые структуры нужного типа.
+static const DIDATAFORMAT c_dfDIKeyboard = {0};
+static const DIDATAFORMAT c_dfDIMouse = {0};
+static const DIDATAFORMAT c_dfDIMouse2 = {0};
+
 typedef void* LPDIRECTINPUT8;
-typedef void* LPDIRECTINPUTDEVICE8;
+
+
+struct DIDEVICEOBJECTDATA
+{
+    DWORD dwOfs;
+    DWORD dwData;
+    DWORD dwFlags;
+    DWORD dwTime;
+    DWORD dwReportId;
+    // XR_MONOLITH_PORT: поля, которые использует код ввода.
+    DWORD dwTimeStamp;
+    DWORD uAppData;
+};
+
+// XR_MONOLITH_PORT: устройство DirectInput на Android отсутствует, но код
+// вызывает у него Acquire/Unacquire. Делаем минимальную заглушку.
+struct IDirectInputDevice8Stub
+{
+    void Acquire() {}
+    void Unacquire() {}
+    // XR_MONOLITH_PORT: DirectInput на Android не используется, но вызовы
+    // Release/AddRef остаются в коде — объявляем их пустыми.
+    u32 AddRef() { return 1; }
+    u32 Release() { return 0; }
+    // XR_MONOLITH_PORT: остальные вызовы DirectInput — пустые заглушки.
+    void* GetDeviceData(DIDEVICEOBJECTDATA*, u32, u32, u32) { return nullptr; }
+    long GetProperty(u32, void*) { return 0; }
+    long SetDataFormat(const void*) { return 0; }
+    long SetCooperativeLevel(void*, u32) { return 0; }
+};
+typedef IDirectInputDevice8Stub* LPDIRECTINPUTDEVICE8;
 typedef long DIDEVICEOBJECTDATA_DUMMY;
 typedef void* DIDEVICEOBJECTINSTANCE;
 struct DIDEVICEINSTANCE_DUMMY { int unused; };
@@ -71,14 +125,6 @@ struct DIDEVCAPS
     unsigned short wUsage, wUsagePage;
 };
 
-struct DIDEVICEOBJECTDATA
-{
-    DWORD dwOfs;
-    DWORD dwData;
-    DWORD dwFlags;
-    DWORD dwTime;
-    DWORD dwReportId;
-};
 
 typedef struct _DIMOUSESTATE
 {
@@ -244,6 +290,25 @@ public:
 #endif
 #ifndef DIK_NUMPADCOMMA
 #define DIK_NUMPADCOMMA    0x7E
+
+// XR_MONOLITH_PORT: коды DirectInput, которых не было в заглушке,
+// но используются движком (консоль, ввод мыши).
+#ifndef DIK_NEXT
+#define DIK_NEXT            0x57
+#endif
+#ifndef DIMOFS_BUTTON0
+#define DIMOFS_BUTTON0      0x0001
+#define DIMOFS_BUTTON1      0x0002
+#define DIMOFS_BUTTON2      0x0004
+#define DIMOFS_BUTTON3      0x0008
+#define DIMOFS_BUTTON4      0x0010
+#define DIMOFS_BUTTON5      0x0020
+#define DIMOFS_BUTTON6      0x0040
+#define DIMOFS_BUTTON7      0x0080
+#define DIMOFS_WHEEL        0x0100
+#define DIMOFS_X            0x8000
+#define DIMOFS_Y            0x4000
+#endif
 #endif
 
 // XR_MONOLITH_PORT: коды, которых не было в заглушке,
@@ -256,3 +321,15 @@ public:
 #define DIK_NUMPADSTAR           0xe7
 #define DIK_NUMPADSLASH          0xe9
 #define DIK_UNLABELED            0xE3
+
+// XR_MONOLITH_PORT: оставшаяся поверхность DirectInput, которую использует
+// код ввода. На Android DirectInput не работает, поэтому вызовы — заглушки.
+#define MAPVK_VSC_TO_VK_EX 4
+#define SC_MINIMIZE       0xF020
+#define SM_SWAPBUTTON     0x0070
+#define WC_NO_BEST_FIT_CHARS 0x80000000
+
+
+
+inline void* GetKeyboardLayout(u32 /*id*/) { return nullptr; }
+inline int ToUnicodeEx(u32 /*vkey*/, u32 /*scancode*/, const void* /*keystate*/, wchar_t* /*buf*/, int /*size*/, u32 /*flags*/, void* /*layout*/) { return 0; }

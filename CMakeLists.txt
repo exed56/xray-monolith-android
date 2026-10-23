@@ -36,6 +36,18 @@ endif()
 # Подключаем ДО Externals: там стоит проверка наличия таргета xrLuabind.
 if (ANDROID)
     add_subdirectory("src/3rd party/luabind")
+    # XR_MONOLITH_PORT: giflib (анимированные GIF-иконки интерфейса) —
+    # в Windows-сборке он попадал в общий список src/3rd party, который на
+    # Android не добавляется.
+    add_subdirectory("src/3rd party/giflib")
+    # XR_MONOLITH_PORT: lua-extensions (lua_extensions, LuaSocket, LuaMarshal,
+    # LuaFileSystem, LuaPanda). На Windows этот каталог собирался проектом
+    # lua_extensions.vcxproj, а движок (src/xrServerEntities/script_storage.cpp)
+    # вызывает его символы luaopen_lua_extensions / luaopen_socket_core_init /
+    # pdebug_init_init. В Android-сборке каталог src/3rd party в CMake не
+    # добавляется, поэтому эти символы были неопределёнными при линковке
+    # libxrEngine.so.
+    add_subdirectory("src/3rd party/lua-extensions")
 endif()
 
 # XR_MONOLITH_PORT: src/3rd party (fast_dynamic_cast, lua-extensions, serial и
@@ -59,6 +71,8 @@ include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/3rd party")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Externals/imgui")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Externals/tracy/public")
 
+# XR_MONOLITH_PORT: загрузчик GL/GLES (glad) — нужен слою рендера.
+add_subdirectory(sdk)
 add_subdirectory(Externals)
 add_subdirectory(src)
 

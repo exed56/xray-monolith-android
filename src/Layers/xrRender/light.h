@@ -10,7 +10,11 @@
 
 namespace xray::render::RENDER_NAMESPACE
 {
-class light : public IRender_Light, public SpatialBase
+// XR_MONOLITH_PORT: в монолитном xrCDB у SpatialBase нет конструктора с
+// указателем на пространство (в openxray — SpatialBase(ISpatial_DB&)), а
+// ISpatial требует пространство в конструкторе. Поэтому слой рендера
+// наследуется напрямую от ISpatial.
+class light : public IRender_Light, public ISpatial
 {
 public:
     struct

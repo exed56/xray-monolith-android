@@ -3,6 +3,10 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+
+// XR_MONOLITH_PORT: накопление тепла от «светящихся» выстрелов (монолит).
+float sil_glow_shot_temp = 0.f;
+float sil_glow_max_temp = 0.f;
 #include "Weapon.h"
 #include "ParticlesObject.h"
 #include "Entity.h"

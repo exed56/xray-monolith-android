@@ -28,6 +28,9 @@
 // return).
 #ifndef R_ASSERT1_CURE
 # define R_ASSERT1_CURE(expr, cure) do { if (!(expr)) { cure; } } while(0)
+// XR_MONOLITH_PORT: вариант с сообщением (нужен портированным файлам openxray).
+# define R_ASSERT2_CURE(expr, message, cure) \
+//   do { if (!(expr)) { Msg("%s", message); cure; } } while(0)
 #endif
 
 # define R_ASSERT(expr) do {static bool ignore_always = false; if (!ignore_always && !(expr)) ::Debug.fail(_TRE(#expr),DEBUG_INFO,ignore_always);} while(0)

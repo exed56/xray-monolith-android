@@ -68,7 +68,7 @@ constexpr int D3DFMT_X8D24 = 16744;
 // оригинальных d3d9.h/d3dx9.h. Остальные — уникальные, но не
 // влияющие на логику: слой рендера использует их лишь как теги.
 
-#include "xrCore/xr_types.h"
+#include "../../xrCore/xr_types.h"
 
 // --- базовые скалярные типы ---
 typedef DWORD D3DCOLOR;

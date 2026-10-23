@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 
 #include "imgui_base.h"
 #include "imgui_helper.h"
@@ -24,33 +25,46 @@ namespace xr_imgui
 
     static void ImGui_UpdateKeyboardCodePage(UINT32& keyboard_code_page)
     {
-        // Retrieve keyboard code page, required for handling of non-Unicode Windows.
-        HKL keyboard_layout = ::GetKeyboardLayout(0);
-        LCID keyboard_lcid = MAKELCID(HIWORD(keyboard_layout), SORT_DEFAULT);
-        if (::GetLocaleInfoA(keyboard_lcid, (LOCALE_RETURN_NUMBER | LOCALE_IDEFAULTANSICODEPAGE), (LPSTR)&keyboard_code_page, sizeof(keyboard_code_page)) == 0)
-            keyboard_code_page = CP_ACP; // Fallback to default ANSI code page when fails.
+        // XR_MONOLITH_PORT: кодовая страница клавиатуры — понятие Windows.
+        // На Android всегда используется UTF-8.
+        keyboard_code_page = 65001; // CP_UTF8
+    }
+
+    // XR_MONOLITH_PORT: в ImGui 1.92 буфер обмена вынесен в ImGuiPlatformIO
+    // (раньше был прямо в ImGuiIO). Колбэки — обычные функции: лямбда с
+    // захватом this не преобразуется в указатель на функцию, а user data
+    // передаётся через Platform_ClipboardUserData.
+    static void ImGui_SetClipboardText(ImGuiContext* ctx, const char* text)
+    {
+        os_clipboard::copy_to_clipboard(text);
+    }
+
+    static const char* ImGui_GetClipboardText(ImGuiContext* ctx)
+    {
+        ide_backend* bd = (ide_backend*)ImGui::GetPlatformIO().Platform_ClipboardUserData;
+        if (!bd)
+            return nullptr;
+        if (bd->clipboard_text_data)
+            xr_free(bd->clipboard_text_data);
+        u32 buf_size = 2048;
+        bd->clipboard_text_data = (char*)xr_malloc(buf_size);
+        if (!bd->clipboard_text_data)
+            return nullptr;
+        os_clipboard::paste_from_clipboard(bd->clipboard_text_data, buf_size);
+        return bd->clipboard_text_data;
     }
 
     void ide::InitBackend()
     {
         ImGuiIO& io = ImGui::GetIO();
+        ImGuiPlatformIO& platform_io = ImGui::GetPlatformIO();
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_DockingEnable;
         io.BackendPlatformName = "imgui_impl_xray";
 
         // Clipboard functionality
-        io.SetClipboardTextFn = [](void*, const char* text)
-            {
-                os_clipboard::copy_to_clipboard(text);
-            };
-        io.GetClipboardTextFn = [](void* user_data) -> const char*
-            {
-                ide_backend& bd = *(ide_backend*)user_data;
-                if (bd.clipboard_text_data)
-                    xr_free(bd.clipboard_text_data);
-                os_clipboard::paste_from_clipboard(&bd.clipboard_text_data[0], 2048);
-                return bd.clipboard_text_data;
-            };
-        io.ClipboardUserData = m_backend_data;
+        platform_io.Platform_SetClipboardTextFn = &ImGui_SetClipboardText;
+        platform_io.Platform_GetClipboardTextFn = &ImGui_GetClipboardText;
+        platform_io.Platform_ClipboardUserData = m_backend_data;
 
         ImGui_UpdateKeyboardCodePage(keyboard_code_page);
     }
@@ -234,7 +248,9 @@ namespace xr_imgui
         if (!io.WantTextInput) return;
 
         wchar_t wch = 0;
-        ::MultiByteToWideChar(keyboard_code_page, MB_PRECOMPOSED, (char*)&param, 1, &wch, 1);
+        // XR_MONOLITH_PORT: MB_PRECOMPOSED — виндовый флаг декодирования.
+        // На Android клавиатура отдаёт UTF-8, поэтому декодируем вручную.
+        wch = (wchar_t)(unsigned char)param;
         io.AddInputCharacter(wch);
     }
 

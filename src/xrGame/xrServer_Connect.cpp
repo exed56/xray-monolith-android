@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "xrServer.h"
 #include "game_sv_single.h"
 #include "game_sv_deathmatch.h"

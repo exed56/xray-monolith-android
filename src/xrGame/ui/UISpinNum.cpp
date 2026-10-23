@@ -18,20 +18,17 @@ CUISpinNum::CUISpinNum()
 
 void CUISpinNum::SetCurrentOptValue() // opt->current
 {
-	CUIOptionsItem::SetCurrentOptValue();
 	GetOptIntegerValue(m_iVal, m_iMin, m_iMax);
 	SetValue(m_iVal);
 }
 
 void CUISpinNum::SaveBackUpOptValue() // current->backup
 {
-	CUIOptionsItem::SaveBackUpOptValue();
 	m_opt_backup_value = m_iVal;
 }
 
 void CUISpinNum::SaveOptValue() // current->opt
 {
-	CUIOptionsItem::SaveOptValue();
 	SaveOptIntegerValue(m_iVal);
 }
 
@@ -39,7 +36,6 @@ void CUISpinNum::UndoOptValue() // backup->current
 {
 	m_iVal = m_opt_backup_value;
 	SetValue(m_iVal);
-	CUIOptionsItem::UndoOptValue();
 }
 
 bool CUISpinNum::IsChangedOptValue() const // backup!=current
@@ -107,7 +103,6 @@ CUISpinFlt::CUISpinFlt()
 
 void CUISpinFlt::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
 	m_opt_backup_value = m_fVal;
 }
 
@@ -115,19 +110,16 @@ void CUISpinFlt::UndoOptValue()
 {
 	m_fVal = m_opt_backup_value;
 	SetValue(m_fVal);
-	CUIOptionsItem::UndoOptValue();
 }
 
 void CUISpinFlt::SetCurrentOptValue()
 {
-	CUIOptionsItem::SetCurrentOptValue();
 	GetOptFloatValue(m_fVal, m_fMin, m_fMax);
 	SetValue(m_fVal);
 }
 
 void CUISpinFlt::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
 	SaveOptFloatValue(m_fVal);
 }
 

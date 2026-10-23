@@ -14,7 +14,7 @@
 
 #include "stdafx.h"
 #include "defines.h"
-#include "../xrCore/_core.h"
+#include "../xrCore/xrCore.h"
 
 ENGINE_API bool ShadowOfChernobylMode = false;
 ENGINE_API bool ClearSkyMode = false;
@@ -83,7 +83,11 @@ void init_game_mode()
     {
         if (cfg->section_exist("compatibility"))
         {
-            LPCSTR mode = cfg->r_string("compatibility", "game_mode", "cop");
+            // XR_MONOLITH_PORT: в монолитном CInifile нет r_string с третьим
+            // аргументом (значением по умолчанию) — читаем секцию напрямую.
+            LPCSTR mode = cfg->r_string("compatibility", "game_mode");
+            if (!mode)
+                mode = "cop";
             if (xr_strcmpi("cs", mode) == 0)
                 set_cs_mode();
             else if (xr_strcmpi("shoc", mode) == 0 || xr_strcmpi("soc", mode) == 0)

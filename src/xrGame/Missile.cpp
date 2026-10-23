@@ -18,7 +18,7 @@
 #include "../xrServerEntities/ai_sounds.h"
 #include "player_hud.h"
 #ifdef DEBUG
-#	include "phdebug.h"
+#	include "PHDebug.h"
 #endif
 
 

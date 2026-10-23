@@ -8,6 +8,10 @@
 
 #pragma once
 
+// XR_MONOLITH_PORT: CObject используется в теле класса — заголовок с
+// определением нужно подключить до объявления (в монолите его давал PCH).
+#include "../xrEngine/xr_object.h"
+
 class CSE_Abstract;
 class CScriptBinderObject;
 class NET_Packet;

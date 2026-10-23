@@ -5,6 +5,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
 #include "game_graph_builder.h"
 
 bool CGameGraphBuilder::readable_version(const u32 version)
@@ -18,7 +19,7 @@ CGameGraph* CGameGraphBuilder::open_graph(IReader& stream)
 	header.load(&stream);
 	if (!readable_version(header.version()))
 		return nullptr;
-	auto* vertices = static_cast<GameGraph::CVertex*>(stream.pointer());
+	auto* vertices = static_cast<GameGraph::CGameVertex*>(stream.pointer());
 	u8* cursor = reinterpret_cast<u8*>(vertices + header.vertex_count());
 	cursor += header.edge_count() * sizeof(GameGraph::CEdge);
 	auto* tables = reinterpret_cast<u32*>(reinterpret_cast<GameGraph::CLevelPoint*>(cursor) + header.death_point_count());
@@ -49,7 +50,7 @@ CGameGraphBuilder::CGameGraphBuilder(const CGameGraph& base)
 	m_vertices.resize(vertex_count);
 	for (u32 i = 0; i < vertex_count; ++i)
 	{
-		const GameGraph::CVertex* source = base.vertex(i);
+		const GameGraph::CGameVertex* source = base.vertex(i);
 		SVertex& vertex = m_vertices[i];
 		vertex.data = *source;
 
@@ -83,7 +84,7 @@ bool CGameGraphBuilder::find_vertex(GameGraph::_LEVEL_ID level_id, const Fvector
 	vertex_id = u32(-1);
 	for (u32 i = 0, n = m_vertices.size(); i < n; ++i)
 	{
-		const GameGraph::CVertex& vertex = m_vertices[i].data;
+		const GameGraph::CGameVertex& vertex = m_vertices[i].data;
 		if (vertex.level_id() != level_id)
 			continue;
 		const float current = vertex.level_point().distance_to(level_point);
@@ -307,7 +308,7 @@ bool CGameGraphBuilder::append_level(const CGameGraph& pack, const GameGraph::_L
 	u32 appended = 0;
 	for (u32 i = 0; i < pack_count; ++i)
 	{
-		const GameGraph::CVertex* vertex = pack.vertex(i);
+		const GameGraph::CGameVertex* vertex = pack.vertex(i);
 		if (vertex->level_id() != pack_level_id)
 			continue;
 		if (m_vertices.size() >= u32(GameGraph::_GRAPH_ID(-1)))
@@ -381,7 +382,7 @@ bool CGameGraphBuilder::substitute_level(const CGameGraph& pack, const GameGraph
 	u32 matched = 0;
 	for (u32 i = 0; i < pack_count; ++i)
 	{
-		const GameGraph::CVertex* vertex = pack.vertex(i);
+		const GameGraph::CGameVertex* vertex = pack.vertex(i);
 		if (vertex->level_id() != pack_level_id)
 			continue;
 		u32 found = u32(-1);
@@ -431,7 +432,7 @@ bool CGameGraphBuilder::substitute_level(const CGameGraph& pack, const GameGraph
 	{
 		if (pack.vertex(i)->level_id() != pack_level_id)
 			continue;
-		const GameGraph::CVertex* vertex = pack.vertex(i);
+		const GameGraph::CGameVertex* vertex = pack.vertex(i);
 		SVertex& target_vertex = m_vertices[vertex_map[i]];
 		target_vertex.data.tNodeID = vertex->level_vertex_id();
 		CGameGraph::const_spawn_iterator p_begin, p_end;
@@ -491,7 +492,7 @@ u32 CGameGraphBuilder::append_edges(const CGameGraph& pack, const xr_vector<u32>
 			}
 
 			const u32 foreign = (from == u32(-1)) ? i : e->vertex_id();
-			const GameGraph::CVertex* vertex = pack.vertex(foreign);
+			const GameGraph::CGameVertex* vertex = pack.vertex(foreign);
 			auto pack_level = pack.header().levels().find(vertex->level_id());
 			if (pack_level == pack.header().levels().end())
 			{
@@ -533,7 +534,7 @@ CGameGraph* CGameGraphBuilder::build(void*& buffer) const
 	for (u32 i = 0; i < vertex_count; ++i)
 		point_count += m_vertices[i].points.size();
 
-	const u32 vertices_size = vertex_count * sizeof(GameGraph::CVertex);
+	const u32 vertices_size = vertex_count * sizeof(GameGraph::CGameVertex);
 	const u32 edges_size = m_edge_count * sizeof(GameGraph::CEdge);
 	const u32 points_size = point_count * sizeof(GameGraph::CLevelPoint);
 
@@ -547,7 +548,7 @@ CGameGraph* CGameGraphBuilder::build(void*& buffer) const
 	}
 
 	buffer = xr_malloc(vertices_size + edges_size + points_size + tables_size);
-	auto* vertices = static_cast<GameGraph::CVertex*>(buffer);
+	auto* vertices = static_cast<GameGraph::CGameVertex*>(buffer);
 	auto* edges = reinterpret_cast<GameGraph::CEdge*>(static_cast<u8*>(buffer) + vertices_size);
 	auto* points = reinterpret_cast<GameGraph::CLevelPoint*>(static_cast<u8*>(buffer) + vertices_size + edges_size);
 
@@ -556,7 +557,7 @@ CGameGraph* CGameGraphBuilder::build(void*& buffer) const
 	for (u32 i = 0; i < vertex_count; ++i)
 	{
 		const SVertex& source = m_vertices[i];
-		GameGraph::CVertex& vertex = vertices[i];
+		GameGraph::CGameVertex& vertex = vertices[i];
 		vertex = source.data;
 		vertex.dwEdgeOffset = edge_offset;
 		vertex.dwPointOffset = point_offset;

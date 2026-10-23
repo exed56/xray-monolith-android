@@ -47,7 +47,10 @@ public:
 	IC bool enabled() const;
 	virtual void enable(bool value);
 protected:
-	virtual bool use_parent_ai_locations() const =0;
+	// XR_MONOLITH_PORT: в монолите здесь чисто виртуальный метод с телом
+	// (clang такое не умеет) — оставляем виртуальным с реализацией по
+	// умолчанию, как в оригинале.
+	virtual bool use_parent_ai_locations() const { return !enabled(); }
 
 public:
 #ifdef DEBUG

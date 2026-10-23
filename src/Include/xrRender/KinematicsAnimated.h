@@ -104,8 +104,11 @@ public:
         LPCSTR N, BOOL bMixIn = TRUE, PlayCallback Callback = nullptr, LPVOID CallbackParam = nullptr, u8 channel = 0) = 0;
     virtual CBlend* PlayCycle(
         MotionID M, BOOL bMixIn = TRUE, PlayCallback Callback = nullptr, LPVOID CallbackParam = nullptr, u8 channel = 0) = 0;
+    // XR_MONOLITH_PORT: в монолите у варианта с partition есть параметр
+    // speed — множитель скорости анимации (Anomaly: скорость анимации
+    // предмета задаётся в конфиге). В openxray его не было.
     virtual CBlend* PlayCycle(u16 partition, MotionID M, BOOL bMixIn = TRUE, PlayCallback Callback = nullptr,
-        LPVOID CallbackParam = nullptr, u8 channel = 0) = 0;
+        LPVOID CallbackParam = nullptr, u8 channel = 0, float speed = 1.f) = 0;
 
     // fx'es
     virtual MotionID ID_FX(LPCSTR N) = 0;

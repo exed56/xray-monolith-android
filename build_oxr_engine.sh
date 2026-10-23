@@ -15,7 +15,9 @@
 set -e
 
 RED='\033[0.31m'; GREEN='\033[0.32m'; YELLOW='\033[1.33m'; NC='\033[0m'
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# XR_MONOLITH_PORT: скрипт лежит в корне проекта, поэтому ROOT — его каталог
+# (раньше был «каталог на уровень выше», из-за чего .so копировались не туда).
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OXR_DIR="${OXR_DIR:-$ROOT/../openxray-android}"
 JNILIBS="$ROOT/android/app/src/main/jniLibs/arm64-v8a"
 BUILD_DIR="$OXR_DIR/build/android"
@@ -42,7 +44,9 @@ cmake -S "$OXR_DIR" -B "$BUILD_DIR" -G Ninja \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 ninja -C "$BUILD_DIR"
 
-ENGINE="$(find "$BUILD_DIR" -name 'libxrEngine.so' -type f | head -1)"
+# XR_MONOLITH_PORT: openxray-android складывает библиотеки не в build/android,
+# а в bin/aarch64/Release (свой префикс вывода) — ищем в обоих местах.
+ENGINE="$(find "$BUILD_DIR" "$OXR_DIR/bin" -name 'libxrEngine.so' -type f 2>/dev/null | head -1)"
 if [ -z "$ENGINE" ]; then
     echo -e "${RED}Движок openxray не собран${NC}"
     exit 1

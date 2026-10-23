@@ -237,6 +237,10 @@ class IEnvDescriptorRender;
 
 class CEnvDescriptorMixerStub
 {
+	// XR_MONOLITH_PORT: итоговый цвет окружения (считается в lerp) — нужен
+	// GL-бэкенду в фазе combine.
+	Fvector4 env_color;
+
 public:
 	void Destroy() {}
 	void Clear() {}
@@ -283,8 +287,9 @@ public:
 	DEFINE_VECTOR(CEnvAmbient*, EnvAmbVec, EnvAmbVecIt);
 	DEFINE_VECTOR(CEnvDescriptor*, EnvVec, EnvIt);
 	DEFINE_MAP_PRED(shared_str, EnvVec, EnvsMap, EnvsMapIt, str_pred);
-private:
+public:
 	// clouds
+	// XR_MONOLITH_PORT: используется слоем рендера (dxEnvironmentRender).
 	FvectorVec CloudsVerts;
 	U16Vec CloudsIndices;
 private:

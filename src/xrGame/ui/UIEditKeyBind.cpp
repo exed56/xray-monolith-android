@@ -186,20 +186,17 @@ void CUIEditKeyBind::SetCurrentOptValue()
 
 void CUIEditKeyBind::SaveOptValue()
 {
-	CUIOptionsItem::SaveOptValue();
 	BindAction2Key();
 }
 
 void CUIEditKeyBind::SaveBackUpOptValue()
 {
-	CUIOptionsItem::SaveBackUpOptValue();
 	m_opt_backup_value = m_keyboard;
 }
 
 void CUIEditKeyBind::UndoOptValue()
 {
 	m_keyboard = m_opt_backup_value;
-	CUIOptionsItem::UndoOptValue();
 }
 
 bool CUIEditKeyBind::IsChangedOptValue() const

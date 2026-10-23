@@ -1,4 +1,6 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/defines.h"
+#include "../xrEngine/device.h"
 #include "WeaponMagazinedWGrenade.h"
 #include "Entity.h"
 #include "ParticlesObject.h"
@@ -17,7 +19,7 @@
 #include "../xrCore/xr_ini.h"
 
 #ifdef DEBUG
-#	include "phdebug.h"
+#	include "PHDebug.h"
 #endif
 
 CWeaponMagazinedWGrenade::CWeaponMagazinedWGrenade(ESoundTypes eSoundType) : CWeaponMagazined(eSoundType)
@@ -170,9 +172,10 @@ void CWeaponMagazinedWGrenade::PlayAnimFireModeSwitch()
 			if (HudAnimationExist("anm_switch_mode_w_gl"))
 			{
 				SetPending(TRUE);
-				iAmmoElapsed == 0 && HudAnimationExist("anm_switch_mode_w_gl_empty")
-					? PlayHUDMotion("anm_switch_mode_w_gl_empty", TRUE, this, eSwitchMode)
-					: PlayHUDMotion("anm_switch_mode_w_gl", TRUE, this, eSwitchMode);
+			if (iAmmoElapsed == 0 && HudAnimationExist("anm_switch_mode_w_gl_empty"))
+				PlayHUDMotion("anm_switch_mode_w_gl_empty", TRUE, this, eSwitchMode);
+			else
+				PlayHUDMotion("anm_switch_mode_w_gl", TRUE, this, eSwitchMode);
 			}
 			else
 				UpdateFireMode();
@@ -740,13 +743,15 @@ void CWeaponMagazinedWGrenade::PlayAnimShow()
 			HUD_VisualBulletUpdate();
 
 		if (!m_bGrenadeMode)
-			iAmmoElapsed == 0 && HudAnimationExist("anm_show_empty_w_gl")
-			? PlayHUDMotion("anm_show_empty_w_gl", FALSE, this, GetState(), 1.f, 0.f, false)
-			: PlayHUDMotion("anm_show_w_gl", FALSE, this, GetState(), 1.f, 0.f, false);
+	if (iAmmoElapsed == 0 && HudAnimationExist("anm_show_empty_w_gl"))
+		PlayHUDMotion("anm_show_empty_w_gl", FALSE, this, GetState(), 1.f, 0.f, false);
+	else
+		PlayHUDMotion("anm_show_w_gl", FALSE, this, GetState(), 1.f, 0.f, false);
 		else
-			iAmmoElapsed == 0 && HudAnimationExist("anm_show_empty_g")
-			? PlayHUDMotion("anm_show_empty_g", FALSE, this, GetState(), 1.f, 0.f, false)
-			: PlayHUDMotion("anm_show_g", FALSE, this, GetState(), 1.f, 0.f, false);
+	if (iAmmoElapsed == 0 && HudAnimationExist("anm_show_empty_g"))
+		PlayHUDMotion("anm_show_empty_g", FALSE, this, GetState(), 1.f, 0.f, false);
+	else
+		PlayHUDMotion("anm_show_g", FALSE, this, GetState(), 1.f, 0.f, false);
 	}
 	else
 		inherited::PlayAnimShow();
@@ -758,13 +763,15 @@ void CWeaponMagazinedWGrenade::PlayAnimHide()
 
 	if (IsGrenadeLauncherAttached())
 		if (!m_bGrenadeMode)
-			iAmmoElapsed == 0 && HudAnimationExist("anm_hide_empty_w_gl")
-			? PlayHUDMotion("anm_hide_empty_w_gl", TRUE, this, GetState())
-			: PlayHUDMotion("anm_hide_w_gl", TRUE, this, GetState());
+	if (iAmmoElapsed == 0 && HudAnimationExist("anm_hide_empty_w_gl"))
+		PlayHUDMotion("anm_hide_empty_w_gl", TRUE, this, GetState());
+	else
+		PlayHUDMotion("anm_hide_w_gl", TRUE, this, GetState());
 		else
-			iAmmoElapsed == 0 && HudAnimationExist("anm_hide_empty_g")
-			? PlayHUDMotion("anm_hide_empty_g", TRUE, this, GetState())
-			: PlayHUDMotion("anm_hide_g", TRUE, this, GetState());
+	if (iAmmoElapsed == 0 && HudAnimationExist("anm_hide_empty_g"))
+		PlayHUDMotion("anm_hide_empty_g", TRUE, this, GetState());
+	else
+		PlayHUDMotion("anm_hide_g", TRUE, this, GetState());
 
 	else
 		inherited::PlayAnimHide();
@@ -823,13 +830,15 @@ void CWeaponMagazinedWGrenade::PlayAnimIdle()
 		if (IsZoomed())
 		{
 			if (m_bGrenadeMode)
-				iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_g_aim")
-				? PlayHUDMotion("anm_idle_empty_g_aim", TRUE, NULL, GetState())
-				: PlayHUDMotion("anm_idle_g_aim", TRUE, NULL, GetState());
+		if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_g_aim"))
+			PlayHUDMotion("anm_idle_empty_g_aim", TRUE, NULL, GetState());
+		else
+			PlayHUDMotion("anm_idle_g_aim", TRUE, NULL, GetState());
 			else
-				iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_w_gl_aim")
-				? PlayHUDMotion("anm_idle_empty_w_gl_aim", TRUE, NULL, GetState())
-				: PlayHUDMotion("anm_idle_w_gl_aim", TRUE, NULL, GetState());
+		if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_w_gl_aim"))
+			PlayHUDMotion("anm_idle_empty_w_gl_aim", TRUE, NULL, GetState());
+		else
+			PlayHUDMotion("anm_idle_w_gl_aim", TRUE, NULL, GetState());
 		}
 		else
 		{
@@ -858,50 +867,58 @@ void CWeaponMagazinedWGrenade::PlayAnimIdle()
 			if (m_bGrenadeMode)
 			{
 				if (act_state == 0 || psDeviceFlags2.test(rsBlendMoveAnims))
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_g")
-					? PlayHUDMotion("anm_idle_empty_g", TRUE, NULL, GetState())
-					: PlayHUDMotion("anm_idle_g", TRUE, NULL, GetState());
+			if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_g"))
+				PlayHUDMotion("anm_idle_empty_g", TRUE, NULL, GetState());
+			else
+				PlayHUDMotion("anm_idle_g", TRUE, NULL, GetState());
 				else if (act_state == 1)
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_sprint_empty_g")
-					? PlayHUDMotion("anm_idle_sprint_empty_g", TRUE, NULL, GetState())
-					: PlayHUDMotion("anm_idle_sprint_g", TRUE, NULL, GetState());
+			if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_sprint_empty_g"))
+				PlayHUDMotion("anm_idle_sprint_empty_g", TRUE, NULL, GetState());
+			else
+				PlayHUDMotion("anm_idle_sprint_g", TRUE, NULL, GetState());
 				else if (act_state == 2)
 				{
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_g")
-						? PlayHUDMotion("anm_idle_moving_empty_g", TRUE, NULL, GetState())
-						: PlayHUDMotion("anm_idle_moving_g", TRUE, NULL, GetState());
+				if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_g"))
+					PlayHUDMotion("anm_idle_moving_empty_g", TRUE, NULL, GetState());
+				else
+					PlayHUDMotion("anm_idle_moving_g", TRUE, NULL, GetState());
 				}
 				else if (act_state == 3)
 				{
 #ifdef NEW_ANIMS //AVO: custom move animation
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_crouch_empty_g")
-						? PlayHUDMotion("anm_idle_moving_crouch_empty_g", TRUE, NULL, GetState())
-						: iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_g") ? PlayHUDMotion("anm_idle_moving_empty_g", TRUE, NULL, GetState(), .7f) : PlayHUDMotion("anm_idle_moving_g", TRUE, NULL, GetState(), .7f);
+				if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_crouch_empty_g"))
+					PlayHUDMotion("anm_idle_moving_crouch_empty_g", TRUE, NULL, GetState());
+				else
+					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_g") ? PlayHUDMotion("anm_idle_moving_empty_g", TRUE, NULL, GetState(), .7f) : PlayHUDMotion("anm_idle_moving_g", TRUE, NULL, GetState(), .7f);
 #endif //-NEW_ANIMS
 				}
 			}
 			else
 			{
 				if (act_state == 0 || psDeviceFlags2.test(rsBlendMoveAnims))
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_w_gl")
-						? PlayHUDMotion("anm_idle_empty_w_gl", TRUE, NULL, GetState())
-						: PlayHUDMotion("anm_idle_w_gl", TRUE, NULL, GetState());
+				if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_empty_w_gl"))
+					PlayHUDMotion("anm_idle_empty_w_gl", TRUE, NULL, GetState());
+				else
+					PlayHUDMotion("anm_idle_w_gl", TRUE, NULL, GetState());
 				else if (act_state == 1)
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_sprint_empty_w_gl")
-						? PlayHUDMotion("anm_idle_sprint_empty_w_gl", TRUE, NULL, GetState())
-						: PlayHUDMotion("anm_idle_sprint_w_gl", TRUE, NULL, GetState());
+				if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_sprint_empty_w_gl"))
+					PlayHUDMotion("anm_idle_sprint_empty_w_gl", TRUE, NULL, GetState());
+				else
+					PlayHUDMotion("anm_idle_sprint_w_gl", TRUE, NULL, GetState());
 				else if (act_state == 2)
 				{
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_w_gl")
-						? PlayHUDMotion("anm_idle_moving_empty_w_gl", TRUE, NULL, GetState())
-						: PlayHUDMotion("anm_idle_moving_w_gl", TRUE, NULL, GetState());
+				if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_w_gl"))
+					PlayHUDMotion("anm_idle_moving_empty_w_gl", TRUE, NULL, GetState());
+				else
+					PlayHUDMotion("anm_idle_moving_w_gl", TRUE, NULL, GetState());
 				}
 				else if (act_state == 3)
 				{
 #ifdef NEW_ANIMS //AVO: custom move animation
-					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_crouch_empty_w_gl")
-						? PlayHUDMotion("anm_idle_moving_crouch_empty_w_gl", TRUE, NULL, GetState())
-						: iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_w_gl") ? PlayHUDMotion("anm_idle_moving_empty_w_gl", TRUE, NULL, GetState(), .7f) : PlayHUDMotion("anm_idle_moving_w_gl", TRUE, NULL, GetState(), .7f);
+				if (iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_crouch_empty_w_gl"))
+					PlayHUDMotion("anm_idle_moving_crouch_empty_w_gl", TRUE, NULL, GetState());
+				else
+					iAmmoElapsed == 0 && HudAnimationExist("anm_idle_moving_empty_w_gl") ? PlayHUDMotion("anm_idle_moving_empty_w_gl", TRUE, NULL, GetState(), .7f) : PlayHUDMotion("anm_idle_moving_w_gl", TRUE, NULL, GetState(), .7f);
 #endif //-NEW_ANIMS
 				}
 			}
@@ -955,14 +972,27 @@ void CWeaponMagazinedWGrenade::PlayAnimShoot()
 
 void CWeaponMagazinedWGrenade::PlayAnimModeSwitch()
 {
+	// XR_MONOLITH_PORT: в монолите здесь тернарный оператор смешивал void
+	// (SwitchState) и u32 (PlayHUDMotion) — clang такое не принимает.
+	// Переписано в if/else, заодно устранена неоднозначность «висячего» else.
 	if (m_bGrenadeMode)
-		iAmmoElapsed == 0 && HudAnimationExist("anm_switch_g_empty")
-		? PlayHUDMotion("anm_switch_g_empty", TRUE, this, eSwitch)
-		: HudAnimationExist("anm_switch_g") ? PlayHUDMotion("anm_switch_g", TRUE, this, eSwitch) : SwitchState(eSwitch);
+	{
+		if (iAmmoElapsed == 0 && HudAnimationExist("anm_switch_g_empty"))
+			PlayHUDMotion("anm_switch_g_empty", TRUE, this, eSwitch);
+		else if (HudAnimationExist("anm_switch_g"))
+			PlayHUDMotion("anm_switch_g", TRUE, this, eSwitch);
+		else
+			SwitchState(eSwitch);
+	}
 	else
-		iAmmoElapsed == 0 && HudAnimationExist("anm_switch_empty")
-		? PlayHUDMotion("anm_switch_empty", TRUE, this, eSwitch)
-		: HudAnimationExist("anm_switch") ? PlayHUDMotion("anm_switch", TRUE, this, eSwitch) : SwitchState(eSwitch);
+	{
+		if (iAmmoElapsed == 0 && HudAnimationExist("anm_switch_empty"))
+			PlayHUDMotion("anm_switch_empty", TRUE, this, eSwitch);
+		else if (HudAnimationExist("anm_switch"))
+			PlayHUDMotion("anm_switch", TRUE, this, eSwitch);
+		else
+			SwitchState(eSwitch);
+	}
 }
 
 bool CWeaponMagazinedWGrenade::TryPlayAnimBore()

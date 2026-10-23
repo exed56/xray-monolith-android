@@ -1,6 +1,6 @@
 #pragma once
-#include "xrCore/xrCore.h"
-#include "xrCore/FS.h"
+#include "../xrCore.h"
+#include "../FS.h"
 
 namespace XRay
 {

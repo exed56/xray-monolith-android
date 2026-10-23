@@ -96,7 +96,17 @@ bool CUISequenceItem::Stop(bool bForce)
 
 CUISequencer::CUISequencer()
 {
+	m_UIWindow = nullptr;
+	m_pStoredInputReceiver = nullptr;
 	m_flags.zero();
+}
+
+CUISequencer::~CUISequencer()
+{
+	// A sequencer can be xr_delete'd without Destroy() (intro/tutorial cleanup
+	// paths do that); never leave a dangling callback in Device's lists.
+	Device.seqFrame.Remove(this);
+	Device.seqRender.Remove(this);
 }
 
 extern BOOL g_bootComplete;
@@ -247,7 +257,8 @@ void CUISequencer::Destroy()
 	Device.seqFrame.Remove(this);
 	Device.seqRender.Remove(this);
 	delete_data(m_sequencer_items);
-	delete_data(m_UIWindow);
+	if (m_UIWindow)
+		delete_data(m_UIWindow);
 	IR_Release();
 	m_flags.set(etsActive, FALSE);
 	m_pStoredInputReceiver = NULL;
@@ -320,6 +331,12 @@ void CUISequencer::OnFrame()
 
 void CUISequencer::OnRender()
 {
+	if (!m_UIWindow)
+	{
+		Msg("! CUISequencer::OnRender this=%p: null window, active=%d items=%u",
+			this, IsActive(), (u32)m_sequencer_items.size());
+		return;
+	}
 	if (m_UIWindow->IsShown())
 		m_UIWindow->Draw();
 

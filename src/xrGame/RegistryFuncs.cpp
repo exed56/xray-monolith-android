@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../Common/compat/windows.h"
 #include "RegistryFuncs.h"
 
 #define REGISTRY_BASE	HKEY_LOCAL_MACHINE

@@ -7,6 +7,10 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "../xrServerEntities/pch_script.h"
+// XR_MONOLITH_PORT: get_scope_ui работает с окном зума (CUIWindow) и его
+// статиками (CUIStatic) — нужны полные типы классов.
+#include "ui/UIWindow.h"
+#include "ui/UIStatic.h"
 #include "script_game_object.h"
 #include "script_game_object_impl.h"
 #include "ai_space.h"

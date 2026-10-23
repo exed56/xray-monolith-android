@@ -52,6 +52,8 @@ public:
     virtual void ResourcesDestroyNecessaryTextures() override;
     virtual void ResourcesStoreNecessaryTextures() override;
     virtual void ResourcesDumpMemoryUsage() override;
+    // XR_MONOLITH_PORT: см. IRender::ResourcesPrefetchCreateTexture.
+    virtual void ResourcesPrefetchCreateTexture(LPCSTR name) override;
     //	HWSupport
     virtual bool HWSupportsShaderYUV2RGB() override;
     //	Device state

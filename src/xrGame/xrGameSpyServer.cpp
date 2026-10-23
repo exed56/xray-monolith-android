@@ -62,9 +62,14 @@ xrGameSpyServer::EConnect xrGameSpyServer::Connect(shared_str& session_name, Gam
 	if (0 == *(game->get_option_s(*session_name, "hname",NULL)))
 	{
 		string1024 CompName;
-		DWORD CompNameSize = 1024;
-		if (GetComputerName(CompName, &CompNameSize))
+		// XR_MONOLITH_PORT: GetComputerName — Windows API; на POSIX имя хоста
+		// берём из gethostname() (unistd.h).
+		CompName[0] = 0;
+		if (0 == gethostname(CompName, sizeof(CompName) - 1))
+		{
+			CompName[sizeof(CompName) - 1] = 0;
 			HostName = CompName;
+		}
 	}
 	else
 		HostName = game->get_option_s(*session_name, "hname",NULL);

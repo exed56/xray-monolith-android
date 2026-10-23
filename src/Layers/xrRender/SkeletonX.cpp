@@ -7,7 +7,7 @@
 
 #include "SkeletonX.h"
 #include "SkeletonXSkinXW.h"
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "xrCDB/Intersect.hpp"
 #include "../../xrCore/xr_ini.h"
 #include "../../Include/xrRender/Kinematics.h"

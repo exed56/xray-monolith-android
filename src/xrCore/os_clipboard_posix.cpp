@@ -20,6 +20,19 @@ namespace os_clipboard
         Msg("* [x-ray]: clipboard is not available on this platform; stack trace follows:\n%s",
             text ? text : "(null)");
     }
+
+    // XR_MONOLITH_PORT: на Android обращение к буферу обмена из фонового
+    // потока роняет ART, поэтому вставка и чтение — безопасные заглушки.
+    void paste_from_clipboard(LPSTR buf, u32 const& buf_size)
+    {
+        if (buf && buf_size)
+            buf[0] = 0;
+    }
+
+    void update_clipboard(LPCSTR /*str*/)
+    {
+        // на Android буфер обмена недоступен из фонового потока
+    }
 } // namespace os_clipboard
 
 #endif

@@ -1,4 +1,6 @@
 #include "../xrCore/stdafx.h"
+#include "../Common/compat/windows.h"
+#include "../xrEngine/Engine.h"
 #include "configs_dumper.h"
 #include "configs_common.h"
 #include "../xrCore/ppmd_compressor.h"

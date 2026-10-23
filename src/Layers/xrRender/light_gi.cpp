@@ -33,7 +33,10 @@ void light::gi_generate()
         }
         dir.normalize();
 
-        xrc.ray_query(CDB::OPT_CULL | CDB::OPT_ONLYNEAREST, model, position, dir, range);
+        // XR_MONOLITH_PORT: в монолите флаги запроса задаются отдельным
+        // вызовом ray_options (в openxray — первым аргументом ray_query).
+        xrc.ray_options(CDB::OPT_CULL | CDB::OPT_ONLYNEAREST);
+        xrc.ray_query(model, position, dir, range);
         if (!xrc.r_count())
             continue;
 

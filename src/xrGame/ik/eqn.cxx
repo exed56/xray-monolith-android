@@ -29,9 +29,10 @@
   MODIFICATIONS.
 
  */
-#include "../../xrCore/vector.h"
-
-#include "stdafx.h"
+// XR_MONOLITH_PORT: "stdafx.h" резолвился в Layers/xrAPI/stdafx.h (обёртка над
+// windows.h) — из-за него не подключались xrCore-типы (IC, _sqrt, stricmp).
+// Подключаем stdafx явно из xrCore (он тянет за собой vector.h).
+#include "../../xrCore/stdafx.h"
 
 #include "eqn.h"
 

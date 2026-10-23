@@ -8,11 +8,18 @@
 #ifndef EDIT_ACTIONS_H_INCLUDED
 #define EDIT_ACTIONS_H_INCLUDED
 
+#include "line_edit_control.h"
+
 
 
 namespace text_editor
 {
 	class line_edit_control;
+
+	// XR_MONOLITH_PORT: key_state определён в line_edit_control.h. В монолите
+	// здесь было предварительное объявление enum, но clang такое запрещает
+	// (ISO C++ forbids forward references to 'enum' types), поэтому
+	// подключаем заголовок с определением.
 
 	class base : private xray::noncopyable
 	{

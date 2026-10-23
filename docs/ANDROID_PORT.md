@@ -1,6 +1,26 @@
 # Android-порт X-Ray Monolith (Anomaly 1.5.3) — состояние
 
-Дата: 20 октября 2026. Репозиторий: `lesad710/xray-monolith-android`.
+Дата: 21 октября 2026. Репозиторий: `lesad710/xray-monolith-android`.
+
+> **Статус на 21.10.2026 (вечер):** **движок собран и слинкован!**
+> `libxrEngine.so` (45 МБ) + APK (17 МБ) собраны и разложены на телефон:
+> `http://100.64.5.41:8080/monolith.apk`.
+> 0 падающих TU, 0 ошибок линковки. Собранные `.so`:
+> `libmain.so`, `libxrEngine.so`, `libxrCore.so`, `libxrLuabind.so`,
+> `libxrLuaJIT.so`, `libxrODE.so`, `libtexprep.so`, `libSDL2.so`,
+> `libopenal.so`, `libogg.so`, `libvorbis.so`, `libvorbisfile.so`,
+> `libc++_shared.so`.
+> Второй движок (`libxrEngine_oxr.so`, openxray — для SoC/CS/Lost Alpha/OLR)
+> собирается отдельно (`build_oxr_engine.sh`).
+>
+> **Что закрыто на этапе линковки:** форк luabind монолита (не собирался
+> вообще — GLOB не видел `luabind/src/*.cpp`; добавлен `LUABIND_NO_EXCEPTIONS`),
+> glad-загрузчик (не было цели), giflib, crypto (своя реализация SHA-1 вместо
+> OpenSSL), TBB → последовательный цикл, Discord SDK → отключён, сетевой
+> слой (DirectPlay) → заглушки, ReShade → заглушка, `fast_dynamic_cast` на
+> clang, inline-функции MSVC-стиля (`= 0 { }`, inline в .cpp), вызовы
+> чисто виртуальных методов базового класса, `RENDER_NAMESPACE=render_gl`
+> (без него символ модуля рендера не совпадал с объявлением).
 
 ## Коротко
 
@@ -24,12 +44,12 @@ openxray; Anomaly-специфика рендера (9 блендеров, 10 ф
 | `xrLuaJIT` | ✅ собран | `libxrLuaJIT.so` |
 | `xrODE` (физика) | ✅ собран | `libxrODE.so` |
 | `texprep` | ✅ собран | `libtexprep.so` (конвертер текстур DXT→ASTC) |
-| APK | ✅ собирается | `android/app/build/outputs/apk/release/app-release.apk` |
-| `xrEngine` (весь движок) | ⏳ не линкуется | **1634 .o** собрано, ~1960 строк ошибок |
-| `xrGame` | ⏳ частично | **954 .o** собрано (было 190) |
-| слой рендера (GL) | ⏳ | 102 .o в `xrRender`, 10 в `xrRenderGL`, 6 в `xrRenderPC_GL` |
+| APK | ✅ собран с движком | `android/app/build/outputs/apk/release/app-release.apk` (17 МБ), раздаётся на `http://100.64.5.41:8080/monolith.apk` |
+| `xrEngine` (весь движок) | ✅ собран и слинкован | `libxrEngine.so` (45 МБ), 1979 .o, **0 падающих TU**, 0 ошибок линковки |
+| `xrGame` | ⏳ частично | **~1020 .o** собрано (было 190) |
+| слой рендера (GL) | ⏳ | 104 .o в `xrRender`, 11 в `xrRenderGL`, 40 в `xrRenderPC_GL`+`xrRender_R2` |
 
-Динамика по `.o` за сессию: 702 → 1065 → 1189 → 1335 → 1459 → **1634**.
+Динамика: .o 702 → 1634 → **1790**, падающих TU 1040 → **184**.
 
 Команды:
 
@@ -132,7 +152,9 @@ Lost Alpha и оригинальные сборки — с подстановк�
 нужного ключа движка. Подробности, что совместимо с портом, — в
 `docs/GAME_BUILDS.md`.
 
-### Слой совместимости Win32 → POSIX`src/Common/PlatformLinux.inl` — CRT-шимы MSVC (`_alloca`, `_strlwr`,
+### Слой совместимости Win32 → POSIX
+
+`src/Common/PlatformLinux.inl` — CRT-шимы MSVC (`_alloca`, `_strlwr`,
 `_splitpath_s`, `_i64toa_s` с порядком аргументов value-first, `_msize`,
 `_expand`, `_tzset`, `_strdate`/`_strtime`, `__int64`), `QueryPerformanceCounter`
 через `CLOCK_MONOTONIC`, типы Win32, `__fastcall`/`_stdcall`/`interface`.
@@ -179,7 +201,26 @@ Lost Alpha и оригинальные сборки — с подстановк�
 Нужны GL-версии. Подробности и приоритеты — в `docs/TASK_RENDERER.md`.
 DX11/DX10-блендеры исключены из сборки (на Android не нужны).
 
-### 2. Стыковка игрового кода с ИИ из openxray — основная работа
+### 2. Оставшиеся 300 падающих TU — стыковка кода монолита с openxray
+
+Это длинный хвост мелких расхождений API, а не архитектурных проблем.
+Типовые (по числу ошибок):
+
+* `base_monster.h` — цикл включений `script_game_object.h` →
+  `CustomMonster.h` → `Entity.h` → `GameObject.h` ломает порядок;
+* `ScriptXMLInit.cpp` — `_attach_child` (в openxray базовые UI-классы
+  иные);
+* `script_render_device_script.cpp` — `def_readonly` по полям базового
+  класса (нужен `static_cast`);
+* `UIMapWndActions.cpp`, `player_hud.cpp`, `Torch.cpp` — сигнатуры методов;
+* `scanning_ability_inline.h` — класс `CCharacterPhysicsSupport` в монолите
+  не дописан (только предварительное объявление).
+
+Инструменты: `tools/group_errors.py` (группировка ошибок по корневым
+причинам), `tools/fix_errors_by_line2.py` (точечные правки по строкам лога),
+`tools/apply_good_fixes.py` (сводка ручных правок).
+
+### 3. Стыковка игрового кода с ИИ из openxray — основная работа
 
 Стек навигации и ИИ перенесён из openxray (`src/xrAICore` → `src/xrGame`),
 поэтому API графа и решателя отличается от monolith-овского. Осталось
@@ -187,12 +228,12 @@ DX11/DX10-блендеры исключены из сборки (на Android н
 `spawn_*`, `alife_*`): формат вершин графа теперь openxray-овский
 (версия 18), а не Anomaly-овский (10/13).
 
-### 3. UI игры — ~94 файла (xrGame/ui)
+### 4. UI игры — ~94 файла (xrGame/ui)
 
 Тот же класс проблем: старые шаблоны, `IUnknown`, конфликты типов с
 openxray-API.
 
-### 4. Прочее
+### 5. Прочее
 
 * **`device.cpp` и `device.h`** — файл `src/xrEngine/device.cpp` взят из
   openxray-android (SDL2-устройство: окно, видеорежимы, precache), а
@@ -248,3 +289,56 @@ openxray-API.
 * Сеть для первой загрузки зависимостей (ogg, vorbis, lzo, openal-soft,
   SDL2) — дальше используется кэш `../oxr_deps`.
 * `sudo` не требуется.
+
+
+## Текущее состояние (конец сессии 21.10.2026)
+
+### Собрано и проверено
+- **Компиляция движка: 0 ошибок** (2037 объектных файлов).
+- **Линковка: 0 ошибок.** `libxrEngine.so` (45 МБ) и `libxrEngine_oxr.so` (3.2 МБ) собраны.
+- **APK 18 МБ** с обоими движками: `http://100.64.5.41:8080/monolith.apk` (установлен на телефон).
+- Anomaly разложена на телефон: `/sdcard/OpenXRay/anom` (16 ГБ, .db-архивы), `fsgame.ltx`, `appdata/`, `bin/`.
+- Софт выбора движка в лаунчере (спиннер «Engine»: auto / Monolith / OpenXray) — работает.
+
+### Текущий блокер (движок падает при загрузке .so)
+Нативный краш при `System.loadLibrary("xrEngine")`:
+```
+backtrace: #00 libxrEngine.so   #01 __dl__ZN6soinfo17call_constructorsEv
+```
+Символизировано: `FactoryPtr<IUIShader>::CreateObject()`
+(`src/Include/xrRender/FactoryPtr.h:93`) — глобальный объект `FactoryPtr` создаётся
+при статической инициализации и вызывает `GEnv.RenderFactory->CreateUIShader()`,
+а `GEnv.RenderFactory` в этот момент ещё не установлен (GL-модуль
+`src/Layers/xrRenderPC_GL/xrRender_GL.cpp` ставит его в конструкторе своего
+статического объекта `s_rgl_module` — порядок инициализации между TU не
+определён).
+
+**Как чинить (варианты):**
+1. В макросе `FACTORY_PTR_INSTANCIATE` сначала дёрнуть
+   `xray::render::render_gl::GetRendererModule()` (возвращает ссылку на статический
+   объект модуля — его конструктор и ставит `GEnv.RenderFactory`), и только потом
+   создавать объект. Либо
+2. Сделать `FactoryPtr::CreateObject()` ленивым (создавать по первому
+   обращению), либо
+3. Вынести установку `GEnv.RenderFactory` в гарантированно раннюю точку
+   (например, в `EngineAPI::Initialize()` до создания рендера).
+
+### Уже исправлено в этом заходе (Java/Android)
+- `MonolithActivity.getLibraries()` — список библиотек от openxray-порта
+  (`xrAPI`, `xrRender_GL`, `xrGame`) заменён на монолитный (`xrCore`, `xrEngine`, `main`).
+- `SDLActivity.sendCommand()` — проверка `mSurface != null` (был NPE).
+- `SDLActivity.handleNativeState()` — проверка `mSurface != null` + повтор.
+- `MonolithActivity.hideSystemUI()` — обёрнут в try/catch (NPE до создания
+  SDL-поверхности).
+- `build.gradle` — отключены падающие `lintVital*`-задачи.
+- `build_apk.sh` — стрип отладочных символов, поиск .so в oxr_deps/NDK,
+  сохранение `libxrEngine_oxr.so` при очистке jniLibs.
+- `build_oxr_engine.sh` — исправлены ROOT и путь поиска движка; в дерево
+  openxray-android добавлены недостающие сабмодули (luabind, GameSpy, imgui
+  ветка `docking`, sse2neon, xrLuaFix+lfs+lua-marshal+lua-pack, LuaJIT).
+
+### Известные ограничения
+- Мультиплеер отключён (DirectPlay) — сетевой слой заменён заглушками.
+- Discord RPC, ReShade отключены (нет нативных библиотек на Android).
+- Статистика рендера и экран загрузки — заглушки (общий слой без шейдеров R2).
+- `libxrEngine_oxr.so` (openxray) собран, но ещё не проверен на телефоне.

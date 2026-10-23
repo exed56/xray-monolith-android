@@ -17,7 +17,7 @@
 #		pragma warning(pop)
 #	endif // DEBUG
 
-#	include "xrCore.h"
+#	include "../xrCore/xrCore.h"
 
 #	if NET_USE_LZO_COMPRESSION
 #		define	ENCODE	rtc9_compress

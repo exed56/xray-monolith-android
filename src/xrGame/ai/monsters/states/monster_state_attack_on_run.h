@@ -6,8 +6,8 @@
 #include "../../weighted_random.h"
 #include "../../../../xrEngine/device.h"
 
-inline
-TTime current_time() { return Device.dwTimeGlobal; }
+// XR_MONOLITH_PORT: xr_current_time() объявлен один раз в ../state.h,
+// здесь дублировать определение нельзя (redefinition).
 
 template <typename _Object>
 class CStateMonsterAttackOnRun : public CState<_Object>

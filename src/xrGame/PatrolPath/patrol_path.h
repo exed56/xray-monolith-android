@@ -10,22 +10,15 @@
 
 #include "../graph_abstract.h"
 #include "../patrol_point.h"
+#include "../patrol_path_manager_space.h"
 
-enum EPatrolStartType : u32
-{
-    ePatrolStartTypeFirst = u32(0),
-    ePatrolStartTypeLast,
-    ePatrolStartTypeNearest,
-    ePatrolStartTypePoint,
-    ePatrolStartTypeNext,
-    ePatrolStartTypeDummy = u32(-1),
-};
-enum EPatrolRouteType : u32
-{
-    ePatrolRouteTypeStop = u32(0),
-    ePatrolRouteTypeContinue,
-    ePatrolRouteTypeDummy = u32(-1),
-};
+// XR_MONOLITH_PORT: в монолите единственное определение этих enum —
+// patrol_path_manager_space.h (namespace PatrolPathManager). Здесь определения
+// из openxray продублированы, из-за чего EPatrolStartType и
+// PatrolPathManager::EPatrolStartType — разные типы. Оставляем глобальные
+// имена как псевдонимы, чтобы обе формы обозначали один и тот же тип.
+using EPatrolStartType = PatrolPathManager::EPatrolStartType;
+using EPatrolRouteType = PatrolPathManager::EPatrolRouteType;
 
 class XRAICORE_API CPatrolPath : public CGraphAbstractSerialize<CPatrolPoint, float, u32>
 {
@@ -48,10 +41,25 @@ public:
     virtual ~CPatrolPath();
     CPatrolPath& load_raw(const CLevelGraph* level_graph, const CGameLevelCrossTable* cross,
         const CGameGraph* game_graph, IReader& stream);
+    // XR_MONOLITH_PORT: методы из монолита (в openxray их нет) — нужны
+    // загрузке путей из конфигов и привязке к AI-карте.
+    // level != nullptr: точки могут не содержать id вершин.
+    bool load_from_config(const CInifile* ini_paths, LPCSTR patrol_name, const CGameGraph* game_graph,
+        const GameGraph::SLevel* level, string256& reason);
+    bool load_fragment(const CGameGraph& graph, GameGraph::_LEVEL_ID level_id, IReader& stream, string256& reason);
+    u32 resolve(const CLevelGraph* level_graph, const CGameLevelCrossTable* cross, const CGameGraph* game_graph);
+    u32 approximate_level(const CGameGraph& graph, GameGraph::_LEVEL_ID level_id);
+    // Level of the first point on the AI map (level vertex id != -1): points off it carry no valid game vertex.
+    bool on_level(const CGameGraph& graph, GameGraph::_LEVEL_ID level_id) const;
     IC const CVertex* point(shared_str name) const;
     template <typename T>
     IC const CVertex* point(const Fvector& position, const T& evaluator) const;
     IC const CVertex* point(const Fvector& position) const;
+
+private:
+    // "<point>(<probability>)" -> (vertex id, probability). false = reason.
+    static bool parse_point_link(const std::string& link, const std::map<shared_str, u32>& vertex_ids_by_name,
+        std::pair<u16, float>& result, string256& reason);
 
 #ifdef DEBUG
 public:

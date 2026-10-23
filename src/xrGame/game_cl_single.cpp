@@ -1,4 +1,5 @@
 #include "../xrServerEntities/pch_script.h"
+#include "../xrEngine/Engine.h"
 #include "game_cl_single.h"
 #include "UIGameSP.h"
 #include "Actor.h"

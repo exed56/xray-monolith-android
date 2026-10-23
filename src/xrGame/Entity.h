@@ -1,5 +1,10 @@
 #pragma once
 
+// XR_MONOLITH_PORT: параметры HeatVision (монолит) — время «остывания»
+// теплового следа после смерти.
+extern int heat_vision_cooldown;      // длительность следа, мс
+extern int heat_vision_cooldown_time; // длительность затухания, мс
+
 
 #include "PhysicsShellHolder.h"
 #include "damage_manager.h"

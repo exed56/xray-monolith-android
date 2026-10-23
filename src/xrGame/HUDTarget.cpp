@@ -1,4 +1,9 @@
 #include "../xrCore/stdafx.h"
+#include "ui_defs.h"
+#include "ui/UIXmlInit.h"
+// XR_MONOLITH_PORT: UI() (ui_core) объявлен в ui_base.h — нужен m_currentPointType
+#include "ui_base.h"
+#include "../Common/compat/d3d9.h"
 #include "HUDTarget.h"
 
 #include "player_hud.h"

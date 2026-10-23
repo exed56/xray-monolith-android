@@ -2,6 +2,8 @@
 
 #include "player_state_param.h"
 #include "accumulative_states.h"
+// XR_MONOLITH_PORT: associative_vector живёт в xrServerEntities.
+#include "../xrServerEntities/associative_vector.h"
 
 namespace award_system
 {

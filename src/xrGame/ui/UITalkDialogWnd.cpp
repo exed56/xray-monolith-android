@@ -13,7 +13,7 @@
 #include "../Level.h"
 #include "../Actor.h"
 #include "../alife_registry_wrappers.h"
-#include "dinput.h"
+#include "../../Common/compat/dinput.h"
 #include "../../xrEngine/GameFont.h"
 
 #define				TALK_XML				"talk.xml"

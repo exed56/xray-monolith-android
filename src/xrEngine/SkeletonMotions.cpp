@@ -6,7 +6,6 @@
 //#include "../Layers/xrRender/SkeletonAnimated.h"
 #include "Fmesh.h"
 #include "motion.h"
-#include ".."
 #include "../xrCore/xr_ini.h"
 #include "../Include/xrRender/Kinematics.h"
 

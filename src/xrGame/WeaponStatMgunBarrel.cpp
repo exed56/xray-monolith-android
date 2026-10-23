@@ -213,7 +213,7 @@ void SStmBarrel::LoadLights(LPCSTR section, LPCSTR prefix)
 void SStmBarrel::Light_Create()
 {
     light_render = ::GEnv.Render->light_create();
-    if (::GEnv.Render->get_generation() == IRender_interface::GENERATION_R2)
+    if (::GEnv.Render->get_generation() == IRender::GENERATION_R2)
         light_render->set_shadow(true);
     else
         light_render->set_shadow(false);

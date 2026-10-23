@@ -198,6 +198,9 @@ public:
     IC void set_invalid_vertex(u32& vertex_id, CLevelVertex** vertex = NULL) const;
     IC u32 vertex_id(const CLevelGraph::CLevelVertex* vertex) const;
     u32 vertex_id(const Fvector& position) const;
+    // XR_MONOLITH_PORT: метод из монолита (реализация — level_graph_vertex.cpp),
+    // используется скриптом level():get_nearby_vertices().
+    void nearby_vertices(const Fvector& position, float radius, xr_vector<CLevelVertex*>& res) const;
 
 private:
     IC u32 VertexInternal(u32 current_vertex_id, const Fvector& position) const;

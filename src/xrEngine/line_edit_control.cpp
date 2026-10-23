@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #include "line_edit_control.h"
 
 #include "../xrCore/os_clipboard.h"
@@ -802,7 +803,7 @@ namespace text_editor
 
 	void line_edit_control::SwitchKL()
 	{
-		ActivateKeyboardLayout((HKL)HKL_NEXT, 0);
+		// XR_MONOLITH_PORT: переключение раскладки — функция Windows.
 	}
 
 	// -------------------------------------------------------------------------------------------------

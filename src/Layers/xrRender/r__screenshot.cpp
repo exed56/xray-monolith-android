@@ -1,12 +1,12 @@
 #include "../../xrCore/stdafx.h"
-//#include "../../xrEngine/xr_effgamma.h"
+//#include "xr_effgamma.h"
 #include "xr_effgamma.h"
 #include "dxRenderDeviceRender.h"
 #include "tga.h"
 #include "../../xrEngine/xrImage_Resampler.h"
 
 #if defined(USE_DX10) || defined(USE_DX11)
-#include "d3dx10tex.h"
+#include "../../Common/compat/d3dx10tex.h"
 #include "xrRender_console.h"
 #include "../../xrEngine/device.h"
 #include "../../xrEngine/IGame_Level.h"

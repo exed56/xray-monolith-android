@@ -2,6 +2,7 @@
 // modify 15.05.2008 sea
 
 #include "stdafx.h"
+#include "../Common/compat/windows.h"
 #include "XR_IOConsole.h"
 #include "line_editor.h"
 
@@ -589,6 +590,7 @@ void CConsole::DrawRect(Frect const& r, u32 color)
 
 void CConsole::ExecuteCommand(LPCSTR cmd_str, bool record_cmd)
 {
+	Msg("~ CConsole::ExecuteCommand '%s' record=%d total=%u", cmd_str, (int)record_cmd, (u32)Commands.size());
 	u32 str_size = xr_strlen(cmd_str);
 	PSTR edt = (PSTR)_alloca((str_size + 1) * sizeof(char));
 	PSTR first = (PSTR)_alloca((str_size + 1) * sizeof(char));
@@ -626,6 +628,7 @@ void CConsole::ExecuteCommand(LPCSTR cmd_str, bool record_cmd)
 	if (it != Commands.end())
 	{
 		IConsole_Command* cc = it->second;
+		Msg("~ CConsole: command '%s' found enabled=%d", first, cc ? (int)cc->bEnabled : -1);
 		if (cc && cc->bEnabled)
 		{
 			if (cc->bLowerCaseArgs)
@@ -661,6 +664,7 @@ void CConsole::ExecuteCommand(LPCSTR cmd_str, bool record_cmd)
 	}
 	else
 	{
+		Msg("~ CConsole: command '%s' NOT FOUND (total=%u)", first, (u32)Commands.size());
 		Log("! Unknown command: ", first);
 	}
 

@@ -31,6 +31,13 @@ float r_ssaLOD_A, r_ssaLOD_B;
 float r_ssaGLOD_start, r_ssaGLOD_end;
 float r_ssaHZBvsTEX;
 
+// XR_MONOLITH_PORT: в монолитном IRenderable (src/xrEngine/IRenderable.h)
+// нет признаков HUD/Invisible — в openxray это renderable_HUD() и
+// renderable_Invisible(). Порт игры (xrGame) эти флаги не выставляет,
+// поэтому слой рендера считает объект обычным: видимым и не-HUD.
+static inline bool renderable_is_hud(IRenderable* /*root*/) { return false; }
+static inline bool renderable_is_invisible(IRenderable* /*root*/) { return false; }
+
 ICF float CalcSSA(float& distSQ, Fvector& C, dxRender_Visual* V)
 {
     float R = V->vis.sphere.R + 0;
@@ -86,7 +93,7 @@ void R_dsgraph_structure::insert_dynamic(IRenderable* root, dxRender_Visual* pVi
         return;
 
     // HUD rendering
-    if (root && root->renderable_HUD())
+    if (root && renderable_is_hud(root))
     {
         if (sh->flags.bStrictB2F)
         {
@@ -106,7 +113,7 @@ void R_dsgraph_structure::insert_dynamic(IRenderable* root, dxRender_Visual* pVi
 #if RENDER == R_R1
     RI.L_Shadows->add_element(_MatrixItem{ SSA, root, pVisual, xform });
 #endif
-    if (root && root->renderable_Invisible())
+    if (root && renderable_is_invisible(root))
         return;
 
     // strict-sorting selection
@@ -322,7 +329,7 @@ void R_dsgraph_structure::add_leafs_dynamic(IRenderable* root, dxRender_Visual* 
             pV->CalculateBones(TRUE);
             if (o.phase == CRender::PHASE_NORMAL)
             {
-                pV->CalculateWallmarks(root ? root->renderable_HUD() : false); //. bug?
+                pV->CalculateWallmarks(root ? renderable_is_hud(root) : false); //. bug?
             }
             for (auto& i : pV->children)
             {
@@ -532,7 +539,7 @@ BOOL R_dsgraph_structure::add_Dynamic(dxRender_Visual* pVisual, u32 planes) // n
         else
         {
             pV->CalculateBones(TRUE);
-            pV->CalculateWallmarks(val_pObject ? val_pObject->renderable_HUD() : false); //. bug?
+            pV->CalculateWallmarks(val_pObject ? renderable_is_hud(val_pObject) : false); //. bug?
             for (auto& i : pV->children)
                 add_leafs_Dynamic(i);
         }
@@ -730,7 +737,10 @@ void R_dsgraph_structure::build_subspace()
         // Check if camera is too near to some portal - if so force DualRender
         Fvector box_radius;
         box_radius.set(o.query_box_side, o.query_box_side, o.query_box_side);
-        Sectors_xrc.box_query(CDB::OPT_FULL_TEST, RImplementation.rmPortals, o.view_pos, box_radius);
+        // XR_MONOLITH_PORT: в монолите флаги запроса задаются отдельным
+        // вызовом box_options (в openxray — первым аргументом box_query).
+        Sectors_xrc.box_options(CDB::OPT_FULL_TEST);
+        Sectors_xrc.box_query(RImplementation.rmPortals, o.view_pos, box_radius);
         for (size_t K = 0; K < Sectors_xrc.r_count(); K++)
         {
             CPortal* pPortal = Portals[RImplementation.rmPortals->get_tris()[Sectors_xrc.r_begin()[K].id].dummy];
@@ -741,7 +751,7 @@ void R_dsgraph_structure::build_subspace()
     if (o.is_main_pass && (o.sector_id == IRender_Sector::INVALID_SECTOR_ID))
     {
         if (g_pGameLevel)
-            g_pGameLevel->pHUD->Render_Last(context_id);
+            g_hud->Render_Last();
         return;
     }
 
@@ -818,7 +828,7 @@ void R_dsgraph_structure::build_subspace()
     if (collect_dynamic_any)
     {
         // Traverse object database
-        g_pGamePersistent->SpatialSpace.q_frustum(lstRenderables, o.spatial_traverse_flags, o.spatial_types, o.view_frustum);
+        g_SpatialSpace->q_frustum(lstRenderables, o.spatial_traverse_flags, o.spatial_types, o.view_frustum);
 
         if (o.spatial_traverse_flags & ISpatial_DB::O_ORDERED) // this should be inside of query functions
         {
@@ -903,9 +913,9 @@ void R_dsgraph_structure::build_subspace()
 
                         // Occlusion
                         //	casting is faster then using getVis method
-                        vis_data& v_orig = ((dxRender_Visual*)renderable->GetRenderData().visual)->vis;
+                        vis_data& v_orig = ((dxRender_Visual*)renderable->renderable.visual)->vis;
                         vis_data v_copy = v_orig;
-                        v_copy.box.xform(renderable->GetRenderData().xform);
+                        v_copy.box.xform(renderable->renderable.xform);
                         BOOL bVisible = RImplementation.HOM.visible(v_copy);
                         memcpy(v_orig.marker, v_copy.marker, sizeof(v_copy.marker));
                         v_orig.accept_frame = v_copy.accept_frame;
@@ -923,7 +933,7 @@ void R_dsgraph_structure::build_subspace()
                         }
 
                         // Rendering
-                        renderable->renderable_Render(context_id, renderable);
+                        renderable->renderable_Render();
                     }
                     break; // exit loop on frustums
                 }
@@ -934,7 +944,7 @@ void R_dsgraph_structure::build_subspace()
                     if (nullptr == renderable)
                         continue; // unknown, but renderable object (r1_glow???)
 
-                    renderable->renderable_Render(context_id, nullptr);
+                    renderable->renderable_Render();
                 }
             }
         }
@@ -965,14 +975,14 @@ void R_dsgraph_structure::build_subspace()
                             continue;
 
                         // renderable
-                        g_pGameLevel->pHUD->Render_First(context_id);
+                        g_hud->Render_First();
                     }
                 } while (0);
             }
 #endif
 
             if (o.is_main_pass)
-                g_pGameLevel->pHUD->Render_Last(context_id);
+                g_hud->Render_Last();
         }
     }
 

@@ -38,10 +38,10 @@ class IRenderFactory
 {
 public:
 #ifndef _EDITOR
-    /*
-    virtual IStatsRender* CreateStatsRender() = 0;
-    virtual void DestroyStatsRender(IStatsRender *pObject) = 0;
-    */
+    // XR_MONOLITH_PORT: статистика и «приложение» рендера нужны движку
+    // (Stats.h, x_ray.h) — в openxray эти методы были закомментированы.
+    RENDER_FACTORY_INTERFACE(StatsRender)
+    RENDER_FACTORY_INTERFACE(ApplicationRender)
     RENDER_FACTORY_INTERFACE(UISequenceVideoItem)
     RENDER_FACTORY_INTERFACE(UIShader)
     RENDER_FACTORY_INTERFACE(StatGraphRender)

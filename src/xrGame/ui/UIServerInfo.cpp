@@ -10,8 +10,12 @@
 #include "../Level.h"
 #include "../game_cl_mp.h"
 #include <dinput.h>
-#include "ximage.h"
-#include "xmemfile.h"
+#ifdef XR_PLATFORM_WINDOWS
+// XR_MONOLITH_PORT: cximage (декодер JPEG) собирается только под Windows и её
+// не-Windows-typedefs конфликтуют с Win32-шимом порта. На Android их не подключаем.
+#include "../../3rd party/cximage/ximage.h"
+#include "../../3rd party/cximage/xmemfile.h"
+#endif
 #include "../../xrServerEntities/smart_cast.h"
 
 CUIServerInfo::CUIServerInfo()
@@ -101,6 +105,7 @@ char const* CUIServerInfo::tmp_logo_file_name = "tmp_sv_logo.dds";
 
 void CUIServerInfo::SetServerLogo(u8 const* data_ptr, u32 const data_size)
 {
+#ifdef XR_PLATFORM_WINDOWS
 	CxMemFile tmp_memfile(const_cast<BYTE*>(data_ptr), data_size);
 	CxImage tmp_image;
 	if (!tmp_image.Decode(&tmp_memfile, CXIMAGE_FORMAT_JPG))
@@ -108,6 +113,15 @@ void CUIServerInfo::SetServerLogo(u8 const* data_ptr, u32 const data_size)
 		Msg("! ERROR: Failed to decode server logo image as JPEG formated.");
 		return;
 	}
+#else
+	// XR_MONOLITH_PORT: на Android декодера JPEG нет — проверяем только,
+	// что данные не пустые, дальше картинка всё равно грузится как текстура.
+	if (!data_ptr || 0 == data_size)
+	{
+		Msg("! ERROR: Failed to decode server logo image as JPEG formated.");
+		return;
+	}
+#endif
 
 	IWriter* tmp_writer = FS.w_open("$game_saves$", tmp_logo_file_name);
 	if (!tmp_writer)

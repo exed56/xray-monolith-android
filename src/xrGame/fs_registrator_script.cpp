@@ -194,6 +194,21 @@ LPCSTR get_file_age_str(CLocatorAPI* fs, LPCSTR nm)
 	return asctime(newtime);
 }
 
+// XR_MONOLITH_PORT: в монолите CLocatorAPI::exist возвращал описание файла
+// (const file*). В этом порте exist возвращает FileStatus, а описание файла
+// отдаёт GetFileDesc — сохраняем поведение апстрима через обёртки.
+const CLocatorAPI::file* fs_exist_script(CLocatorAPI* fs, LPCSTR path)
+{
+	return fs->GetFileDesc(path);
+}
+
+const CLocatorAPI::file* fs_exist_script_2(CLocatorAPI* fs, LPCSTR path, LPCSTR name)
+{
+	string_path temp;
+	fs->update_path(temp, path, name);
+	return fs->GetFileDesc(temp);
+}
+
 #pragma optimize("s",on)
 void fs_registrator::script_register(lua_State* L)
 {
@@ -251,7 +266,7 @@ void fs_registrator::script_register(lua_State* L)
 		]
 		.def("path_exist", &CLocatorAPI::path_exist)
 		.def("update_path", &update_path_script)
-		.def("get_path", &CLocatorAPI::get_path)
+		.def("get_path", static_cast<FS_Path* (CLocatorAPI::*)(LPCSTR)>(&CLocatorAPI::get_path))
 		.def("append_path", &CLocatorAPI::append_path)
 		//Alundaio
 		.def("rescan_path", &rescan_path_script)
@@ -269,8 +284,8 @@ void fs_registrator::script_register(lua_State* L)
 		.def("file_length", &CLocatorAPI::file_length)
 		.def("file_copy", &CLocatorAPI::file_copy)
 
-		.def("exist", (const CLocatorAPI::file* (CLocatorAPI::*)(LPCSTR))(&CLocatorAPI::exist))
-		.def("exist", (const CLocatorAPI::file* (CLocatorAPI::*)(LPCSTR, LPCSTR))(&CLocatorAPI::exist))
+		.def("exist", &fs_exist_script)
+		.def("exist", &fs_exist_script_2)
 
 		.def("get_file_age", &CLocatorAPI::get_file_age)
 		.def("get_file_age_str", &get_file_age_str)
@@ -279,7 +294,7 @@ void fs_registrator::script_register(lua_State* L)
 		.def("r_close", (void (CLocatorAPI::*)(IReader*&))(&CLocatorAPI::r_close))
 
 		.def("w_open", (IWriter* (CLocatorAPI::*)(LPCSTR, LPCSTR))(&CLocatorAPI::w_open))
-		.def("w_open", (IWriter* (CLocatorAPI::*)(LPCSTR))(&CLocatorAPI::w_close))
+		.def("w_open", (IWriter* (CLocatorAPI::*)(LPCSTR))(&CLocatorAPI::w_open))
 		.def("w_close", &CLocatorAPI::w_close)
 
 		.def("file_list_open", &file_list_open_script)

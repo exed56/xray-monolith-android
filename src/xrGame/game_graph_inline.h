@@ -36,7 +36,26 @@ IC CGameGraph::CGameGraph(LPCSTR file_name, u32 current_version)
     Initialize(*stream, true);
 }
 
-IC CGameGraph::CGameGraph(IReader& stream) { Initialize(stream, false); }
+IC CGameGraph::CGameGraph(const IReader& _stream)
+{
+    // XR_MONOLITH_PORT: как в монолите — снимаем const, чтобы отдать указатель
+    // на ридер в m_header.load()/m_reader.
+    IReader& stream = const_cast<IReader&>(_stream);
+    Initialize(stream, false);
+}
+
+// XR_MONOLITH_PORT: конструктор из готовых данных (см. game_graph.h).
+IC CGameGraph::CGameGraph(const CHeader& header, CGameVertex* nodes, u32* cross_tables)
+{
+    ownReader = false;
+    m_reader = nullptr;
+    m_header = header;
+    m_nodes = nodes;
+    m_current_level_some_vertex_id = _GRAPH_ID(-1);
+    m_enabled.assign(this->header().vertex_count(), true);
+    m_cross_tables = cross_tables;
+    m_current_level_cross_table = nullptr;
+}
 IC CGameGraph::~CGameGraph()
 {
     xr_delete(m_current_level_cross_table);
@@ -100,6 +119,26 @@ IC const CGameGraph::_GRAPH_ID& CGameGraph::value(u32 const /*vertex_id*/, const
 
 IC const float& CGameGraph::edge_weight(const_iterator i) const { return (i->distance()); }
 IC const CGameGraph::CGameVertex* CGameGraph::vertex(u32 const vertex_id) const { return (m_nodes + vertex_id); }
+
+IC bool CGameGraph::nearest_vertex(const _LEVEL_ID level_id, const Fvector& level_point, u32& vertex_id,
+    float& distance) const
+{
+    distance = flt_max;
+    vertex_id = u32(-1);
+    const u32 n = header().vertex_count();
+    for (u32 i = 0; i < n; ++i)
+    {
+        const CGameVertex* candidate = vertex(i);
+        if (candidate->level_id() != level_id)
+            continue;
+        const float current = candidate->level_point().distance_to(level_point);
+        if (current >= distance)
+            continue;
+        distance = current;
+        vertex_id = i;
+    }
+    return vertex_id != u32(-1);
+}
 IC const u8& CGameGraph::CHeader::version() const { return (m_version); }
 IC GameGraph::_LEVEL_ID GameGraph::CHeader::level_count() const
 {

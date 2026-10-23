@@ -1,5 +1,16 @@
 #pragma once
 
+// XR_MONOLITH_PORT: текущее игровое время (в монолите — xr_current_time()).
+#include "../../../xrEngine/device.h"
+// TTime определён в игровых заголовках, поэтому возвращаем u32
+// (TTime = u32, типы совместимы).
+inline u32 xr_current_time() { return Device.dwTimeGlobal; }
+
+// XR_MONOLITH_PORT: CMonsterSquad нужен только как указатель; полный
+// заголовок здесь создавал цикл включений (state.h -> ai_monster_squad.h
+// -> ... -> state.h) и класс CState не успевал объявиться.
+class CMonsterSquad;
+
 #include "state_defs.h"
 #include "control_com_defs.h"
 

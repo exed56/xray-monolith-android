@@ -22,7 +22,10 @@ IRender_Sector::sector_id_t R_dsgraph_structure::detect_sector(const Fvector& P,
     float range1 = 500.f;
     if (RImplementation.rmPortals)
     {
-        Sectors_xrc.ray_query(CDB::OPT_ONLYNEAREST, RImplementation.rmPortals, P, dir, range1);
+        // XR_MONOLITH_PORT: в монолите флаги запроса задаются отдельным
+        // вызовом ray_options (в openxray — первым аргументом ray_query).
+        Sectors_xrc.ray_options(CDB::OPT_ONLYNEAREST);
+        Sectors_xrc.ray_query(RImplementation.rmPortals, P, dir, range1);
         if (Sectors_xrc.r_count())
         {
             CDB::RESULT* RP1 = Sectors_xrc.r_begin();
@@ -34,7 +37,8 @@ IRender_Sector::sector_id_t R_dsgraph_structure::detect_sector(const Fvector& P,
     // Geometry model
     int id2 = -1;
     float range2 = range1;
-    Sectors_xrc.ray_query(CDB::OPT_ONLYNEAREST, g_pGameLevel->ObjectSpace.GetStaticModel(), P, dir, range2);
+    Sectors_xrc.ray_options(CDB::OPT_ONLYNEAREST);
+    Sectors_xrc.ray_query(g_pGameLevel->ObjectSpace.GetStaticModel(), P, dir, range2);
     if (Sectors_xrc.r_count())
     {
         CDB::RESULT* RP2 = Sectors_xrc.r_begin();

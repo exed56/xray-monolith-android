@@ -1,1085 +1,703 @@
 #include "stdafx.h"
-
-#include "Render.h"
-
-#include "../xrCore/FS_impl.h"
-#include "../xrCore/Threading/TaskManager.hpp"
-
+#include "../xrCDB/Frustum.h"
 #include "XR_IOConsole.h"
 #include "xr_input.h"
-
-#include "IGame_Level.h"
-#include "IGame_Persistent.h"
-
-#include <SDL.h>
-#include "./device.h"
-
-ENGINE_API CRenderDevice Device;
-ENGINE_API CLoadScreenRenderer load_screen_renderer;
-
-ENGINE_API bool g_bRendering = false;
-
-ENGINE_API bool g_bBenchmark = false;
-string512 g_sBenchmarkName;
-
-// Frame cap. Uncapped by default: on a device that does not throttle (or one
-// the player is happy to let warm up) the extra frames are real. Phones that
-// do throttle can be walked back from sustained 30 fps to a decaying 18 by the
-// SoC dropping to 500 MHz at 78 C, and the launcher exposes rs_fps_limit so
-// that trade is the player's to make rather than a hardcoded guess.
-int ps_fps_limit = 501;
-int ps_fps_limit_in_menu = 60;
-
-float ps_render_scale = 1.0f;
-
-bool g_bLoaded = false;
-ref_light precache_light = 0;
-
-using namespace xray;
-
-// ---------------------------------------------------------------------------
-// Frame stall watchdog + per-phase frame tracing (Android debug builds).
-// Goal: when a frame never finishes (the post-eStart freeze on Mali), dump the
-// main thread's stack at the exact stall point instead of guessing.
-// ---------------------------------------------------------------------------
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-#include <atomic>
-#include <cstdarg>
-#include <cstdio>
-#include <cstring>
-#include <pthread.h>
-#include <signal.h>
-#include <unistd.h>
-#include <time.h>
-#include <dlfcn.h>
-#include <android/log.h>
-#include <unwind.h>
-#include <dirent.h>
-#include <stdlib.h>
-
+#include "../xrCore/profiler.h"
+// XR_MONOLITH_PORT: объявления трассировочных меток кадра (ft::) —
+// реализация в конце этого файла.
 #include "frame_trace.h"
 
-namespace ft
-{
-enum Phase
-{
-    PH_FRAME_START = 0,
-    PH_BEFORE_FRAME,
-    PH_FRAME_MOVE,   // game update / scripts / physics
-    PH_CAMERA,
-    PH_PARALLEL,     // worker thread
-    PH_RENDER_BEGIN, // first GL touch
-    PH_SEQ_RENDER,   // draw calls / shader compiles
-    PH_IMGUI,
-    PH_RENDER_END,   // Present / swap: blocks if GPU is stuck
-    PH_TASK_WAIT,
-    PH_SLEEP,
-    PH_FRAME_END,
-    PH_MAIN_LOOP_PRE,    // CApplication loop top, before ProcessFrame
-    PH_MAIN_LOOP_EVENTS,  // SDL_PeepEvents / ProcessEvent
-    PH_MAIN_LOOP_ACTIVATE,// OnWindowActivate
-    PH_MAIN_LOOP_POST,    // right after ProcessFrame returned
-    PH_DEVICE_RESET,      // CRenderDevice::Reset (GL teardown/rebuild)
-    PH_COUNT
-};
+#pragma warning(disable:4995)
+// mmsystem.h
+#define MMNOSOUND
+#define MMNOMIDI
+#define MMNOAUX
+#define MMNOMIXER
+#define MMNOJOY
+#include <mmsystem.h>
+// d3dx9.h
+#include <d3dx9.h>
+#pragma warning(default:4995)
 
-inline const char* phase_name(int p)
-{
-    static const char* names[PH_COUNT] = {
-        "FRAME_START", "BEFORE_FRAME", "FRAME_MOVE(update/scripts)", "CAMERA", "PARALLEL",
-        "RENDER_BEGIN", "SEQ_RENDER(draw/shaders)", "IMGUI", "RENDER_END(present/swap)",
-        "TASK_WAIT", "SLEEP", "FRAME_END",
-        "MAIN_LOOP_PRE", "MAIN_LOOP_EVENTS", "MAIN_LOOP_ACTIVATE", "MAIN_LOOP_POST",
-        "DEVICE_RESET"};
-    return (p >= 0 && p < PH_COUNT) ? names[p] : "?";
-}
+#include "x_ray.h"
+#include "../3rd party/discord/discord.h"
+#include "Render.h"
+#include <chrono>
 
-constexpr const char* TAG = "OpenXRayFT";
+// must be defined before include of FS_impl.h
+#define INCLUDE_FROM_ENGINE
+#include "../xrCore/FS_impl.h"
 
-std::atomic<int>      g_phase{PH_FRAME_START};
-std::atomic<uint64_t> g_frame{0};
-std::atomic<uint64_t> g_hb{0};
-std::atomic<bool>     g_installed{false};
+#ifdef INGAME_EDITOR
+# include "../include/editor/ide.hpp"
+# include "engine_impl.hpp"
+#endif // #ifdef INGAME_EDITOR
 
-// How long per-phase logging stays on after startup and after a level change.
-// Measured in frames, so keep it small: at 4 fps the previous 300-frame window
-// meant a minute and a half of flushing a log line per phase, which is I/O the
-// frame is paying for.
-constexpr uint64_t kVerboseFrames = 40;
-std::atomic<uint64_t> g_verbose_until{kVerboseFrames};
+// XR_MONOLITH_PORT: xrSash.h (Windows-консоль sash) в этом порту нет —
+// консоль реализована в XR_IOConsole.cpp.
+#include "IGame_Persistent.h"
+#include "shader_bus.h"
 
-pthread_t g_frame_thread;
-std::atomic<int> g_probe_pending{0};
-
-// rolling window of checkpoint tags leading to the current phase
-constexpr int kTrail = 28;
-char g_trail[kTrail][44];
-std::atomic<int> g_trail_n{0};
-pthread_mutex_t g_trail_mtx = PTHREAD_MUTEX_INITIALIZER;
-
-inline bool verbose() { return g_frame.load(std::memory_order_relaxed) <= g_verbose_until.load(std::memory_order_relaxed); }
-inline void bump() { g_hb.fetch_add(1, std::memory_order_relaxed); }
-
-void note(const char* tag)
-{
-    // This runs ~15x per frame on the frame thread, so it must not take a lock.
-    // The trail is diagnostics only: a racing writer just means one line may be
-    // torn if two frames ever overlap, which they cannot here anyway since every
-    // caller is on the frame thread. The watchdog reads it without the lock too.
-    const int idx = g_trail_n.fetch_add(1, std::memory_order_relaxed) % kTrail;
-    snprintf(g_trail[idx], sizeof(g_trail[idx]), "%s", tag);
-    bump();
-}
-
-inline void set_phase(int p) { g_phase.store(p, std::memory_order_relaxed); bump(); }
-
-// ---- file sink: <game folder>/frame_trace.log ----
-// The engine chdir()s into the game folder during init (LocatorAPI.cpp), so the
-// CWD is exactly the folder the user can browse -> drop the trace there.
-FILE* g_ftf = nullptr;
-pthread_mutex_t g_ftf_mtx = PTHREAD_MUTEX_INITIALIZER;
-char g_ftf_path[1024] = { 0 };
-
-void emit_to_file(const char* buf, bool flush_now)
-{
-    char stamp[32] = { 0 };
-    timespec ts{};
-    clock_gettime(CLOCK_REALTIME, &ts);
-    tm t{};
-    localtime_r(&ts.tv_sec, &t);
-    snprintf(stamp, sizeof(stamp), "%02d:%02d:%02d.%03d | ",
-        t.tm_hour, t.tm_min, t.tm_sec, (int)(ts.tv_nsec / 1000000));
-
-    pthread_mutex_lock(&g_ftf_mtx);
-    if (g_ftf)
-    {
-        fputs(stamp, g_ftf);
-        fputs(buf, g_ftf);
-        fputc('\n', g_ftf);
-        if (flush_now)
-            fflush(g_ftf);
-    }
-    pthread_mutex_unlock(&g_ftf_mtx);
-}
-
-// Per-frame phase markers. This is the hot path -- a handful per frame, on the
-// frame thread -- and an fflush is a write(2) into the storage stack, so leave
-// these to stdio's own buffering. Losing the last few lines to a hard kill is
-// fine; a stall dump goes through alog(), which does force the stream out.
-void vlog(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
-void vlog(const char* fmt, ...)
-{
-    if (!verbose())
-        return;
-    char buf[768];
-    va_list ap;
-    va_start(ap, fmt);
-    vsnprintf(buf, sizeof(buf), fmt, ap);
-    va_end(ap);
-    __android_log_write(ANDROID_LOG_INFO, TAG, buf);
-    emit_to_file(buf, /*flush_now*/ false);
-}
-
-// Stalls, crashes and state changes. Rare, and the process may be about to die,
-// so always force the line out to disk.
-void alog(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
-void alog(const char* fmt, ...)
-{
-    char buf[768];
-    va_list ap;
-    va_start(ap, fmt);
-    vsnprintf(buf, sizeof(buf), fmt, ap);
-    va_end(ap);
-    __android_log_write(ANDROID_LOG_ERROR, TAG, buf);
-    emit_to_file(buf, /*flush_now*/ true);
-}
-
-// --- backtrace captured on the frame thread inside the probe handler ---
-constexpr int kBt = 48;
-void* g_bt[kBt];
-int g_bt_n = 0;
-
-struct BtState
-{
-    void** f;
-    int* n;
-    int cap;
-};
-_Unwind_Reason_Code bt_cb(struct _Unwind_Context* c, void* arg)
-{
-    auto* s = static_cast<BtState*>(arg);
-    if (*s->n < s->cap)
-    {
-        const uintptr_t pc = _Unwind_GetIP(c);
-        if (pc)
-            s->f[(*s->n)++] = reinterpret_cast<void*>(pc);
-    }
-    return _URC_NO_REASON;
-}
-
-void on_probe(int, siginfo_t*, void*)
-{
-    g_bt_n = 0;
-    BtState st{g_bt, &g_bt_n, kBt};
-    _Unwind_Backtrace(bt_cb, &st);
-    g_probe_pending.store(0, std::memory_order_release);
-}
-
-void dump_backtrace(const char* why)
-{
-    alog("\n*** OpenXRay STALL BACKTRACE *** (%s)", why);
-    alog("    --- current thread (synchronous unwind) ---");
-    {
-        int n = 0;
-        BtState st{g_bt, &n, kBt};
-        _Unwind_Backtrace(bt_cb, &st);
-        for (int i = 0; i < n; ++i)
-        {
-            Dl_info di;
-            const char* sym = "??";
-            const char* obj = "??";
-            if (dladdr(g_bt[i], &di) != 0)
-            {
-                if (di.dli_sname)
-                    sym = di.dli_sname;
-                if (di.dli_fname)
-                    obj = di.dli_fname;
-            }
-            alog("    >%02d %p %s (%s)", i, g_bt[i], sym, obj);
-        }
-    }
-    alog("    --- signal probe ---");
-    for (int i = 0; i < g_bt_n; ++i)
-    {
-        Dl_info di;
-        const char* sym = "??";
-        const char* obj = "??";
-        if (dladdr(g_bt[i], &di) != 0)
-        {
-            if (di.dli_sname)
-                sym = di.dli_sname;
-            if (di.dli_fname)
-                obj = di.dli_fname;
-        }
-        alog("    #%02d %p %s (%s)", i, g_bt[i], sym, obj);
-    }
-    int n = g_trail_n.load(std::memory_order_relaxed);
-    if (n > kTrail)
-        n = kTrail;
-    alog("    --- checkpoint trail (oldest->newest) ---");
-    pthread_mutex_lock(&g_trail_mtx);
-    for (int i = 0; i < n; ++i)
-        alog("    . %s", g_trail[i]);
-    pthread_mutex_unlock(&g_trail_mtx);
-}
-
-// ---------------------------------------------------------------------------
-// /proc inspection: the only reliable way to tell "blocked in a driver ioctl"
-// (D state) from "sleeping on a lock/futex" (S state) on Android.
-// ---------------------------------------------------------------------------
-bool read_proc(const char* path, char* out, size_t cap)
-{
-    out[0] = 0;
-    FILE* f = fopen(path, "r");
-    if (!f)
-        return false;
-    if (fgets(out, (int)cap, f) == nullptr)
-        out[0] = 0;
-    fclose(f);
-    size_t n = strlen(out);
-    while (n > 0 && (out[n - 1] == '\n' || out[n - 1] == '\r'))
-        out[--n] = 0;
-    return out[0] != 0;
-}
-
-// 'R' runnable, 'S' interruptible sleep, 'D' uninterruptible sleep (driver ioctl)
-char thread_state(pid_t tid, char* stat_out, size_t cap)
-{
-    char path[128];
-    snprintf(path, sizeof(path), "/proc/self/task/%d/stat", (int)tid);
-    if (!read_proc(path, stat_out, cap))
-        return '?';
-    // "pid (comm) state ..." -- comm may contain spaces/parens, so scan from the back
-    char* p = strrchr(stat_out, ')');
-    if (!p)
-        return '?';
-    for (++p; *p == ' '; ++p)
-        ;
-    return *p;
-}
-
-// aarch64 syscall numbers that actually matter for a frame stall
-const char* syscall_name(long nr)
-{
-    switch (nr)
-    {
-    case 7:   return "poll";
-    case 19:  return "eventfd2";
-    case 22:  return "timerfd_create";
-    case 25:  return "fcntl";
-    case 29:  return "ioctl";
-    case 43:  return "statfs";
-    case 56:  return "openat";
-    case 57:  return "close";
-    case 61:  return "getdents64";
-    case 63:  return "read";
-    case 64:  return "write";
-    case 66:  return "writev";
-    case 73:  return "ppoll";
-    case 94:  return "ftruncate";
-    case 98:  return "futex";
-    case 101: return "nanosleep";
-    case 115: return "clock_nanosleep";
-    case 124: return "sched_yield";
-    case 143: return "flock";
-    case 160: return "setrlimit";
-    case 167: return "prctl";
-    case 203: return "mlock";
-    case 215: return "munmap";
-    case 222: return "mmap";
-    case 232: return "epoll_wait";
-    case 233: return "madvise";
-    case 275: return "splice";
-    case 286: return "inotify_add_watch";
-    case 294: return "inotify_init1";
-    default:  return "?";
-    }
-}
-
-void log_proc(const char* label, pid_t tid)
-{
-    char path[128], buf[2048], stat[2048], comm[128];
-    const char st = thread_state(tid, stat, sizeof(stat));
-    alog("    [%s tid=%d] state=%c", label, (int)tid, st);
-
-    snprintf(path, sizeof(path), "/proc/self/task/%d/comm", (int)tid);
-    if (read_proc(path, comm, sizeof(comm)))
-        alog("        comm    = %s", comm);
-
-    snprintf(path, sizeof(path), "/proc/self/task/%d/wchan", (int)tid);
-    alog("        wchan   = %s", read_proc(path, buf, sizeof(buf)) ? buf : "<unavailable>");
-
-    snprintf(path, sizeof(path), "/proc/self/task/%d/syscall", (int)tid);
-    if (read_proc(path, buf, sizeof(buf)))
-    {
-        long nr = 0;
-        const int got = sscanf(buf, "%ld", &nr);
-        alog("        syscall = %s", got == 1 ? syscall_name(nr) : "?");
-        alog("        raw     = %s", buf); // nr arg0..arg5 sp pc
-    }
-    else
-        alog("        syscall = <unavailable>");
-
-    snprintf(path, sizeof(path), "/proc/self/task/%d/stack", (int)tid);
-    alog("        stack   = %s", read_proc(path, buf, sizeof(buf)) ? buf : "<needs root>");
-
-    alog("        stat    = %s", stat);
-}
-
-void dump_all_threads()
-{
-    alog("    --- all threads: tid state comm wchan ---");
-    DIR* d = opendir("/proc/self/task");
-    if (!d)
-    {
-        alog("    <opendir /proc/self/task failed>");
-        return;
-    }
-    struct dirent* e;
-    while ((e = readdir(d)) != nullptr)
-    {
-        if (e->d_name[0] == '.')
-            continue;
-        const pid_t tid = (pid_t)atoi(e->d_name);
-        char stat[2048], comm[128], wchan[256];
-        const char st = thread_state(tid, stat, sizeof(stat));
-        snprintf(comm, sizeof(comm), "/proc/self/task/%d/comm", (int)tid);
-        snprintf(wchan, sizeof(wchan), "/proc/self/task/%d/wchan", (int)tid);
-        char comm_buf[128] = "?", wchan_buf[256] = "?";
-        read_proc(comm, comm_buf, sizeof(comm_buf));
-        read_proc(wchan, wchan_buf, sizeof(wchan_buf));
-        alog("      tid=%-6d %c %-18s %s", (int)tid, st, comm_buf, wchan_buf);
-    }
-    closedir(d);
-}
-
-// hooks used by x_ray.cpp / Device_destroy.cpp
-void mainloop_mark(int slot, const char* tag)
-{
-    set_phase(PH_MAIN_LOOP_PRE + slot);
-    note(tag);
-    vlog("[ft] main loop | %s", tag);
-}
-
-void reset_mark(const char* tag)
-{
-    set_phase(PH_DEVICE_RESET);
-    note(tag);
-    vlog("[ft] device reset | %s", tag);
-}
-
-// The stall watchdog is a *development* tool, not a shipping feature, and on a
-// phone it was actively harmful:
-//
-//   - A level's CDB build / shader compile legitimately blocks seqFrame.Process()
-//     for minutes on an entry-level SoC. Nothing bumps the heartbeat while it
-//     runs, so the watchdog declared a stall on perfectly healthy work and then
-//     hammered SIGUSR2 at the frame thread once per second, forever.
-//   - Every tick did a full /proc dump: ~50 file reads a second, for as long as
-//     the game stayed stuck. On the device that produced 557 seconds and ~500
-//     thread dumps of storage writes, none of which recovered anything.
-//   - There was no give-up: one stall meant the thread stayed wedged and the log
-//     grew without bound.
-//
-// So: opt-in via -ft_watchdog, bounded number of reports, and it goes quiet
-// after that. A debug build still has it on by default.
-#ifndef NDEBUG
-static constexpr bool kWatchdogDefault = true;
-#else
-// Keep it on in release too: it is now bounded (kWatchdogMaxReports per stall,
-// no heavy dump after the first) so it costs a handful of lines when the game is
-// healthy, and it is the only way to find out *where* an unrecoverable stall
-// happened. A watchdog that is switched off in the field tells you nothing.
-static constexpr bool kWatchdogDefault = true;
+// XR_MONOLITH_PORT: на ELF «#pragma comment(lib, ...)» попадает в .drectve,
+// и ld.lld пытается найти d3dx9.lib как файл. Библиотеки задаёт CMake.
+#ifdef XR_PLATFORM_WINDOWS
+#pragma comment( lib, "d3dx9.lib" )
 #endif
-// Hard ceiling on reports for a single stall. Enough to see what happened,
-// not enough to bury the log.
-static constexpr int kWatchdogMaxReports = 3;
 
-void* watchdog_main(void*)
+ENGINE_API CRenderDevice Device;
+
+// XR_MONOLITH_PORT: глобальные функции перевода координат HUD->мир.
+// Объявлены в xrCore/_vector3d.h и xrCore/_matrix.h (используются скриптами),
+// но определения не было — писа�� здесь.
+Fvector& xr_hud_to_world(Fvector& v)
 {
-    pthread_setname_np(pthread_self(), "xr_watchdog");
-    uint64_t last_hb = 0;
-    int stalled = 0;
-    int reports = 0;
-    int heavy_dumps = 0;
-    const timespec ts{1, 0};
-    for (;;)
-    {
-        nanosleep(&ts, nullptr);
-        const uint64_t hb = g_hb.load(std::memory_order_relaxed);
-        if (hb != last_hb)
-        {
-            last_hb = hb;
-            stalled = 0;
-            // A stall that recovered: allow a fresh set of reports.
-            reports = 0;
-            heavy_dumps = 0;
-            continue;
-        }
-        if (++stalled < 12) // ~12 s with zero progress anywhere
-            continue;
-        if (reports >= kWatchdogMaxReports)
-        {
-            // Already reported this stall kWatchdogMaxReports times. Stop
-            // signalling the frame thread: keep poking a thread that is stuck
-            // in the kernel does not wake it up, it only generates more log
-            // traffic. Reset when the game makes progress again.
-            continue;
-        }
-        ++reports;
-
-        const int ph = g_phase.load(std::memory_order_relaxed);
-        const uint64_t fr = g_frame.load(std::memory_order_relaxed);
-        char why[256];
-        snprintf(why, sizeof(why), "no frame progress ~%ds; phase=%s; frames_done=%llu; probing...",
-            stalled, phase_name(ph), (unsigned long long)fr);
-        alog("*** OpenXRay STALL: %s", why);
-
-        // Read-only /proc inspection only. The previous version also sent
-        // SIGUSR2 and unwound the stack inside the handler: on the devices this
-        // port targets that left the frame thread parked in 't' (tracing stop)
-        // while the process kept running, so the game went black and stayed
-        // that way -- the watchdog had frozen the very thread it was trying to
-        // diagnose. A diagnostic must never be able to do that, so the signal
-        // probe is gone. /proc already says running vs sleeping vs D-state,
-        // which is what actually matters here.
-        if (heavy_dumps == 0)
-        {
-            ++heavy_dumps;
-            log_proc("FRAME THREAD", (pid_t)g_frame_thread);
-            dump_all_threads();
-        }
-
-        if (reports == kWatchdogMaxReports)
-            alog("*** OpenXRay STALL: giving up after %d reports. Note that a level load "
-                 "(CDB build, shader compile) legitimately blocks this phase for minutes on "
-                 "a weak GPU; the next report appears only after the game resumes making "
-                 "progress.", kWatchdogMaxReports);
-    }
-    return nullptr;
+	return Device.hud_to_world(v);
 }
 
-void install()
+Fvector& xr_hud_to_world_dir(Fvector& v)
 {
-    if (g_installed.exchange(true))
-        return;
-    g_frame_thread = pthread_self();
-
-    const bool want_watchdog = kWatchdogDefault || (Core.Params && strstr(Core.Params, "-ft_watchdog"));
-    if (!want_watchdog)
-        return;
-
-    // Open the trace log in the game folder (engine chdir'ed there at init).
-    char cwd[900];
-    if (getcwd(cwd, sizeof(cwd)) != nullptr)
-    {
-        snprintf(g_ftf_path, sizeof(g_ftf_path), "%s/frame_trace.log", cwd);
-        g_ftf = fopen(g_ftf_path, "w");
-    }
-
-    // No SIGUSR2 handler on purpose: unwinding inside it left the frame thread
-    // in a tracing stop (state 't') on these devices, freezing the game.
-    pthread_t th;
-    if (pthread_create(&th, nullptr, watchdog_main, nullptr) == 0)
-        pthread_detach(th);
-    alog("[ft] watchdog installed on tid %u", (unsigned)gettid());
-    alog("[ft] frame trace log file: %s (%s)", g_ftf_path[0] ? g_ftf_path : "<unavailable>",
-        g_ftf ? "opened" : "FAILED to open");
-    Msg("[ft] frame trace log: %s", g_ftf_path[0] ? g_ftf_path : "<unavailable>");
+	return Device.hud_to_world_dir(v);
 }
 
-// called once when a fresh level becomes current -> extend verbose window
-void level_changed(IGame_Level* lvl)
+Fmatrix& xr_hud_to_world(Fmatrix& m)
 {
-    const uint64_t fr = g_frame.load(std::memory_order_relaxed);
-    g_verbose_until.store(fr + kVerboseFrames, std::memory_order_relaxed);
-    g_trail_n.store(0, std::memory_order_relaxed);
-    alog("[ft] === LEVEL STATE CHANGE: g_pGameLevel=%p (verbose through frame %llu) ===",
-        lvl, (unsigned long long)(fr + kVerboseFrames));
-}
-} // namespace ft
-#endif // Android
-
-bool CRenderDevice::RenderBegin()
-{
-    if (GEnv.isDedicatedServer)
-        return true;
-
-    ZoneScoped;
-
-    switch (GEnv.Render->GetDeviceState())
-    {
-    case DeviceState::Normal: break;
-    case DeviceState::Lost:
-        // If the device was lost, do not render until we get it back
-        Sleep(33);
-        return false;
-
-    case DeviceState::NeedReset:
-        // Check if the device is ready to be reset
-        Reset();
-        return false;
-
-    default: R_ASSERT(0);
-    }
-    GEnv.Render->Begin();
-    g_bRendering = true;
-
-    return true;
+	return Device.hud_to_world(m);
 }
 
-void CRenderDevice::Clear() { GEnv.Render->Clear(); }
-
-void CRenderDevice::RenderEnd(void)
+Fvector& xr_world_to_hud(Fvector& v)
 {
-    if (GEnv.isDedicatedServer)
-        return;
-
-    ZoneScoped;
-    if (dwPrecacheFrame)
-    {
-        GEnv.Sound->set_master_volume(0.f);
-        dwPrecacheFrame--;
-        if (!dwPrecacheFrame)
-        {
-            GEnv.Render->updateGamma();
-            if (precache_light)
-            {
-                precache_light->set_active(false);
-                precache_light.destroy();
-            }
-            GEnv.Sound->set_master_volume(1.f);
-            GEnv.Render->ResourcesDestroyNecessaryTextures();
-            Memory.mem_compact();
-            Msg("* MEMORY USAGE: %d K", Memory.mem_usage() / 1024);
-            // The steady state a session actually settles at, which is the
-            // number that has to fit in what Android will give the process.
-            Msg("* [memory] settled after precache: %s", Memory.memory_stage("precache done").c_str());
-            Msg("* End of synchronization A[%d] R[%d]", b_is_Active, b_is_Ready);
-            FIND_CHUNK_COUNTER_FLUSH();
-            if (g_pGamePersistent->GameType() == 1 && !psDeviceFlags.test(rsAlwaysActive)) // haCk
-            {
-                const Uint32 flags = SDL_GetWindowFlags(m_sdlWnd);
-                if ((flags & SDL_WINDOW_INPUT_FOCUS) == 0)
-                    Pause(true, true, true, "application start");
-            }
-        }
-    }
-    // end scene
-    g_bRendering = false;
-    GEnv.Render->End();
-
-    vCameraPositionSaved = vCameraPosition;
-    vCameraDirectionSaved = vCameraDirection;
-    vCameraTopSaved = vCameraTop;
-    vCameraRightSaved = vCameraRight;
-
-    mFullTransformSaved = mFullTransform;
-    mViewSaved = mView;
-    mProjectSaved = mProject;
+	return Device.world_to_hud(v);
 }
 
-void CRenderDevice::PreCache(u32 amount, bool wait_user_input)
+Fvector& xr_world_to_hud_dir(Fvector& v)
 {
-    Memory.memory_mark("precache: begin");
-
-    if (GEnv.isDedicatedServer)
-        amount = 0;
-    else if (GEnv.Render->GetForceGPU_REF())
-        amount = 0;
-
-    dwPrecacheFrame = dwPrecacheTotal = amount;
-    if (amount && !precache_light && g_pGameLevel && g_loading_events.empty())
-    {
-        precache_light = GEnv.Render->light_create();
-        precache_light->set_shadow(false);
-        precache_light->set_position(vCameraPosition);
-        precache_light->set_color(255, 255, 255);
-        precache_light->set_range(5.0f);
-        precache_light->set_active(true);
-    }
-    if (amount && !load_screen_renderer.IsActive())
-    {
-        load_screen_renderer.Start(wait_user_input);
-    }
+	return Device.world_to_hud_dir(v);
 }
 
-// Steady-state frame rate, sampled instead of traced per frame. The per-phase
-// trace below only covers the first kVerboseFrames frames and the watchdog goes
-// quiet after three reports, so once the game is running normally there was no
-// measurement of it at all -- every "what fps do we get" question had to be
-// answered from the first second of a level load. One line per 120 frames is
-// ~0.2% overhead and answers it.
-static void report_periodic_fps()
+Fmatrix& xr_world_to_hud(Fmatrix& m)
 {
-    static u64 s_frame = 0;
-    static double s_t0 = 0.0;
-    const double t = double(Device.dwTimeGlobal) / 1000.0; // ms -> seconds
+	return Device.world_to_hud(m);
+}
+ENGINE_API CLoadScreenRenderer load_screen_renderer;
 
-    if (s_frame == 0)
-    {
-        s_frame = Device.dwFrame;
-        s_t0 = t;
-        return;
-    }
-    if (Device.dwFrame - s_frame < 120)
-        return;
 
-    const u32 frames = Device.dwFrame - s_frame;
-    const double dt = t - s_t0;
-    if (dt > 0.0)
-        Msg("* [fps] %u frames in %.1f s: %.1f fps (%.1f ms/frame) | scale=%.2f FBO=%ux%u",
-            frames, dt, double(frames) / dt, dt * 1000.0 / double(frames),
-            ps_render_scale, Device.dwWidth, Device.dwHeight);
-    s_frame = Device.dwFrame;
-    s_t0 = t;
+ENGINE_API BOOL g_bRendering = FALSE;
+
+BOOL g_bLoaded = FALSE;
+ref_light precache_light = 0;
+
+BOOL psLua_ParallelGC = TRUE;
+BOOL psLua_ParallelGC_debug = FALSE;
+int psLua_ParallelGC_CallAmount = 25;
+
+extern discord::Core* discord_core;
+extern bool use_discord;
+
+extern Fvector4 ps_ssfx_grass_interactive;
+
+#ifdef ECO_RENDER
+std::chrono::high_resolution_clock::time_point tlastf = std::chrono::high_resolution_clock::now(), tcurrentf = std::
+	                                               chrono::high_resolution_clock::now();
+std::chrono::duration<float> time_span;
+ENGINE_API float refresh_rate = 0;
+#endif // ECO_RENDER
+
+BOOL CRenderDevice::Begin()
+{
+	PROF_EVENT();
+
+#ifndef DEDICATED_SERVER
+	switch (GEnv.Render->GetDeviceState())
+	{
+	case DeviceState::Normal:
+		break;
+
+	case DeviceState::Lost:
+		// If the device was lost, do not render until we get it back
+		Sleep(33);
+		return FALSE;
+		break;
+
+	case DeviceState::NeedReset:
+		// Check if the device is ready to be reset
+		Reset();
+		break;
+
+	default:
+		R_ASSERT(0);
+	}
+
+	GEnv.Render->Begin();
+
+	FPU::m24r();
+	g_bRendering = TRUE;
+#endif
+	return TRUE;
 }
 
-void CRenderDevice::CalcFrameStats()
+void CRenderDevice::Clear()
 {
-    report_periodic_fps();
-    stats.RenderTotal.FrameEnd();
-    do
-    {
-        // calc FPS & TPS
-        if (fTimeDeltaReal <= EPS_S)
-            break;
-        const float fps = 1.f / fTimeDeltaReal;
-        // if (Engine.External.tune_enabled) vtune.update (fps);
-        constexpr float fOne = 0.3f;
-        constexpr float fInv = 1.0f - fOne;
-        stats.fFPS = fInv * stats.fFPS + fOne * fps;
-        if (stats.RenderTotal.result > EPS_S)
-        {
-            const u32 renderedPolys = GEnv.Render->GetCacheStatPolys();
-            stats.fTPS = fInv * stats.fTPS + fOne * float(renderedPolys) / (stats.RenderTotal.result * 1000.f);
-            stats.fRFPS = fInv * stats.fRFPS + fOne * 1000.f / stats.RenderTotal.result;
-        }
-    } while (false);
-    stats.RenderTotal.FrameStart();
+	GEnv.Render->Clear();
+}
+
+extern void CheckPrivilegySlowdown();
+
+
+void CRenderDevice::End(void)
+{
+	PROF_EVENT();
+
+#ifndef DEDICATED_SERVER
+
+
+#ifdef INGAME_EDITOR
+    bool load_finished = false;
+#endif // #ifdef INGAME_EDITOR
+	if (dwPrecacheFrame)
+	{
+		::Sound->set_master_volume(0.f);
+		dwPrecacheFrame--;
+
+		if (!dwPrecacheFrame)
+		{
+#ifdef INGAME_EDITOR
+            load_finished = true;
+#endif // #ifdef INGAME_EDITOR
+
+			GEnv.Render->updateGamma();
+
+			if (precache_light)
+			{
+				precache_light->set_active(false);
+				precache_light.destroy();
+			}
+			::Sound->set_master_volume(1.f);
+
+			GEnv.Render->ResourcesDestroyNecessaryTextures();
+
+			Msg("* [x-ray]: Handled Necessary Textures Destruction");
+			Memory.mem_compact();
+			Msg("* MEMORY USAGE: %lld K", Memory.mem_usage() / 1024);
+			Msg("* End of synchronization A[%d] R[%d]", b_is_Active, b_is_Ready);
+
+#ifdef FIND_CHUNK_BENCHMARK_ENABLE
+            g_find_chunk_counter.flush();
+#endif // FIND_CHUNK_BENCHMARK_ENABLE
+
+			CheckPrivilegySlowdown();
+
+			// XR_MONOLITH_PORT: активность окна определяется через SDL
+			// (см. OnWM_Activate), Windows-проверка WINDOWINFO не нужна.
+		}
+	}
+
+	g_bRendering = FALSE;
+	// end scene
+	// Present goes here, so call OA Frame end.
+	// XR_MONOLITH_PORT: g_SASH (Windows-бенчмарк sash) на Android нет.
+	GEnv.Render->End();
+
+# ifdef INGAME_EDITOR
+    if (load_finished && m_editor)
+        m_editor->on_load_finished();
+# endif // #ifdef INGAME_EDITOR
+#endif
+}
+
+
+volatile u32 mt_Thread_marker = 0x12345678;
+
+void mt_Thread(void* ptr)
+{
+	auto& device = *static_cast<CRenderDevice*>(ptr);
+	while (true)
+	{
+		PROF_EVENT();
+
+		START_PROFILE("Wait for device");
+		// waiting for Device permission to execute
+		device.mt_csEnter.Enter();
+
+		if (device.mt_bMustExit)
+		{
+			PROF_EVENT("Must exit");
+
+			device.mt_bMustExit = FALSE; // Important!!!
+			device.mt_csEnter.Leave(); // Important!!!
+			return;
+		}
+		// we has granted permission to execute
+		mt_Thread_marker = device.dwFrame;
+		STOP_PROFILE;
+
+		START_PROFILE("Process seqParallel");
+		for (u32 pit = 0; pit < device.seqParallel.size(); pit++)
+			device.seqParallel[pit]();
+		device.seqParallel.clear_not_free();
+		STOP_PROFILE;
+
+		START_PROFILE("Process seqFrameMT");
+		device.seqFrameMT.Process(rp_Frame);
+		STOP_PROFILE;
+
+		// demonized: While Renderer prepares frame and GPU renders it, use time opportunity to repeatedly call Lua GC with small step value
+		// Reduces stutters since less work will be done in main GC step or no work at all
+		{
+			PROF_EVENT("seqLuaGC");
+			if (psLua_ParallelGC && Device.LuaGC)
+			{
+				// Do at least once
+				do
+				{
+					Device.LuaGCCount++;
+					if (Device.LuaGC() == 1) // 1 informs that GC cycle is complete
+					{
+						Device.LuaGCDone = true;
+						break;
+					}
+
+				} while (Device.isRendering && Device.LuaGCCount < psLua_ParallelGC_CallAmount);
+			}
+		}
+
+		START_PROFILE("Synchronization");
+		// now we give control to device - signals that we are ended our work
+		device.mt_csEnter.Leave();
+		// waits for device signal to continue - to start again
+		device.mt_csLeave.Enter();
+		// returns sync signal to device
+		device.mt_csLeave.Leave();
+		STOP_PROFILE;
+	}
+}
+
+#include "IGame_Level.h"
+
+void CRenderDevice::PreCache(u32 amount, bool b_draw_loadscreen, bool b_wait_user_input)
+{
+#ifdef DEDICATED_SERVER
+    amount = 0;
+#else
+	if (GEnv.Render->GetForceGPU_REF())
+		amount = 0;
+#endif
+
+	dwPrecacheFrame = dwPrecacheTotal = amount;
+	if (amount && !precache_light && g_pGameLevel && g_loading_events.empty())
+	{
+		precache_light = ::Render->light_create();
+		precache_light->set_shadow(false);
+		precache_light->set_position(vCameraPosition);
+		precache_light->set_color(255, 255, 255);
+		precache_light->set_range(5.0f);
+		precache_light->set_active(true);
+	}
+
+	if (amount && b_draw_loadscreen && !load_screen_renderer.b_registered)
+	{
+		load_screen_renderer.start(b_wait_user_input);
+	}
 }
 
 int g_svDedicateServerUpdateReate = 100;
 
 ENGINE_API xr_list<LOADING_EVENT> g_loading_events;
 
-bool CRenderDevice::BeforeFrame()
+extern bool IsMainMenuActive(); //ECO_RENDER add
+
+static HMONITOR g_StartupMonitor = NULL;
+
+#include "MonitorList.h"
+
+// XR_MONOLITH_PORT: на Android монитор всегда один (экран устройства),
+// поэтому перечисление мониторов Windows не нужно — используем SDL.
+static void InitMonitor()
 {
-    ZoneScoped;
+	if (g_StartupMonitor)
+		return;
 
-    if (!b_is_Ready)
-    {
-        Sleep(100);
-        return false;
-    }
-
-    if (psDeviceFlags.test(rsStatistic))
-        g_bEnableStatGather = true; // XXX: why not use either rsStatistic or g_bEnableStatGather?
-    else
-        g_bEnableStatGather = false;
-
-    if (!g_loading_events.empty())
-    {
-        if (g_loading_events.front()())
-            g_loading_events.pop_front();
-        g_pGamePersistent->LoadDraw();
-        return false;
-    }
-
-    return true;
+	SDL_DisplayMode dm;
+	if (SDL_GetDesktopDisplayMode(0, &dm) == 0)
+	{
+		// SDL2: разрешение экрана устройства
+	}
+	g_StartupMonitor = (HMONITOR)1;
 }
 
-void CRenderDevice::OnCameraUpdated()
+ENGINE_API void ResetStartupMonitor()
 {
-    static u32 frame{ u32(-1) };
-    if (frame == dwFrame)
+	g_StartupMonitor = NULL;
+}
+
+ENGINE_API void SetStartupMonitor(HMONITOR h)
+{
+	g_StartupMonitor = h;
+}
+
+ENGINE_API HMONITOR GetStartupMonitor()
+{
+	InitMonitor();
+	return g_StartupMonitor;
+}
+
+void GetMonitorResolution(u32& horizontal, u32& vertical)
+{
+	// XR_MONOLITH_PORT: разрешение экрана устройства (SDL).
+	InitMonitor();
+	SDL_DisplayMode dm;
+	horizontal = vertical = 0;
+	if (SDL_GetDesktopDisplayMode(0, &dm) == 0)
+	{
+		horizontal = (u32)dm.w;
+		vertical = (u32)dm.h;
+	}
+}
+
+void GetMonitorPosition(int& x, int& y)
+{
+	// XR_MONOLITH_PORT: у экрана устройства нет смещения.
+	InitMonitor();
+	x = 0;
+	y = 0;
+}
+
+float GetMonitorRefresh()
+{
+	// XR_MONOLITH_PORT: частоту обновления экрана на Android сообщает SDL.
+	// Если она неизвестна — считаем 60 Гц.
+	InitMonitor();
+	SDL_DisplayMode mode;
+	float refresh = 60.f;
+	if (SDL_GetCurrentDisplayMode(0, &mode) == 0 && mode.refresh_rate > 0)
+		refresh = (float)mode.refresh_rate;
+	return 1.f / refresh;
+}
+
+extern int ps_framelimiter;
+extern u32 g_screenmode;
+
+CTimer FreezeTimer;
+void mt_FreezeThread(void *ptr) {
+	float freezetime = 0.f;
+	float repeatcheck = 500.f;
+
+	while (true)
+	{
+		PROF_EVENT();
+
+		if (g_loading_events.size())
+			freezetime = 25000.0f;
+		else
+			freezetime = 5000.0f;
+
+		repeatcheck = 500.f;
+
+		START_PROFILE("Check timer");
+		if (FreezeTimer.GetElapsed_sec()*1000.f > freezetime)
+		{
+			FlushLog();
+			repeatcheck = 5000.f;
+		}
+		STOP_PROFILE;
+
+		Sleep(repeatcheck);
+	}
+}
+
+void CRenderDevice::on_idle()
+{
+	FreezeTimer.Start();
+
+	if (!b_is_Ready)
+	{
+		Sleep(100);
+		return;
+	}
+
+	PROF_FRAME("X-RAY Primary thread");
+	PROF_EVENT();
+
+#ifdef DEDICATED_SERVER
+    u32 FrameStartTime = TimerGlobal.GetElapsed_ms();
+#endif
+
+	START_PROFILE("Set stat gathering");
+	if (psDeviceFlags.test(rsStatistic))
+		g_bEnableStatGather = TRUE;
+	else g_bEnableStatGather = FALSE;
+	STOP_PROFILE;
+
+	if (g_loading_events.size())
+	{
+		PROF_EVENT("Pop loading event");
+		if (g_loading_events.front()())
+			g_loading_events.pop_front();
+		pApp->LoadDraw();
+		return;
+	}
+
+	if (!Device.dwPrecacheFrame && true /*g_SASH нет на Android*/ && g_bLoaded)
+	{
+		PROF_EVENT("Start xrSASH Benchmark");
+		/*g_SASH.StartBenchmark();*/
+	}
+
+	FrameMove();
+
+	// Precache
+	if (dwPrecacheFrame)
+	{
+		PROF_EVENT("Precache frame");
+		float factor = float(dwPrecacheFrame) / float(dwPrecacheTotal);
+		float angle = PI_MUL_2 * factor;
+		vCameraDirection.set(_sin(angle), 0, _cos(angle));
+		vCameraDirection.normalize();
+		vCameraTop.set(0, 1, 0);
+		vCameraRight.crossproduct(vCameraTop, vCameraDirection);
+
+		mView.build_camera_dir(vCameraPosition, vCameraDirection, vCameraTop);
+	}
+
+	// Matrices
+	START_PROFILE("Matrices");
+	mFullTransform.mul(mProject, mView);
+	mFullTransformHud.mul(mProjectHud, mView);
+	GEnv.Render->SetCacheXform(mView, mProject);
+
+	// Previous frame data -- 
+	mView_prev = mView_saved;
+	mProject_prev = mProject_saved;
+	//mFullTransform_prev = mFullTransform_saved; // Unused?
+
+	// XR_MONOLITH_PORT: SetCacheXform_prev — это D3D-специфичный кэш матриц
+	// предыдущего кадра (RCache.set_xform_view_prev). В GL-бэкенде такого
+	// вызова нет, а сам IRender его не объявляет, поэтому на Android пропускаем.
+#ifndef XR_PLATFORM_ANDROID
+	GEnv.Render->SetCacheXform_prev(mView_prev, mProject_prev);
+#endif
+
+	// Save previous frame grass benders data
+	IGame_Persistent::grass_data& GData = g_pGamePersistent->grass_shader_data;
+
+	GData.prev_pos[0].set(Device.vCameraPosition.x, Device.vCameraPosition.y, Device.vCameraPosition.z, -1);
+	GData.prev_dir[0].set(0.0f, -99.0f, 0.0f, 1.0f);
+
+	for (int pBend = 1; pBend < _min(16, ps_ssfx_grass_interactive.y + 1); pBend++)
+	{
+		GData.prev_pos[pBend].set(GData.pos[pBend].x, GData.pos[pBend].y, GData.pos[pBend].z, GData.radius_curr[pBend]);
+		GData.prev_dir[pBend].set(GData.dir[pBend].x, GData.dir[pBend].y, GData.dir[pBend].z, GData.str[pBend]);
+	}
+
+	// Save wind animation position
+	wind_anim_prev = wind_anim_saved;
+	wind_anim_saved = g_pGamePersistent->Environment().wind_anim;
+
+	//RCache.set_xform_view ( mView );
+	//RCache.set_xform_project ( mProject );
+	// XR_MONOLITH_PORT: D3DXMatrixInverse — DirectX-функция. Для GL считаем
+	// обратную матрицу вручную (Fmatrix::invert).
+	mInvFullTransform.invert(mFullTransform);
+
+	vCameraPosition_saved = vCameraPosition;
+	mFullTransform_saved = mFullTransform;
+	mView_saved = mView;
+	mProject_saved = mProject;
+	STOP_PROFILE;
+
+	Device.isRendering = true;
+	Device.LuaGCCount = 0;
+	Device.LuaGCDone = false;
+
+	// *** Resume threads
+	// Capture end point - thread must run only ONE cycle
+	// Release start point - allow thread to run
+	START_PROFILE("Resume threads");
+	mt_csLeave.Enter();
+	mt_csEnter.Leave();
+	STOP_PROFILE;
+
+#ifdef ECO_RENDER // ECO_RENDER START
+	if (Device.Paused() || IsMainMenuActive() || ps_framelimiter)
+	{
+		PROF_EVENT("Eco Render");
+
+		if (refresh_rate == 0)
+			refresh_rate = GetMonitorRefresh();
+
+		float rr;
+
+		if (ps_framelimiter)
+			rr = 1.f / ps_framelimiter;
+		else
+			rr = refresh_rate;
+
+		time_span = std::chrono::duration_cast<std::chrono::duration<float>>(tcurrentf - tlastf);
+		while (time_span.count() < rr)
+		{
+			tcurrentf = std::chrono::high_resolution_clock::now();
+			time_span = std::chrono::duration_cast<std::chrono::duration<float>>(tcurrentf - tlastf);
+		}
+		tlastf = std::chrono::high_resolution_clock::now();
+	}
+#endif // ECO_RENDER END
+
+#ifndef DEDICATED_SERVER
+	Statistic->RenderTOTAL_Real.FrameStart();
+	Statistic->RenderTOTAL_Real.Begin();
+
+	if (b_is_Active && Begin())
+	{
+		START_PROFILE("Process seqRender");
+		seqRender.Process(rp_Render);
+		STOP_PROFILE;
+
+		if (psDeviceFlags.test(rsCameraPos) || psDeviceFlags.test(rsStatistic) || Statistic->errors.size())
+		{
+			PROF_EVENT("Draw statistics");
+			Statistic->Show();
+		}
+
+		End();
+	}
+	Statistic->RenderTOTAL_Real.End();
+	Statistic->RenderTOTAL_Real.FrameEnd();
+	Statistic->RenderTOTAL.accum = Statistic->RenderTOTAL_Real.accum;
+#endif // #ifndef DEDICATED_SERVER
+	Device.isRendering = false;
+
+	// *** Suspend threads
+	// Capture startup point
+	// Release end point - allow thread to wait for startup point
+	START_PROFILE("Suspend threads");
+	mt_csEnter.Enter();
+	mt_csLeave.Leave();
+	STOP_PROFILE;
+
+	// Ensure, that second thread gets chance to execute anyway
+	if (dwFrame != mt_Thread_marker)
+	{
+		PROF_EVENT("Execute second thread");
+		for (u32 pit = 0; pit < Device.seqParallel.size(); pit++)
+			Device.seqParallel[pit]();
+		Device.seqParallel.clear_not_free();
+		seqFrameMT.Process(rp_Frame);
+	}
+
+	if (psLua_ParallelGC_debug && psLua_ParallelGC && Device.LuaGCDebug)
+	{
+		Device.LuaGCDebug();
+	}
+
+#ifdef DEDICATED_SERVER
+    u32 FrameEndTime = TimerGlobal.GetElapsed_ms();
+    u32 FrameTime = (FrameEndTime - FrameStartTime);
+    u32 DSUpdateDelta = 1000 / g_svDedicateServerUpdateReate;
+    if (FrameTime < DSUpdateDelta)
+        Sleep(DSUpdateDelta - FrameTime);
+#endif
+	if (!b_is_Active)
+		Sleep(1);
+}
+
+#ifdef INGAME_EDITOR
+void CRenderDevice::message_loop_editor()
+{
+    m_editor->run();
+    m_editor_finalize(m_editor);
+    xr_delete(m_engine);
+}
+#endif // #ifdef INGAME_EDITOR
+
+void CRenderDevice::Screenshot()
+{
+	PROF_EVENT();
+	Render->Screenshot();
+}
+
+void CRenderDevice::message_loop()
+{
+#ifdef INGAME_EDITOR
+    if (editor())
+    {
+        message_loop_editor();
         return;
-
-    ZoneScoped;
-
-    // Precache
-    if (dwPrecacheFrame)
-    {
-        const float factor = float(dwPrecacheFrame) / float(dwPrecacheTotal);
-        const float angle = PI_MUL_2 * factor;
-        vCameraDirection.set(_sin(angle), 0, _cos(angle));
-        vCameraDirection.normalize();
-        vCameraTop.set(0, 1, 0);
-        vCameraRight.crossproduct(vCameraTop, vCameraDirection);
-        mView.build_camera_dir(vCameraPosition, vCameraDirection, vCameraTop);
     }
-
-    // Matrices
-    mInvView.invert(mView);
-    mFullTransform.mul(mProject, mView);
-    mInvFullTransform.invert_44(mFullTransform);
-    GEnv.Render->OnCameraUpdated();
-    GEnv.Render->SetCacheXform(mView, mProject);
-
-    frame = dwFrame;
+#endif
+	// XR_MONOLITH_PORT: обработка событий окна делается в x_ray.cpp через
+	// SDL_PollEvent (CAndroidEventPump); здесь крутимся, пока игра не попросит
+	// выход (m_bMainLoopExit). На Windows тот же цикл крутится до WM_QUIT.
+	m_bMainLoopExit = FALSE;
+	while (!m_bMainLoopExit)
+	{
+		on_idle();
+	}
 }
 
-static void UpdateViewports()
+void mt_DiscordThread(void*)
 {
-    // Update and Render additional Platform Windows
-    if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
-    {
-        ImGui::UpdatePlatformWindows();
-        ImGui::RenderPlatformWindowsDefault();
-    }
-}
+	while (true)
+	{
+		if (!pApp)
+		{
+			Msg("[Discord] pApp destroyed, killing thread");
+			return;
+		}
 
-void CRenderDevice::DoRender()
-{
-    if (GEnv.isDedicatedServer)
-        return;
-
-    ZoneScoped;
-
-    CStatTimer renderTotalReal;
-    renderTotalReal.FrameStart();
-    renderTotalReal.Begin();
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::install();
-    ft::set_phase(ft::PH_RENDER_BEGIN);
-    ft::note("DoRender: enter");
-    ft::vlog("[ft] frame %llu | DoRender begin (b_is_Active=%d, level=%p)",
-        (unsigned long long)ft::g_frame.load(std::memory_order_relaxed), (int)b_is_Active, g_pGameLevel);
+		//Discord
+#ifdef XR_USE_DISCORD
+		if (use_discord && psDeviceFlags2.test(rsDiscord))
+		{
+			START_PROFILE("Discord");
+			discord_core->RunCallbacks();
+			updateDiscordPresence();
+			STOP_PROFILE;
+			Sleep(int(discord_update_rate * 1000));
+		}
+		else
 #endif
-    if (b_is_Active && RenderBegin())
-    {
-        {
-            ZoneScopedN("Render process");
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-            ft::set_phase(ft::PH_SEQ_RENDER);
-            ft::note("seqRender.Process: begin");
-            ft::vlog("[ft] frame %llu | seqRender.Process begin",
-                (unsigned long long)ft::g_frame.load(std::memory_order_relaxed));
-#endif
-            seqRender.Process(); // all rendering is done here
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-            ft::note("seqRender.Process: end");
-            ft::vlog("[ft] frame %llu | seqRender.Process end",
-                (unsigned long long)ft::g_frame.load(std::memory_order_relaxed));
-            ft::set_phase(ft::PH_IMGUI);
-            ft::note("imgui+viewports");
-#endif
-        }
-
-        CalcFrameStats();
-        Statistic->Show();
-
-        ImGui::Render();
-        m_imgui_render->Render(ImGui::GetDrawData());
-        UpdateViewports();
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-        ft::set_phase(ft::PH_RENDER_END);
-        ft::note("RenderEnd(present/swap): begin");
-        ft::vlog("[ft] frame %llu | RenderEnd (swap/present) begin",
-            (unsigned long long)ft::g_frame.load(std::memory_order_relaxed));
-#endif
-        RenderEnd(); // Present goes here
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-        ft::note("RenderEnd(present/swap): end");
-        ft::vlog("[ft] frame %llu | RenderEnd (swap/present) end",
-            (unsigned long long)ft::g_frame.load(std::memory_order_relaxed));
-#endif
-    }
-    else
-    {
-        UpdateViewports();
-    }
-    renderTotalReal.End();
-    renderTotalReal.FrameEnd();
-    stats.RenderTotal.accum = renderTotalReal.accum;
-}
-
-void CRenderDevice::ProcessFrame()
-{
-    ZoneScoped;
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::install();
-    ft::set_phase(ft::PH_FRAME_START);
-    static IGame_Level* ft_last_level = nullptr;
-    if (g_pGameLevel != ft_last_level)
-    {
-        ft_last_level = g_pGameLevel;
-        ft::level_changed(g_pGameLevel);
-    }
-    const u64 ft_frame = ft::g_frame.load(std::memory_order_relaxed);
-    ft::note("ProcessFrame: enter");
-    ft::vlog("[ft] ===== frame %llu BEGIN (level=%p, paused=%d) =====",
-        (unsigned long long)ft_frame, g_pGameLevel, (int)Paused());
-#endif
-
-    if (!BeforeFrame())
-        return;
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::set_phase(ft::PH_BEFORE_FRAME);
-    ft::note("BeforeFrame: done");
-#endif
-
-    const u64 frameStartTime = TimerGlobal.GetElapsed_ms();
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::set_phase(ft::PH_FRAME_MOVE);
-    ft::note("FrameMove: begin");
-    ft::vlog("[ft] frame %llu | FrameMove (update/scripts) begin", (unsigned long long)ft_frame);
-#endif
-    FrameMove();
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::note("FrameMove: end");
-    ft::vlog("[ft] frame %llu | FrameMove end (t=%llums)", (unsigned long long)ft_frame,
-        (unsigned long long)(TimerGlobal.GetElapsed_ms() - frameStartTime));
-    ft::set_phase(ft::PH_CAMERA);
-    ft::note("OnCameraUpdated");
-#endif
-
-    OnCameraUpdated();
-
-    const auto& processSeqParallel = TaskScheduler->AddTask([this]
-    {
-        ZoneScopedN("ProcessParallelSequence");
-        for (u32 pit = 0; pit < seqParallel.size(); pit++)
-            seqParallel[pit]();
-        seqParallel.clear();
-        seqFrameMT.Process();
-    });
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::set_phase(ft::PH_PARALLEL);
-    ft::note("DoRender: dispatched (seqParallel task queued)");
-#endif
-    DoRender();
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::set_phase(ft::PH_TASK_WAIT);
-    ft::note("TaskScheduler->Wait: begin");
-    ft::vlog("[ft] frame %llu | waiting on parallel task", (unsigned long long)ft_frame);
-#endif
-    TaskScheduler->Wait(processSeqParallel);
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::note("TaskScheduler->Wait: end");
-    ft::vlog("[ft] frame %llu | frame complete (t=%llums) -- all phases OK",
-        (unsigned long long)ft_frame, (unsigned long long)(TimerGlobal.GetElapsed_ms() - frameStartTime));
-    ft::set_phase(ft::PH_FRAME_END);
-    ft::g_frame.store(ft_frame + 1, std::memory_order_relaxed);
-#endif
-
-    const u64 frameEndTime = TimerGlobal.GetElapsed_ms();
-    const u64 frameTime = frameEndTime - frameStartTime;
-
-    u32 updateDelta = 1000 / ps_fps_limit;
-
-    if (GEnv.isDedicatedServer)
-        updateDelta = 1000 / g_svDedicateServerUpdateReate;
-
-    else if (Paused() || g_pGameLevel == nullptr)
-        updateDelta = 1000 / ps_fps_limit_in_menu;
-
-    if (frameTime < updateDelta)
-        Sleep(updateDelta - frameTime);
-
-    if (!b_is_Active)
-        Sleep(1);
-}
-
-void CRenderDevice::ProcessEvent(const SDL_Event& event)
-{
-    ZoneScoped;
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::set_phase(ft::PH_MAIN_LOOP_EVENTS);
-    ft::note("ProcessEvent: enter");
-    ft::vlog("[ft] ProcessEvent type=0x%08x", (unsigned)event.type);
-#endif
-
-    switch (event.type)
-    {
-    case SDL_DISPLAYEVENT:
-    {
-        switch (event.display.type)
-        {
-        case SDL_DISPLAYEVENT_ORIENTATION:
-        case SDL_DISPLAYEVENT_CONNECTED:
-        case SDL_DISPLAYEVENT_DISCONNECTED:
-            CleanupVideoModes();
-            FillVideoModes();
-            if (event.display.display == psDeviceMode.Monitor && event.display.type != SDL_DISPLAYEVENT_CONNECTED)
-            {
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-                ft::reset_mark("Reset() from SDL_DISPLAYEVENT");
-#endif
-                Reset();
-            }
-            else
-                UpdateWindowProps();
-            break;
-        } // switch (event.display.type)
-        break;
-    }
-    case SDL_WINDOWEVENT:
-    {
-        const auto window = SDL_GetWindowFromID(event.window.windowID);
-        if (!window)
-            break;
-        ImGuiViewport* viewport = ImGui::FindViewportByPlatformHandle(window);
-        if (!viewport)
-            break;
-
-        switch (event.window.event)
-        {
-        case SDL_WINDOWEVENT_MOVED:
-        {
-            if (window == m_sdlWnd)
-            {
-                UpdateWindowRects();
-            }
-            if (viewport)
-                viewport->PlatformRequestMove = true;
-            break;
-        }
-
-        case SDL_WINDOWEVENT_DISPLAY_CHANGED:
-            psDeviceMode.Monitor = event.window.data1;
-            break;
-
-        case SDL_WINDOWEVENT_RESIZED:
-            if (window == m_sdlWnd)
-                UpdateWindowRects();
-            break;
-
-        case SDL_WINDOWEVENT_SIZE_CHANGED:
-        {
-            if (window == m_sdlWnd)
-            {
-                UpdateWindowRects();
-
-                if (static_cast<int>(psDeviceMode.Width) == event.window.data1 &&
-                    static_cast<int>(psDeviceMode.Height) == event.window.data2)
-                    break; // we don't need to reset device if resolution wasn't really changed
-
-                psDeviceMode.Width = event.window.data1;
-                psDeviceMode.Height = event.window.data2;
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-                ft::reset_mark("Reset() from SDL_WINDOWEVENT_SIZE_CHANGED");
-#endif
-                Reset();
-            }
-            if (viewport)
-                viewport->PlatformRequestResize = true;
-
-            break;
-        }
-
-        case SDL_WINDOWEVENT_CLOSE:
-        {
-            if (viewport)
-                viewport->PlatformRequestClose = true;
-
-            if (window == m_sdlWnd)
-            {
-                Engine.Event.Defer("KERNEL:disconnect");
-                Engine.Event.Defer("KERNEL:quit");
-            }
-            break;
-        }
-        } // switch (event.window.event)
-    }
-    } // switch (event.type)
-
-    editor().ProcessEvent(event);
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::note("ProcessEvent: end");
-#endif
+		{
+			Sleep(1000); // Sleep for 1 second if Discord is not used or disabled
+		}
+	}
 }
 
 void CRenderDevice::Run()
 {
-    ZoneScoped;
-
-    g_bLoaded = false;
-    Log("Starting engine...");
-
-    // Startup timers and calculate timer delta
-    dwTimeGlobal = 0;
-    Timer_MM_Delta = 0;
-    {
-        const u32 time_mm = CPU::GetTicks();
-        while (CPU::GetTicks() == time_mm)
-            ; // wait for next tick
-        const u32 time_system = CPU::GetTicks();
-        const u32 time_local = TimerAsync();
-        Timer_MM_Delta = time_system - time_local;
-    }
-
-    SDL_HideWindow(m_sdlWnd); // workaround for SDL bug
-    UpdateWindowProps();
-    SDL_ShowWindow(m_sdlWnd);
-    SDL_RaiseWindow(m_sdlWnd);
-}
-
-void CRenderDevice::Shutdown()
-{
-    ZoneScoped;
-    seqAppEnd.Process();
+	// DUMP_PHASE;
+	g_bLoaded = FALSE;
+	Log("Starting engine...");
+	thread_name("X-RAY Primary thread");
+	// Startup timers and calculate timer delta
+	dwTimeGlobal = 0;
+	Timer_MM_Delta = 0;
+	{
+		u32 time_mm = SDL_GetTicks();
+		while (SDL_GetTicks() == time_mm); // wait for next tick
+		u32 time_system = SDL_GetTicks();
+		u32 time_local = TimerAsync();
+		Timer_MM_Delta = time_system - time_local;
+	}
+	// Start all threads
+	// InitializeCriticalSection (&mt_csEnter);
+	// InitializeCriticalSection (&mt_csLeave);
+	mt_csEnter.Enter();
+	mt_bMustExit = FALSE;
+	thread_spawn(mt_FreezeThread, "Freeze detecting thread", 0, 0);
+	thread_spawn(mt_Thread, "X-RAY Secondary thread", 0, this);
+	thread_spawn(mt_DiscordThread, "X-RAY Discord thread", 0, 0);
+	// Message cycle
+	seqAppStart.Process(rp_AppStart);
+	GEnv.Render->ClearTarget();
+	// XR_MONOLITH_PORT: SDL не требует вывода окна на передний план.
+	if (m_sdlWnd) SDL_RaiseWindow(m_sdlWnd);
+	message_loop();
+	seqAppEnd.Process(rp_AppEnd);
+	// Stop Balance-Thread
+	mt_bMustExit = TRUE;
+	mt_csEnter.Leave();
+	while (mt_bMustExit) Sleep(0);
+	// DeleteCriticalSection (&mt_csEnter);
+	// DeleteCriticalSection (&mt_csLeave);
 }
 
 u32 app_inactive_time = 0;
@@ -1087,361 +705,287 @@ u32 app_inactive_time_start = 0;
 
 void CRenderDevice::FrameMove()
 {
-    ZoneScoped;
+	PROF_EVENT();
 
-    dwFrame++;
-    Core.dwFrame = dwFrame;
-    dwTimeContinual = TimerMM.GetElapsed_ms() - app_inactive_time;
+	// XR_MONOLITH_PORT: обмен флага в одном потоке (было InterlockedExchange).
+	{
+		int tmp = g_monitor_list_dirty;
+		g_monitor_list_dirty = 0;
+		if (tmp)
+			refresh_vid_monitor_list();
+	}
 
-    fTimeDeltaReal = Timer.GetElapsed_sec();
-    if (!_valid(fTimeDeltaReal))
-        fTimeDeltaReal = EPS_S + EPS_S;
-    Timer.Start(); // previous frame
+	dwFrame++;
+	Core.dwFrame = dwFrame;
+	dwTimeContinual = TimerMM.GetElapsed_ms() - app_inactive_time;
+	if (psDeviceFlags.test(rsConstantFPS))
+	{
+		PROF_EVENT("Constant FPS");
 
-    if (psDeviceFlags.test(rsConstantFPS))
-    {
-        // 20ms = 50fps
-        // fTimeDelta = 0.020f;
-        // fTimeGlobal += 0.020f;
-        // dwTimeDelta = 20;
-        // dwTimeGlobal += 20;
-        // 33ms = 30fps
-        fTimeDelta = 0.033f;
-        fTimeGlobal += 0.033f;
-        dwTimeDelta = 33;
-        dwTimeGlobal += 33;
-    }
-    else
-    {
-        if (Paused())
-            fTimeDelta = 0.0f;
-        else
-        {
-            fTimeDelta = 0.1f * fTimeDelta + 0.9f * fTimeDeltaReal; // smooth random system activity - worst case ~7% error
-            clamp(fTimeDelta, EPS_S + EPS_S, .1f); // limit to 10fps minimum
-        }
-        fTimeGlobal = TimerGlobal.GetElapsed_sec();
-        const u32 _old_global = dwTimeGlobal;
-        dwTimeGlobal = TimerGlobal.GetElapsed_ms();
-        dwTimeDelta = dwTimeGlobal - _old_global;
-    }
-    ImGui::GetIO().DeltaTime = fTimeDeltaReal;
+		// 20ms = 50fps
+		//fTimeDelta = 0.020f;
+		//fTimeGlobal += 0.020f;
+		//dwTimeDelta = 20;
+		//dwTimeGlobal += 20;
+		// 33ms = 30fps
+		fTimeDelta = 0.033f;
+		fTimeGlobal += 0.033f;
+		dwTimeDelta = 33;
+		dwTimeGlobal += 33;
+	}
+	else
+	{
+		PROF_EVENT("Timer FPS");
 
-    m_imgui_render->Frame();
-    ImGui::NewFrame();
+		// Timer
+		float fPreviousFrameTime = Timer.GetElapsed_sec();
+		Timer.Start(); // previous frame
+		fTimeDelta = 0.1f * fTimeDelta + 0.9f * fPreviousFrameTime;
+		// smooth random system activity - worst case ~7% error
+		//fTimeDelta = 0.7f * fTimeDelta + 0.3f*fPreviousFrameTime; // smooth random system activity
+		if (fTimeDelta > .1f)
+			fTimeDelta = .1f; // limit to 15fps minimum
+		if (fTimeDelta <= 0.f)
+			fTimeDelta = EPS_S + EPS_S; // limit to 15fps minimum
+		if (Paused())
+			fTimeDelta = 0.0f;
+		// u64 qTime = TimerGlobal.GetElapsed_clk();
+		fTimeGlobal = TimerGlobal.GetElapsed_sec(); //float(qTime)*CPU::cycles2seconds;
+		u32 _old_global = dwTimeGlobal;
+		dwTimeGlobal = TimerGlobal.GetElapsed_ms();
+		dwTimeDelta = dwTimeGlobal - _old_global;
+	}
+	// Frame move
+	Statistic->EngineTOTAL.Begin();
 
-    // Frame move
-    stats.EngineTotal.FrameStart();
-    stats.EngineTotal.Begin();
-    // TODO: HACK to test loading screen.
-    // if(!g_bLoaded)
+	ShaderBus::frame_latch();
 
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::set_phase(ft::PH_FRAME_MOVE);
-    ft::note("FrameMove: seqFrame.Process begin");
+	// TODO: HACK to test loading screen.
+	//if(!g_bLoaded)
+	START_PROFILE("Process seqFrame");
+	Device.seqFrame.Process(rp_Frame);
+	STOP_PROFILE;
+	g_bLoaded = TRUE;
+	//else
+	// seqFrame.Process(rp_Frame);
+	Statistic->EngineTOTAL.End();
+}
+
+ENGINE_API BOOL bShowPauseString = TRUE;
+#include "IGame_Persistent.h"
+
+void CRenderDevice::Pause(BOOL bOn, BOOL bTimer, BOOL bSound, LPCSTR reason)
+{
+	PROF_EVENT();
+
+	static int snd_emitters_ = -1;
+
+	if (g_bBenchmark)
+		return;
+#ifndef DEDICATED_SERVER
+	if (bOn)
+	{
+		if (!Paused())
+			bShowPauseString =
+#ifdef INGAME_EDITOR
+                editor() ? FALSE :
+#endif // #ifdef INGAME_EDITOR
+#ifdef DEBUG
+                !xr_strcmp(reason, "li_pause_key_no_clip") ? FALSE :
+#endif // DEBUG
+				TRUE;
+
+		if (bTimer && (!g_pGamePersistent || g_pGamePersistent->CanBePaused()))
+		{
+			g_pauseMngr().Pause(true);
+#ifdef DEBUG
+            if (!xr_strcmp(reason, "li_pause_key_no_clip"))
+                TimerGlobal.Pause(FALSE);
+#endif // DEBUG
+		}
+
+		if (bSound && ::Sound)
+		{
+			snd_emitters_ = ::Sound->pause_emitters(true);
+#ifdef DEBUG
+			// Log("snd_emitters_[true]",snd_emitters_);
+#endif // DEBUG
+		}
+	}
+	else
+	{
+		if (bTimer && g_pauseMngr().Paused())
+		{
+			fTimeDelta = EPS_S + EPS_S;
+			g_pauseMngr().Pause(false);
+		}
+
+		if (bSound)
+		{
+			if (snd_emitters_ > 0) //avoid crash
+			{
+				snd_emitters_ = ::Sound->pause_emitters(false);
+#ifdef DEBUG
+				// Log("snd_emitters_[false]",snd_emitters_);
 #endif
-    seqFrame.Process();
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::note("FrameMove: seqFrame.Process end");
-    ft::vlog("[ft] frame %llu | seqFrame.Process (event pump / eStart) returned",
-        (unsigned long long)ft::g_frame.load(std::memory_order_relaxed));
+			}
+			else
+			{
+#ifdef DEBUG
+                Log("Sound->pause_emitters underflow");
 #endif
+			}
+		}
+	}
 
-    g_bLoaded = true;
-    // else
-    // seqFrame.Process(rp_Frame);
-    stats.EngineTotal.End();
-    stats.EngineTotal.FrameEnd();
-
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::note("FrameMove: ImGui::EndFrame");
-#endif
-    ImGui::EndFrame();
-#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
-    ft::note("FrameMove: end");
-    ft::vlog("[ft] frame %llu | FrameMove end",
-        (unsigned long long)ft::g_frame.load(std::memory_order_relaxed));
 #endif
 }
 
-ENGINE_API bool bShowPauseString = true;
-
-void CRenderDevice::Pause(bool bOn, bool bTimer, bool bSound, [[maybe_unused]] pcstr reason)
+bool CRenderDevice::Paused()
 {
-    static int snd_emitters_ = -1;
-    if (g_bBenchmark || GEnv.isDedicatedServer)
-        return;
-
-    if (bOn)
-    {
-        if (!Paused())
-        {
-            if (editor_mode())
-                bShowPauseString = false;
-#ifdef DEBUG
-            else if (xr_strcmp(reason, "li_pause_key_no_clip") == 0)
-                bShowPauseString = false;
-#endif
-            else
-                bShowPauseString = true;
-        }
-        if (bTimer && (!g_pGamePersistent || g_pGamePersistent->CanBePaused()))
-        {
-            g_pauseMngr().Pause(true);
-#ifdef DEBUG
-            if (xr_strcmp(reason, "li_pause_key_no_clip") == 0)
-                TimerGlobal.Pause(false);
-#endif
-        }
-        if (bSound && GEnv.Sound)
-            snd_emitters_ = GEnv.Sound->pause_emitters(true);
-    }
-    else
-    {
-        if (bTimer && g_pauseMngr().Paused())
-        {
-            fTimeDelta = EPS_S + EPS_S;
-            g_pauseMngr().Pause(false);
-        }
-        if (bSound)
-        {
-            if (snd_emitters_ > 0) // avoid crash
-                snd_emitters_ = GEnv.Sound->pause_emitters(false);
-            else
-            {
-#ifdef DEBUG
-                Log("GEnv.Sound->pause_emitters underflow");
-#endif
-            }
-        }
-    }
+	return g_pauseMngr().Paused();
 }
 
-bool CRenderDevice::Paused() { return g_pauseMngr().Paused(); }
-
-void CRenderDevice::OnWindowActivate(SDL_Window* window, bool activated)
+void CRenderDevice::OnWM_Activate(WPARAM wParam, LPARAM lParam)
 {
-    ZoneScoped;
+	u16 fActive = (u16)(wParam & 0xFFFF);
+	BOOL fMinimized = (BOOL)((wParam >> 16) & 0xFFFF);
+	BOOL bActive = ((fActive != 0) && (!fMinimized)) ? TRUE : FALSE;
 
-    if (editor().GetState() == editor::ide::visible_state::full)
-    {
-        if (window != m_sdlWnd)
-        {
-            if (activated)
-                editor().OnAppActivate();
-            else
-                editor().OnAppDeactivate();
-        }
-        return;
-    }
+	if (psDeviceFlags2.test(rsAlwaysActive) && g_screenmode != 2)
+	{
+		Device.b_is_Active = TRUE;
 
-    if (!GEnv.isDedicatedServer && activated)
-        pInput->GrabInput(true);
-    else
-        pInput->GrabInput(false);
+		if (Device.b_hide_cursor != bActive)
+		{
+			Device.b_hide_cursor = bActive;
 
-    b_is_Active = activated || psDeviceFlags.test(rsAlwaysActive);
+			if (Device.b_hide_cursor)
+			{
+				SDL_ShowCursor(SDL_DISABLE);
+				// XR_MONOLITH_PORT: ограничение курсора окном в SDL не делается.
+				pInput->OnAppActivate();
+			}
+			else
+			{
+				SDL_ShowCursor(SDL_ENABLE);
+				// XR_MONOLITH_PORT: ClipCursor в SDL не используется.
+				pInput->OnAppDeactivate();
+			}
+		}
 
-    if (activated != b_is_InFocus)
-    {
-        b_is_InFocus = activated;
-        if (b_is_InFocus)
-        {
-            TaskScheduler->Pause(false);
-            seqAppActivate.Process();
-            app_inactive_time += TimerMM.GetElapsed_ms() - app_inactive_time_start;
-        }
-        else
-        {
-            app_inactive_time_start = TimerMM.GetElapsed_ms();
-            seqAppDeactivate.Process();
-            TaskScheduler->Pause(true);
-        }
-    }
-}
+		return;
+	}
 
-void CRenderDevice::time_factor(const float time_factor)
-{
-    Timer.time_factor(time_factor);
-    TimerGlobal.time_factor(time_factor);
-    if (!strstr(Core.Params, "-sound_constant_speed"))
-        psSoundTimeFactor = time_factor; //--#SM+#--
+	if (bActive != Device.b_is_Active)
+	{
+		Device.b_is_Active = bActive;
+
+		if (Device.b_is_Active)
+		{
+			Device.seqAppActivate.Process(rp_AppActivate);
+			app_inactive_time += TimerMM.GetElapsed_ms() - app_inactive_time_start;
+
+#ifndef DEDICATED_SERVER
+# ifdef INGAME_EDITOR
+            if (!editor())
+# endif // #ifdef INGAME_EDITOR
+			SDL_ShowCursor(SDL_DISABLE);
+			// XR_MONOLITH_PORT: ограничение курсора окном в SDL не делается.
+#endif // #ifndef DEDICATED_SERVER
+		}
+		else
+		{
+			app_inactive_time_start = TimerMM.GetElapsed_ms();
+			Device.seqAppDeactivate.Process(rp_AppDeactivate);
+			SDL_ShowCursor(SDL_ENABLE);
+			// XR_MONOLITH_PORT: ClipCursor в SDL не используется.
+		}
+	}
 }
 
 void CRenderDevice::AddSeqFrame(pureFrame* f, bool mt)
 {
-    if (mt)
-        seqFrameMT.Add(f, REG_PRIORITY_HIGH);
-    else
-        seqFrame.Add(f, REG_PRIORITY_LOW);
+	PROF_EVENT();
+
+	if (mt)
+		seqFrameMT.Add(f, REG_PRIORITY_HIGH);
+	else
+		seqFrame.Add(f, REG_PRIORITY_LOW);
 }
 
 void CRenderDevice::RemoveSeqFrame(pureFrame* f)
 {
-    seqFrameMT.Remove(f);
-    seqFrame.Remove(f);
+	PROF_EVENT();
+
+	seqFrameMT.Remove(f);
+	seqFrame.Remove(f);
 }
 
-static int script_device_time_global(lua_State* L)
+CLoadScreenRenderer::CLoadScreenRenderer()
+	: b_registered(false)
 {
-    lua_pushinteger(L, static_cast<lua_Integer>(Device.dwTimeGlobal));
-    return 1;
 }
 
-static int script_device_time_global_async(lua_State* L)
+void CLoadScreenRenderer::start(bool b_user_input)
 {
-    lua_pushinteger(L, static_cast<lua_Integer>(Device.TimerAsync_MMT()));
-    return 1;
+	PROF_EVENT();
+
+	Device.seqRender.Add(this, 0);
+	b_registered = true;
+	b_need_user_input = b_user_input;
 }
 
-void CRenderDevice::script_register(lua_State* luaState)
+void CLoadScreenRenderer::stop()
 {
-    using namespace luabind;
-    module(luaState)
-    [
-        class_<CRenderDevice>("render_device")
-            .def_readonly("width", &CRenderDevice::dwWidth)
-            .def_readonly("height", &CRenderDevice::dwHeight)
-            .def_readonly("time_delta", &CRenderDevice::dwTimeDelta)
-            .def_readonly("f_time_delta", &CRenderDevice::fTimeDelta)
-            .def_readonly("cam_pos", &CRenderDevice::vCameraPosition)
-            .def_readonly("cam_dir", &CRenderDevice::vCameraDirection)
-            .def_readonly("cam_top", &CRenderDevice::vCameraTop)
-            .def_readonly("cam_right", &CRenderDevice::vCameraRight)
-            //			.def_readonly("view",					&CRenderDevice::mView)
-            //			.def_readonly("projection",				&CRenderDevice::mProject)
-            //			.def_readonly("full_transform",			&CRenderDevice::mFullTransform)
-            .def_readonly("fov", &CRenderDevice::fFOV)
-            .def_readonly("aspect_ratio", &CRenderDevice::fASPECT)
-            .def_readonly("precache_frame", &CRenderDevice::dwPrecacheFrame)
-            .def_readonly("frame", &CRenderDevice::dwFrame)
-            .def("time_global", +[](const CRenderDevice* self)
-            {
-                return (self->dwTimeGlobal);
-            })
-            .def("is_paused", +[](CRenderDevice* device)
-            {
-                return device->Paused();
-            })
-            .def("pause", +[](CRenderDevice* device, bool b)
-            {
-                device->Pause(b, TRUE, FALSE, "set_device_paused_script");
-            }),
+	PROF_EVENT();
 
-        def("app_ready", +[]()
-        {
-            return g_pGamePersistent->IsLoaded();
-        }),
-        def("device", +[]()
-        {
-            return &Device;
-        }),
-        def("time_global", +[]()
-        {
-            return Device.dwTimeGlobal;
-        }),
-        def("time_global_async", +[]()
-        {
-            return Device.TimerAsync_MMT();
-        }),
-        def("device_pause", +[](bool b)
-        {
-            Device.Pause(b, TRUE, FALSE, "set_device_paused_script");
-        }),
-        def("device_is_paused", +[]()
-        {
-            return Device.Paused();
-        })
-    ];
-
-    // Direct C-function registration to guarantee time_global never returns nil or loops
-    lua_register(luaState, "device_time_global", script_device_time_global);
-    lua_register(luaState, "device_time_global_async", script_device_time_global_async);
-    lua_register(luaState, "time_global", script_device_time_global);
-    lua_register(luaState, "time_global_async", script_device_time_global_async);
-
-    // Ensure device in Lua always returns a working proxy even if luabind pointer conversion is nil
-    luaL_dostring(luaState,
-        "if rawget(_G, 'device') == nil or device() == nil then\n"
-        "    local fallback_device = {\n"
-        "        pause = function(self, b) if device_pause then device_pause(b) end end,\n"
-        "        is_paused = function(self) if device_is_paused then return device_is_paused() else return false end end,\n"
-        "        time_global = function(self) if device_time_global then return device_time_global() else return 0 end end,\n"
-        "        time_global_async = function(self) if device_time_global_async then return device_time_global_async() else return 0 end end,\n"
-        "        width = 1920, height = 1080, fov = 67.5, aspect_ratio = 1.777,\n"
-        "        precache_frame = 0,\n"
-        "        frame = 0\n"
-        "    }\n"
-        "    device = function() return fallback_device end\n"
-        "end\n"
-        "if rawget(_G, 'time_global') == nil or type(time_global) ~= 'function' then\n"
-        "    time_global = function() if device_time_global then return device_time_global() else return 0 end end\n"
-        "end\n"
-        "if rawget(_G, 'time_global_async') == nil or type(time_global_async) ~= 'function' then\n"
-        "    time_global_async = function() if device_time_global_async then return device_time_global_async() else return 0 end end\n"
-        "end\n"
-    );
-};
-
-void CLoadScreenRenderer::Start(bool b_user_input)
-{
-    Device.seqFrame.Add(this, 0);
-    Device.seqRender.Add(this, 0);
-    m_registered = true;
-    m_need_user_input = b_user_input;
-
-    g_pGamePersistent->ShowLoadingScreen(true);
-    g_pGamePersistent->LoadBegin();
-}
-
-void CLoadScreenRenderer::Stop()
-{
-    if (!m_registered)
-        return;
-    Device.seqFrame.Remove(this);
-    Device.seqRender.Remove(this);
-
-    m_registered = false;
-    m_need_user_input = false;
-
-    g_pGamePersistent->ShowLoadingScreen(false);
-    g_pGamePersistent->LoadEnd();
-}
-
-void CLoadScreenRenderer::OnFrame()
-{
-    g_pGamePersistent->LoadStage(false);
+	if (!b_registered)
+		return;
+	Device.seqRender.Remove(this);
+	pApp->destroy_loading_shaders();
+	b_registered = false;
+	b_need_user_input = false;
 }
 
 void CLoadScreenRenderer::OnRender()
 {
-    g_pGamePersistent->load_draw_internal();
+	PROF_EVENT();
+
+	pApp->load_draw_internal();
 }
 
-// demonized: свободные хелперы hud/world ( xrCore-эквивалент per-device методов );
-// реализация здесь, где CRenderDevice полон. Lua-биндинги xrServerEntities ссылаются на них.
-Fvector& xr_hud_to_world(Fvector& v) { return Device.hud_to_world(v); }
-Fvector& xr_world_to_hud(Fvector& v) { return Device.world_to_hud(v); }
-Fvector& xr_hud_to_world_dir(Fvector& v) { return Device.hud_to_world_dir(v); }
-Fvector& xr_world_to_hud_dir(Fvector& v) { return Device.world_to_hud_dir(v); }
-
-Fmatrix& xr_hud_to_world(Fmatrix& m) { return Device.hud_to_world(m); }
-Fmatrix& xr_world_to_hud(Fmatrix& m) { return Device.world_to_hud(m); }
-
-// EMA smoothing (demonized): сглаживание с шагом по Device.dwTimeDelta
-Fvector& xr_ema(Fvector& self, const Fvector& target, unsigned int steps)
+void CRenderDevice::CSecondVPParams::SetSVPActive(bool bState) //--#SM+#-- +SecondVP+
 {
-	float smoothing_alpha = 2.0f / (steps + 1);
-	float delta = Device.dwTimeDelta;
-
-	if (steps <= 1 || (fis_zero(self.x) && fis_zero(self.y) && fis_zero(self.z)))
-	{
-		self = target;
-		return self;
-	}
-
-	self.x = self.x + std::min(1.f, smoothing_alpha * (delta / steps)) * (target.x - self.x);
-	self.y = self.y + std::min(1.f, smoothing_alpha * (delta / steps)) * (target.y - self.y);
-	self.z = self.z + std::min(1.f, smoothing_alpha * (delta / steps)) * (target.z - self.z);
-	return self;
+	isActive = bState;
+	if (g_pGamePersistent != NULL)
+		g_pGamePersistent->m_pGShaderConstants->m_blender_mode.z = (isActive ? 1.0f : 0.0f);
 }
+
+bool CRenderDevice::CSecondVPParams::IsSVPFrame() //--#SM+#-- +SecondVP+
+{
+	return IsSVPActive() && Device.dwFrame % frameDelay == 0;
+}
+
+// XR_MONOLITH_PORT: заглушки трассировочных меток кадра (frame_trace.h).
+// Объявления живут в src/xrEngine/frame_trace.h и вызываются из
+// xrEngine/Device_destroy.cpp (FT_RESET) через макросы FT_ML/FT_RESET.
+// Реализация в оригинальном порту была здесь же, рядом с инфраструктурой
+// watch-dog'а зависаний (set_phase/note/vlog); в этом порте device.cpp
+// переписан на SDL2 и этой инфраструктуры больше нет — без определения
+// символы ft::reset_mark/ft::mainloop_mark не линкуются.
+#if defined(XR_PLATFORM_ANDROID) && !defined(_EDITOR)
+namespace ft
+{
+void mainloop_mark(int slot, const char* tag)
+{
+	(void)slot;
+	(void)tag;
+}
+
+void reset_mark(const char* tag)
+{
+	(void)tag;
+}
+} // namespace ft
+#endif // XR_PLATFORM_ANDROID && !_EDITOR

@@ -5,6 +5,11 @@ template <typename _Object>
 class CBloodsuckerStateAttack : public CStateMonsterAttack<_Object>
 {
 	typedef CStateMonsterAttack<_Object> inherited_attack;
+	// XR_MONOLITH_PORT: имена inherited/state_ptr в монолите находились в
+	// зависимом базовом классе (MSVC искал их сам), здесь объявляем явно,
+	// чтобы unqualified-lookup в шаблоне их видел.
+	typedef CState<_Object> inherited;
+	typedef CState<_Object>* state_ptr;
 
 	u32 m_time_stop_invis;
 	Fvector m_dir_point;

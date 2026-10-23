@@ -1,4 +1,5 @@
 #include "../xrServerEntities/pch_script.h"
+#include "ui/UITalkWnd.h"
 #include "InventoryOwner.h"
 #include "entity_alive.h"
 #include "PDA.h"

@@ -232,7 +232,7 @@ void CRenderDevice::InitializeImGui()
     };
 #endif // IMGUI_ENABLE_VIEWPORTS
 
-    editor().InitBackend();
+    // XR_MONOLITH_PORT: editor().InitBackend() — редактора сцены в порту нет.
 
     if (io.BackendFlags & ImGuiBackendFlags_PlatformHasViewports)
         io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;

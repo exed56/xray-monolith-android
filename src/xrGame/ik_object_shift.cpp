@@ -2,9 +2,10 @@
 #include "ik_object_shift.h"
 #include "pose_extrapolation.h"
 #include "../xrPhysics/MathUtils.h"
+// XR_MONOLITH_PORT: Device (fTimeGlobal) используется вне блока #ifdef DEBUG.
+#include "../xrEngine/device.h"
 #ifdef	DEBUG
 #include "PHDebug.h"
-#include "../xrEngine/device.h"
 #include "../xrCore/_std_extensions.h"
 #endif
 #ifdef	DEBUG

@@ -1,4 +1,5 @@
 #include "../xrCore/stdafx.h"
+#include "../xrEngine/Engine.h"
 #include "game_cl_artefacthunt.h"
 #include "../xrServerEntities/xrMessages.h"
 #include "Level.h"

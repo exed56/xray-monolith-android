@@ -5,7 +5,7 @@
 
 #include "../../xrEngine/IGame_Persistent.h"
 #include "../../xrEngine/Render.h"
-#include "xrCore/Threading/Task.hpp"
+#include "../../xrCore/Threading/Task.hpp"
 
 namespace xray::render::RENDER_NAMESPACE
 {

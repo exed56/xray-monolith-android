@@ -2,11 +2,21 @@
 
 #include "luapanda.h"
 
+// XR_MONOLITH_PORT: #pragma comment(lib, ...) — директива MSVC. Clang для
+// ELF-таргетов переносит её в секцию .deplibs, и lld при линковке пытается
+// найти обычную библиотеку "lua51.lib":
+//   ld.lld: error: .../xrLuaExtensions.a(base.cpp.o): unable to find library
+//   from dependent library specifier: lua51.lib
+// Поэтому оставляем директиву только для MSVC. На Android библиотека
+// LuaJIT подключается через CMake:
+// target_link_libraries(xrLuaExtensions PUBLIC xrLuaJIT).
+#ifdef _MSC_VER
 #ifdef USE_LUAJIT_ONE
 #pragma comment(lib, "LuaJIT-1.1.8.lib")
 #else
 #pragma comment(lib, "lua51.lib")
 #endif //-USE_LUAJIT_ONE
+#endif //_MSC_VER
 
 #include "../luajit-2/src/lua.hpp"
 

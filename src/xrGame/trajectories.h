@@ -1,5 +1,6 @@
 #ifndef TRAJECTORIES_H
 #define TRAJECTORIES_H
+#include "../xrCDB/xr_collide_defs.h"
 
 struct trajectory_pick
 {

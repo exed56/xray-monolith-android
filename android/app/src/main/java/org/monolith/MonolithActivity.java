@@ -40,15 +40,18 @@ public class MonolithActivity extends SDLActivity {
 
     @Override
     protected String[] getLibraries() {
+        // XR_MONOLITH_PORT: в монолитной сборке движок — одна библиотека
+        // libxrEngine.so (xrEngine + xrGame + xrRender + xrAPI внутри неё).
+        // Список от openxray-порта (xrAPI/xrRender_GL/xrGame отдельными .so)
+        // здесь не существует — грузить их нельзя, будет UnsatisfiedLinkError.
+        // Движок openxray (libxrEngine_oxr.so) грузится внутри libmain.so
+        // через dlopen — в этом списке его быть не должно.
         return new String[] {
             "c++_shared",
             "SDL2",
             "openal",
             "xrCore",
-            "xrAPI",
             "xrEngine",
-            "xrRender_GL",
-            "xrGame",
             "main"
         };
     }
@@ -250,15 +253,25 @@ public class MonolithActivity extends SDLActivity {
     }
 
     public void hideSystemUI() {
+      // XR_MONOLITH_PORT: метод зовёт SDL (setWindowStyle), а SDL-поверхность
+      // на раннем этапе (onCreate) ещё не создана -> NPE. Поэтому весь
+      // метод под try/catch.
+      try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             android.view.Window window = getWindow();
-            if (window != null) {
-                window.setDecorFitsSystemWindows(false);
-                android.view.WindowInsetsController controller = window.getInsetsController();
-                if (controller != null) {
-                    controller.hide(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
-                    controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            // XR_MONOLITH_PORT: getWindowInsetsController() бросает NPE, если
+            // DecorView ещё не создан (вызов из onCreate слишком рано).
+            try {
+                if (window != null && window.getDecorView() != null) {
+                    window.setDecorFitsSystemWindows(false);
+                    android.view.WindowInsetsController controller = window.getInsetsController();
+                    if (controller != null) {
+                        controller.hide(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
+                        controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    }
                 }
+            } catch (Throwable t) {
+                AppLog.i("Activity", "hideSystemUI: window not ready (" + t + ")");
             }
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             View decorView = getWindow().getDecorView();
@@ -274,6 +287,9 @@ public class MonolithActivity extends SDLActivity {
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
         setWindowStyle(true);
+      } catch (Throwable t) {
+        AppLog.i("Activity", "hideSystemUI: " + t);
+      }
     }
 
     @Override

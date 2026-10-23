@@ -11,7 +11,7 @@
 
 // XR_MONOLITH_PORT: namespace aimers::base объявлен здесь.
 #include "aimers_base.h"
-#include "../../xrEngine/bone.h"
+#include "../xrEngine/bone.h"
 #include "./GameObject.h"
 #include "./CustomMonster.h"
 #include "../xrEngine/SkeletonMotions.h"

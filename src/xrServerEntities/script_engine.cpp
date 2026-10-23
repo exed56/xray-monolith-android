@@ -33,7 +33,7 @@ static LogCallback					s_old_log_callback			= 0;
 
 #ifndef XRSE_FACTORY_EXPORTS
 #	ifdef DEBUG
-#		include "ai_debug.h"
+#		include "../xrGame/ai_debug.h"
 extern Flags32 psAI_Flags;
 #	endif //-DEBUG
 #endif //!XRSE_FACTORY_EXPORTS
@@ -423,6 +423,20 @@ void CScriptEngine::init()
 	m_reload_modules = save;
 
 	register_script_classes();
+
+	// XR_MONOLITH_PORT: Anomaly's class_registrator normally registers
+	// ui_main_menu.main_menu as MAIN_MNU. Keep a direct fallback for ports /
+	// data sets where that registrar did not run, otherwise CMainMenu::ReloadUI
+	// cannot create the main dialog.
+	if (!object_factory().has_item(TEXT2CLSID("MAIN_MNU")))
+	{
+		Msg("* CScriptEngine: MAIN_MNU is not registered, trying direct fallback");
+		const_cast<CObjectFactory&>(object_factory()).register_script_class(
+			"ui_main_menu.main_menu", "MAIN_MNU", "main_menu");
+		Msg("* CScriptEngine: MAIN_MNU after fallback=%d",
+			(int)object_factory().has_item(TEXT2CLSID("MAIN_MNU")));
+	}
+
 	object_factory().register_script();
 
 #ifdef XRGAME_EXPORTS
@@ -538,8 +552,11 @@ void CScriptEngine::register_script_classes()
 	CInifile* l_tpIniFile = xr_new<CInifile>(S);
 	R_ASSERT(l_tpIniFile);
 
+	Msg("~ CScriptEngine::register_script_classes: path='%s' exists=%d", S, (int)FS.exist(S));
+
 	if (!l_tpIniFile->section_exist("common"))
 	{
+		Msg("! CScriptEngine::register_script_classes: no [common] section in '%s'", S);
 		xr_delete(l_tpIniFile);
 		return;
 	}
@@ -548,17 +565,22 @@ void CScriptEngine::register_script_classes()
 	xr_delete(l_tpIniFile);
 
 	u32 n = _GetItemCount(*m_class_registrators);
+	Msg("~ CScriptEngine::register_script_classes: registrators='%s' count=%u", m_class_registrators.c_str(), n);
 	string256 I;
 	for (u32 i = 0; i < n; ++i)
 	{
 		_GetItem(*m_class_registrators, i, I);
 		::luabind::functor<void> result;
-		if (!functor(I, result))
+		const bool loaded = functor(I, result);
+		Msg("~ CScriptEngine: registrator '%s' loaded=%d", I, (int)loaded);
+		if (!loaded)
 		{
 			script_log(eLuaMessageTypeError, "Cannot load class registrator %s!", I);
 			continue;
 		}
 		result(const_cast<CObjectFactory*>(&object_factory()));
+		Msg("~ CScriptEngine: registrator '%s' done, MAIN_MNU=%d", I,
+			(int)object_factory().has_item(TEXT2CLSID("MAIN_MNU")));
 	}
 }
 

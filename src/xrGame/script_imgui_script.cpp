@@ -1,8 +1,8 @@
 #include "../xrServerEntities/pch_script.h"
 #include "script_imgui.h"
 #include "script_imgui_inline.h"
-#include "../3rd party/imgui/imgui.h"
-#include "../3rd party/imgui/imgui_internal.h"
+#include <imgui.h>
+#include <imgui_internal.h>
 
 using namespace luabind;
 #pragma optimize("s",on)
@@ -425,7 +425,10 @@ void ScriptImGui::script_register(::lua_State* L)
 			value("SpanLabelWidth", (int)ImGuiTreeNodeFlags_SpanLabelWidth),
 			value("SpanAllColumns", (int)ImGuiTreeNodeFlags_SpanAllColumns),
 			value("LabelSpanAllColumns", (int)ImGuiTreeNodeFlags_LabelSpanAllColumns),
-			value("NavLeftJumpsBackHere", (int)ImGuiTreeNodeFlags_NavLeftJumpsBackHere),
+			// XR_MONOLITH_PORT: в imgui 1.92 флаг переименован
+			// (NavLeftJumpsBackHere -> NavLeftJumpsToParent), старое имя доступно
+			// только без IMGUI_DISABLE_OBSOLETE_FUNCTIONS.
+			value("NavLeftJumpsBackHere", (int)ImGuiTreeNodeFlags_NavLeftJumpsToParent),
 			value("CollapsingHeader", (int)ImGuiTreeNodeFlags_CollapsingHeader)
 		],
 
@@ -535,7 +538,9 @@ void ScriptImGui::script_register(::lua_State* L)
 			value("WidthFixed", (int)ImGuiTabBarFlags_NoTabListScrollingButtons),
 			value("NoResize", (int)ImGuiTabBarFlags_NoTooltip),
 			value("NoReorder", (int)ImGuiTabBarFlags_DrawSelectedOverline),
-			value("NoHide", (int)ImGuiTabBarFlags_FittingPolicyResizeDown),
+			// XR_MONOLITH_PORT: в imgui 1.92 флаг переименован
+			// (FittingPolicyResizeDown -> FittingPolicyShrink).
+			value("NoHide", (int)ImGuiTabBarFlags_FittingPolicyShrink),
 			value("NoClip", (int)ImGuiTabBarFlags_FittingPolicyScroll)
 		],
 

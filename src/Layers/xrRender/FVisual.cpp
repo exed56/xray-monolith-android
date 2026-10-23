@@ -1,7 +1,7 @@
 #include "../../xrCore/stdafx.h"
 #pragma hdrstop
 
-#include "xrCore/FMesh.hpp"
+#include "../../xrCore/FMesh.hpp"
 #include "FVisual.h"
 #include "BufferUtils.h"
 #include "../../xrCore/xr_ini.h"
