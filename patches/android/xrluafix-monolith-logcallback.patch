@@ -1,0 +1,25 @@
+diff --git a/Logger.cpp b/Logger.cpp
+index 7588a8d..4da8a9a 100644
+--- a/Logger.cpp
++++ b/Logger.cpp
+@@ -42,7 +42,10 @@ static int SetLog(lua_State* L)
+         }
+     }
+ 
+-    SetLogCB({ [](void* /*ctx*/, const char* s)
++    // XR_MONOLITH_PORT: в монолите LogCallback — обычный указатель на
++    // функцию (void (*)(LPCSTR)), а в openxray — структура с контекстом.
++    // Поэтому состояние (файл и формат) держим в статических переменных.
++    SetLogCB([](LPCSTR s)
+     {
+         const time_t t = time(nullptr);
+         const tm* ti = std::localtime(&t);
+@@ -51,7 +54,7 @@ static int SetLog(lua_State* L)
+ 
+         file << buf << s << std::endl;
+         file.flush();
+-    }, nullptr });
++    });
+ 
+     return 0;
+ }
