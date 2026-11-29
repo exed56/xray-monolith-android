@@ -3,8 +3,7 @@
 #include <jni.h>
 #include "../../xrGame/detail_path_manager.h"
 
-// JNI entry point for the launcher: org.openxray.TexPrepper.nativePrepare().
-//
+// JNI entry point for the launcher: org.monolith.TexPrepper.nativePrepare().
 // The Java side drives the UI and passes a small callback object; everything
 // runs on the calling thread, which is why the bridge can use the JNIEnv it
 // was given directly (the native workers never touch JNI).
@@ -63,8 +62,6 @@ public:
     }
 
 private:
-    // True when the Java side went away (for example the activity was
-    // destroyed while the conversion was running).
     bool Abort()
     {
         if (m_failed)
@@ -88,7 +85,7 @@ private:
 
 extern "C"
 {
-JNIEXPORT jint JNICALL Java_org_openxray_TexPrepper_nativePrepare(
+JNIEXPORT jint JNICALL Java_org_monolith_TexPrepper_nativePrepare(
     JNIEnv* env, jclass /*clazz*/, jstring jGameDir, jobject jProgress)
 {
     if (!jGameDir || !jProgress)
