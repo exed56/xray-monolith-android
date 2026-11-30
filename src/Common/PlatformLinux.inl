@@ -775,7 +775,13 @@ inline int _splitpath_s(const char* path,
 	if (!path)
 		return -1;
 
-	const char* slash = strrchr(path, '/');
+	// MSVC считает разделителем и '/', и '\\'. Внутренние пути FS движка
+	// ($game_config$ и т.п.) используют '\\' (_DELIMITER), поэтому искать
+	// нужно оба символа, иначе dir пустой, а fname захватывает весь путь.
+	const char* slash = nullptr;
+	for (const char* q = path; *q; ++q)
+		if (*q == '/' || *q == '\\')
+			slash = q;
 	const char* base = slash ? slash + 1 : path;
 
 	// расширение — последняя точка после последнего слэша, и не в начале имени

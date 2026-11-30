@@ -1732,6 +1732,16 @@ LPCSTR vid_modes_string()
 		}
 	}
 
+	// XR_MONOLITH_PORT: на Android (GLES) карта режимов пуста, и Lua-код
+	// ui_options.cont_vid_mode() делает tonumber("") -> nil и падает на w/h.
+	// Всегда отдаём хотя бы текущее разрешение экрана.
+	if (result.empty())
+	{
+		string64 cur;
+		xr_sprintf(cur, "%ux%u", (u32)Device.dwWidth, (u32)Device.dwHeight);
+		result = cur;
+	}
+
     resolutions = result.c_str();
 	return resolutions.c_str();
 }
